@@ -6,3 +6,4 @@
 - [v3 고정부](../../../assets/concepts/map2-fortress-bridge-v1/energy-mounts-v3.png)는 석교 판석의 짙은 청회색, 절제된 마모 표현과 녹회색 각인에 맞췄다. 상하 배치와 가운데 투명 영역을 확인했다.
 - [v4 고정부](../../../assets/concepts/map2-fortress-bridge-v1/energy-mounts-v4.png)는 같은 스프라이트의 상하 반전으로 두 부품의 모양과 크기를 맞췄다. 픽셀 대칭과 중앙의 투명도를 확인했다.
 - [v5 장치](../../../assets/concepts/map2-fortress-bridge-v1/energy-device-v5.png)는 아래에서 위로 솟아 폭이 불규칙하게 바뀌는 광선을 v4 고정부 뒤에 합성했다. 광선의 연결과 투명 여백을 확인했으며 광선 레이어를 따로 보관했다.
+- [v6 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v6-loop.webp)은 짙은 남색 중심을 유지하고 가장자리 결이 위로 흐르는 24프레임 1.20초 루프다. 고정부와 독립된 투명 시트와 WebP를 제작하고 프레임 순서, 연결부, 상승 방향을 확인했다.
