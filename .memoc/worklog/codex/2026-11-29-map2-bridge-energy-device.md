@@ -5,3 +5,4 @@
 - 사용자 요청에 따라 [v2 고정부](../../../assets/concepts/map2-fortress-bridge-v1/energy-mounts-v2.png)의 끝을 안쪽으로 굽혀 마주 보게 했다. 상하 석재만 보이도록 가운데의 에너지와 발광을 제거했다.
 - [v3 고정부](../../../assets/concepts/map2-fortress-bridge-v1/energy-mounts-v3.png)는 석교 판석의 짙은 청회색, 절제된 마모 표현과 녹회색 각인에 맞췄다. 상하 배치와 가운데 투명 영역을 확인했다.
 - [v4 고정부](../../../assets/concepts/map2-fortress-bridge-v1/energy-mounts-v4.png)는 같은 스프라이트의 상하 반전으로 두 부품의 모양과 크기를 맞췄다. 픽셀 대칭과 중앙의 투명도를 확인했다.
+- [v5 장치](../../../assets/concepts/map2-fortress-bridge-v1/energy-device-v5.png)는 아래에서 위로 솟아 폭이 불규칙하게 바뀌는 광선을 v4 고정부 뒤에 합성했다. 광선의 연결과 투명 여백을 확인했으며 광선 레이어를 따로 보관했다.
