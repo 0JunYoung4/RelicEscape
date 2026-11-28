@@ -1,0 +1,4 @@
+# 맵 2 다리 중앙 장치 단독 시안
+
+- 그림자 장벽의 상하 고정부 배치를 참고하고, 기존 석교의 육각 각인 석재와 푸른 에너지로 [장치 단독 이미지](../../../assets/concepts/map2-fortress-bridge-v1/energy-device-v1.png)를 제작했다.
+- 가동 상태 한 장으로 저장했으며 이미지 외곽의 실제 투명도를 확인했다. 원본 생성 지시문은 [석교 시안 문서](../../../assets/concepts/map2-fortress-bridge-v1/README.md)에서 찾을 수 있다.
