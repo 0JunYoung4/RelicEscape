@@ -836,7 +836,7 @@ def present_cave_frame(health, relic_center, frame_start):
     sleep(max(0, 1 / 60 - (perf_counter() - frame_start)))
 
 
-def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False):
+def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, section_test=None):
     cave = opening_cave.OpeningCave(SCREEN_WIDTH, SCREEN_HEIGHT)
     approach = SigilApproach()
     lower = None
@@ -850,8 +850,12 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False):
         y=opening_cave.GROUND_Y - CAVE_FLOOR_SCREEN_Y / EXPLORATION_CAMERA_ZOOM,
     )
     def start_checkpoint():
-        room = LowerCaves(cave)
-        if start_in_combat:
+        room = LowerCaves(cave) if section_test is None else LowerCaves(cave, section_test=section_test)
+        if section_test is not None:
+            room.room, room.has_relic = "right_bridge", True
+            room.b1_cleared = not section_test[2]
+            room.enter(player, camera)
+        elif start_in_combat:
             room.room, room.has_relic = "combat", True
             room.enter(player, camera)
         else:
@@ -859,7 +863,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False):
         return room, Health((player.x, player.y, player.crouch_time))
 
     health = Health(opening_cave.SPAWN)
-    if start_in_combat or after_relic:
+    if start_in_combat or after_relic or section_test is not None:
         lower, health = start_checkpoint()
     show_hitboxes = False
     previous_time = perf_counter()
@@ -886,7 +890,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False):
             relic_view_held = bool(keys[pico.SDL_SCANCODE_C])
         else:
             pressed_keys.clear()
-        if pico.SDLK_r in pressed_keys:
+        if pico.SDLK_r in pressed_keys or (section_test is not None and health.ready_to_restart(frame_start)):
             lower = None
             travel.reset()
             health = Health(opening_cave.SPAWN)
@@ -896,7 +900,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False):
             camera.zoom = camera.normal_zoom
             player.recover_at(*opening_cave.SPAWN)
             player.facing = 1
-            if start_in_combat or after_relic:
+            if start_in_combat or after_relic or section_test is not None:
                 lower, health = start_checkpoint()
             pressed_keys.clear()
             direction, running, crouching = 0, False, False
@@ -1076,11 +1080,20 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False):
         present_cave_frame(health, relic_center, frame_start)
 
 
-def main(*, test_room=False, after_relic=False, opening=False):
+def main(*, test_room=False, after_relic=False, opening=False, map_editor=None):
     pico.SDL_SetHint(pico.SDL_HINT_RENDER_SCALE_QUALITY, b"0")
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     try:
         pico.SDL_SetWindowTitle(pico.window, b"RelicEscape")
+        if map_editor is not None:
+            from section_editor import run_editor
+
+            if pico.SDL_RenderSetLogicalSize(pico.renderer, SCREEN_WIDTH, SCREEN_HEIGHT) != 0:
+                raise RuntimeError(pico.SDL_GetError())
+            set_fullscreen(False)
+            pico.SDL_SetWindowTitle(pico.window, "RelicEscape ― 구간 맵 편집기".encode("utf-8"))
+            run_editor(map_editor, Camera, poll_events, run_opening_cave, set_fullscreen)
+            return
         fullscreen = configure_display()
         while fullscreen is not None:
             fullscreen = run_title(fullscreen)
@@ -1102,5 +1115,7 @@ if __name__ == "__main__":
     starts.add_argument("--test-room", action="store_true", help="Start the original movement/device test room")
     starts.add_argument("--after-relic", action="store_true", help="Start just after acquiring the first relic; R restarts here")
     starts.add_argument("--opening", action="store_true", help="Start the original opening cave")
+    starts.add_argument("--map-editor", nargs="?", const="", metavar="WORKSPACE",
+                        help="Open the section map editor, optionally with a saved workspace")
     args = parser.parse_args()
-    main(test_room=args.test_room, after_relic=args.after_relic, opening=args.opening)
+    main(test_room=args.test_room, after_relic=args.after_relic, opening=args.opening, map_editor=args.map_editor)

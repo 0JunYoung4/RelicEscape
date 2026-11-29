@@ -1,25 +1,27 @@
 """The raised stone bridge and the blue seal on the right of passage A."""
 
+from copy import copy
 from ctypes import byref
 from math import cos, pi, sin
 
 from pico2d import pico2d as pico
 
-from lower_route_atmosphere import ROUTE_ART, draw_layer, draw_soft_light, load_image
+from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from lower_route_a_art import ART as ROUTE_A_ART
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
+from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SEED, TEST_WORLD_RIGHT,
+                            collision_bounds, find_section, image_bounds, load, placements, terrain)
 
 
 WORLD_WIDTH = 2240
 ENTRY_SPAWN = (150, 0, 0)
 LEFT_EXIT = 72
 CAMERA_ZOOM = .42
-CAMERA_LEFT = -23
-CAMERA_Y = -315
+CAMERA_LEFT, CAMERA_Y = ORIGIN_CAMERA
 BRIDGE_START = 500
 TEMPLE_THRESHOLD = 1940
-BARRIER = (340, 0, 400, 550)
+BARRIER = collision_bounds(DEVICE)
 TERRAIN = ((0, BARRIER[3], BARRIER[2], 1320),)
 CONTACT_DURATION = .34
 RELEASE_DURATION = 1.8
@@ -31,15 +33,12 @@ _ENERGY = (63, 216, 249)
 _BLUE = (26, 123, 223)
 _CORE = (219, 247, 255)
 _SPILL = (145, 197, 226)
+_JAMB_ART = (1930, 300, 1957, 417)
 _ROOF_EDGE = (
     (-210, 550), (60, 557), (260, 550), (BARRIER[2], BARRIER[3]),
     (500, 608), (620, 733), (770, 939), (1010, 1136),
     (1280, 1265), (1550, 1305), (2460, 1320),
 )
-_VEGETATION = ASSET_ROOT / "terrain/moss-grotto-floor-decor"
-_FORTRESS_ART = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
-_TEMPLE_BOUNDS = (TEMPLE_THRESHOLD - 480, 0, 2300, 990)
-_TEMPLE_ART = (1760, 0, 2172, 417)
 
 
 def _crop(image, rectangle):
@@ -47,33 +46,112 @@ def _crop(image, rectangle):
     return left / image.w, top / image.h, right / image.w, bottom / image.h
 
 
+def placement_camera(camera, obj):
+    """Use the same effective camera for image drawing and editor hit testing."""
+    px, py = obj["parallax"]
+    if (px, py) == (1, 1):
+        return camera
+    view = copy(camera)
+    x, y = ORIGIN_CAMERA
+    view.x = x + (camera.x - x) * px
+    view.y = y + (camera.y - y) * py
+    return view
+
+
+def bridge_terrain(sealed, layout=None):
+    solids = TERRAIN if layout is None else (*TERRAIN, *terrain(layout))
+    return (*solids, BARRIER) if sealed else solids
+
+
+def test_span(layout):
+    left, right = 0, TEST_WORLD_RIGHT
+    for x1, _, x2, _ in terrain(layout):
+        left, right = min(left, x1), max(right, x2)
+    return left, right
+
+
+def jamb_bounds(obj):
+    left, floor, right, top = image_bounds(obj)
+    source_left, source_top, source_right, source_floor = RESOURCES["fortress-gate"][1]
+    jamb_left, jamb_top, jamb_right, _ = _JAMB_ART
+    x_scale = (right - left) / (source_right - source_left)
+    y_scale = (top - floor) / (source_floor - source_top)
+    return (left + (jamb_left - source_left) * x_scale, floor,
+            left + (jamb_right - source_left) * x_scale, floor + (source_floor - jamb_top) * y_scale)
+
+
+def gate_guide_bounds(obj):
+    left, bottom, right, top = image_bounds(obj)
+    return (left + (right - left) * .42, bottom,
+            left + (right - left) * .69, bottom + (top - bottom) * .35)
+
+
+def draw_block(camera, bounds, outline, fill_color=None):
+    left, bottom = camera.world_to_screen(*bounds[:2])
+    right, top = camera.world_to_screen(*bounds[2:])
+    rect = tuple(map(round, (left, bottom, right, top)))
+    if fill_color is not None:
+        pico.draw_rectangle(*rect, *fill_color, filled=True)
+    pico.draw_rectangle(*rect, *outline)
+
+
 class RightBridge:
     """Draw separate chasm, masonry, arch deck, and seal effects."""
 
-    def __init__(self, screen_height):
+    def __init__(self, screen_height, layout=None, *, blockout=False):
         self.screen_height = screen_height
+        self.layout = layout
+        self.blockout = blockout
+        self.base_objects = () if layout is not None else find_section(load(SEED), "bridge")["objects"]
         self.time = 0.0
-        self.recess = load_image(ROUTE_A_ART / "recess.png")
-        self.masonry = load_image(ROUTE_A_ART / "wall-depth.png")
-        self.entry_rock = load_image(ASSET_ROOT / "terrain/green-cavern-platform-thick-v2.png")
+        self.images = {}
+        self.masonry = self._image("cave-wall")
         self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
-        self.bridge = load_image(_FORTRESS_ART / "bridge-deck.png")
-        self.temple = load_image(_FORTRESS_ART / "panorama.png")
-        self.light = load_image(ROUTE_ART / "mint-light.png")
         self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
-        pico.SDL_SetTextureBlendMode(self.light.texture, pico.SDL_BLENDMODE_ADD)
-        self.fern = load_image(_VEGETATION / "near-shadow-rounded-leaves.png")
-        self.drape = load_image(_VEGETATION / "ceiling-moss-drip.png")
+        self.drape = load_image(ASSET_ROOT / "terrain/moss-grotto-floor-decor/ceiling-moss-drip.png")
 
-    def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None):
-        draw_layer(self.recess, camera, (-220, -865, 2500, 1190), tint=(137, 179, 189))
-        draw_layer(self.masonry, camera, (-260, -330, 845, 890),
-                   tint=(173, 201, 198), fade_range=(845, 280),
-                   crop=_crop(self.masonry, (40, 32, 1260, 710)))
-        draw_layer(self.light, camera, (940, -155, 1700, 1110), tint=(112, 171, 183), opacity=70)
+    def _image(self, resource):
+        path = ASSETS / RESOURCES[resource][0]
+        if path not in self.images:
+            image = load_image(path)
+            if resource == "mint-light":
+                pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_ADD)
+            self.images[path] = image
+        return self.images[path]
+
+    def _objects(self, layout):
+        layout = self.layout if layout is None else layout
+        return self.base_objects if layout is None else [obj for _, obj in placements(layout)]
+
+    def _draw_placement(self, camera, obj):
+        resource = obj["resource"]
+        if resource is None or obj["type"] == "device":
+            return
+        _, crop, tint, opacity, fade = RESOURCES[resource]
+        image = self._image(resource)
+        bounds = image_bounds(obj)
+        left, _, right, _ = bounds
+        fade_range = tuple(left + position * (right - left) for position in fade) if fade else None
+        draw_layer(image, placement_camera(camera, obj), bounds, tint=tint, opacity=opacity,
+                   crop=_crop(image, crop) if crop else None, fade_range=fade_range)
+
+    def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None,
+             layout=None, visible=LAYERS):
+        objects = sorted(self._objects(layout), key=lambda obj: obj["order"])
+        if self.blockout:
+            if "play" in visible:
+                self._draw_blockout(camera, objects, sealed)
+            return
+        if "background" in visible:
+            for obj in objects:
+                if obj["layer"] == "background":
+                    self._draw_placement(camera, obj)
+        if "play" not in visible:
+            return
         self._draw_roof(camera)
-        self._draw_temple(camera)
-        self._draw_deck(camera)
+        for obj in objects:
+            if obj["layer"] == "play":
+                self._draw_placement(camera, obj)
         bracket_crop = _crop(self.bracket, (705, 141, 1468, 579))
         draw_layer(self.bracket, camera, (_CENTER_X - 81, BARRIER[3] - 34,
                                          _CENTER_X + 81, BARRIER[3] + 67),
@@ -90,6 +168,17 @@ class RightBridge:
         elif release_age is not None and 0 <= release_age < RELEASE_DURATION:
             self._draw_release(camera, release_age)
 
+    def _draw_blockout(self, camera, objects, sealed):
+        for bounds in TERRAIN:
+            draw_block(camera, bounds, (68, 93, 108), (35, 48, 58))
+        for obj in objects:
+            if obj["type"] == "solid":
+                draw_block(camera, collision_bounds(obj), (119, 175, 188), (43, 78, 89))
+            elif obj["resource"] == "fortress-gate" and obj["layer"] == "play":
+                draw_block(placement_camera(camera, obj), gate_guide_bounds(obj), (201, 177, 103))
+        if sealed:
+            draw_block(camera, BARRIER, (87, 176, 225), (31, 83, 114))
+
     def _draw_roof(self, camera):
         geometry = vertex_buffer(3 * len(_ROOF_EDGE))
         offset = 0
@@ -105,23 +194,6 @@ class RightBridge:
                                 indices, len(indices))
         for left, top, width, height in ((-48, 571, 278, 126), (203, 556, 108, 70)):
             draw_layer(self.drape, camera, (left, top - height, left + width, top), tint=(100, 134, 137))
-
-    def _draw_temple(self, camera):
-        draw_layer(self.temple, camera, _TEMPLE_BOUNDS, crop=_crop(self.temple, _TEMPLE_ART),
-                   fade_range=(_TEMPLE_BOUNDS[0], 1800), tint=(202, 218, 224))
-
-    def _draw_deck(self, camera):
-        # Continue the facade into a solid footing underneath the threshold.
-        draw_layer(self.masonry, camera, (1770, -480, 2300, 1),
-                   crop=_crop(self.masonry, (430, 266, 946, 705)), tint=(118, 134, 148))
-        # Sample the clean cracked slab band and the stonework immediately below it.
-        draw_layer(self.bridge, camera, (BRIDGE_START - 20, -336, 1835, 7),
-                   crop=_crop(self.bridge, (697, 315, 1567, 511)), tint=(195, 218, 222))
-        draw_layer(self.bridge, camera, (1835, -52, 2300, 7),
-                   crop=_crop(self.bridge, (1614, 315, 2065, 350)), tint=(173, 192, 202))
-        draw_layer(self.entry_rock, camera, (-160, -504, BRIDGE_START + 4, 66),
-                   crop=_crop(self.entry_rock, (1570, 176, 2172, 660)),
-                   tint=(173, 201, 198))
 
     def _draw_seal(self, camera, *, extent, strength, impact=1.0, impact_y=0.0):
         draw_soft_light(camera, (_CENTER_X, _CENTER_Y), (150 * extent + 44, 360 * extent + 24),
@@ -199,17 +271,17 @@ class RightBridge:
             draw_soft_light(camera, (_CENTER_X, _CENTER_Y), (17, 19 + 240 * flash),
                             _CORE, round(133 * (1 - flash) ** 1.4))
 
-    def draw_foreground(self, camera):
-        draw_layer(self.fern, camera, (-196, -319, 185, 53), tint=(63, 95, 102), opacity=226)
-        # Redraw the near jamb in front of the player as they cross the threshold.
-        left, floor, right, top = _TEMPLE_BOUNDS
-        source_left, source_top, source_right, source_floor = _TEMPLE_ART
-        jamb_left, jamb_top, jamb_right = 1930, 300, 1957
-        x_scale = (right - left) / (source_right - source_left)
-        y_scale = (top - floor) / (source_floor - source_top)
-        draw_layer(self.temple, camera,
-                   (left + (jamb_left - source_left) * x_scale, floor,
-                    left + (jamb_right - source_left) * x_scale,
-                    floor + (source_floor - jamb_top) * y_scale),
-                   crop=_crop(self.temple, (jamb_left, jamb_top, jamb_right, source_floor)),
-                   tint=(202, 218, 224))
+    def draw_foreground(self, camera, *, layout=None, visible=LAYERS):
+        if self.blockout or "foreground" not in visible:
+            return
+        for obj in sorted(self._objects(layout), key=lambda obj: obj["order"]):
+            if obj["layer"] == "foreground":
+                self._draw_placement(camera, obj)
+            elif obj["resource"] == "fortress-gate" and obj["layer"] == "play" and "play" in visible:
+                self._draw_jamb(camera, obj)
+
+    def _draw_jamb(self, camera, obj):
+        # The near jamb follows the placed gate across position, size and zoom.
+        _, _, tint, _, _ = RESOURCES["fortress-gate"]
+        image = self._image("fortress-gate")
+        draw_layer(image, placement_camera(camera, obj), jamb_bounds(obj), crop=_crop(image, _JAMB_ART), tint=tint)

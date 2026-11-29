@@ -5,6 +5,7 @@ from math import hypot
 
 from pico2d import pico2d as pico
 import right_bridge
+from section_layout import TEST_GROUND
 
 from combat_scenery import COMBAT_ART
 from crystal_golem import CrystalGolem
@@ -78,7 +79,8 @@ ROOM_EDGE = 96
 
 
 class LowerCaves:
-    def __init__(self, cave):
+    def __init__(self, cave, *, section_test=None):
+        self.section_test = section_test
         self.cave = cave
         self.art = MossCaveArt(cave.width, cave.height)
         self.shrine = RelicShrine(cave.height)
@@ -255,15 +257,26 @@ class LowerCaves:
             golem.attack_time = None
             golem.attack_target = None
         if self.room == "right_bridge":
+            if self.section_test is None:
+                layout, spawn = None, right_bridge.ENTRY_SPAWN[:2]
+                world_left, world_right, ground = 0, right_bridge.WORLD_WIDTH, 0
+            else:
+                layout, spawn, _ = self.section_test
+                world_left, world_right = right_bridge.test_span(layout)
+                ground = TEST_GROUND
             if self.bridge is None:
-                self.bridge = right_bridge.RightBridge(self.cave.height)
+                self.bridge = right_bridge.RightBridge(self.cave.height, layout, blockout=layout is not None)
             self.bridge_contact_age = None
-            player.world_left = 0
-            camera.world_left = right_bridge.CAMERA_LEFT
-            player.world_width = camera.world_width = right_bridge.WORLD_WIDTH
-            player.ground_y = 0
-            player.terrain = right_bridge.TERRAIN if self.b1_cleared else (*right_bridge.TERRAIN, right_bridge.BARRIER)
-            player.recover_at(*right_bridge.ENTRY_SPAWN)
+            player.world_left = world_left
+            camera.world_left = min(world_left, right_bridge.CAMERA_LEFT)
+            player.world_width = camera.world_width = world_right
+            player.ground_y = ground
+            player.terrain = right_bridge.bridge_terrain(not self.b1_cleared, layout)
+            if self.section_test is not None and not (world_left + WORLD_MARGIN <= spawn[0] <= world_right - WORLD_MARGIN
+                                                       and ground <= spawn[1]):
+                raise ValueError("시작점이 다리와 입구의 플레이 범위 밖에 있습니다.")
+            if not player.recover_at(*spawn, 0) and self.section_test is not None:
+                raise ValueError("시작점이 지형에 겹칩니다. 캐릭터의 발 위치를 지형 위로 옮겨 주세요.")
             player.facing = 1
             self.follow_camera(player, camera)
             return
@@ -315,6 +328,10 @@ class LowerCaves:
         if self.room == "right_bridge":
             camera.zoom = right_bridge.CAMERA_ZOOM
             camera.y = right_bridge.CAMERA_Y
+            if self.section_test is not None:
+                # Follow out-of-frame test terrain while keeping the original bridge framing near y=0.
+                view_height = self.cave.height / camera.zoom
+                camera.y = min(player.y - view_height * .18, max(camera.y, player.y - view_height * .72))
             camera.follow(player.x)
             return
         if self.in_lower_route and self.route_connection is not None:
@@ -410,7 +427,7 @@ class LowerCaves:
             self.room = "right_bridge"
             self.enter(player, camera)
         elif self.room == "right_bridge":
-            if direction < 0 and player.x <= right_bridge.LEFT_EXIT:
+            if self.section_test is None and direction < 0 and player.x <= right_bridge.LEFT_EXIT:
                 self.room = "route_a"
                 self.enter(player, camera, from_right=True)
             elif not self.b1_cleared:

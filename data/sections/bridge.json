@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "workspace",
+  "sections": [
+    {
+      "id": "bridge", "name": "석교",
+      "bounds": [60,-88,2140,1120], "spawn": [150,0], "locked": false,
+      "objects": [
+        {
+          "id": "bridge-recess", "type": "sprite", "resource": "recess",
+          "position": [-220,-865], "size": [2720,2055], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 0,
+          "collision": null, "links": {}, "locked": true
+        },
+        {
+          "id": "entry-cave-wall", "type": "sprite", "resource": "cave-wall",
+          "position": [-260,-330], "size": [1105,1220], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-light", "type": "sprite", "resource": "mint-light",
+          "position": [940,-155], "size": [760,1265], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 20,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "fortress-gate", "type": "sprite", "resource": "fortress-gate",
+          "position": [1460,0], "size": [840,990], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 0,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "gate-footing", "type": "sprite", "resource": "stone-footing",
+          "position": [1770,-480], "size": [530,481], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-deck", "type": "sprite", "resource": "bridge-deck",
+          "position": [480,-336], "size": [1355,343], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 20,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "gate-threshold", "type": "sprite", "resource": "threshold",
+          "position": [1835,-52], "size": [465,59], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 30,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entry-rock", "type": "sprite", "resource": "moss-rock",
+          "position": [-160,-504], "size": [664,570], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 40,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-floor", "type": "solid", "resource": null,
+          "position": [0,-110], "size": [2240,110], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 10,
+          "collision": {"offset":[0,0],"size":[2240,110]}, "links": {}, "locked": false
+        },
+        {
+          "id": "entry-leaves", "type": "sprite", "resource": "near-leaves",
+          "position": [-196,-319], "size": [381,372], "anchor": [0,0],
+          "parallax": [1,1], "layer": "foreground", "order": -10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-seal", "type": "device", "resource": "bridge-seal",
+          "position": [340,0], "size": [60,550], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 90,
+          "collision": {"offset":[0,0],"size":[60,550]}, "links": {"open_when":"runtime:b1-cleared"}, "locked": true
+        }
+      ]
+    },
+    {
+      "id": "map2-a", "name": "A 입구홀",
+      "bounds": [2070,-85,650,1080], "spawn": [2150,0], "locked": false,
+      "objects": [
+        {
+          "id": "entrance-rear-wall", "type": "sprite", "resource": "stone-footing",
+          "position": [2190,-340], "size": [600,1280], "anchor": [0,0],
+          "parallax": [0.9,1], "layer": "background", "order": 25,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entrance-floor", "type": "solid", "resource": "threshold",
+          "position": [2240,-60], "size": [480,60], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 31,
+          "collision": {"offset":[0,0],"size":[480,60]}, "links": {}, "locked": false
+        },
+        {
+          "id": "entrance-landing", "type": "solid", "resource": "threshold",
+          "position": [2415,-3], "size": [195,72], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 32,
+          "collision": {"offset":[0,0],"size":[195,69]}, "links": {}, "locked": false
+        }
+      ]
+    },
+    {
+      "id": "map2-b", "name": "B 하층 회랑",
+      "bounds": [2720,-85,960,730], "spawn": [2860,0], "locked": false,
+      "objects": []
+    },
+    {
+      "id": "map2-c", "name": "C 첫 상승실",
+      "bounds": [3400,645,280,880], "spawn": [3540,675], "locked": false,
+      "objects": []
+    },
+    {
+      "id": "map2-d", "name": "D 퍼즐실",
+      "bounds": [2640,1525,1040,640], "spawn": [2780,1555], "locked": false,
+      "objects": []
+    },
+    {
+      "id": "map2-e", "name": "E 상층 상승실",
+      "bounds": [2640,2165,290,840], "spawn": [2780,2195], "locked": false,
+      "objects": []
+    },
+    {
+      "id": "map2-f", "name": "F 최종 보스방",
+      "bounds": [1380,3005,1550,630], "spawn": [1540,3035], "locked": false,
+      "objects": []
+    }
+  ]
+}

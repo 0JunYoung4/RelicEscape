@@ -12,9 +12,12 @@ def poll_events():
         event = pico.Event(sdl_event.type)
         if event.type == pico.SDL_QUIT:
             events.append(event)
+        elif event.type == pico.SDL_WINDOWEVENT and sdl_event.window.event == pico.SDL_WINDOWEVENT_FOCUS_LOST:
+            events.append(event)
         elif event.type in (pico.SDL_KEYDOWN, pico.SDL_KEYUP):
             if not sdl_event.key.repeat:
                 event.key = sdl_event.key.keysym.sym
+                event.mod = sdl_event.key.keysym.mod
                 events.append(event)
         elif event.type == pico.SDL_MOUSEMOTION:
             event.x, event.y = sdl_event.motion.x, sdl_event.motion.y

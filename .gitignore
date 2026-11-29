@@ -181,3 +181,4 @@ cython_debug/
 .cursorindexingignore
 .memoc/.pending
 .memoc/local/
+/data/sections/workspace.json
