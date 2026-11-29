@@ -4,11 +4,11 @@
   "sections": [
     {
       "id": "bridge", "name": "석교",
-      "bounds": [60,-88,3340,1120], "spawn": [150,0], "locked": false,
+      "bounds": [60,-88,5420,1120], "spawn": [150,0], "locked": false,
       "objects": [
         {
           "id": "bridge-recess", "type": "sprite", "resource": "recess",
-          "position": [-220,-865], "size": [3350,2055], "anchor": [0,0],
+          "position": [-220,-865], "size": [4420,2055], "anchor": [0,0],
           "parallax": [0.55,1], "layer": "background", "order": 0,
           "collision": null, "links": {}, "locked": true
         },
@@ -25,26 +25,38 @@
           "collision": null, "links": {}, "locked": false
         },
         {
+          "id": "bridge-chasm-light", "type": "sprite", "resource": "mint-light",
+          "position": [2040,-580], "size": [2250,890], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 20,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
           "id": "fortress-gate", "type": "sprite", "resource": "fortress-gate",
-          "position": [2660,0], "size": [840,990], "anchor": [0,0],
+          "position": [4740,0], "size": [840,990], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 0,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "gate-footing", "type": "sprite", "resource": "stone-footing",
-          "position": [2970,-480], "size": [530,481], "anchor": [0,0],
+          "position": [5050,-480], "size": [530,481], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 10,
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "bridge-deck", "type": "sprite", "resource": "bridge-deck-long",
-          "position": [480,-336], "size": [2555,343], "anchor": [0,0],
+          "id": "bridge-deck", "type": "sprite", "resource": "bridge-deck-approach",
+          "position": [480,-336], "size": [2310,343], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 20,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-deck-extension", "type": "sprite", "resource": "bridge-deck-extension",
+          "position": [2790,-336], "size": [2325,343], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 20,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "gate-threshold", "type": "sprite", "resource": "threshold",
-          "position": [3035,-52], "size": [465,59], "anchor": [0,0],
+          "position": [5115,-52], "size": [465,59], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 30,
           "collision": null, "links": {}, "locked": false
         },
@@ -56,9 +68,9 @@
         },
         {
           "id": "bridge-floor", "type": "solid", "resource": null,
-          "position": [0,-110], "size": [3440,110], "anchor": [0,0],
+          "position": [0,-110], "size": [5520,110], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 10,
-          "collision": {"offset":[0,0],"size":[3440,110]}, "links": {}, "locked": false
+          "collision": {"offset":[0,0],"size":[5520,110]}, "links": {}, "locked": false
         },
         {
           "id": "entry-leaves", "type": "sprite", "resource": "near-leaves",
@@ -76,41 +88,47 @@
     },
     {
       "id": "map2-a", "name": "A 입구홀",
-      "bounds": [3440,-85,1660,830], "spawn": [3610,0], "locked": false,
+      "bounds": [5520,-85,1660,830], "spawn": [5710,0], "locked": false,
       "objects": [
         {
           "id": "entrance-rear-wall", "type": "sprite", "resource": "hall-backwall",
-          "position": [3280,-155], "size": [1950,980], "anchor": [0,0],
+          "position": [5360,-155], "size": [1950,980], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 25,
           "collision": null, "links": {}, "locked": false
         },
         {
+          "id": "entrance-vestibule", "type": "sprite", "resource": "hall-vestibule",
+          "position": [5480,-4], "size": [500,638], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 30,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
           "id": "entrance-pillar-first", "type": "sprite", "resource": "hall-pillar-shadow",
-          "position": [3438,2], "size": [226,698], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 1,
+          "position": [5910,2], "size": [170,698], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 29,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-pillar-middle", "type": "sprite", "resource": "hall-pillar",
-          "position": [3990,2], "size": [229,716], "anchor": [0,0],
+          "position": [6290,2], "size": [229,716], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 27,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-pillar-lit", "type": "sprite", "resource": "hall-pillar-lit",
-          "position": [4555,2], "size": [234,722], "anchor": [0,0],
+          "position": [6740,2], "size": [234,722], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 27,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-foundation", "type": "sprite", "resource": "hall-footing",
-          "position": [3440,-410], "size": [1660,412], "anchor": [0,0],
+          "position": [5520,-410], "size": [1660,412], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 11,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-floor", "type": "solid", "resource": "hall-floor",
-          "position": [3440,-53], "size": [1660,60], "anchor": [0,0],
+          "position": [5520,-53], "size": [1660,60], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 31,
           "collision": {"offset":[0,-7],"size":[1660,60]}, "links": {}, "locked": false
         }
@@ -118,27 +136,27 @@
     },
     {
       "id": "map2-b", "name": "B 하층 회랑",
-      "bounds": [5100,-85,960,730], "spawn": [5240,0], "locked": false,
+      "bounds": [7180,-85,960,730], "spawn": [7320,0], "locked": false,
       "objects": []
     },
     {
       "id": "map2-c", "name": "C 첫 상승실",
-      "bounds": [5780,645,280,880], "spawn": [5920,675], "locked": false,
+      "bounds": [7860,645,280,880], "spawn": [8000,675], "locked": false,
       "objects": []
     },
     {
       "id": "map2-d", "name": "D 퍼즐실",
-      "bounds": [5020,1525,1040,640], "spawn": [5160,1555], "locked": false,
+      "bounds": [7100,1525,1040,640], "spawn": [7240,1555], "locked": false,
       "objects": []
     },
     {
       "id": "map2-e", "name": "E 상층 상승실",
-      "bounds": [5020,2165,290,840], "spawn": [5160,2195], "locked": false,
+      "bounds": [7100,2165,290,840], "spawn": [7240,2195], "locked": false,
       "objects": []
     },
     {
       "id": "map2-f", "name": "F 최종 보스방",
-      "bounds": [3760,3005,1550,630], "spawn": [3920,3035], "locked": false,
+      "bounds": [5840,3005,1550,630], "spawn": [6000,3035], "locked": false,
       "objects": []
     }
   ]

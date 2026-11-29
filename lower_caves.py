@@ -77,13 +77,13 @@ COMBAT_TERRAIN = (*map(tuple, COMBAT_ART["wall_colliders"]),
                   (COMBAT_EXIT_LEFT, -COMBAT_COVER_THICKNESS, COMBAT_EXIT_RIGHT, 0))
 COMBAT_OPEN_TERRAIN = COMBAT_TERRAIN[:-1]
 ROOM_EDGE = 96
-TEMPLE_ENTRY_X = right_bridge.WORLD_WIDTH - 90
-TEMPLE_RETURN_X = right_bridge.WORLD_WIDTH - 230
-HALL_ENTRY_X = right_bridge.WORLD_WIDTH + 170
-HALL_EXIT_X = right_bridge.WORLD_WIDTH + 70
+TEMPLE_ENTRY_X = right_bridge.WORLD_WIDTH - 130
+TEMPLE_RETURN_X = right_bridge.WORLD_WIDTH - 140
+HALL_ENTRY_X = right_bridge.WORLD_WIDTH + 190
+HALL_EXIT_X = right_bridge.WORLD_WIDTH + 140
 HALL_CAMERA_ZOOM = .60
 HALL_CAMERA_Y = -230
-TEMPLE_FADE_HALF = .15
+TEMPLE_FADE_HALF = .18
 
 
 class LowerCaves:
@@ -492,15 +492,25 @@ class LowerCaves:
         self.follow_camera(player, camera, dt)
 
     def _advance_temple_fade(self, player, camera, dt):
-        next_age = self.temple_fade + dt
-        if self.temple_fade < TEMPLE_FADE_HALF <= next_age:
+        age = self.temple_fade
+        closing = age < TEMPLE_FADE_HALF
+        phase_end = TEMPLE_FADE_HALF if closing else 2 * TEMPLE_FADE_HALF
+        next_age = min(age + dt, phase_end)
+        toward_door = 1 if self.room == "right_bridge" else -1
+        player.update(toward_door if closing else -toward_door, False, next_age - age, jump_held=False)
+        if closing and next_age == phase_end:
             # Swap while fully black, before revealing the destination's camera.
             self.temple_fade = TEMPLE_FADE_HALF
             returning = self.room == "map2_a"
+            walk_time = player.animation_time if player.state == "walk" else None
             self.room = "right_bridge" if returning else "map2_a"
             self.enter(player, camera, from_right=returning)
-        else:
-            self.temple_fade = next_age if next_age < 2 * TEMPLE_FADE_HALF else None
+            if walk_time is not None:
+                player.state = "walk"
+                player.animation_time = walk_time
+            return
+        self.temple_fade = next_age if next_age < phase_end else None
+        self.follow_camera(player, camera)
 
     def draw(self, camera):
         if self.room == "map2_a":

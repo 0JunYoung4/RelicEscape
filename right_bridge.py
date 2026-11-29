@@ -14,14 +14,14 @@ from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SE
                             collision_bounds, find_section, image_bounds, load, placements, terrain)
 
 
-WORLD_WIDTH = 3440
-HALL_END = 5100
+WORLD_WIDTH = 5520
+HALL_END = 7180
 ENTRY_SPAWN = (150, 0, 0)
 LEFT_EXIT = 72
 CAMERA_ZOOM = .42
 CAMERA_LEFT, CAMERA_Y = ORIGIN_CAMERA
 BRIDGE_START = 500
-TEMPLE_THRESHOLD = 3140
+TEMPLE_THRESHOLD = 5220
 BARRIER = collision_bounds(DEVICE)
 TERRAIN = ((0, BARRIER[3], BARRIER[2], 1320),)
 CONTACT_DURATION = .34
@@ -34,11 +34,14 @@ _ENERGY = (63, 216, 249)
 _BLUE = (26, 123, 223)
 _CORE = (219, 247, 255)
 _SPILL = (145, 197, 226)
-_JAMB_ART = (507, 875, 597, 1310)
+_JAMB_CROPS = {
+    "fortress-gate": (507, 875, 597, 1310),
+    "hall-vestibule": (581, 805, 686, 1404),
+}
 _ROOF_EDGE = (
     (-210, 550), (60, 557), (260, 550), (BARRIER[2], BARRIER[3]),
     (500, 608), (620, 733), (770, 939), (1010, 1136),
-    (1280, 1265), (1550, 1305), (3660, 1320),
+    (1280, 1265), (1550, 1305), (5740, 1320),
 )
 
 
@@ -71,13 +74,13 @@ def test_span(layout):
     return left, right
 
 
-def jamb_bounds(obj):
+def _jamb_bounds(obj, crop):
     left, floor, right, top = image_bounds(obj)
-    source_left, source_top, source_right, source_floor = RESOURCES["fortress-gate"][1]
-    jamb_left, jamb_top, jamb_right, _ = _JAMB_ART
+    source_left, source_top, source_right, source_floor = RESOURCES[obj["resource"]][1]
+    jamb_left, jamb_top, jamb_right, jamb_bottom = crop
     x_scale = (right - left) / (source_right - source_left)
     y_scale = (top - floor) / (source_floor - source_top)
-    return (left + (jamb_left - source_left) * x_scale, floor,
+    return (left + (jamb_left - source_left) * x_scale, floor + (source_floor - jamb_bottom) * y_scale,
             left + (jamb_right - source_left) * x_scale, floor + (source_floor - jamb_top) * y_scale)
 
 
@@ -138,6 +141,20 @@ class _SectionArt:
             if obj["layer"] == layer:
                 self._draw_placement(camera, obj)
 
+    def _draw_foreground(self, camera, objects, visible):
+        for obj in objects:
+            layer = obj["layer"]
+            if layer == "foreground":
+                self._draw_placement(camera, obj)
+            elif layer in visible and obj["resource"] in _JAMB_CROPS:
+                # Redraw the near jamb over the player with the parent image's transform.
+                resource = obj["resource"]
+                crop = _JAMB_CROPS[resource]
+                _, _, tint, _, _ = RESOURCES[resource]
+                image = self._image(resource)
+                draw_layer(image, placement_camera(camera, obj), _jamb_bounds(obj, crop),
+                           crop=_crop(image, crop), tint=tint)
+
 
 class Map2EntranceHall(_SectionArt):
     """Draw the enclosed entrance hall without the bridge or exterior gate."""
@@ -155,7 +172,7 @@ class Map2EntranceHall(_SectionArt):
         _draw_hall_light(camera, self.objects)
 
     def draw_foreground(self, camera):
-        self._draw_layer(camera, self.objects, "foreground")
+        self._draw_foreground(camera, self.objects, LAYERS)
 
 
 class RightBridge(_SectionArt):
@@ -315,14 +332,4 @@ class RightBridge(_SectionArt):
     def draw_foreground(self, camera, *, layout=None, visible=LAYERS):
         if self.blockout or "foreground" not in visible:
             return
-        for obj in sorted(self._objects(layout), key=lambda obj: obj["order"]):
-            if obj["layer"] == "foreground":
-                self._draw_placement(camera, obj)
-            elif obj["resource"] == "fortress-gate" and obj["layer"] == "play" and "play" in visible:
-                self._draw_jamb(camera, obj)
-
-    def _draw_jamb(self, camera, obj):
-        # The near jamb follows the placed gate across position, size and zoom.
-        _, _, tint, _, _ = RESOURCES["fortress-gate"]
-        image = self._image("fortress-gate")
-        draw_layer(image, placement_camera(camera, obj), jamb_bounds(obj), crop=_crop(image, _JAMB_ART), tint=tint)
+        self._draw_foreground(camera, sorted(self._objects(layout), key=lambda obj: obj["order"]), visible)
