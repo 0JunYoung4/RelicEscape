@@ -28,12 +28,17 @@ FORTRESS = "concepts/map2-fortress-bridge-v1/"
 # of the placed image width. The gate's front jamb is derived from the same crop.
 RESOURCES = {
     "recess": (ROUTE_A + "recess.png", None, (137, 179, 189), 255, None),
+    "bridge-distant-ruins": ("terrain/lower-route-art-v2/bc-far.png", None, (158, 169, 202), 255, None),
+    "bridge-broken-arch": ("terrain/combat-room-v2/midground-broken-arch.png",
+                           (20, 42, 1423, 1000), (66, 100, 124), 156, None),
+    "bridge-cave-lip": ("terrain/lower-route-a-ceiling-shadow-v2.png",
+                        (0, 0, 1774, 490), (137, 153, 171), 255, None),
     "cave-wall": (ROUTE_A + "wall-depth.png", (40, 32, 1260, 710), (173, 201, 198), 255, (1, 540 / 1105)),
     "mint-light": ("terrain/lower-route-art-v2/mint-light.png", None, (112, 171, 183), 70, None),
     "fortress-gate": (FORTRESS + "temple-entrance-v2.png", (47, 87, 1069, 1296), (225, 238, 245), 255, None),
     "stone-footing": (ROUTE_A + "wall-depth.png", (430, 266, 946, 705), (118, 134, 148), 255, None),
     "bridge-deck": (FORTRESS + "bridge-deck.png", (697, 315, 1567, 511), (195, 218, 222), 255, None),
-    "bridge-deck-long": (FORTRESS + "bridge-deck.png", (130, 315, 1855, 511), (195, 218, 222), 255, None),
+    "bridge-deck-long": (FORTRESS + "bridge-deck.png", (130, 315, 1855, 511), (170, 192, 216), 255, None),
     "threshold": (FORTRESS + "bridge-deck.png", (1614, 315, 2065, 350), (173, 192, 202), 255, None),
     "moss-rock": ("terrain/green-cavern-platform-thick-v2.png", (1570, 176, 2172, 660), (173, 201, 198), 255, None),
     "near-leaves": ("terrain/moss-grotto-floor-decor/near-shadow-rounded-leaves.png", None, (63, 95, 102), 226, None),

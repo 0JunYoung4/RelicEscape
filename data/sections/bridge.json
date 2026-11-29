@@ -7,10 +7,16 @@
       "bounds": [60,-88,3340,1120], "spawn": [150,0], "locked": false,
       "objects": [
         {
-          "id": "bridge-recess", "type": "sprite", "resource": "recess",
-          "position": [-220,-865], "size": [3350,2055], "anchor": [0,0],
-          "parallax": [0.55,1], "layer": "background", "order": 0,
+          "id": "bridge-recess", "type": "sprite", "resource": "bridge-distant-ruins",
+          "position": [-260,-480], "size": [3150,1640], "anchor": [0,0],
+          "parallax": [0.28,1], "layer": "background", "order": 0,
           "collision": null, "links": {}, "locked": true
+        },
+        {
+          "id": "bridge-ruin", "type": "sprite", "resource": "bridge-broken-arch",
+          "position": [1100,-660], "size": [920,640], "anchor": [0,0],
+          "parallax": [0.59,1], "layer": "background", "order": 6,
+          "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entry-cave-wall", "type": "sprite", "resource": "cave-wall",
@@ -20,8 +26,8 @@
         },
         {
           "id": "bridge-light", "type": "sprite", "resource": "mint-light",
-          "position": [940,-155], "size": [1410,1265], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 20,
+          "position": [1350,-135], "size": [760,1330], "anchor": [0,0],
+          "parallax": [0.59,1], "layer": "background", "order": 5,
           "collision": null, "links": {}, "locked": false
         },
         {
@@ -64,6 +70,12 @@
           "id": "entry-leaves", "type": "sprite", "resource": "near-leaves",
           "position": [-196,-319], "size": [381,372], "anchor": [0,0],
           "parallax": [1,1], "layer": "foreground", "order": -10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entry-cave-lip", "type": "sprite", "resource": "bridge-cave-lip",
+          "position": [-680,735], "size": [1480,365], "anchor": [0,0],
+          "parallax": [1.08,1], "layer": "foreground", "order": -20,
           "collision": null, "links": {}, "locked": false
         },
         {

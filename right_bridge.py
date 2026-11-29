@@ -130,10 +130,16 @@ class RightBridge:
         _, crop, tint, opacity, fade = RESOURCES[resource]
         image = self._image(resource)
         bounds = image_bounds(obj)
-        left, _, right, _ = bounds
+        left, bottom, right, top = bounds
         fade_range = tuple(left + position * (right - left) for position in fade) if fade else None
+        shade = None
+        if resource == "bridge-deck-long":
+            def shade(_x, y, color):
+                depth = (top - y) / (top - bottom)
+                brightness = 1 - .64 * max(0, (depth - .12) / .88)
+                return tuple(round(channel * brightness) for channel in color)
         draw_layer(image, placement_camera(camera, obj), bounds, tint=tint, opacity=opacity,
-                   crop=_crop(image, crop) if crop else None, fade_range=fade_range)
+                   crop=_crop(image, crop) if crop else None, fade_range=fade_range, shade=shade)
 
     def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None,
              layout=None, visible=LAYERS):
@@ -146,6 +152,11 @@ class RightBridge:
             for obj in objects:
                 if obj["layer"] == "background":
                     self._draw_placement(camera, obj)
+            if any(obj["resource"] == "bridge-distant-ruins" and obj["layer"] == "background"
+                   for obj in objects):
+                # Haze sits behind the deck and ends below the walking surface.
+                draw_soft_light(camera, (1200, -240), (930, 224), (51, 89, 118), 116)
+                draw_soft_light(camera, (2440, -250), (900, 228), (46, 80, 110), 96)
         if "play" not in visible:
             return
         self._draw_roof(camera)
