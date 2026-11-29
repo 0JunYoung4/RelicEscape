@@ -36,6 +36,7 @@ RESOURCES = {
     "bridge-deck-long": (FORTRESS + "bridge-deck.png", (130, 315, 1855, 511), (195, 218, 222), 255, None),
     "threshold": (FORTRESS + "bridge-deck.png", (1614, 315, 2065, 350), (173, 192, 202), 255, None),
     "moss-rock": ("terrain/green-cavern-platform-thick-v2.png", (1570, 176, 2172, 660), (173, 201, 198), 255, None),
+    "bridge-join": (FORTRESS + "map1-bridge-join-v2.png", (14, 171, 1391, 795), (173, 201, 208), 255, None),
     "near-leaves": ("terrain/moss-grotto-floor-decor/near-shadow-rounded-leaves.png", None, (63, 95, 102), 226, None),
 }
 DEVICE = {

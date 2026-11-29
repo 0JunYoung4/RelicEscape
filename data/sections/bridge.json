@@ -49,8 +49,8 @@
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "entry-rock", "type": "sprite", "resource": "moss-rock",
-          "position": [-160,-504], "size": [664,570], "anchor": [0,0],
+          "id": "entry-rock", "type": "sprite", "resource": "bridge-join",
+          "position": [-85,-424], "size": [758,441], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 40,
           "collision": null, "links": {}, "locked": false
         },

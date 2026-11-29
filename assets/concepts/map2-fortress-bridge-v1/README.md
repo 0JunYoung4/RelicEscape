@@ -7,6 +7,7 @@
 | [다리 전체 시안](panorama.png) | 왼쪽 동굴 진입부, 중앙 장벽이 켜진 상태, 오른쪽 성채 정문을 한 화면에 담았다. |
 | [검푸른 단색 장벽 다리 배치](bridge-mono-panorama.png) · [장치 확대 애니메이션](bridge-mono-detail.webp) | v4 석재 고정부와 단색 v9 광선을 다리 중앙에 배치한 시안이다. |
 | [투명 석교 원본](bridge-deck.png) | 독립 지형 스프라이트. 보행 상면과 아랫아치로 구성하며 상부와 아치 안쪽은 투명하다. 장벽과 정문은 별도 레이어에서 다룬다. |
+| [맵 1 석교 연결부](map1-bridge-join-v2.png) | 이끼 암반과 첫 아치를 잇는 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](map1-bridge-join-v2.prompt.txt) · [게임 적용 화면](../../../docs/map1-right-bridge-join.png) |
 | [성채 입구 v3](temple-entrance-v3.png) | 본편과 구간 편집기에서 쓰는 독립 원화다. 1122×1402 투명 RGBA로, 암반 돌출부 아래 둥근 문틀을 담았다. [내장 ImageGen 제작 지시문](temple-entrance-v3.prompt.txt) |
 | [성채 입구 v2](temple-entrance-v2.png) | 성채의 각진 문틀을 분리해 제작했던 버전이다. [내장 ImageGen 제작 지시문](temple-entrance-v2.prompt.txt) |
 | [광선 v9 나란히 보기](energy-stream-v9-comparison.webp) | 같은 배경에서 왼쪽의 청회색 질감 버전과 오른쪽의 검푸른 단색 버전을 비교한다. |
@@ -28,6 +29,8 @@
 초기 합성 시안의 보행 거리는 5,000 월드 단위였고 중앙 장치를 다리 시작점에서 약 2,500에 두었다. 현재 본편 다리 구역의 폭은 3,440이며, 장벽에서 출발해 독립 성채 입구까지 같은 높이로 이어진다. [본편 다리와 장벽](../../../docs/map1-right-sealed-passage-draft.md)
 
 다리 전체 시안과 투명 석교 원본은 각각 2172×724다. 투명 원본에서 안전하게 연결할 수 있는 범위는 이미지 열 32~2139이며, 보행 상면은 이미지 위쪽부터 약 319행이다. 아래 기둥 끝은 현장 암반이나 전경 뒤에 겹쳐 배치할 수 있다.
+
+맵 1 연결부는 PNG 위쪽 기준 195행을 보행 높이 0에 맞춘다. 본편은 원화의 오른쪽을 돌 이음매에서 잘라 첫 아치 위의 기존 판석에 겹쳐 그린다. [리소스와 배치 좌표](../../../section_layout.py)
 
 기존 프로젝트 다리의 청회색 판석과 제단의 육각 각인을 이어받았다. 참고 목록의 HK-GP14는 평평한 보행선과 아치의 반복, HK-CT-05는 보행면과 하부 지지 구조의 분리, SS-FF-06은 문틀의 깊이와 입구 국소광에 참고했다. 두 그림은 내장 ImageGen으로 생성했다. [사용한 원본 생성 지시문](imagegen.prompt.txt) · [참고 자료 목록](../../../docs/references/hollow-knight-silksong/README.md)
 
