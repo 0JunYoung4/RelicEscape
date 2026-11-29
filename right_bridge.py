@@ -51,8 +51,10 @@ class RightBridge:
         self.recess = load_image(ROUTE_A_ART / "recess.png")
         self.masonry = load_image(ROUTE_A_ART / "wall-depth.png")
         self.terrain = load_image(ROUTE_A_ART / "terrain.png")
+        self.entry_rock = load_image(ASSET_ROOT / "terrain/green-cavern-platform-thick-v2.png")
         self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
         self.bridge = load_image(ASSET_ROOT / "structures/map1-lower-route/lower-cave-stone-bridge-v1.png")
+        self.pier = load_image(ASSET_ROOT / "concepts/map2-fortress-bridge-v1/bridge-deck.png")
         self.arch = load_image(COMBAT_ART / "midground-broken-arch.png")
         self.light = load_image(ROUTE_ART / "mint-light.png")
         self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
@@ -105,10 +107,19 @@ class RightBridge:
         draw_layer(self.roots, camera, (1174, 528, 1328, 695), tint=(108, 149, 154), opacity=180)
 
     def _draw_deck(self, camera):
-        draw_layer(self.bridge, camera, (59, -336, 2190, 12),
-                   crop=_crop(self.bridge, (35, 180, 2137, 583)), tint=(195, 218, 222))
-        draw_layer(self.terrain, camera, (-62, -144, 221, 15), fade_range=(221, 106),
-                   crop=_crop(self.terrain, (1875, 397, 2172, 547)), tint=(154, 181, 181))
+        # Keep the supports behind the cut-stone fascia and the mossy banks.
+        draw_layer(self.pier, camera, (260, -534, 441, -38),
+                   crop=_crop(self.pier, (54, 473, 196, 663)), tint=(147, 177, 180))
+        draw_layer(self.pier, camera, (965, -579, 1285, -213),
+                   crop=_crop(self.pier, (901, 466, 1066, 666)), tint=(169, 202, 204))
+        draw_layer(self.pier, camera, (1932, -525, 2183, -49),
+                   crop=_crop(self.pier, (1769, 473, 1940, 666)), tint=(142, 181, 186))
+        draw_layer(self.bridge, camera, (340, -245, 2190, 9),
+                   crop=_crop(self.bridge, (312, 180, 2137, 583)), tint=(195, 218, 222))
+        # The mossy entry shelf gives way to the cut stone before the first arch.
+        draw_layer(self.entry_rock, camera, (-208, -504, 424, 66),
+                   crop=_crop(self.entry_rock, (1570, 176, 2172, 660)),
+                   tint=(173, 201, 198))
         draw_layer(self.terrain, camera, (2051, -169, 2300, 15),
                    fade_range=(2051, 2190), crop=_crop(self.terrain, (2172, 397, 1890, 547)),
                    tint=(137, 173, 178))
@@ -193,5 +204,5 @@ class RightBridge:
                             _CORE, round(133 * (1 - flash) ** 1.4))
 
     def draw_foreground(self, camera):
-        draw_layer(self.fern, camera, (-136, -294, 245, 78), tint=(63, 95, 102), opacity=226)
+        draw_layer(self.fern, camera, (-196, -319, 185, 53), tint=(63, 95, 102), opacity=226)
         draw_layer(self.fern, camera, (2020, -343, 2340, 19), tint=(55, 82, 91), opacity=231)
