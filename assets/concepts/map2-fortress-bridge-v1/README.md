@@ -7,7 +7,8 @@
 | [다리 전체 시안](panorama.png) | 왼쪽 동굴 진입부, 중앙 장벽이 켜진 상태, 오른쪽 성채 정문을 한 화면에 담았다. |
 | [검푸른 단색 장벽 다리 배치](bridge-mono-panorama.png) · [장치 확대 애니메이션](bridge-mono-detail.webp) | v4 석재 고정부와 단색 v9 광선을 다리 중앙에 배치한 시안이다. |
 | [투명 석교 원본](bridge-deck.png) | 독립 지형 스프라이트. 보행 상면과 아랫아치로 구성하며 상부와 아치 안쪽은 투명하다. 장벽과 정문은 별도 레이어에서 다룬다. |
-| [성채 입구 v2](temple-entrance-v2.png) | 본편과 구간 편집기에서 사용하는 1122×1402 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](temple-entrance-v2.prompt.txt) |
+| [성채 입구 v3](temple-entrance-v3.png) | 본편과 구간 편집기에서 쓰는 독립 원화다. 1122×1402 투명 RGBA로, 암반 돌출부 아래 둥근 문틀을 담았다. [내장 ImageGen 제작 지시문](temple-entrance-v3.prompt.txt) |
+| [성채 입구 v2](temple-entrance-v2.png) | 성채의 각진 문틀을 분리해 제작했던 버전이다. [내장 ImageGen 제작 지시문](temple-entrance-v2.prompt.txt) |
 | [광선 v9 나란히 보기](energy-stream-v9-comparison.webp) | 같은 배경에서 왼쪽의 청회색 질감 버전과 오른쪽의 검푸른 단색 버전을 비교한다. |
 | [청회색 질감 광선 v9](energy-stream-v9-loop.webp) · [스프라이트 시트](energy-stream-v9-sheet.png) | 광선 몸체와 가장자리에 같은 푸른 결이 이어지는 투명 반복 애니메이션이다. |
 | [검푸른 단색 광선 v9](energy-stream-v9-mono-loop.webp) · [스프라이트 시트](energy-stream-v9-mono-sheet.png) | 검푸른색 하나와 투명도의 변화로 움직이는 투명 반복 애니메이션이다. |
@@ -30,7 +31,7 @@
 
 기존 프로젝트 다리의 청회색 판석과 제단의 육각 각인을 이어받았다. 참고 목록의 HK-GP14는 평평한 보행선과 아치의 반복, HK-CT-05는 보행면과 하부 지지 구조의 분리, SS-FF-06은 문틀의 깊이와 입구 국소광에 참고했다. 두 그림은 내장 ImageGen으로 생성했다. [사용한 원본 생성 지시문](imagegen.prompt.txt) · [참고 자료 목록](../../../docs/references/hollow-knight-silksong/README.md)
 
-성채 입구 v2는 원래 시안의 육각 문양과 청회색 석재를 이어 받아 층이 깊은 문틀을 따로 그렸다. 게임 렌더러는 PNG 위쪽 기준 1296행을 보행 높이 0에 맞추고, 가까운 문기둥 일부를 캐릭터 앞에 그린다. [리소스 좌표](../../../section_layout.py) · [성채 진입 화면](../../../docs/map1-right-bridge-runtime.png)
+성채 입구 v3는 원래 시안의 육각 문양과 청회색 석재를 살리고, 갈라진 암반 아래로 아치가 깊어지게 그렸다. HK-FC-03은 깊고 둥근 입구의 명암, HK-GP15는 어두운 돌출 암반, HK-FC-05는 열린 문 안으로 모이는 빛에 참고했다. 게임 렌더러는 PNG 위쪽 기준 1310행을 보행 높이 0에 맞추고, 가까운 문기둥 일부를 캐릭터 앞에 그린다. [리소스 좌표](../../../section_layout.py) · [성채 진입 화면](../../../docs/map1-right-bridge-runtime.png)
 
 장치 단독 시안은 할로우 나이트의 그림자 장벽에서 상하 고정부와 좁은 장벽의 수직 배치를 참고했다. 석재 형태와 발광색은 RelicEscape의 석교 시안을 따른다. SS-WV-05의 중앙 문양과 제한된 기능광을 참고해 육각 각인 둘레와 장벽 연결부에 빛을 집중했다. 내장 ImageGen으로 생성한 장치 가동 상태 한 장이다. [그림자 장벽 참고 화면](https://i.sstatic.net/aHuwi.jpg) · [장치 생성 지시문](energy-device-v1.prompt.txt)
 

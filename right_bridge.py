@@ -33,7 +33,7 @@ _ENERGY = (63, 216, 249)
 _BLUE = (26, 123, 223)
 _CORE = (219, 247, 255)
 _SPILL = (145, 197, 226)
-_JAMB_ART = (515, 875, 593, 1296)
+_JAMB_ART = (507, 875, 597, 1310)
 _ROOF_EDGE = (
     (-210, 550), (60, 557), (260, 550), (BARRIER[2], BARRIER[3]),
     (500, 608), (620, 733), (770, 939), (1010, 1136),
@@ -82,8 +82,8 @@ def jamb_bounds(obj):
 
 def gate_guide_bounds(obj):
     left, bottom, right, top = image_bounds(obj)
-    return (left + (right - left) * .59, bottom,
-            left + (right - left) * .98, bottom + (top - bottom) * .36)
+    return (left + (right - left) * .55, bottom,
+            left + (right - left) * .98, bottom + (top - bottom) * .34)
 
 
 def draw_block(camera, bounds, outline, fill_color=None):
@@ -130,16 +130,10 @@ class RightBridge:
         _, crop, tint, opacity, fade = RESOURCES[resource]
         image = self._image(resource)
         bounds = image_bounds(obj)
-        left, bottom, right, top = bounds
+        left, _, right, _ = bounds
         fade_range = tuple(left + position * (right - left) for position in fade) if fade else None
-        shade = None
-        if resource == "bridge-deck-long":
-            def shade(_x, y, color):
-                depth = (top - y) / (top - bottom)
-                brightness = 1 - .64 * max(0, (depth - .12) / .88)
-                return tuple(round(channel * brightness) for channel in color)
         draw_layer(image, placement_camera(camera, obj), bounds, tint=tint, opacity=opacity,
-                   crop=_crop(image, crop) if crop else None, fade_range=fade_range, shade=shade)
+                   crop=_crop(image, crop) if crop else None, fade_range=fade_range)
 
     def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None,
              layout=None, visible=LAYERS):
@@ -152,11 +146,6 @@ class RightBridge:
             for obj in objects:
                 if obj["layer"] == "background":
                     self._draw_placement(camera, obj)
-            if any(obj["resource"] == "bridge-distant-ruins" and obj["layer"] == "background"
-                   for obj in objects):
-                # Haze sits behind the deck and ends below the walking surface.
-                draw_soft_light(camera, (1200, -240), (930, 224), (51, 89, 118), 116)
-                draw_soft_light(camera, (2440, -250), (900, 228), (46, 80, 110), 96)
         if "play" not in visible:
             return
         self._draw_roof(camera)

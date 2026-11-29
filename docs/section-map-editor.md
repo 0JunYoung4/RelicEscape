@@ -47,7 +47,7 @@
 - `sprite`는 충돌 없는 이미지다. `layer`는 `background`, `play`, `foreground` 중 하나다. 같은 층에서는 정수 `order`가 큰 것이 나중에 그려지며, 동률은 문서 순서를 따른다. 플레이 층에 놓은 성채 문은 같은 배치에서 계산한 앞쪽 문기둥을 전경에 그린다.
 - `parallax: [x,y]`는 기존 다리 카메라 기준점 `[-23,-315]`에서 **카메라 이동량**에 곱하는 계수다. 1은 지형과 같은 이동, 0은 그 축의 카메라 이동에 고정이다. 그리기와 클릭·드래그에서 같은 변환을 쓴다.
 - `solid`는 실제 엔진에서 사용하는 직사각형 충돌이다. `layer: "play"`와 `parallax: [1,1]`을 쓴다. `collision.offset`은 `position`에서 충돌 왼쪽 아래까지의 거리, `collision.size`는 충돌 폭·높이다. 편집기의 사각형 크기 조절은 충돌 폭·높이에 반영된다. `size`와 `anchor`는 기존 이미지 설정에 쓰인다. 새 사각형은 `resource: null`을 쓰고, 선택 필드 `role`에 `floor`, `platform`, `wall`, `ceiling`을 넣으면 목록에서 종류를 구분할 수 있다.
-- `resource`는 코드에 등록된 이름이다. 기본 샘플에서 `fortress-gate`와 `bridge-deck-long`은 보행 공간에, `bridge-distant-ruins`와 `bridge-broken-arch`는 협곡 뒤에, `bridge-cave-lip`은 출발부 전경에 배치한다. 기본 샘플의 석교 폭은 3,440이고 검증용 A 입구 바닥은 그 끝에서 이어진다. 사용 가능한 전체 이름과 원본 파일은 [리소스 목록](../section_layout.py)에 있다.
+- `resource`는 코드에 등록된 이름이다. `fortress-gate`, `bridge-deck`, `bridge-deck-long`, `threshold`, `stone-footing`, `moss-rock`, `recess`, `cave-wall`, `mint-light`, `near-leaves`를 사용할 수 있다. 기본 샘플의 석교 폭은 3,440이고 검증용 A 입구 바닥은 그 끝에서 이어진다. 이미지의 원본 파일과 사용 영역은 [리소스 목록](../section_layout.py)에 있다.
 - `id`는 작업 전체에서 유일한 오브젝트 ID다. `links`는 이름을 대상 ID에 매핑한다. 일반 이미지는 `{}`을 쓴다. `device` 타입의 `bridge-seal`은 게임이 관리하며 `runtime:b1-cleared` 조건과 실제 충돌을 표시한다. 새 이벤트 및 장치 연결은 실행하지 않는다.
 
 이 버전은 다리와 검증용 A 입구를 연결한다. 지형을 연장하면 테스트할 수 있는 거리도 늘어난다. 기존 암반과 안전 바닥은 게임이 관리한다. 기존 하단 통로 레일과 시험 맵 석궁은 각각의 실행 경로에서 검증할 수 있다. 저장한 작업 배치를 테스트하려면 편집기에서 열어 `F5`를 사용한다.
