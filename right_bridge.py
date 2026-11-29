@@ -241,7 +241,7 @@ class RightBridge(_SectionArt):
                     pool = max(max(0.0, 1 - abs(x - (left + .74 * width)) / (.35 * width)) ** 2
                                for left, _, width, _ in windows)
                     surface = max(0.0, min(1.0, (y + 110) / 117))
-                    strength = .71 + .13 * surface + .24 * pool * surface
+                    strength = .71 + .13 * surface + .14 * pool * surface
                     return tuple(min(255, round(channel * strength)) for channel in tint)
             self._draw_placement(camera, obj, shade=shade)
 
@@ -283,7 +283,7 @@ class RightBridge(_SectionArt):
             for pane_left, pane_right in ((.22, .36), (.42, .58), (.64, .78)):
                 self._draw_window_quad(camera, left + pane_left * width + hidden_shift,
                                        left + pane_right * width + hidden_shift, 5, source_y,
-                                       .238 * width - hidden_shift, (99, 160, 194), 12)
+                                       .238 * width - hidden_shift, (99, 160, 194), 8)
 
     def _draw_window_shadows(self, camera, windows, objects):
         slabs = [image_bounds(obj) for obj in objects

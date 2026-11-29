@@ -1,6 +1,6 @@
 # 맵 2 성채로 이어지는 석교 시안
 
-첫 맵의 이끼 동굴에서 긴 석조 회랑을 거쳐 고대 유적 성채의 A 입구홀로 이어진다. 같은 규격의 창과 열주를 반복하고, 유리 너머 원경과 외부광으로 성채의 깊이를 표현한다. 본편은 다리 앞 동굴 발판에 장벽을 둔다. 아래에 본편 원화와 이전 정문·장벽 시안을 함께 기록한다. [본편 석교와 성채 회랑](../../../docs/map1-right-sealed-passage-draft.md#다리-화면과-장벽-연출)
+첫 맵의 이끼 동굴에서 긴 석조 회랑을 거쳐 지하 유적 성채의 A 입구홀로 이어진다. 같은 규격의 창과 열주를 반복하고, 유리 너머의 거대한 동굴과 매몰된 건축으로 지하의 깊이를 표현한다. 본편은 다리 앞 동굴 발판에 장벽을 둔다. 아래에 본편 원화와 이전 정문·장벽 시안을 함께 기록한다. [본편 석교와 성채 회랑](../../../docs/map1-right-sealed-passage-draft.md#다리-화면과-장벽-연출)
 
 | 이미지 | 용도 |
 | --- | --- |
@@ -10,7 +10,8 @@
 | [맵 1 석교 연결부](map1-bridge-join-v2.png) | 이끼 암반과 첫 아치를 잇는 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](map1-bridge-join-v2.prompt.txt) · [게임 적용 화면](../../../docs/map1-right-bridge-join.png) |
 | [성채 쪽 석교 연결부](bridge-fortress-join-v1.png) | 정문으로 들어가던 이전 배치에서 마지막 아치, 돌 교대, 문턱 판석을 한 장에 담은 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](bridge-fortress-join-v1.prompt.txt) |
 | [회랑 창 모듈](bridge-window-bay-v1.png) | 같은 크기로 반복하는 1122×1402 RGBA 중경이다. 석조 창틀과 옅은 유리, 가는 균열과 작은 결손을 담았다. [내장 ImageGen 제작 지시문](bridge-window-bay-v1.prompt.txt) · [본편 연속 이동](../../../docs/map1-bridge-to-hall.webp) |
-| [유리 너머 외부 원경](bridge-window-outside-v1.png) | 차가운 하늘과 먼 성채 구조물을 담은 1774×887 원경이다. [내장 ImageGen 제작 지시문](bridge-window-outside-v1.prompt.txt) |
+| [유리 너머 지하 공동](bridge-window-cavern-v1.png) | 천장 암반과 종유석, 깊은 암주 사이에 묻힌 석조 유적을 담은 1774×887 지하 원경이다. [내장 ImageGen 제작 지시문](bridge-window-cavern-v1.prompt.txt) |
+| [이전 지상 원경](bridge-window-outside-v1.png) | 하늘과 먼 성채 구조물을 담았던 1774×887 이전 원경이다. 현재 진입부에는 위의 지하 공동 원경을 쓴다. [내장 ImageGen 제작 지시문](bridge-window-outside-v1.prompt.txt) |
 | [이전 성채 회랑 창 후벽](bridge-window-wall-v1.png) | 창 크기가 오른쪽으로 커지던 이전 배치의 2172×724 RGBA 후벽이다. [내장 ImageGen 제작 지시문](bridge-window-wall-v1.prompt.txt) |
 | [석교 회랑 뒷벽](bridge-corridor-wall-v1.png) | 어두운 석조 아치와 깊은 벽면을 담은 1774×887 PNG다. [내장 ImageGen 제작 지시문](bridge-corridor-wall-v1.prompt.txt) |
 | [석교 회랑 천장](bridge-corridor-ceiling-v1.png) | 다리 위쪽의 석조 천장과 아랫면을 담은 2172×724 PNG다. [내장 ImageGen 제작 지시문](bridge-corridor-ceiling-v1.prompt.txt) |
@@ -50,9 +51,11 @@
 
 회랑 뒷벽과 천장은 각각 배경에 배치한다. 뒷벽은 다리 뒤에서 깊이를 만들고, 천장 아랫면은 왼쪽 동굴부터 A 입구홀까지 이어진다. HK-CT-02와 HK-CT-04는 겹쳐 보이는 석조 통로와 아치 리듬, SS-GM-05는 안쪽이 어두운 긴 통로, SS-SK-03은 천장 석재의 굵은 윤곽에 참고했다. [회랑 게임 화면](../../../docs/map1-right-bridge-crossing.png)
 
-회랑 창 모듈과 유리 너머 원경은 프로젝트 원화를 입력으로 내장 ImageGen에서 각각 제작했다. HK-CT-04의 일정한 창 반복과 외부광, HK-CT-02의 어두운 구조물 앞뒤로 나뉘는 푸른 공간을 참고했다. 창은 폭 925, 높이 1,120의 같은 크기로 일곱 칸 배치하고 일부를 좌우 반전해 유리 균열의 방향을 달리한다. 창틀·유리는 중경에서 지형과 함께 움직이고, 바깥 원경은 가로 시차 0.3을 쓴다. [창 제작 지시문](bridge-window-bay-v1.prompt.txt) · [원경 제작 지시문](bridge-window-outside-v1.prompt.txt)
+회랑 창 모듈과 유리 너머 원경은 프로젝트 원화를 입력으로 내장 ImageGen에서 각각 제작했다. 창은 폭 925, 높이 1,120의 같은 크기로 일곱 칸 배치하고 일부를 좌우 반전해 유리 균열의 방향을 달리한다. 창틀·유리는 중경에서 지형과 함께 움직이고, 지하 원경은 가로 시차 0.3을 쓴다. [창 제작 지시문](bridge-window-bay-v1.prompt.txt) · [지하 원경 제작 지시문](bridge-window-cavern-v1.prompt.txt)
 
-외부광은 유리 바깥의 왼쪽 위에서 들어온다. 천장 아랫면과 돌출부는 어둡게 두며, 판석 위에는 창별 밝은 구간과 창살의 좁은 그림자를 그린다. 작은 유리 결손을 통해 바깥 풍경이 드러나고 가는 균열이 오래된 재질을 표현한다. [현재 회랑 화면](../../../docs/map1-right-bridge-runtime.png)
+지하 공동 원경은 HK-FC-03의 지하 건축 위로 드리운 암반 천장, HK-AB-04의 위아래를 감싸는 실루엣, HK-CT-02의 여러 겹으로 물러나는 지하 구조물에서 깊이 원리를 참고했다. 큰 암반이 위쪽을 닫고 종유석과 암주가 창에 보이는 높이까지 내려오도록 그렸다.
+
+유리 바깥 공동의 왼쪽 위에서 약한 푸른 광물빛과 반사광이 들어온다. 천장 아랫면과 돌출부는 어둡게 두며, 판석 위에는 옅은 밝은 구간과 창살의 좁은 그림자를 그린다. 작은 유리 결손을 통해 공동의 깊이가 드러나고 가는 균열이 오래된 재질을 표현한다. [현재 회랑 화면](../../../docs/map1-right-bridge-runtime.png)
 
 이전 A 입구홀 전실 안쪽 아치는 성채 입구 v3와 입구홀 게임 화면을 입력으로 제작했다. HK-FC-03에서는 둥근 아치 안쪽으로 깊어지는 그늘을, SS-SK-03에서는 무거운 돌 문틀 옆면의 윤곽을 참고했다. [내장 ImageGen 제작 지시문](map2-a-vestibule-v1.prompt.txt)
 

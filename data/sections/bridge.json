@@ -14,7 +14,7 @@
         },
         {
           "id": "bridge-window-outside", "type": "sprite", "resource": "bridge-window-outside",
-          "position": [-240,40], "size": [4300,1100], "anchor": [0,0],
+          "position": [-240,40], "size": [4300,900], "anchor": [0,0],
           "parallax": [0.3,1], "layer": "background", "order": 4,
           "collision": null, "links": {}, "locked": false
         },

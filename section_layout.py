@@ -34,7 +34,7 @@ RESOURCES = {
     "bridge-window-wall": (FORTRESS + "bridge-window-wall-v1.png", None, (181, 209, 227), 255, (0, .18)),
     "bridge-window-bay": (FORTRESS + "bridge-window-bay-v1.png", None, (164, 188, 209), 255, None),
     "bridge-window-bay-mirror": (FORTRESS + "bridge-window-bay-v1.png", (1122, 0, 0, 1402), (164, 188, 209), 255, None),
-    "bridge-window-outside": (FORTRESS + "bridge-window-outside-v1.png", None, (165, 190, 214), 255, None),
+    "bridge-window-outside": (FORTRESS + "bridge-window-cavern-v1.png", None, (155, 184, 204), 255, None),
     "bridge-corridor-entry": (FORTRESS + "bridge-corridor-wall-v1.png", (0, 0, 550, 887), (172, 194, 208), 255, (0, .20)),
     "mint-light": ("terrain/lower-route-art-v2/mint-light.png", None, (112, 171, 183), 70, None),
     "fortress-rear-wall": (FORTRESS + "temple-rear-wall-v1.png", None, (144, 179, 195), 255, None),
