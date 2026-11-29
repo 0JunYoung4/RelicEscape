@@ -29,6 +29,8 @@ FORTRESS = "concepts/map2-fortress-bridge-v1/"
 RESOURCES = {
     "recess": (ROUTE_A + "recess.png", None, (137, 179, 189), 255, None),
     "cave-wall": (ROUTE_A + "wall-depth.png", (40, 32, 1260, 710), (173, 201, 198), 255, (1, 540 / 1105)),
+    "bridge-corridor-wall": (FORTRESS + "bridge-corridor-wall-v1.png", (0, 0, 1418, 887), (172, 194, 208), 255, (0, .12)),
+    "bridge-corridor-ceiling": (FORTRESS + "bridge-corridor-ceiling-v1.png", (0, 0, 2172, 300), (163, 187, 199), 255, (0, .10)),
     "mint-light": ("terrain/lower-route-art-v2/mint-light.png", None, (112, 171, 183), 70, None),
     "fortress-rear-wall": (FORTRESS + "temple-rear-wall-v1.png", None, (144, 179, 195), 255, None),
     "fortress-gate": (FORTRESS + "temple-entrance-v3.png", (13, 43, 1092, 1310), (225, 238, 245), 255, None),
@@ -38,6 +40,8 @@ RESOURCES = {
     "bridge-deck-long": (FORTRESS + "bridge-deck.png", (130, 315, 1855, 511), (195, 218, 222), 255, None),
     "bridge-deck-approach": (FORTRESS + "bridge-deck.png", (130, 315, 1713, 511), (195, 218, 222), 255, None),
     "bridge-deck-extension": (FORTRESS + "bridge-deck.png", (262, 315, 1855, 511), (195, 218, 222), 255, None),
+    "bridge-deck-before-gate": (FORTRESS + "bridge-deck.png", (262, 315, 1594, 511), (195, 218, 222), 255, None),
+    "bridge-fortress-join": (FORTRESS + "bridge-fortress-join-v1.png", (352, 47, 1774, 887), (210, 222, 231), 255, None),
     "bridge-end-pier": (FORTRESS + "bridge-deck.png", (1855, 350, 1910, 511), (195, 218, 222), 255, None),
     "threshold": (FORTRESS + "bridge-deck.png", (1614, 315, 2065, 350), (173, 192, 202), 255, None),
     "moss-rock": ("terrain/green-cavern-platform-thick-v2.png", (1570, 176, 2172, 660), (173, 201, 198), 255, None),

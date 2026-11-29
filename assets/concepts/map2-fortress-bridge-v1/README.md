@@ -1,6 +1,6 @@
 # 맵 2 성채로 이어지는 석교 시안
 
-2026-11-29 초기 시안. 첫 맵의 이끼 동굴에서 깊은 협곡을 건너 고대 유적 성채의 정문으로 들어간다. 아래 이미지들은 장벽을 다리 중앙에 두었던 시기의 원화와 효과 시안이다. 본편은 다리 앞 동굴 발판에 장벽을 둔다. [본편 석교와 성채 문턱](../../../docs/map1-right-sealed-passage-draft.md#다리-화면과-장벽-연출)
+첫 맵의 이끼 동굴에서 긴 석조 회랑을 거쳐 고대 유적 성채의 정문으로 들어간다. 본편은 다리 앞 동굴 발판에 장벽을 둔다. 아래에 본편 원화와 장벽을 다리 중앙에 두었던 시기의 효과 시안을 함께 기록한다. [본편 석교와 성채 문턱](../../../docs/map1-right-sealed-passage-draft.md#다리-화면과-장벽-연출)
 
 | 이미지 | 용도 |
 | --- | --- |
@@ -8,9 +8,12 @@
 | [검푸른 단색 장벽 다리 배치](bridge-mono-panorama.png) · [장치 확대 애니메이션](bridge-mono-detail.webp) | v4 석재 고정부와 단색 v9 광선을 다리 중앙에 배치한 시안이다. |
 | [투명 석교 원본](bridge-deck.png) | 독립 지형 스프라이트. 보행 상면과 아랫아치로 구성하며 상부와 아치 안쪽은 투명하다. 장벽과 정문은 별도 레이어에서 다룬다. |
 | [맵 1 석교 연결부](map1-bridge-join-v2.png) | 이끼 암반과 첫 아치를 잇는 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](map1-bridge-join-v2.prompt.txt) · [게임 적용 화면](../../../docs/map1-right-bridge-join.png) |
+| [성채 쪽 석교 연결부](bridge-fortress-join-v1.png) | 마지막 아치, 돌 교대, 문턱 판석을 한 장에 담은 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](bridge-fortress-join-v1.prompt.txt) |
+| [석교 회랑 뒷벽](bridge-corridor-wall-v1.png) | 어두운 석조 아치와 깊은 벽면을 담은 1774×887 PNG다. [내장 ImageGen 제작 지시문](bridge-corridor-wall-v1.prompt.txt) |
+| [석교 회랑 천장](bridge-corridor-ceiling-v1.png) | 다리 위쪽의 석조 천장과 아랫면을 담은 2172×724 PNG다. [내장 ImageGen 제작 지시문](bridge-corridor-ceiling-v1.prompt.txt) |
 | [성채 입구 v3](temple-entrance-v3.png) | 본편과 구간 편집기에서 쓰는 독립 원화다. 1122×1402 투명 RGBA로, 암반 돌출부 아래 둥근 문틀을 담았다. [내장 ImageGen 제작 지시문](temple-entrance-v3.prompt.txt) |
 | [성채 뒤 성벽](temple-rear-wall-v1.png) | 문틀 뒤에 이어지는 큰 석벽을 담은 1122×1402 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](temple-rear-wall-v1.prompt.txt) |
-| [성채 앞 석교 교대](temple-bridge-abutment-v1.png) | 문턱 아래에서 아치 받침과 성채 기초를 잇는 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](temple-bridge-abutment-v1.prompt.txt) |
+| [성채 앞 석교 교대](temple-bridge-abutment-v1.png) | 아치 받침과 교대를 별도 레이어에 겹쳐 배치한 이전 버전의 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](temple-bridge-abutment-v1.prompt.txt) |
 | [A 입구홀 전실 안쪽 아치](map2-a-vestibule-v1.png) | 홀의 왼쪽 가장자리에 배치한 1086×1448 투명 RGBA PNG다. 어두운 개구부와 낮은 호박빛이 바깥 문에서 이어진다. [내장 ImageGen 제작 지시문](map2-a-vestibule-v1.prompt.txt) |
 | [A 입구홀 후벽](map2-a-hall-backwall-v1.png) · [창백한 석기둥](map2-a-hall-pillar-v1.png) | 각각 1774×887 후벽과 724×2172 투명 기둥 PNG다. 판석과 기둥은 y=0에서 맞춘다. [내장 ImageGen 제작 지시문](map2-a-hall-v1.prompt.txt) · [본편 진입 미리보기](../../../docs/map2-a-gate-transition.webp) |
 | [성채 입구 v2](temple-entrance-v2.png) | 성채의 각진 문틀을 분리해 제작했던 버전이다. [내장 ImageGen 제작 지시문](temple-entrance-v2.prompt.txt) |
@@ -40,7 +43,9 @@
 
 성채 입구 v3는 원래 시안의 육각 문양과 청회색 석재를 살리고, 갈라진 암반 아래로 아치가 깊어지게 그렸다. HK-FC-03은 깊고 둥근 입구의 명암, HK-GP15는 어두운 돌출 암반, HK-FC-05는 열린 문 안으로 모이는 빛에 참고했다. 게임 렌더러는 PNG 위쪽 기준 1310행을 보행 높이 0에 맞추고, 가까운 문기둥 일부를 캐릭터 앞에 그린다. [리소스 좌표](../../../section_layout.py) · [성채 진입 화면](../../../docs/map1-right-bridge-runtime.png)
 
-성채 뒤 성벽은 동굴보다 앞쪽 배경에 놓이고 문틀과 같은 속도로 움직인다. 돌 교대는 y=0 아래로 내려갈수록 폭이 넓어지며, 문턱 밑에서 이어 붙인 기존 아치 받침이 그 앞에 겹친다. 성벽과 교대 제작에는 HK-CT-05의 깊이 차이와 SS-SK-03의 무거운 석재 윤곽을 참고했다. [구간 배치](../../../data/sections/bridge.json) · [성채 진입 화면](../../../docs/map1-right-bridge-runtime.png)
+성채 뒤 성벽은 동굴보다 앞쪽 배경에 놓이고 문틀과 같은 속도로 움직인다. 성채 쪽 연결부는 x=4,734.07의 기존 판석 줄눈부터 x=5,600까지 이어진다. 아치의 곡선, 아래로 넓어지는 돌 교대, y=0의 문턱 판석을 한 장에 맞췄다. 원화는 HK-CT-04의 수평 보행선과 SS-SK-03의 무거운 석재 윤곽을 참고했다. [구간 배치](../../../data/sections/bridge.json) · [성채 진입 화면](../../../docs/map1-right-bridge-runtime.png)
+
+회랑 뒷벽과 천장은 각각 배경에 배치한다. 뒷벽은 다리 뒤에서 깊이를 만들고, 천장 아랫면은 왼쪽 동굴 천장부터 성채 뒤 성벽까지 이어진다. HK-CT-02와 HK-CT-04는 겹쳐 보이는 석조 통로와 아치 리듬, SS-GM-05는 안쪽이 어두운 긴 통로, SS-SK-03은 천장 석재의 굵은 윤곽에 참고했다. [회랑 게임 화면](../../../docs/map1-right-bridge-crossing.png)
 
 A 입구홀 전실 안쪽 아치는 성채 입구 v3와 A 입구홀 게임 화면을 입력으로 제작했다. HK-FC-03에서는 둥근 아치 안쪽으로 깊어지는 그늘을, SS-SK-03에서는 무거운 돌 문틀 옆면의 윤곽을 참고했다. [내장 ImageGen 제작 지시문](map2-a-vestibule-v1.prompt.txt) · [본편 진입 미리보기](../../../docs/map2-a-gate-transition.webp)
 
