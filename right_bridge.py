@@ -214,6 +214,7 @@ class RightBridge(_SectionArt):
                                     right - left, top - bottom))
         if "background" in visible:
             self._draw_materials(camera, objects, "background", windows)
+            self._draw_window_fog(camera, objects)
             self._draw_window_rays(camera, windows, objects)
         if "play" not in visible:
             return
@@ -316,12 +317,15 @@ class RightBridge(_SectionArt):
             pico.SDL_SetTextureBlendMode(image.texture, previous)
 
     def _draw_window_quad(self, camera, left, right, bottom, top, shift, color, opacity,
-                          *, end_opacity=None, blend_mode=pico.SDL_BLENDMODE_BLEND):
-        if (right + shift < camera.x or left > camera.x + camera.view_width
+                          *, end_opacity=None, spread=0, soft_ends=False,
+                          blend_mode=pico.SDL_BLENDMODE_BLEND):
+        if (right + shift + spread < camera.x or left - spread > camera.x + camera.view_width
                 or top < camera.y or bottom > camera.y + self.screen_height / camera.zoom):
             return
         columns = max(2, ceil((right - left) * camera.zoom / 150))
         rows = max(1, ceil((top - bottom) * camera.zoom / 150))
+        if soft_ends:
+            rows = max(8, rows)
         geometry = vertex_buffer((columns + 1) * (rows + 1))
         offset = 0
         end_opacity = opacity if end_opacity is None else end_opacity
@@ -329,9 +333,11 @@ class RightBridge(_SectionArt):
             depth = row / rows
             y = top - (top - bottom) * depth
             row_opacity = opacity + (end_opacity - opacity) * depth
+            if soft_ends:
+                row_opacity *= min(1, depth / .12, (1 - depth) / .08)
             for column in range(columns + 1):
                 part = column / columns
-                x = left + (right - left) * part + shift * depth
+                x = left + (right - left) * part + shift * depth + spread * depth * (2 * part - 1)
                 alpha = round(row_opacity * min(1.0, part * 5, (1 - part) * 5))
                 sx, sy = camera.world_to_screen(x, y)
                 pack_vertex(geometry, offset, sx, self.screen_height - sy, *color, alpha, 0, 0)
@@ -342,6 +348,41 @@ class RightBridge(_SectionArt):
         pico.SDL_SetRenderDrawBlendMode(pico.renderer, blend_mode)
         try:
             pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), indices, len(indices))
+        finally:
+            pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
+
+    def _draw_window_fog(self, camera, objects):
+        bays = [image_bounds(obj) for obj in objects
+                if obj["layer"] == "background" and obj["resource"] in _WINDOW_ART]
+        if not bays:
+            return
+        view = copy(camera)
+        view.x = CAMERA_LEFT + (camera.x - CAMERA_LEFT) * .86
+        drift = 22 * sin(self.time * .32)
+        left = min(bounds[0] for bounds in bays) - 240 + drift
+        right = max(bounds[2] for bounds in bays) + 240 + drift
+        view_left, view_right = max(left, view.x), min(right, view.x + view.view_width)
+        if view_left >= view_right:
+            return
+        profile = ((20, 0), (90, .4), (210, 1), (330, .82), (470, .34), (620, 0))
+        columns = max(1, ceil((view_right - view_left) * view.zoom / 70))
+        geometry = vertex_buffer((columns + 1) * len(profile))
+        offset = 0
+        for y, density in reversed(profile):
+            for column in range(columns + 1):
+                x = view_left + (view_right - view_left) * column / columns
+                edge = max(0, min(1, (x - left) / 420, (right - x) / 420))
+                wisp = .82 + .18 * sin((x - drift) / 380 + self.time * .14 + y / 180)
+                alpha = round(14 * density * edge * wisp)
+                sx, sy = view.world_to_screen(x, y)
+                pack_vertex(geometry, offset, sx, self.screen_height - sy, 62, 91, 105, alpha, 0, 0)
+                offset += VERTEX_SIZE
+        triangles = grid_indices(columns, len(profile) - 1)
+        previous = pico.SDL_BlendMode()
+        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
+        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
+        try:
+            pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), triangles, len(triangles))
         finally:
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
 
@@ -356,8 +397,13 @@ class RightBridge(_SectionArt):
             for pane_left, pane_right in ((.22, .36), (.42, .58), (.64, .78)):
                 self._draw_window_quad(camera, left + pane_left * width + hidden_shift,
                                        left + pane_right * width + hidden_shift, 5, source_y,
+                                       .238 * width - hidden_shift, (104, 167, 198), 10,
+                                       end_opacity=3, spread=.06 * width, soft_ends=True,
+                                       blend_mode=pico.SDL_BLENDMODE_ADD)
+                self._draw_window_quad(camera, left + pane_left * width + hidden_shift,
+                                       left + pane_right * width + hidden_shift, 5, source_y,
                                        .238 * width - hidden_shift, (110, 180, 218), 30,
-                                       end_opacity=8, blend_mode=pico.SDL_BLENDMODE_ADD)
+                                       end_opacity=8, soft_ends=True, blend_mode=pico.SDL_BLENDMODE_ADD)
 
     def _draw_window_shadows(self, camera, windows, objects):
         slabs = [image_bounds(obj) for obj in objects
