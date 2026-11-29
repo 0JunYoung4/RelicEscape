@@ -5,6 +5,7 @@
 | 이미지 | 용도 |
 | --- | --- |
 | [다리 전체 시안](panorama.png) | 왼쪽 동굴 진입부, 중앙 장벽이 켜진 상태, 오른쪽 성채 정문을 한 화면에 담았다. |
+| [검푸른 단색 장벽 다리 배치](bridge-mono-panorama.png) · [장치 확대 애니메이션](bridge-mono-detail.webp) | v4 석재 고정부와 단색 v9 광선을 다리 중앙에 배치한 시안이다. |
 | [투명 석교 원본](bridge-deck.png) | 독립 지형 스프라이트. 보행 상면과 아랫아치로 구성하며 상부와 아치 안쪽은 투명하다. 장벽과 정문은 별도 레이어에서 다룬다. |
 | [광선 v9 나란히 보기](energy-stream-v9-comparison.webp) | 같은 배경에서 왼쪽의 청회색 질감 버전과 오른쪽의 검푸른 단색 버전을 비교한다. |
 | [청회색 질감 광선 v9](energy-stream-v9-loop.webp) · [스프라이트 시트](energy-stream-v9-sheet.png) | 광선 몸체와 가장자리에 같은 푸른 결이 이어지는 투명 반복 애니메이션이다. |
@@ -61,3 +62,9 @@ v7과 같은 160×448 칸, 24프레임, 1.20초 반복이다. 바닥 분출점�
 내장 ImageGen으로 수정한 [광선 원본](energy-stream-v9.png)에서 색과 밀도 변화가 있는 세로 결을 추출했다. 그 결을 위로 움직여 안과 밖에서 같은 질감이 이어지게 했으며, 상단에서 짧게 퍼지는 압력 파동과 작은 하단 분출점을 살렸다. 검푸른 단색 시안은 같은 결을 투명도 변화로 표현하고 가시 픽셀의 RGB를 `#0D1D2F`로 고정했다. [생성 지시문](energy-stream-v9.prompt.txt)
 
 두 시트 모두 160×448 칸 24개를 6열 4행에 담았다. 각 반복은 1.20초다. `.\.venv\Scripts\python.exe -m tools.render_bridge_energy`에 `--variant v9` 또는 `--variant v9-mono`를 붙여 다시 렌더링한다.
+
+## 검푸른 장벽 다리 배치 시안
+
+기존 파노라마의 중앙에 있는 푸른 효과와 반사광을 내장 ImageGen으로 정리해 [중앙 보정 이미지](bridge-mono-clean-center.png)로 분리했다. [생성 지시문](bridge-mono-clean-center.prompt.txt)
+
+다리 중앙 x=1086에서 v4 고정부의 같은 석재를 천장과 보행면에 서로 마주 보게 배치했다. 검푸른 단색 v9 광선은 두 고정부 뒤로 이어진다. 전체 PNG는 2172×724이고 확대 WebP는 560×475, 24프레임, 1.20초 반복이다. `.\.venv\Scripts\python.exe -m tools.render_bridge_mono_preview`로 미리보기를 다시 렌더링한다.
