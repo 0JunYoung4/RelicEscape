@@ -264,7 +264,8 @@ class SectionEditorTests(unittest.TestCase):
         entrance_left, _, original_exit, _ = data.collision_bounds(entrance_floor)
         self.assertEqual(entrance_left, right_bridge.WORLD_WIDTH)
         self.assertEqual(data.collision_bounds(object_in(snapshot, "bridge-floor"))[2], entrance_left)
-        entrance_floor["collision"]["size"][0] = 820
+        self.assertEqual(original_exit, right_bridge.HALL_END)
+        entrance_floor["collision"]["size"][0] += 340
         extended_exit = data.collision_bounds(entrance_floor)[2]
         step_left = data.collision_bounds(object_in(snapshot, "draft-door-step"))[0]
         spawn = (step_left - 205, 0)
@@ -296,6 +297,7 @@ class SectionEditorTests(unittest.TestCase):
             step()
         self.assertGreater(player.x, original_exit)
         self.assertTrue(player.grounded)
+        self.assertEqual(room.room, "right_bridge")
         self.assertEqual(snapshot, unchanged)
         travel = main.RelicTravel()
         self.assertIsNone(travel.place_or_recall(player, 1))

@@ -15,6 +15,7 @@ from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SE
 
 
 WORLD_WIDTH = 3440
+HALL_END = 5100
 ENTRY_SPAWN = (150, 0, 0)
 LEFT_EXIT = 72
 CAMERA_ZOOM = .42
@@ -96,13 +97,18 @@ def draw_block(camera, bounds, outline, fill_color=None):
 
 
 class RightBridge:
-    """Draw separate chasm, masonry, arch deck, and seal effects."""
+    """Draw the bridge, gate and entrance hall as connected layers."""
 
     def __init__(self, screen_height, layout=None, *, blockout=False):
         self.screen_height = screen_height
         self.layout = layout
         self.blockout = blockout
-        self.base_objects = () if layout is not None else find_section(load(SEED), "bridge")["objects"]
+        if layout is None:
+            seed = load(SEED)
+            self.base_objects = (*find_section(seed, "bridge")["objects"],
+                                 *find_section(seed, "map2-a")["objects"])
+        else:
+            self.base_objects = ()
         self.time = 0.0
         self.images = {}
         self.masonry = self._image("cave-wall")
@@ -152,6 +158,14 @@ class RightBridge:
         for obj in objects:
             if obj["layer"] == "play":
                 self._draw_placement(camera, obj)
+        lit_pillar = next((obj for obj in objects if obj["resource"] == "hall-pillar-lit"
+                           and obj["layer"] == "background"), None)
+        if lit_pillar is not None and "background" in visible:
+            left, bottom, right, _ = image_bounds(lit_pillar)
+            width = right - left
+            draw_soft_light(placement_camera(camera, lit_pillar),
+                            (left - .18 * width, bottom + 1), (1.2 * width, 22),
+                            (104, 173, 220), 52)
         bracket_crop = _crop(self.bracket, (705, 141, 1468, 579))
         draw_layer(self.bracket, camera, (_CENTER_X - 81, BARRIER[3] - 34,
                                          _CENTER_X + 81, BARRIER[3] + 67),

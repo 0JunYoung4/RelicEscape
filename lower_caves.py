@@ -169,12 +169,17 @@ class LowerCaves:
         return self.room in ("route_a", "route_b", "route_c")
 
     @property
+    def in_bridge_span(self):
+        return self.room in ("right_bridge", "map2_a")
+
+    @property
     def restart_room(self):
         if self.room == "b1":
             return "route_c"
-        if (self.in_lower_route or self.room == "right_bridge") and self.route_c is not None and self.route_c.checkpoint_reached:
+        if ((self.in_lower_route or self.in_bridge_span)
+                and self.route_c is not None and self.route_c.checkpoint_reached):
             return "route_c"
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
             return "route_a"
         return "route_b" if self.room == "route_c" else self.room
 
@@ -227,8 +232,13 @@ class LowerCaves:
         return (*terrain, COMBAT_ENTRANCE_BARRIER) if self.entrance_locked else terrain
 
     def allows_relic_destination(self, destination):
-        if destination is not None and self.room == "right_bridge" and not self.b1_cleared:
-            return destination[0] + STANDING_HITBOX_WIDTH / 2 <= right_bridge.BARRIER[0] + CONTACT_EPSILON
+        if destination is not None and self.in_bridge_span:
+            x = destination[0]
+            if not self.b1_cleared:
+                return x + STANDING_HITBOX_WIDTH / 2 <= right_bridge.BARRIER[0] + CONTACT_EPSILON
+            if self.section_test is None:
+                return (WORLD_MARGIN <= x <= right_bridge.HALL_END - WORLD_MARGIN
+                        and (x >= right_bridge.WORLD_WIDTH) == (self.room == "map2_a"))
         return (destination is None or self.room != "combat" or not self.entrance_locked
                 or destination[0] >= COMBAT_ENTRANCE_BARRIER[2])
 
@@ -259,7 +269,7 @@ class LowerCaves:
         if self.room == "right_bridge":
             if self.section_test is None:
                 layout, spawn = None, right_bridge.ENTRY_SPAWN[:2]
-                world_left, world_right, ground = 0, right_bridge.WORLD_WIDTH, 0
+                world_left, world_right, ground = 0, right_bridge.HALL_END, 0
             else:
                 layout, spawn, _ = self.section_test
                 world_left, world_right = right_bridge.test_span(layout)
@@ -325,7 +335,7 @@ class LowerCaves:
         self.follow_camera(player, camera)
 
     def follow_camera(self, player, camera, dt=None):
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
             camera.zoom = right_bridge.CAMERA_ZOOM
             camera.y = right_bridge.CAMERA_Y
             if self.section_test is not None:
@@ -426,7 +436,7 @@ class LowerCaves:
               and abs(player.y - self.route_a.point(0, ENTRY_LEDGE[3])[1]) <= CONTACT_EPSILON):
             self.room = "right_bridge"
             self.enter(player, camera)
-        elif self.room == "right_bridge":
+        elif self.in_bridge_span:
             if self.section_test is None and direction < 0 and player.x <= right_bridge.LEFT_EXIT:
                 self.room = "route_a"
                 self.enter(player, camera, from_right=True)
@@ -438,6 +448,9 @@ class LowerCaves:
                     self.bridge_contact_age = 0
                     self.bridge_contact_y = (top + bottom) / 2
                     player.recoil_from_hit(1, object())
+            elif self.section_test is None:
+                # Crossing the threshold keeps the current movement state and camera.
+                self.room = "map2_a" if player.x >= right_bridge.WORLD_WIDTH else "right_bridge"
         if self.in_lower_route:
             for route in (self.route_a, self.route_b):
                 if route is not None:
@@ -445,7 +458,7 @@ class LowerCaves:
         self.follow_camera(player, camera, dt)
 
     def draw(self, camera):
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
             self.bridge.draw(camera, sealed=not self.b1_cleared,
                              contact_age=self.bridge_contact_age, contact_y=self.bridge_contact_y,
                              release_age=self.bridge_release_age)
@@ -598,7 +611,7 @@ class LowerCaves:
               and player.x >= right_bridge.RELEASE_APPROACH_X):
             self.bridge_release_age = 0
             self.bridge_release_seen = True
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
             self.bridge.time += dt
             if self.bridge_contact_age is not None:
                 self.bridge_contact_age += dt
@@ -684,7 +697,7 @@ class LowerCaves:
                                     self.cave.width / 2, 38, self.attack_hints.w, height)
 
     def draw_foreground(self, camera):
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
             self.bridge.draw_foreground(camera)
         elif self.room == "combat":
             self.art.combat_scenery().draw_foreground(camera, COMBAT_LEFT_WALL,

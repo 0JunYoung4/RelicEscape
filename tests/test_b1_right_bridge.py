@@ -16,7 +16,7 @@ from lower_route_a import ENTRY_STEP
 from lower_route_b import SPIKES
 from lower_route_c import BOSS_RETURN
 from opening_cave import OpeningCave
-from player import Player, WORLD_MARGIN
+from player import Player, RUN_SPEED, WORLD_MARGIN
 
 
 DT = 1 / 60
@@ -154,7 +154,7 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertEqual(rooms.room, "right_bridge")
         self.assertTrue(player.grounded)
         self.assertEqual(player.y, right_bridge.ENTRY_SPAWN[1])
-        self.assertAlmostEqual(self.camera.x, right_bridge.WORLD_WIDTH - self.camera.view_width)
+        self.assertAlmostEqual(self.camera.x, player.x - self.camera.view_width / 2)
         self.draw_bridge()
         self.walk_until(lambda: rooms.bridge_release_age is None, 0)
 
@@ -165,3 +165,47 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertTrue(rooms.b1_cleared and rooms.bridge_release_seen)
         self.assertIsNone(rooms.bridge_release_age)
         self.assertIsNone(rooms.bridge_contact_age)
+
+    def test_walks_through_temple_threshold_in_both_directions_without_a_camera_cut(self):
+        rooms, player, camera = self.rooms, self.player, self.camera
+        rooms.b1_cleared = True
+        self.enter_from_a()
+        seam = right_bridge.WORLD_WIDTH
+        step_distance = RUN_SPEED * DT
+        near_pose = (seam - 120, 0, 0)
+        hall_pose = (seam + 120, 0, 0)
+        self.assertTrue(rooms.allows_relic_destination(near_pose))
+        self.assertFalse(rooms.allows_relic_destination(hall_pose))
+        self.walk_until(lambda: player.x + step_distance >= seam, 1)
+        self.assertEqual(rooms.room, "right_bridge")
+        self.draw_bridge()
+
+        before = (player.x, camera.x, camera.y, camera.zoom, player.animation_time)
+        self.step(1)
+        self.assertEqual(rooms.room, "map2_a")
+        self.assertTrue(player.grounded and rooms.has_relic)
+        self.assertEqual(player.y, 0)
+        self.assertAlmostEqual(player.x, before[0] + step_distance)
+        self.assertAlmostEqual(camera.x, before[1] + step_distance)
+        self.assertEqual((camera.y, camera.zoom), before[2:4])
+        self.assertAlmostEqual(player.animation_time, before[4] + DT)
+        self.assertFalse(rooms.allows_relic_destination(near_pose))
+        self.assertTrue(rooms.allows_relic_destination(hall_pose))
+        self.assertFalse(rooms.allows_relic_destination((right_bridge.HALL_END + 80, 0, 0)))
+        self.assertEqual(rooms.restart_room, "route_a")
+        rooms.route_c.checkpoint_reached = True
+        self.assertEqual(rooms.restart_room, "route_c")
+        self.draw_bridge()
+
+        self.step(-1)
+        self.assertEqual(rooms.room, "right_bridge")
+        self.assertAlmostEqual(player.x, before[0])
+        self.assertAlmostEqual(camera.x, before[1])
+        self.assertEqual((camera.y, camera.zoom), before[2:4])
+        self.assertTrue(player.grounded and rooms.b1_cleared)
+
+        self.walk_until(lambda: player.x >= right_bridge.HALL_END - WORLD_MARGIN, 1)
+        self.assertEqual(rooms.room, "map2_a")
+        self.assertEqual(player.y, 0)
+        self.assertAlmostEqual(camera.x, right_bridge.HALL_END - camera.view_width)
+        self.draw_bridge()

@@ -76,51 +76,69 @@
     },
     {
       "id": "map2-a", "name": "A 입구홀",
-      "bounds": [3270,-85,650,1080], "spawn": [3350,0], "locked": false,
+      "bounds": [3270,-85,1830,1080], "spawn": [3535,0], "locked": false,
       "objects": [
         {
-          "id": "entrance-rear-wall", "type": "sprite", "resource": "stone-footing",
-          "position": [3390,-340], "size": [600,1280], "anchor": [0,0],
-          "parallax": [0.9,1], "layer": "background", "order": 25,
+          "id": "entrance-rear-wall", "type": "sprite", "resource": "hall-backwall",
+          "position": [3280,-210], "size": [1950,1350], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 25,
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "entrance-floor", "type": "solid", "resource": "threshold",
-          "position": [3440,-60], "size": [480,60], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 31,
-          "collision": {"offset":[0,0],"size":[480,60]}, "links": {}, "locked": false
+          "id": "entrance-pillar-first", "type": "sprite", "resource": "hall-pillar-shadow",
+          "position": [3438,3], "size": [226,970], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 1,
+          "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "entrance-landing", "type": "solid", "resource": "threshold",
-          "position": [3615,-3], "size": [195,72], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 32,
-          "collision": {"offset":[0,0],"size":[195,69]}, "links": {}, "locked": false
+          "id": "entrance-pillar-middle", "type": "sprite", "resource": "hall-pillar",
+          "position": [3990,3], "size": [229,997], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 27,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entrance-pillar-lit", "type": "sprite", "resource": "hall-pillar-lit",
+          "position": [4555,3], "size": [234,1005], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 27,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entrance-foundation", "type": "sprite", "resource": "hall-footing",
+          "position": [3498,-410], "size": [1602,412], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 11,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entrance-floor", "type": "solid", "resource": "hall-floor",
+          "position": [3440,-53], "size": [1660,60], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 31,
+          "collision": {"offset":[0,-7],"size":[1660,60]}, "links": {}, "locked": false
         }
       ]
     },
     {
       "id": "map2-b", "name": "B 하층 회랑",
-      "bounds": [3920,-85,960,730], "spawn": [4060,0], "locked": false,
+      "bounds": [5100,-85,960,730], "spawn": [5240,0], "locked": false,
       "objects": []
     },
     {
       "id": "map2-c", "name": "C 첫 상승실",
-      "bounds": [4600,645,280,880], "spawn": [4740,675], "locked": false,
+      "bounds": [5780,645,280,880], "spawn": [5920,675], "locked": false,
       "objects": []
     },
     {
       "id": "map2-d", "name": "D 퍼즐실",
-      "bounds": [3840,1525,1040,640], "spawn": [3980,1555], "locked": false,
+      "bounds": [5020,1525,1040,640], "spawn": [5160,1555], "locked": false,
       "objects": []
     },
     {
       "id": "map2-e", "name": "E 상층 상승실",
-      "bounds": [3840,2165,290,840], "spawn": [3980,2195], "locked": false,
+      "bounds": [5020,2165,290,840], "spawn": [5160,2195], "locked": false,
       "objects": []
     },
     {
       "id": "map2-f", "name": "F 최종 보스방",
-      "bounds": [2580,3005,1550,630], "spawn": [2740,3035], "locked": false,
+      "bounds": [3760,3005,1550,630], "spawn": [3920,3035], "locked": false,
       "objects": []
     }
   ]

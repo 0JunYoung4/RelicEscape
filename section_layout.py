@@ -37,6 +37,12 @@ RESOURCES = {
     "threshold": (FORTRESS + "bridge-deck.png", (1614, 315, 2065, 350), (173, 192, 202), 255, None),
     "moss-rock": ("terrain/green-cavern-platform-thick-v2.png", (1570, 176, 2172, 660), (173, 201, 198), 255, None),
     "bridge-join": (FORTRESS + "map1-bridge-join-v2.png", (14, 171, 1391, 795), (173, 201, 208), 255, None),
+    "hall-backwall": (FORTRESS + "map2-a-hall-backwall-v1.png", None, (223, 239, 255), 255, (0, .12)),
+    "hall-pillar-shadow": (FORTRESS + "map2-a-hall-pillar-v1.png", (88, 63, 637, 2101), (103, 127, 158), 255, None),
+    "hall-pillar": (FORTRESS + "map2-a-hall-pillar-v1.png", (88, 63, 637, 2101), (157, 178, 207), 255, None),
+    "hall-pillar-lit": (FORTRESS + "map2-a-hall-pillar-v1.png", (88, 63, 637, 2101), (193, 213, 240), 255, None),
+    "hall-floor": (FORTRESS + "bridge-deck.png", (130, 315, 1855, 350), (159, 184, 214), 255, None),
+    "hall-footing": (ROUTE_A + "wall-depth.png", (555, 397, 900, 708), (70, 86, 112), 255, None),
     "near-leaves": ("terrain/moss-grotto-floor-decor/near-shadow-rounded-leaves.png", None, (63, 95, 102), 226, None),
 }
 DEVICE = {

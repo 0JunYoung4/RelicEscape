@@ -1011,7 +1011,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             route = lower.route
             carriage = route.mounted_carriage if route is not None else None
             mounted_position = carriage.position if carriage is not None else None
-            if relic_view_held and lower.room != "right_bridge" and not health.recovering(frame_start):
+            if relic_view_held and not lower.in_bridge_span and not health.recovering(frame_start):
                 target = mounted_position or travel.anchor_position
                 if target is not None:
                     if lower.in_lower_route:

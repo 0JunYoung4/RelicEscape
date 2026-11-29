@@ -9,6 +9,7 @@
 | [투명 석교 원본](bridge-deck.png) | 독립 지형 스프라이트. 보행 상면과 아랫아치로 구성하며 상부와 아치 안쪽은 투명하다. 장벽과 정문은 별도 레이어에서 다룬다. |
 | [맵 1 석교 연결부](map1-bridge-join-v2.png) | 이끼 암반과 첫 아치를 잇는 1774×887 투명 RGBA PNG다. [내장 ImageGen 제작 지시문](map1-bridge-join-v2.prompt.txt) · [게임 적용 화면](../../../docs/map1-right-bridge-join.png) |
 | [성채 입구 v3](temple-entrance-v3.png) | 본편과 구간 편집기에서 쓰는 독립 원화다. 1122×1402 투명 RGBA로, 암반 돌출부 아래 둥근 문틀을 담았다. [내장 ImageGen 제작 지시문](temple-entrance-v3.prompt.txt) |
+| [A 입구홀 후벽](map2-a-hall-backwall-v1.png) · [창백한 석기둥](map2-a-hall-pillar-v1.png) | 각각 1774×887 후벽과 724×2172 투명 기둥 PNG다. 판석과 기둥은 y=0에서 맞춘다. [내장 ImageGen 제작 지시문](map2-a-hall-v1.prompt.txt) · [본편 진입 미리보기](../../../docs/map2-a-gate-transition.webp) |
 | [성채 입구 v2](temple-entrance-v2.png) | 성채의 각진 문틀을 분리해 제작했던 버전이다. [내장 ImageGen 제작 지시문](temple-entrance-v2.prompt.txt) |
 | [광선 v9 나란히 보기](energy-stream-v9-comparison.webp) | 같은 배경에서 왼쪽의 청회색 질감 버전과 오른쪽의 검푸른 단색 버전을 비교한다. |
 | [청회색 질감 광선 v9](energy-stream-v9-loop.webp) · [스프라이트 시트](energy-stream-v9-sheet.png) | 광선 몸체와 가장자리에 같은 푸른 결이 이어지는 투명 반복 애니메이션이다. |
