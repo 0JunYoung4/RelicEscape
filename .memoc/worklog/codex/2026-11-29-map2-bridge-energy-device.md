@@ -9,3 +9,4 @@
 - [v6 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v6-loop.webp)은 짙은 남색 중심을 유지하고 가장자리 결이 위로 흐르는 24프레임 1.20초 루프다. 고정부와 독립된 투명 시트와 WebP를 제작하고 프레임 순서, 연결부, 상승 방향을 확인했다.
 - [v7 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v7-loop.webp)은 분출점의 번짐과 좌우 일렁임을 줄였다. 중심의 좌우 변위는 v6의 40%로 낮추고 푸른 결의 상승과 24프레임 규격을 유지했다.
 - [v8 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v8-loop.webp)은 독립 스프라이트로 광선 내부에 상승 흐름을 넣었다. 상단은 둥글게 눌린 끝으로 바꾸고 내부 결이 닿는 시점에 짧은 압력 파동을 옆으로 퍼뜨린다.
+- [v9 두 시안](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v9-comparison.webp)은 같은 원화의 세로 결을 위로 움직여 광선 안팎의 질감을 맞췄다. 청회색 시안과 RGB 하나를 쓰는 단색 시안을 각각 투명한 24프레임으로 저장했다.

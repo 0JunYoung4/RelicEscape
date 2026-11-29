@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from math import pi, sin, tau
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "assets/concepts/map2-fortress-bridge-v1"
@@ -21,6 +21,9 @@ FLOW_PACKETS = (
     (0.69, -1, (21, 133), 0.57),
 )
 PRESSURE_Y = 15
+MONOCHROME_BLUE = (13, 29, 47)
+CURRENT_PERIOD = 240
+CURRENT_BLEND_ROWS = 40
 
 
 @dataclass(frozen=True)
@@ -34,11 +37,13 @@ class EnergyStyle:
 V6_STYLE = EnergyStyle(source_crop=SOURCE_CROP, core_sway=1.0, rim_curve=7, rim_opacity=190)
 V7_STYLE = EnergyStyle(source_crop=(392, 272, 632, 1328), core_sway=0.4, rim_curve=2.5, rim_opacity=168)
 V8_STYLE = EnergyStyle(source_crop=(392, 342, 632, 1328), core_sway=0.4, rim_curve=2.5, rim_opacity=140)
-STYLES = {"v6": V6_STYLE, "v7": V7_STYLE, "v8": V8_STYLE}
+V9_STYLE = EnergyStyle(source_crop=(392, 342, 632, 1328), core_sway=0.4, rim_curve=2.5, rim_opacity=78)
+STYLES = {"v6": V6_STYLE, "v7": V7_STYLE, "v8": V8_STYLE, "v9": V9_STYLE, "v9-mono": V9_STYLE}
 
 
 def prepare_source(variant="v6"):
-    with Image.open(OUTPUT / f"energy-stream-{variant}.png") as original:
+    artwork = variant.removesuffix("-mono")
+    with Image.open(OUTPUT / f"energy-stream-{artwork}.png") as original:
         source = original.convert("RGBA").crop(STYLES[variant].source_crop)
     source = source.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
 
@@ -165,14 +170,72 @@ def energy_frame(source, turn, style=V6_STYLE, flow_sprite=None):
     return frame
 
 
+def prepare_current_texture(source):
+    # Sample the same painted current as the silhouette. The overlapping rows make
+    # the strip tile vertically without a hard horizontal join.
+    top = 76
+    blue = source.getchannel("B").crop((0, top, WIDTH, top + CURRENT_PERIOD + CURRENT_BLEND_ROWS))
+    relief = ImageChops.subtract(blue, blue.filter(ImageFilter.GaussianBlur(13)), scale=0.55, offset=128)
+    tile = relief.crop((0, 0, WIDTH, CURRENT_PERIOD))
+    blend = Image.new("L", (1, CURRENT_BLEND_ROWS))
+    blend.putdata([
+        round(255 * sin(pi * row / (2 * (CURRENT_BLEND_ROWS - 1))) ** 2)
+        for row in range(CURRENT_BLEND_ROWS)
+    ])
+    head = relief.crop((0, 0, WIDTH, CURRENT_BLEND_ROWS))
+    tail = relief.crop((0, CURRENT_PERIOD, WIDTH, CURRENT_PERIOD + CURRENT_BLEND_ROWS))
+    tile.paste(Image.composite(head, tail, blend.resize(head.size)))
+    return tile.get_flattened_data()
+
+
+def cohesive_frame(source, texture, cap, turn, monochrome=False):
+    frame = energy_frame(source, turn, V9_STYLE)
+    phase = (2 * turn) % 1
+    width = round(46 + 22 * phase)
+    composite_sprite(
+        frame, cap, (width, 8), (CENTER_X, PRESSURE_Y + 8 * (1 - phase)),
+        0.39 * sin(pi * phase),
+    )
+
+    pixels = []
+    frame_pixels = frame.get_flattened_data()
+    shift = round(CURRENT_PERIOD * turn)
+    for y in range(HEIGHT):
+        strength = max(0, min(1, (y - HEAD_Y) / 32, (EMITTER_Y - y) / 44))
+        texture_row = (y + shift) % CURRENT_PERIOD * WIDTH
+        for x in range(WIDTH):
+            red, green, blue, alpha = frame_pixels[y * WIDTH + x]
+            variation = (texture[texture_row + x] - 128) * strength * (alpha / 255) ** 2
+            if monochrome:
+                density = max(0, min(1, 0.90 + 0.007 * variation))
+                pixels.append((*MONOCHROME_BLUE, round(alpha * density)))
+            else:
+                pixels.append((
+                    round(max(0, min(255, red + 0.25 * variation))),
+                    round(max(0, min(255, green + 0.90 * variation))),
+                    round(max(0, min(255, blue + 1.45 * variation))),
+                    alpha,
+                ))
+    frame.putdata(pixels)
+    return frame
+
+
 def main(variant="v6"):
     source = prepare_source(variant)
     style = STYLES[variant]
-    flow_sprite = prepare_flow_sprite() if variant == "v8" else None
-    frames = [
-        energy_frame(source, index / FRAME_COUNT, style, flow_sprite)
-        for index in range(FRAME_COUNT)
-    ]
+    if style is V9_STYLE:
+        texture = prepare_current_texture(source)
+        cap = source.crop((40, PRESSURE_Y - 8, 120, PRESSURE_Y + 12))
+        frames = [
+            cohesive_frame(source, texture, cap, index / FRAME_COUNT, variant == "v9-mono")
+            for index in range(FRAME_COUNT)
+        ]
+    else:
+        flow_sprite = prepare_flow_sprite() if variant == "v8" else None
+        frames = [
+            energy_frame(source, index / FRAME_COUNT, style, flow_sprite)
+            for index in range(FRAME_COUNT)
+        ]
 
     sheet = Image.new("RGBA", (WIDTH * COLUMNS, HEIGHT * (FRAME_COUNT // COLUMNS)))
     for index, frame in enumerate(frames):
