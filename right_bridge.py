@@ -14,13 +14,13 @@ from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SE
                             collision_bounds, find_section, image_bounds, load, placements, terrain)
 
 
-WORLD_WIDTH = 2240
+WORLD_WIDTH = 3440
 ENTRY_SPAWN = (150, 0, 0)
 LEFT_EXIT = 72
 CAMERA_ZOOM = .42
 CAMERA_LEFT, CAMERA_Y = ORIGIN_CAMERA
 BRIDGE_START = 500
-TEMPLE_THRESHOLD = 1940
+TEMPLE_THRESHOLD = 3140
 BARRIER = collision_bounds(DEVICE)
 TERRAIN = ((0, BARRIER[3], BARRIER[2], 1320),)
 CONTACT_DURATION = .34
@@ -33,11 +33,11 @@ _ENERGY = (63, 216, 249)
 _BLUE = (26, 123, 223)
 _CORE = (219, 247, 255)
 _SPILL = (145, 197, 226)
-_JAMB_ART = (1930, 300, 1957, 417)
+_JAMB_ART = (515, 875, 593, 1296)
 _ROOF_EDGE = (
     (-210, 550), (60, 557), (260, 550), (BARRIER[2], BARRIER[3]),
     (500, 608), (620, 733), (770, 939), (1010, 1136),
-    (1280, 1265), (1550, 1305), (2460, 1320),
+    (1280, 1265), (1550, 1305), (3660, 1320),
 )
 
 
@@ -82,8 +82,8 @@ def jamb_bounds(obj):
 
 def gate_guide_bounds(obj):
     left, bottom, right, top = image_bounds(obj)
-    return (left + (right - left) * .42, bottom,
-            left + (right - left) * .69, bottom + (top - bottom) * .35)
+    return (left + (right - left) * .59, bottom,
+            left + (right - left) * .98, bottom + (top - bottom) * .36)
 
 
 def draw_block(camera, bounds, outline, fill_color=None):
@@ -181,11 +181,12 @@ class RightBridge:
 
     def _draw_roof(self, camera):
         geometry = vertex_buffer(3 * len(_ROOF_EDGE))
+        roof_left, roof_right = _ROOF_EDGE[0][0], _ROOF_EDGE[-1][0]
         offset = 0
         for depth, tint in ((1, (35, 47, 50)), (.26, (70, 91, 93)), (0, (103, 127, 130))):
             for x, edge_y in _ROOF_EDGE:
                 sx, sy = camera.world_to_screen(x, edge_y + (1350 - edge_y) * depth)
-                u = .015 + .50 * (x + 210) / 2670
+                u = .015 + .50 * (x - roof_left) / (roof_right - roof_left)
                 v = .03 + .50 * (1 - depth)
                 pack_vertex(geometry, offset, sx, self.screen_height - sy, *tint, 255, u, v)
                 offset += VERTEX_SIZE

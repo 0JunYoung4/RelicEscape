@@ -4,17 +4,17 @@
   "sections": [
     {
       "id": "bridge", "name": "석교",
-      "bounds": [60,-88,2140,1120], "spawn": [150,0], "locked": false,
+      "bounds": [60,-88,3340,1120], "spawn": [150,0], "locked": false,
       "objects": [
         {
           "id": "fortress-gate", "type": "sprite", "resource": "fortress-gate",
-          "position": [1508,0], "size": [840,990], "anchor": [0,0],
+          "position": [2708,0], "size": [840,990], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 0,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "draft-door-step", "type": "solid", "resource": null, "role": "platform",
-          "position": [1855,-3], "size": [120,45], "anchor": [0,0],
+          "position": [3055,-3], "size": [120,45], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 35,
           "collision": {"offset":[0,0],"size":[120,40]}, "links": {}, "locked": false
         }

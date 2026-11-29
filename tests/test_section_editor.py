@@ -260,15 +260,22 @@ class SectionEditorTests(unittest.TestCase):
         editor = self.editor
         editor.open_draft(example=True)
         snapshot = deepcopy(editor.document)
-        object_in(snapshot, "entrance-floor")["collision"]["size"][0] = 820
+        entrance_floor = object_in(snapshot, "entrance-floor")
+        entrance_left, _, original_exit, _ = data.collision_bounds(entrance_floor)
+        self.assertEqual(entrance_left, right_bridge.WORLD_WIDTH)
+        self.assertEqual(data.collision_bounds(object_in(snapshot, "bridge-floor"))[2], entrance_left)
+        entrance_floor["collision"]["size"][0] = 820
+        extended_exit = data.collision_bounds(entrance_floor)[2]
+        step_left = data.collision_bounds(object_in(snapshot, "draft-door-step"))[0]
+        spawn = (step_left - 205, 0)
         unchanged = deepcopy(snapshot)
         cave = OpeningCave(main.SCREEN_WIDTH, main.SCREEN_HEIGHT)
         player = Player(150, 0, right_bridge.WORLD_WIDTH)
         camera = main.Camera(main.SCREEN_WIDTH, right_bridge.WORLD_WIDTH)
-        room = LowerCaves(cave, section_test=(snapshot, (1650, 0), False))
+        room = LowerCaves(cave, section_test=(snapshot, spawn, False))
         room.room, room.b1_cleared, room.has_relic = "right_bridge", True, True
         room.enter(player, camera)
-        self.assertEqual(player.world_width, 3060)
+        self.assertEqual(player.world_width, extended_exit)
         self.assertTrue(room.bridge.blockout)
         self.assertIn(data.collision_bounds(object_in(snapshot, "draft-door-step")), player.terrain)
 
@@ -278,16 +285,16 @@ class SectionEditorTests(unittest.TestCase):
 
         for _ in range(75):
             step()
-        self.assertLessEqual(player.get_hitbox()[2], 1855.01)
+        self.assertLessEqual(player.get_hitbox()[2], step_left + .01)
         step(jump=True)
         self.assertFalse(player.grounded)
         for _ in range(240):
             step()
-        self.assertGreater(player.x, 2240)
+        self.assertGreater(player.x, entrance_left)
         step(jump=True)
         for _ in range(240):
             step()
-        self.assertGreater(player.x, 2720)
+        self.assertGreater(player.x, original_exit)
         self.assertTrue(player.grounded)
         self.assertEqual(snapshot, unchanged)
         travel = main.RelicTravel()
@@ -296,7 +303,7 @@ class SectionEditorTests(unittest.TestCase):
         game_events = [[SimpleNamespace(type=pico.SDL_KEYDOWN, key=key)] for key in
                        (pico.SDLK_e, pico.SDLK_e, pico.SDLK_r, pico.SDLK_ESCAPE)]
         with patch.object(main, "poll_events", side_effect=game_events):
-            self.assertFalse(main.run_opening_cave(False, section_test=(snapshot, (1650, 0), False)))
+            self.assertFalse(main.run_opening_cave(False, section_test=(snapshot, spawn, False)))
         self.assertEqual(snapshot, unchanged)
         self.assertNotIn("draft-door-step", [obj["id"] for _, obj in data.placements(editor.session.document)])
 
