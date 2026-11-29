@@ -14,7 +14,7 @@
 
 왼쪽 연결부에서는 A구간의 둥근 이끼 암반이 갈라진 돌 교대에 맞물린다. 석교 쪽으로 갈수록 이끼가 낮아지고, 교대 윗면의 판석이 같은 높이에서 첫 아치 위의 보행면으로 이어진다. 교대 가장자리는 첫 아치의 왼쪽 받침에 겹친다. [투명 연결부 원화](../assets/concepts/map2-fortress-bridge-v1/map1-bridge-join-v2.png) · [장벽 해제 후 연결부](map1-right-bridge-join.png)
 
-성채 입구는 갈라진 암반 아래 깊고 둥근 문틀이 이어지는 독립 투명 스프라이트다. 어두운 돌출부가 개구부를 감싸고, 따뜻한 반사광은 안쪽 바닥에 낮게 모인다. 문턱을 지날 때 캐릭터가 가까운 문기둥에 잠깐 가려졌다가 안쪽 통로에서 다시 보인다. 문 안에서 맵 2 A 입구홀로 들어가며, 판석 보행 높이와 카메라 추적이 이어진다. [성채 입구 PNG](../assets/concepts/map2-fortress-bridge-v1/temple-entrance-v3.png) · [A 입구홀](map2-layout-draft.md#본편-a-입구홀)
+성채 입구는 갈라진 암반 아래 깊고 둥근 문틀이 이어지는 독립 투명 스프라이트다. 어두운 돌출부가 개구부를 감싸고, 따뜻한 반사광은 안쪽 바닥에 낮게 모인다. 문기둥을 지나 열린 통로로 걸어 들어가면 짧은 암전 뒤 맵 2 A 입구홀이 열린다. [성채 입구 PNG](../assets/concepts/map2-fortress-bridge-v1/temple-entrance-v3.png) · [A 입구홀](map2-layout-draft.md#본편-a-입구홀)
 
 [장벽 가동 화면](map1-right-bridge-gate.png) · [성채 문턱](map1-right-bridge-runtime.png) · [입구홀까지의 이동](map2-a-gate-transition.webp) · [다리 지형만 보기](map1-right-bridge-terrain.png)
 

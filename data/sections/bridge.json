@@ -76,35 +76,35 @@
     },
     {
       "id": "map2-a", "name": "A 입구홀",
-      "bounds": [3270,-85,1830,1080], "spawn": [3535,0], "locked": false,
+      "bounds": [3440,-85,1660,830], "spawn": [3610,0], "locked": false,
       "objects": [
         {
           "id": "entrance-rear-wall", "type": "sprite", "resource": "hall-backwall",
-          "position": [3280,-210], "size": [1950,1350], "anchor": [0,0],
+          "position": [3280,-155], "size": [1950,980], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 25,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-pillar-first", "type": "sprite", "resource": "hall-pillar-shadow",
-          "position": [3438,3], "size": [226,970], "anchor": [0,0],
+          "position": [3438,2], "size": [226,698], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 1,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-pillar-middle", "type": "sprite", "resource": "hall-pillar",
-          "position": [3990,3], "size": [229,997], "anchor": [0,0],
+          "position": [3990,2], "size": [229,716], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 27,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-pillar-lit", "type": "sprite", "resource": "hall-pillar-lit",
-          "position": [4555,3], "size": [234,1005], "anchor": [0,0],
+          "position": [4555,2], "size": [234,722], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 27,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "entrance-foundation", "type": "sprite", "resource": "hall-footing",
-          "position": [3498,-410], "size": [1602,412], "anchor": [0,0],
+          "position": [3440,-410], "size": [1660,412], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 11,
           "collision": null, "links": {}, "locked": false
         },

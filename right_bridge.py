@@ -96,25 +96,21 @@ def draw_block(camera, bounds, outline, fill_color=None):
     pico.draw_rectangle(*rect, *outline)
 
 
-class RightBridge:
-    """Draw the bridge, gate and entrance hall as connected layers."""
+def _draw_hall_light(camera, objects):
+    lit_pillar = next((obj for obj in objects if obj["resource"] == "hall-pillar-lit"
+                       and obj["layer"] == "background"), None)
+    if lit_pillar is None:
+        return
+    left, bottom, right, _ = image_bounds(lit_pillar)
+    width = right - left
+    draw_soft_light(placement_camera(camera, lit_pillar),
+                    (left - .18 * width, bottom + 1), (1.2 * width, 22),
+                    (104, 173, 220), 52)
 
-    def __init__(self, screen_height, layout=None, *, blockout=False):
-        self.screen_height = screen_height
-        self.layout = layout
-        self.blockout = blockout
-        if layout is None:
-            seed = load(SEED)
-            self.base_objects = (*find_section(seed, "bridge")["objects"],
-                                 *find_section(seed, "map2-a")["objects"])
-        else:
-            self.base_objects = ()
-        self.time = 0.0
+
+class _SectionArt:
+    def __init__(self):
         self.images = {}
-        self.masonry = self._image("cave-wall")
-        self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
-        self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
-        self.drape = load_image(ASSET_ROOT / "terrain/moss-grotto-floor-decor/ceiling-moss-drip.png")
 
     def _image(self, resource):
         path = ASSETS / RESOURCES[resource][0]
@@ -124,10 +120,6 @@ class RightBridge:
                 pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_ADD)
             self.images[path] = image
         return self.images[path]
-
-    def _objects(self, layout):
-        layout = self.layout if layout is None else layout
-        return self.base_objects if layout is None else [obj for _, obj in placements(layout)]
 
     def _draw_placement(self, camera, obj):
         resource = obj["resource"]
@@ -141,6 +133,50 @@ class RightBridge:
         draw_layer(image, placement_camera(camera, obj), bounds, tint=tint, opacity=opacity,
                    crop=_crop(image, crop) if crop else None, fade_range=fade_range)
 
+    def _draw_layer(self, camera, objects, layer):
+        for obj in objects:
+            if obj["layer"] == layer:
+                self._draw_placement(camera, obj)
+
+
+class Map2EntranceHall(_SectionArt):
+    """Draw the enclosed entrance hall without the bridge or exterior gate."""
+
+    def __init__(self, screen_height):
+        super().__init__()
+        self.screen_height = screen_height
+        section = find_section(load(SEED), "map2-a")
+        self.objects = sorted(section["objects"], key=lambda obj: obj["order"])
+
+    def draw(self, camera):
+        pico.draw_rectangle(0, 0, pico.canvas_width, self.screen_height, 7, 13, 22, filled=True)
+        self._draw_layer(camera, self.objects, "background")
+        self._draw_layer(camera, self.objects, "play")
+        _draw_hall_light(camera, self.objects)
+
+    def draw_foreground(self, camera):
+        self._draw_layer(camera, self.objects, "foreground")
+
+
+class RightBridge(_SectionArt):
+    """Draw the chasm, bridge, exterior gate and seal effects."""
+
+    def __init__(self, screen_height, layout=None, *, blockout=False):
+        super().__init__()
+        self.screen_height = screen_height
+        self.layout = layout
+        self.blockout = blockout
+        self.base_objects = () if layout is not None else find_section(load(SEED), "bridge")["objects"]
+        self.time = 0.0
+        self.masonry = self._image("cave-wall")
+        self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
+        self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
+        self.drape = load_image(ASSET_ROOT / "terrain/moss-grotto-floor-decor/ceiling-moss-drip.png")
+
+    def _objects(self, layout):
+        layout = self.layout if layout is None else layout
+        return self.base_objects if layout is None else [obj for _, obj in placements(layout)]
+
     def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None,
              layout=None, visible=LAYERS):
         objects = sorted(self._objects(layout), key=lambda obj: obj["order"])
@@ -149,23 +185,13 @@ class RightBridge:
                 self._draw_blockout(camera, objects, sealed)
             return
         if "background" in visible:
-            for obj in objects:
-                if obj["layer"] == "background":
-                    self._draw_placement(camera, obj)
+            self._draw_layer(camera, objects, "background")
         if "play" not in visible:
             return
         self._draw_roof(camera)
-        for obj in objects:
-            if obj["layer"] == "play":
-                self._draw_placement(camera, obj)
-        lit_pillar = next((obj for obj in objects if obj["resource"] == "hall-pillar-lit"
-                           and obj["layer"] == "background"), None)
-        if lit_pillar is not None and "background" in visible:
-            left, bottom, right, _ = image_bounds(lit_pillar)
-            width = right - left
-            draw_soft_light(placement_camera(camera, lit_pillar),
-                            (left - .18 * width, bottom + 1), (1.2 * width, 22),
-                            (104, 173, 220), 52)
+        self._draw_layer(camera, objects, "play")
+        if "background" in visible:
+            _draw_hall_light(camera, objects)
         bracket_crop = _crop(self.bracket, (705, 141, 1468, 579))
         draw_layer(self.bracket, camera, (_CENTER_X - 81, BARRIER[3] - 34,
                                          _CENTER_X + 81, BARRIER[3] + 67),
