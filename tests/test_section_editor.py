@@ -129,7 +129,7 @@ class SectionEditorTests(unittest.TestCase):
         wall = object_in(editor.document, "bridge-window-wall")
         wall["parallax"] = [.9, .8]
         left, bottom, right, top = sketch_bounds(wall)
-        x, y = (left + right) / 2, (bottom + top) / 2
+        x, y = left + .25 * (right - left), (bottom + top) / 2
         pixel = self.pixel(wall, x, y)
         self.assertIs(editor.pick(pixel), wall)
         original = wall["position"].copy()

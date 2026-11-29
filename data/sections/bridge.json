@@ -80,44 +80,44 @@
         },
         {
           "id": "bridge-window-wall", "type": "sprite", "resource": "bridge-window-bay",
-          "position": [1143.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [1143.31,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-2", "type": "sprite", "resource": "bridge-window-bay-mirror",
-          "position": [2068.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [1975.81,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-3", "type": "sprite", "resource": "bridge-window-bay",
-          "position": [2993.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [2808.31,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-4", "type": "sprite", "resource": "bridge-window-bay-mirror",
-          "position": [3918.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [3640.81,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-5", "type": "sprite", "resource": "bridge-window-bay",
-          "position": [4843.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [4473.31,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-6", "type": "sprite", "resource": "bridge-window-bay-mirror",
-          "position": [5768.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [5305.81,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-7", "type": "sprite", "resource": "bridge-window-bay",
-          "position": [6693.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [6138.31,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         }
       ]

@@ -9,7 +9,7 @@ from pico2d import pico2d as pico
 from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from lower_route_a_art import ART as ROUTE_A_ART
 from player import ASSET_ROOT
-from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
+from render_mesh import VERTEX_SIZE, grid_indices, index_buffer, pack_vertex, vertex_buffer
 from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SEED, TEST_WORLD_RIGHT,
                             collision_bounds, image_bounds, load, placements, terrain)
 
@@ -38,6 +38,21 @@ _JAMB_CROPS = {
     "hall-vestibule": (581, 805, 686, 1404),
 }
 _WINDOW_ART = ("bridge-window-bay", "bridge-window-bay-mirror")
+# Clear glass contours in the original 1122-by-1402 bay, from its upper left.
+_WINDOW_PANES = (
+    ((241, 1130), (241, 473), (248, 431), (277, 390), (327, 358),
+     (367, 383), (397, 420), (409, 465), (409, 1130)),
+    ((462, 1130), (462, 475), (475, 423), (512, 380), (556, 341),
+     (602, 378), (641, 421), (654, 473), (654, 1130)),
+    ((881, 1130), (881, 473), (874, 431), (845, 390), (795, 358),
+     (755, 383), (725, 420), (713, 465), (713, 1130)),
+    ((449, 253), (420, 263), (398, 276), (379, 294), (358, 312),
+     (391, 342), (415, 370), (436, 390), (450, 371), (466, 352),
+     (484, 333), (506, 311), (524, 300), (500, 275), (478, 262)),
+    ((673, 253), (702, 263), (724, 276), (743, 294), (764, 312),
+     (731, 342), (707, 370), (686, 390), (672, 371), (656, 352),
+     (638, 333), (616, 311), (598, 300), (622, 275), (644, 262)),
+)
 _DECK_ART = (
     "bridge-deck", "bridge-deck-long", "bridge-deck-approach", "bridge-deck-extension",
     "bridge-deck-before-gate", "bridge-deck-middle", "hall-floor", "threshold",
@@ -224,6 +239,8 @@ class RightBridge(_SectionArt):
             self._draw_release(camera, release_age)
 
     def _draw_materials(self, camera, objects, layer, windows):
+        outside = next((obj for obj in objects
+                        if obj["layer"] == layer and obj["resource"] == "bridge-window-outside"), None)
         for obj in objects:
             if obj["layer"] != layer:
                 continue
@@ -241,11 +258,65 @@ class RightBridge(_SectionArt):
                     pool = max(max(0.0, 1 - abs(x - (left + .74 * width)) / (.35 * width)) ** 2
                                for left, _, width, _ in windows)
                     surface = max(0.0, min(1.0, (y + 110) / 117))
-                    strength = .71 + .13 * surface + .14 * pool * surface
+                    strength = .71 + .13 * surface + .32 * pool * surface
                     return tuple(min(255, round(channel * strength)) for channel in tint)
             self._draw_placement(camera, obj, shade=shade)
+            if outside is not None and obj["resource"] in _WINDOW_ART:
+                self._draw_window_transmission(camera, obj, outside)
 
-    def _draw_window_quad(self, camera, left, right, bottom, top, shift, color, opacity):
+    def _draw_window_transmission(self, camera, window, outside):
+        left, bottom, right, top = image_bounds(window)
+        view = placement_camera(camera, window)
+        if (right < view.x or left > view.x + view.view_width
+                or top < view.y or bottom > view.y + self.screen_height / view.zoom):
+            return
+        window_image = self._image(window["resource"])
+        source_left, source_top, source_right, source_bottom = (
+            RESOURCES[window["resource"]][1] or (0, 0, window_image.w, window_image.h)
+        )
+        far_left, far_bottom, far_right, far_top = image_bounds(outside)
+        far_view = placement_camera(camera, outside)
+        _, far_crop, tint, opacity, _ = RESOURCES[outside["resource"]]
+        image = self._image(outside["resource"])
+        u0, v0, u1, v1 = _crop(image, far_crop) if far_crop else (0, 0, 1, 1)
+        clear_alpha = round(64 * opacity / 255)
+        previous = pico.SDL_BlendMode()
+        pico.SDL_GetTextureBlendMode(image.texture, byref(previous))
+        pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
+        try:
+            for pane in _WINDOW_PANES:
+                count = len(pane)
+                center_x = sum(point[0] for point in pane) / count
+                center_y = sum(point[1] for point in pane) / count
+                points = [(center_x, center_y, clear_alpha)]
+                for scale, alpha in ((.92, clear_alpha), (1, 0)):
+                    points.extend((center_x + (x - center_x) * scale,
+                                   center_y + (y - center_y) * scale, alpha) for x, y in pane)
+                geometry = vertex_buffer(len(points))
+                for index, (x, y, alpha) in enumerate(points):
+                    x = left + (x - source_left) / (source_right - source_left) * (right - left)
+                    y = top - (y - source_top) / (source_bottom - source_top) * (top - bottom)
+                    far_x = x + far_view.x - view.x
+                    far_y = y + far_view.y - view.y
+                    u = u0 + (far_x - far_left) / (far_right - far_left) * (u1 - u0)
+                    v = v0 + (far_top - far_y) / (far_top - far_bottom) * (v1 - v0)
+                    sx, sy = view.world_to_screen(x, y)
+                    pack_vertex(geometry, index * VERTEX_SIZE, sx, self.screen_height - sy,
+                                *tint, alpha, max(0, min(1, u)), max(0, min(1, v)))
+                indices = []
+                for index in range(count):
+                    following = (index + 1) % count
+                    indices.extend((0, index + 1, following + 1,
+                                    index + 1, count + index + 1, following + 1,
+                                    following + 1, count + index + 1, count + following + 1))
+                triangles = index_buffer(tuple(indices))
+                pico.SDL_RenderGeometry(pico.renderer, image.texture, geometry, len(geometry),
+                                        triangles, len(triangles))
+        finally:
+            pico.SDL_SetTextureBlendMode(image.texture, previous)
+
+    def _draw_window_quad(self, camera, left, right, bottom, top, shift, color, opacity,
+                          *, end_opacity=None, blend_mode=pico.SDL_BLENDMODE_BLEND):
         if (right + shift < camera.x or left > camera.x + camera.view_width
                 or top < camera.y or bottom > camera.y + self.screen_height / camera.zoom):
             return
@@ -253,20 +324,22 @@ class RightBridge(_SectionArt):
         rows = max(1, ceil((top - bottom) * camera.zoom / 150))
         geometry = vertex_buffer((columns + 1) * (rows + 1))
         offset = 0
+        end_opacity = opacity if end_opacity is None else end_opacity
         for row in range(rows + 1):
             depth = row / rows
             y = top - (top - bottom) * depth
+            row_opacity = opacity + (end_opacity - opacity) * depth
             for column in range(columns + 1):
                 part = column / columns
                 x = left + (right - left) * part + shift * depth
-                alpha = round(opacity * min(1.0, part * 5, (1 - part) * 5))
+                alpha = round(row_opacity * min(1.0, part * 5, (1 - part) * 5))
                 sx, sy = camera.world_to_screen(x, y)
                 pack_vertex(geometry, offset, sx, self.screen_height - sy, *color, alpha, 0, 0)
                 offset += VERTEX_SIZE
         indices = grid_indices(columns, rows)
         previous = pico.SDL_BlendMode()
         pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
-        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
+        pico.SDL_SetRenderDrawBlendMode(pico.renderer, blend_mode)
         try:
             pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), indices, len(indices))
         finally:
@@ -283,7 +356,8 @@ class RightBridge(_SectionArt):
             for pane_left, pane_right in ((.22, .36), (.42, .58), (.64, .78)):
                 self._draw_window_quad(camera, left + pane_left * width + hidden_shift,
                                        left + pane_right * width + hidden_shift, 5, source_y,
-                                       .238 * width - hidden_shift, (99, 160, 194), 8)
+                                       .238 * width - hidden_shift, (110, 180, 218), 30,
+                                       end_opacity=8, blend_mode=pico.SDL_BLENDMODE_ADD)
 
     def _draw_window_shadows(self, camera, windows, objects):
         slabs = [image_bounds(obj) for obj in objects

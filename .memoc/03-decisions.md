@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-11-30 사용자는 천장·플레이어와 뒤 창문 벽 사이의 거리감을 요청했다. 창문은 같은 규격을 유지해 뒤로 물리고, 중경·원경의 이동 차이와 대비로 깊이를 표현한다. 입사광과 창살 그림자가 보이게 하고 유리 얼룩은 조금 낮춘다. [회랑 화면](../docs/map1-right-sealed-passage-draft.md)
+
 - 2026-11-30 사용자는 성채로 들어가는 첫 진입이 지하라고 명시했다. 지상으로 올라가는 진행이 생기더라도 첫 창 회랑은 동굴과 매몰 유적을 바라본다. [지하 성채 회랑](../docs/map2-layout-draft.md#본편-a-입구홀)
 
 - 2026-11-30 사용자는 창 크기를 일정하게 하고 원경과 중경을 분리하도록 지정했다. 창밖 광원에 맞춰 천장과 바닥에 그림자를 두고, 유리의 작은 균열과 결손으로 세월을 표현한다. [성채 창 회랑](../docs/map1-right-sealed-passage-draft.md)

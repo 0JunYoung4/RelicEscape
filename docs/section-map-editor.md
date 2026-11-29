@@ -45,7 +45,7 @@
 - 루트의 `version`은 `1`, `kind`는 `workspace` 또는 `draft`다. `sections`의 각 원소에는 `id`, `name`, `bounds: [left, bottom, width, height]`, `spawn: [x, y]`, `locked`, `objects`가 필요하다. 작업 파일의 선택 필드 `editor`에는 전역 표시·잠금 설정 `hidden_layers`, `locked_layers`를 저장한다.
 - 좌표는 다리의 월드 좌표다. 다리 왼쪽이 X=0, 본편 보행면이 Y=0이고 오른쪽과 위쪽이 양수다. `position`은 이미지 기준점의 위치, `size`는 월드 단위 폭·높이, `anchor`는 왼쪽 아래에서 잰 0~1 비율이다. `[0,0]`은 왼쪽 아래, `[0.5,0.5]`는 중앙이다. 카메라 좌표와 화면 픽셀은 저장하지 않는다.
 - `sprite`는 충돌 없는 이미지다. `layer`는 `background`, `play`, `foreground` 중 하나다. 같은 층에서는 정수 `order`가 큰 것이 나중에 그려지며, 동률은 문서 순서를 따른다. 본편의 큰 창과 열주는 `background`에 놓인다.
-- `parallax: [x,y]`는 기존 다리 카메라 기준점 `[-23,-315]`에서 **카메라 이동량**에 곱하는 계수다. 1은 지형과 같은 이동, 0은 그 축의 카메라 이동에 고정이다. 그리기와 클릭·드래그에서 같은 변환을 쓴다.
+- `parallax: [x,y]`는 기존 다리 카메라 기준점 `[-23,-315]`에서 **카메라 이동량**에 곱하는 계수다. 1은 지형과 같은 이동, 0은 그 축의 카메라 이동에 고정이다. 본편 창 중경은 `[0.72,1]`, 지하 원경은 `[0.3,1]`을 사용하며, 그리기와 클릭·드래그에서 같은 변환을 쓴다.
 - `solid`는 실제 엔진에서 사용하는 직사각형 충돌이다. `layer: "play"`와 `parallax: [1,1]`을 쓴다. `collision.offset`은 `position`에서 충돌 왼쪽 아래까지의 거리, `collision.size`는 충돌 폭·높이다. 편집기의 사각형 크기 조절은 충돌 폭·높이에 반영된다. `size`와 `anchor`는 기존 이미지 설정에 쓰인다. 새 사각형은 `resource: null`을 쓰고, 선택 필드 `role`에 `floor`, `platform`, `wall`, `ceiling`을 넣으면 목록에서 종류를 구분할 수 있다.
 - `resource`는 코드에 등록된 이름이다. 편집용 샘플은 제작 경계 x=5,520을 기준으로 A 입구홀을 오른쪽에 배치한다. A 입구홀의 편집용 시작점은 x=5,710이고 오른쪽 끝은 x=7,180이다. 연속된 판석과 창 후벽, 천장을 각각 조정할 수 있다. 이미지의 원본 파일과 사용 영역은 [리소스 목록](../section_layout.py)에 있다.
 - `id`는 작업 전체에서 유일한 오브젝트 ID다. `links`는 이름을 대상 ID에 매핑한다. 일반 이미지는 `{}`을 쓴다. `device` 타입의 `bridge-seal`은 게임이 관리하며 `runtime:b1-cleared` 조건과 실제 충돌을 표시한다. 새 이벤트 및 장치 연결은 실행하지 않는다.
@@ -60,8 +60,8 @@ data/sections/bridge-draft.json을 참고해 version 1, kind draft JSON을 반�
 대상 구간의 기존 ID와 구간 메타데이터를 유지하고 바꿀 오브젝트만 objects에 넣어 줘.
 기존 오브젝트는 ID·type·links를 유지하고 새 오브젝트에는 중복 없는 ID를 써 줘.
 새 바닥·발판·벽·천장은 solid, resource:null, layer:play, parallax:[1,1]을 써 줘.
-role은 floor, platform, wall, ceiling에서 골라 줘. 기존 창 후벽의 ID와 resource는
-bridge-window-wall이며 배경 위치를 바꾸려면 position만 수정해 줘. 기존 장식은 그대로 둬.
+role은 floor, platform, wall, ceiling에서 골라 줘. 첫 창 모듈의 ID는 bridge-window-wall,
+resource는 bridge-window-bay야. 배경 위치를 바꾸려면 position만 수정해 줘. 기존 장식은 그대로 둬.
 월드 X는 오른쪽, Y는 위쪽, 보행면은 Y=0이야. 새 사각형의 position은 왼쪽 아래,
 anchor와 collision.offset은 [0,0], collision.size는 필요한 폭과 높이야.
 잠긴 구간·레이어·오브젝트와 연결된 장치를 그대로 두고, 다른 구간에는 손대지 마.

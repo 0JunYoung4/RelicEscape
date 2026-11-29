@@ -8,8 +8,8 @@
       "objects": [
         {
           "id": "bridge-window-wall", "type": "sprite", "resource": "bridge-window-bay",
-          "position": [1191.31,-45], "size": [925,1120], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 8,
+          "position": [1191.31,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
