@@ -14,6 +14,8 @@
 
 왼쪽 연결부에서는 A구간의 둥근 이끼 암반이 갈라진 돌 교대에 맞물린다. 석교 쪽으로 갈수록 이끼가 낮아지고, 교대 윗면의 판석이 같은 높이에서 첫 아치 위의 보행면으로 이어진다. 교대 가장자리는 첫 아치의 왼쪽 받침에 겹친다. [투명 연결부 원화](../assets/concepts/map2-fortress-bridge-v1/map1-bridge-join-v2.png) · [장벽 해제 후 연결부](map1-right-bridge-join.png)
 
+성채 쪽 연결부는 마지막 아치의 돌 받침을 기존 판석 원화에서 이어 그렸다. 문턱 아래의 낡은 돌 교대는 아래로 갈수록 넓어지며 아치 받침과 겹친다. 배경에는 문틀 뒤로 높고 넓은 성벽을 두었다. 문틀과 성벽은 카메라 이동에 함께 움직이고, 더 먼 협곡은 느리게 움직인다. [성채 문턱과 돌 교대](map1-right-bridge-runtime.png) · [구간 배치](../data/sections/bridge.json)
+
 성채 입구는 갈라진 암반 아래 깊고 둥근 문틀이 이어지는 독립 투명 스프라이트다. 어두운 돌출부가 개구부를 감싸고, 따뜻한 반사광은 안쪽 바닥에 낮게 모인다. 문턱 x=5,220을 지나 어두운 통로의 x=5,390까지 걸어 들어가면 약 0.36초에 걸쳐 화면이 어두워졌다 밝아진다. 걸음이 이어지는 동안 별도 맵 2 A 입구홀로 옮겨지고, 안쪽 돌 아치에서 창백한 기둥 쪽으로 나온다. [성채 입구 PNG](../assets/concepts/map2-fortress-bridge-v1/temple-entrance-v3.png) · [A 입구홀](map2-layout-draft.md#본편-a-입구홀)
 
 [다리 전체](map1-right-bridge-overview.png) · [협곡을 건너는 화면](map1-right-bridge-crossing.png) · [장벽 가동 화면](map1-right-bridge-gate.png) · [성채 문턱](map1-right-bridge-runtime.png) · [입구홀까지의 이동](map2-a-gate-transition.webp) · [다리 지형만 보기](map1-right-bridge-terrain.png)

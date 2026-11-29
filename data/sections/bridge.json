@@ -31,14 +31,20 @@
           "collision": null, "links": {}, "locked": false
         },
         {
+          "id": "fortress-rear-wall", "type": "sprite", "resource": "fortress-rear-wall",
+          "position": [4430,-35], "size": [1350,1310], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 25,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
           "id": "fortress-gate", "type": "sprite", "resource": "fortress-gate",
           "position": [4740,0], "size": [840,990], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 0,
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "gate-footing", "type": "sprite", "resource": "stone-footing",
-          "position": [5050,-480], "size": [530,481], "anchor": [0,0],
+          "id": "gate-footing", "type": "sprite", "resource": "fortress-abutment",
+          "position": [4745,-505], "size": [885,467], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 10,
           "collision": null, "links": {}, "locked": false
         },
@@ -52,6 +58,12 @@
           "id": "bridge-deck-extension", "type": "sprite", "resource": "bridge-deck-extension",
           "position": [2790,-336], "size": [2325,343], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 20,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-end-pier", "type": "sprite", "resource": "bridge-end-pier",
+          "position": [5115,-336], "size": [80.27,281.75], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 21,
           "collision": null, "links": {}, "locked": false
         },
         {
