@@ -7,8 +7,8 @@
       "bounds": [60,-88,5420,1120], "spawn": [150,0], "locked": false,
       "objects": [
         {
-          "id": "bridge-window-wall", "type": "sprite", "resource": "bridge-window-wall",
-          "position": [1798,-45], "size": [5650,1120], "anchor": [0,0],
+          "id": "bridge-window-wall", "type": "sprite", "resource": "bridge-window-bay",
+          "position": [1191.31,-45], "size": [925,1120], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },

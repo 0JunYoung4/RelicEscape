@@ -2,7 +2,7 @@
 
 from copy import copy
 from ctypes import byref
-from math import cos, pi, sin
+from math import ceil, cos, pi, sin
 
 from pico2d import pico2d as pico
 
@@ -37,6 +37,11 @@ _JAMB_CROPS = {
     "fortress-gate": (507, 875, 597, 1310),
     "hall-vestibule": (581, 805, 686, 1404),
 }
+_WINDOW_ART = ("bridge-window-bay", "bridge-window-bay-mirror")
+_DECK_ART = (
+    "bridge-deck", "bridge-deck-long", "bridge-deck-approach", "bridge-deck-extension",
+    "bridge-deck-before-gate", "bridge-deck-middle", "hall-floor", "threshold",
+)
 _ROOF_EDGE = (
     (-210, 550), (60, 557), (260, 550), (BARRIER[2], BARRIER[3]),
     (500, 608), (620, 733), (770, 939), (1010, 1136),
@@ -123,7 +128,7 @@ class _SectionArt:
             self.images[path] = image
         return self.images[path]
 
-    def _draw_placement(self, camera, obj):
+    def _draw_placement(self, camera, obj, *, shade=None):
         resource = obj["resource"]
         if resource is None or obj["type"] == "device":
             return
@@ -133,7 +138,7 @@ class _SectionArt:
         left, _, right, _ = bounds
         fade_range = tuple(left + position * (right - left) for position in fade) if fade else None
         draw_layer(image, placement_camera(camera, obj), bounds, tint=tint, opacity=opacity,
-                   crop=_crop(image, crop) if crop else None, fade_range=fade_range)
+                   crop=_crop(image, crop) if crop else None, fade_range=fade_range, shade=shade)
 
     def _draw_layer(self, camera, objects, layer):
         for obj in objects:
@@ -184,14 +189,24 @@ class RightBridge(_SectionArt):
             if "play" in visible:
                 self._draw_blockout(camera, objects, sealed)
             return
+        windows = []
         if "background" in visible:
-            self._draw_layer(camera, objects, "background")
+            for obj in objects:
+                if obj["layer"] == "background" and obj["resource"] in _WINDOW_ART:
+                    left, bottom, right, top = image_bounds(obj)
+                    view = placement_camera(camera, obj)
+                    windows.append((left + camera.x - view.x, bottom + camera.y - view.y,
+                                    right - left, top - bottom))
+        if "background" in visible:
+            self._draw_materials(camera, objects, "background", windows)
+            self._draw_window_rays(camera, windows, objects)
         if "play" not in visible:
             return
         self._draw_roof(camera)
-        self._draw_layer(camera, objects, "play")
+        self._draw_materials(camera, objects, "play", windows)
         if "background" in visible:
             _draw_hall_light(camera, objects)
+            self._draw_window_shadows(camera, windows, objects)
         bracket_crop = _crop(self.bracket, (705, 141, 1468, 579))
         draw_layer(self.bracket, camera, (_CENTER_X - 81, BARRIER[3] - 34,
                                          _CENTER_X + 81, BARRIER[3] + 67),
@@ -207,6 +222,81 @@ class RightBridge(_SectionArt):
                 self._draw_impact(camera, impact, contact_y)
         elif release_age is not None and 0 <= release_age < RELEASE_DURATION:
             self._draw_release(camera, release_age)
+
+    def _draw_materials(self, camera, objects, layer, windows):
+        for obj in objects:
+            if obj["layer"] != layer:
+                continue
+            shade = None
+            if windows and obj["resource"] == "bridge-corridor-ceiling":
+                left, bottom, right, top = image_bounds(obj)
+                def shade(x, y, tint):
+                    exposure = max(0.0, min(1.0, (y - bottom) / (top - bottom)))
+                    return tuple(round(channel * (.47 + .28 * exposure)) for channel in tint)
+            elif windows and obj["resource"] in _DECK_ART:
+                view = placement_camera(camera, obj)
+                offset_x, offset_y = camera.x - view.x, camera.y - view.y
+                def shade(x, y, tint):
+                    x, y = x + offset_x, y + offset_y
+                    pool = max(max(0.0, 1 - abs(x - (left + .74 * width)) / (.35 * width)) ** 2
+                               for left, _, width, _ in windows)
+                    surface = max(0.0, min(1.0, (y + 110) / 117))
+                    strength = .71 + .13 * surface + .24 * pool * surface
+                    return tuple(min(255, round(channel * strength)) for channel in tint)
+            self._draw_placement(camera, obj, shade=shade)
+
+    def _draw_window_quad(self, camera, left, right, bottom, top, shift, color, opacity):
+        if (right + shift < camera.x or left > camera.x + camera.view_width
+                or top < camera.y or bottom > camera.y + self.screen_height / camera.zoom):
+            return
+        columns = max(2, ceil((right - left) * camera.zoom / 150))
+        rows = max(1, ceil((top - bottom) * camera.zoom / 150))
+        geometry = vertex_buffer((columns + 1) * (rows + 1))
+        offset = 0
+        for row in range(rows + 1):
+            depth = row / rows
+            y = top - (top - bottom) * depth
+            for column in range(columns + 1):
+                part = column / columns
+                x = left + (right - left) * part + shift * depth
+                alpha = round(opacity * min(1.0, part * 5, (1 - part) * 5))
+                sx, sy = camera.world_to_screen(x, y)
+                pack_vertex(geometry, offset, sx, self.screen_height - sy, *color, alpha, 0, 0)
+                offset += VERTEX_SIZE
+        indices = grid_indices(columns, rows)
+        previous = pico.SDL_BlendMode()
+        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
+        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
+        try:
+            pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), indices, len(indices))
+        finally:
+            pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
+
+    def _draw_window_rays(self, camera, windows, objects):
+        ceiling_bottom = min((image_bounds(obj)[1] for obj in objects
+                              if obj["resource"] == "bridge-corridor-ceiling"
+                              and obj["layer"] == "background"), default=695)
+        for left, bottom, width, height in windows:
+            glass_y = bottom + .78 * height
+            source_y = min(glass_y, ceiling_bottom - 6)
+            hidden_shift = .238 * width * (glass_y - source_y) / (glass_y - 5)
+            for pane_left, pane_right in ((.22, .36), (.42, .58), (.64, .78)):
+                self._draw_window_quad(camera, left + pane_left * width + hidden_shift,
+                                       left + pane_right * width + hidden_shift, 5, source_y,
+                                       .238 * width - hidden_shift, (99, 160, 194), 12)
+
+    def _draw_window_shadows(self, camera, windows, objects):
+        slabs = [image_bounds(obj) for obj in objects
+                 if obj["layer"] == "play" and obj["resource"] in _DECK_ART]
+        for left, _, width, _ in windows:
+            for mullion in (.39, .606):
+                center = left + (mullion + .238) * width
+                half_width = .014 * width
+                for slab_left, slab_bottom, slab_right, slab_top in slabs:
+                    x1, x2 = max(center - half_width, slab_left), min(center + half_width, slab_right)
+                    y1, y2 = max(-22, slab_bottom), min(0, slab_top)
+                    if x1 < x2 and y1 < y2:
+                        self._draw_window_quad(camera, x1, x2, y1, y2, 0, (5, 14, 21), 100)
 
     def _draw_blockout(self, camera, objects, sealed):
         for bounds in TERRAIN:

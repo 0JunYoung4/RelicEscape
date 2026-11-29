@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-11-30 사용자는 창 크기를 일정하게 하고 원경과 중경을 분리하도록 지정했다. 창밖 광원에 맞춰 천장과 바닥에 그림자를 두고, 유리의 작은 균열과 결손으로 세월을 표현한다. [성채 창 회랑](../docs/map1-right-sealed-passage-draft.md)
+
 - 2026-11-30 사용자는 긴 창 회랑의 느낌으로 다리에서 A 공간까지 직접 이어지도록 지정했다. 성채 진입은 뒤쪽의 창·열주·빛으로 드러내고, 보행면·아치 천장·카메라는 연속으로 둔다. [석교와 성채 회랑](../docs/map1-right-sealed-passage-draft.md)
 
 - 2026-11-29 독립된 A 입구홀과 문 안 암전을 제작했다. 2026-11-30 창 회랑을 연속으로 잇는 요청으로 변경했다. [본편 A 입구홀](../docs/map2-layout-draft.md#본편-a-입구홀)
