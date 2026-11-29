@@ -15,7 +15,7 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
-- 2026-11-29 사용자는 맵 2를 고대 유적 성채 내부로 정했다. 맵 1에서 시작 동굴보다 조금 짧은 다리를 건너 오른쪽 성채 정문으로 들어가며, 다리 중앙의 에너지 장치가 두 맵 사이를 차단한다. [성채 진입 시안](../assets/concepts/map2-fortress-bridge-v1/README.md)
+- 2026-11-29 사용자는 맵 2를 고대 유적 성채 내부로 정했다. 맵 1 동굴 쪽에서 다리에 오르기 전에 장벽을 만나고, 장식 없이 균열을 남긴 석교를 건너 사원처럼 커다란 오른쪽 정문으로 들어간다. 아치 개수로 다리 길이를 고정하지 않는다. [현재 성채 진입부](../docs/map1-right-sealed-passage-draft.md)
 
 - 2026-11-28 사용자 제공 A~F 도면을 맵 2의 현재 제작 기준으로 삼는다. 다리에서 하층 전투회랑으로 들어가 레일·석궁 구간과 전실을 거쳐 최종 보스방에 이른다. 격파 후 왼쪽 문양벽을 통해 처음 동굴의 기존 시작 지점으로 돌아간다. 배치는 후속 설계에서 조정할 수 있다. [기본 구조안](../docs/map2-layout-draft.md)
 

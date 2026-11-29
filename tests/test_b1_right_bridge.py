@@ -110,6 +110,9 @@ class B1RightBridgeTests(unittest.TestCase):
     def test_b1_clear_opens_the_bridge_and_plays_one_residual_effect(self):
         rooms, player = self.rooms, self.player
         self.enter_from_a()
+        self.assertLess(right_bridge.BARRIER[2], right_bridge.BRIDGE_START)
+        self.assertLess(right_bridge.ENTRY_SPAWN[0], right_bridge.RELEASE_APPROACH_X)
+        self.assertLess(right_bridge.RELEASE_APPROACH_X, right_bridge.BARRIER[0])
         self.assertIn(right_bridge.BARRIER, player.terrain)
         self.walk_until(lambda: rooms.bridge_contact_age is not None, 1)
         self.assertAlmostEqual(player.get_hitbox()[2], right_bridge.BARRIER[0])
@@ -139,6 +142,10 @@ class B1RightBridgeTests(unittest.TestCase):
         self.draw_bridge()
         self.walk_until(lambda: player.get_hitbox()[0] > right_bridge.BARRIER[2], 1)
         self.assertIsNotNone(rooms.bridge_release_age)
+        self.walk_until(lambda: player.x >= right_bridge.TEMPLE_THRESHOLD + 120, 1)
+        self.assertEqual(rooms.room, "right_bridge")
+        self.assertTrue(player.grounded)
+        self.assertEqual(player.y, right_bridge.ENTRY_SPAWN[1])
         self.walk_until(lambda: rooms.bridge_release_age is None, 0)
 
         self.walk_until(lambda: rooms.room == "route_a", -1)
