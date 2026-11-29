@@ -8,3 +8,4 @@
 - [v5 장치](../../../assets/concepts/map2-fortress-bridge-v1/energy-device-v5.png)는 아래에서 위로 솟아 폭이 불규칙하게 바뀌는 광선을 v4 고정부 뒤에 합성했다. 광선의 연결과 투명 여백을 확인했으며 광선 레이어를 따로 보관했다.
 - [v6 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v6-loop.webp)은 짙은 남색 중심을 유지하고 가장자리 결이 위로 흐르는 24프레임 1.20초 루프다. 고정부와 독립된 투명 시트와 WebP를 제작하고 프레임 순서, 연결부, 상승 방향을 확인했다.
 - [v7 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v7-loop.webp)은 분출점의 번짐과 좌우 일렁임을 줄였다. 중심의 좌우 변위는 v6의 40%로 낮추고 푸른 결의 상승과 24프레임 규격을 유지했다.
+- [v8 광선](../../../assets/concepts/map2-fortress-bridge-v1/energy-stream-v8-loop.webp)은 독립 스프라이트로 광선 내부에 상승 흐름을 넣었다. 상단은 둥글게 눌린 끝으로 바꾸고 내부 결이 닿는 시점에 짧은 압력 파동을 옆으로 퍼뜨린다.

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from math import pi, sin, tau
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "assets/concepts/map2-fortress-bridge-v1"
@@ -15,6 +15,12 @@ FRAME_COUNT, COLUMNS, FRAME_MS = 24, 6, 50
 CENTER_X = WIDTH / 2
 HEAD_Y, EMITTER_Y = 12, 434
 TRAILS = ((0.02, -1, 47), (0.25, 1, 58), (0.50, -1, 36), (0.75, 1, 46))
+FLOW_PACKETS = (
+    (0.02, -5, (24, 120), 0.59),
+    (0.36, 4, (27, 115), 0.52),
+    (0.69, -1, (21, 133), 0.57),
+)
+PRESSURE_Y = 15
 
 
 @dataclass(frozen=True)
@@ -27,7 +33,8 @@ class EnergyStyle:
 
 V6_STYLE = EnergyStyle(source_crop=SOURCE_CROP, core_sway=1.0, rim_curve=7, rim_opacity=190)
 V7_STYLE = EnergyStyle(source_crop=(392, 272, 632, 1328), core_sway=0.4, rim_curve=2.5, rim_opacity=168)
-STYLES = {"v6": V6_STYLE, "v7": V7_STYLE}
+V8_STYLE = EnergyStyle(source_crop=(392, 342, 632, 1328), core_sway=0.4, rim_curve=2.5, rim_opacity=140)
+STYLES = {"v6": V6_STYLE, "v7": V7_STYLE, "v8": V8_STYLE}
 
 
 def prepare_source(variant="v6"):
@@ -87,7 +94,58 @@ def rim_frame(turn, style=V6_STYLE):
     return rim.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
 
 
-def energy_frame(source, turn, style=V6_STYLE):
+def prepare_flow_sprite():
+    with Image.open(OUTPUT / "energy-stream-v8-flow-source.png") as original:
+        sprite = original.convert("RGBA")
+    visible = sprite.getchannel("A").point(lambda alpha: 255 if alpha > 8 else 0)
+    bounds = visible.getbbox()
+    if bounds is None:
+        raise ValueError("The bridge energy flow sprite is empty.")
+    sprite = sprite.crop(bounds)
+    palette = Image.new("RGB", sprite.size, (90, 157, 207))
+    tinted = ImageChops.multiply(sprite.convert("RGB"), palette)
+    end_fade = Image.new("L", (1, sprite.height))
+    end_fade.putdata([
+        round(255 * sin(pi * (row + 0.5) / sprite.height) ** 0.65)
+        for row in range(sprite.height)
+    ])
+    tinted.putalpha(ImageChops.multiply(sprite.getchannel("A"), end_fade.resize(sprite.size)))
+    return tinted
+
+
+def composite_sprite(layer, sprite, size, center, opacity):
+    detail = sprite.resize(size, Image.Resampling.LANCZOS)
+    detail.putalpha(detail.getchannel("A").point(lambda alpha: round(alpha * opacity)))
+    x = round(center[0] - detail.width / 2)
+    y = round(center[1] - detail.height / 2)
+    layer.alpha_composite(detail, (x, y))
+
+
+def draw_internal_flow(frame, sprite, turn):
+    body_alpha = frame.getchannel("A")
+    flow = Image.new("RGBA", frame.size)
+    for offset, x_offset, size, strength in FLOW_PACKETS:
+        progress = (turn + offset) % 1
+        fade = min(1, progress / 0.13, (1 - progress) / 0.14)
+        y = EMITTER_Y - (EMITTER_Y - PRESSURE_Y) * progress
+        composite_sprite(flow, sprite, size, (CENTER_X + x_offset, y), strength * fade)
+
+    # Keep rising texture inside the existing dark body without widening it.
+    flow.putalpha(ImageChops.multiply(flow.getchannel("A"), body_alpha))
+    frame.alpha_composite(flow)
+    frame.putalpha(body_alpha)
+
+    terminal = sprite.transpose(Image.Transpose.ROTATE_90)
+    for offset, _, _, _ in FLOW_PACKETS:
+        # The cap responds as each rising packet approaches it.
+        progress = ((turn + offset + 0.075) % 1) / 0.16
+        if progress < 1:
+            width = round(27 + 22 * progress)
+            y = PRESSURE_Y + 11 * (1 - progress)
+            composite_sprite(frame, terminal, (width, 6), (CENTER_X, y), 0.56 * sin(pi * progress))
+
+
+def energy_frame(source, turn, style=V6_STYLE, flow_sprite=None):
     mesh = []
     for top in range(0, HEIGHT, 8):
         bottom = min(top + 8, HEIGHT)
@@ -102,13 +160,19 @@ def energy_frame(source, turn, style=V6_STYLE):
         ))
     frame = source.transform(source.size, Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
     frame.alpha_composite(rim_frame(turn, style))
+    if flow_sprite is not None:
+        draw_internal_flow(frame, flow_sprite, turn)
     return frame
 
 
 def main(variant="v6"):
     source = prepare_source(variant)
     style = STYLES[variant]
-    frames = [energy_frame(source, index / FRAME_COUNT, style) for index in range(FRAME_COUNT)]
+    flow_sprite = prepare_flow_sprite() if variant == "v8" else None
+    frames = [
+        energy_frame(source, index / FRAME_COUNT, style, flow_sprite)
+        for index in range(FRAME_COUNT)
+    ]
 
     sheet = Image.new("RGBA", (WIDTH * COLUMNS, HEIGHT * (FRAME_COUNT // COLUMNS)))
     for index, frame in enumerate(frames):

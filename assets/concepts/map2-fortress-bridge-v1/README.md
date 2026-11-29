@@ -6,6 +6,8 @@
 | --- | --- |
 | [다리 전체 시안](panorama.png) | 왼쪽 동굴 진입부, 중앙 장벽이 켜진 상태, 오른쪽 성채 정문을 한 화면에 담았다. |
 | [투명 석교 원본](bridge-deck.png) | 독립 지형 스프라이트. 보행 상면과 아랫아치로 구성하며 상부와 아치 안쪽은 투명하다. 장벽과 정문은 별도 레이어에서 다룬다. |
+| [내부 흐름과 상단 압력 파동 v8](energy-stream-v8-loop.webp) | 광선 안쪽의 푸른 결이 상승하고 상단에서 빛이 짧게 옆으로 퍼지는 투명 반복 애니메이션이다. |
+| [광선 v8 스프라이트 시트](energy-stream-v8-sheet.png) | 광선 v8의 24프레임을 담은 투명 RGBA PNG다. |
 | [안정된 상승 광선 v7 미리보기](energy-stream-v7-loop.webp) | 바닥의 불꽃 같은 번짐과 광선의 좌우 일렁임을 줄인 투명 반복 애니메이션이다. |
 | [안정된 상승 광선 v7 스프라이트 시트](energy-stream-v7-sheet.png) | 광선 v7의 24프레임을 담은 투명 RGBA PNG다. |
 | [어두운 상승 광선 v6 미리보기](energy-stream-v6-loop.webp) | 짙은 남색 중심과 위로 흐르는 가장자리 결을 담은 투명 반복 애니메이션이다. |
@@ -44,3 +46,9 @@ v5 광선은 그림자 장벽의 흐르는 세로 실루엣을 참고했다. 바
 바닥 빛을 작은 분출점으로 모으고 광선의 가장자리가 크게 부풀지 않게 좁혔다. 애니메이션에서 중심의 좌우 흔들림을 v6의 40%로 줄였으며 가는 푸른 결은 같은 속도로 위로 흐른다. 24프레임과 1.20초 반복 재생은 v6과 같은 규격이다. [내장 ImageGen 수정 지시문](energy-stream-v7.prompt.txt) · [광선 원본](energy-stream-v7.png)
 
 `.\.venv\Scripts\python.exe -m tools.render_bridge_energy --variant v7`로 다시 렌더링한다.
+
+## 내부 흐름과 상단 압력 파동 v8
+
+내장 ImageGen으로 [광선 본체](energy-stream-v8.png)와 [내부 흐름 스프라이트](energy-stream-v8-flow-source.png)를 각각 만들었다. 투명한 청색 결 세 겹이 서로 다른 높이에서 출발해 어두운 중심 안에서 위로 이동한다. 끝을 넓고 둥글게 눌러 잡고, 결이 닿을 때 상단에서 짧은 파동이 옆으로 퍼진다. [생성 지시문](energy-stream-v8.prompt.txt)
+
+v7과 같은 160×448 칸, 24프레임, 1.20초 반복이다. 바닥 분출점은 x=80, y=434 부근이다. 상단 파동과 내부 흐름은 고정부가 없는 투명 광선으로 제공한다. `.\.venv\Scripts\python.exe -m tools.render_bridge_energy --variant v8`로 다시 렌더링한다.
