@@ -35,7 +35,8 @@ BLOCK_TOOLS = {
 }
 PLACEMENT_NAMES = {
     "bridge-floor": "다리 바닥", "entrance-floor": "입구 바닥", "entrance-landing": "입구 발판",
-    "fortress-gate": "성채 문 위치", "bridge-seal": "에너지 장벽", "draft-door-step": "문 앞 발판",
+    "fortress-gate": "성채 문 위치", "bridge-seal": "에너지 장벽", "draft-door-step": "회랑 시험 발판",
+    "bridge-window-wall": "창 회랑 배경",
 }
 
 
@@ -70,10 +71,12 @@ def screen_to_world(camera, x, y, screen_height):
 
 def sketch_objects(section):
     return [obj for obj in section["objects"]
-            if obj["type"] in ("solid", "device") or obj["resource"] == "fortress-gate"]
+            if obj["type"] in ("solid", "device") or obj["resource"] in ("fortress-gate", "bridge-window-wall")]
 
 
 def sketch_bounds(obj):
+    if obj["resource"] == "bridge-window-wall":
+        return data.image_bounds(obj)
     return data.collision_bounds(obj) if obj["collision"] is not None else right_bridge.gate_guide_bounds(obj)
 
 

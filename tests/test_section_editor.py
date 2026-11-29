@@ -34,33 +34,33 @@ class SectionLayoutTests(unittest.TestCase):
 
     def test_selective_draft_preserves_locks_links_unknown_fields_and_other_sections(self):
         bridge = data.find_section(self.workspace, "bridge")
-        gate = object_in(self.workspace, "fortress-gate")
-        gate.update(locked=True, author_note={"keep": "original"})
-        bridge["objects"][0]["links"]["behind"] = gate["id"]
+        wall = object_in(self.workspace, "bridge-window-wall")
+        wall.update(locked=True, author_note={"keep": "original"})
+        bridge["objects"][0]["links"]["behind"] = wall["id"]
         patch_section = data.find_section(self.draft, "bridge")
-        patch_section["remove"] = ["bridge-seal", "gate-footing"]
+        patch_section["remove"] = ["bridge-seal", "bridge-deck-hall"]
         current_seal = deepcopy(object_in(self.workspace, "bridge-seal"))
         result, applied, skipped = data.apply_draft(self.workspace, self.draft, "bridge", {
-            "fortress-gate", "bridge-seal", "draft-door-step",
+            "bridge-window-wall", "bridge-seal", "draft-door-step",
         })
         self.assertEqual(applied, ["draft-door-step"])
-        self.assertCountEqual(skipped, ["fortress-gate", "bridge-seal"])
-        self.assertEqual(object_in(result, "fortress-gate"), gate)
+        self.assertCountEqual(skipped, ["bridge-window-wall", "bridge-seal"])
+        self.assertEqual(object_in(result, "bridge-window-wall"), wall)
         self.assertEqual(object_in(result, "bridge-seal"), current_seal)
-        self.assertEqual(object_in(result, "gate-footing"), object_in(self.workspace, "gate-footing"))
+        self.assertEqual(object_in(result, "bridge-deck-hall"), object_in(self.workspace, "bridge-deck-hall"))
         self.assertEqual(result["sections"][1:], self.workspace["sections"][1:])
         self.assertNotIn("draft-door-step", [obj["id"] for _, obj in data.placements(self.workspace)])
 
-        gate["locked"] = False
-        self.workspace["editor"] = {"locked_layers": ["play"]}
-        result, applied, skipped = data.apply_draft(self.workspace, self.draft, "bridge", {"fortress-gate"})
+        wall["locked"] = False
+        self.workspace["editor"] = {"locked_layers": ["background"]}
+        result, applied, skipped = data.apply_draft(self.workspace, self.draft, "bridge", {"bridge-window-wall"})
         self.assertFalse(applied)
-        self.assertEqual(skipped, ["fortress-gate"])
+        self.assertEqual(skipped, ["bridge-window-wall"])
         self.assertEqual(result, self.workspace)
         self.workspace["editor"]["locked_layers"].clear()
-        result, applied, _ = data.apply_draft(self.workspace, self.draft, "bridge", {"fortress-gate"})
-        self.assertEqual(applied, ["fortress-gate"])
-        self.assertEqual(object_in(result, "fortress-gate")["author_note"], gate["author_note"])
+        result, applied, _ = data.apply_draft(self.workspace, self.draft, "bridge", {"bridge-window-wall"})
+        self.assertEqual(applied, ["bridge-window-wall"])
+        self.assertEqual(object_in(result, "bridge-window-wall")["author_note"], wall["author_note"])
         bridge["locked"] = True
         result, applied, _ = data.apply_draft(self.workspace, self.draft, "bridge", {"draft-door-step"})
         self.assertFalse(applied)
@@ -68,7 +68,7 @@ class SectionLayoutTests(unittest.TestCase):
 
     def test_round_trip_and_atomic_failure(self):
         session = EditSession(self.workspace)
-        design, _, _ = data.apply_draft(self.workspace, self.draft, "bridge", {"fortress-gate", "draft-door-step"})
+        design, _, _ = data.apply_draft(self.workspace, self.draft, "bridge", {"bridge-window-wall", "draft-door-step"})
         step = object_in(design, "draft-door-step")
         collision = data.collision_bounds(step)
         step["size"] = [200, 60]
@@ -95,7 +95,7 @@ class SectionLayoutTests(unittest.TestCase):
         before = deepcopy(self.workspace)
         bad_cases = (
             (lambda draft: draft.update(version=True), "version"),
-            (lambda draft: draft["sections"][0]["objects"][0].update(resource="unknown"), "fortress-gate.resource"),
+            (lambda draft: draft["sections"][0]["objects"][0].update(resource="unknown"), "bridge-window-wall.resource"),
             (lambda draft: draft["sections"][0]["objects"][0].update(links={"lever": "missing"}), "links.lever"),
             (lambda draft: draft["sections"][0]["objects"].append(draft["sections"][0]["objects"][0]), "중복된"),
             (lambda draft: draft["sections"][0].update(remove=["entrance-floor"]), "속하지 않습니다"),
@@ -106,7 +106,7 @@ class SectionLayoutTests(unittest.TestCase):
                 draft = deepcopy(self.draft)
                 change(draft)
                 with self.assertRaisesRegex(ValueError, message):
-                    data.apply_draft(self.workspace, draft, "bridge", {"fortress-gate"})
+                    data.apply_draft(self.workspace, draft, "bridge", {"bridge-window-wall"})
                 self.assertEqual(self.workspace, before)
 
 
@@ -126,47 +126,47 @@ class SectionEditorTests(unittest.TestCase):
 
     def test_drag_pan_zoom_and_history_use_the_actual_layer_projection(self):
         editor = self.editor
-        gate = object_in(editor.document, "fortress-gate")
-        gate["parallax"] = [.9, .8]
-        left, bottom, right, top = sketch_bounds(gate)
+        wall = object_in(editor.document, "bridge-window-wall")
+        wall["parallax"] = [.9, .8]
+        left, bottom, right, top = sketch_bounds(wall)
         x, y = (left + right) / 2, (bottom + top) / 2
-        pixel = self.pixel(gate, x, y)
-        self.assertIs(editor.pick(pixel), gate)
-        original = gate["position"].copy()
+        pixel = self.pixel(wall, x, y)
+        self.assertIs(editor.pick(pixel), wall)
+        original = wall["position"].copy()
         n = len(editor.session.undo)
         self.event(pico.SDL_MOUSEBUTTONDOWN, button=pico.SDL_BUTTON_LEFT, x=pixel[0], y=pixel[1])
         self.event(pico.SDL_MOUSEMOTION, x=pixel[0] + 14, y=pixel[1] + 5)
         self.event(pico.SDL_MOUSEMOTION, x=pixel[0] + 25, y=pixel[1] - 9)
         self.event(pico.SDL_MOUSEBUTTONUP, button=pico.SDL_BUTTON_LEFT, x=pixel[0] + 35, y=pixel[1] - 14)
         self.assertEqual(len(editor.session.undo), n + 1)
-        dx, dy = [after - before for before, after in zip(original, gate["position"])]
+        dx, dy = [after - before for before, after in zip(original, wall["position"])]
         self.assertAlmostEqual(dx * editor.camera.zoom, 35, places=3)
         self.assertAlmostEqual(dy * editor.camera.zoom, 14, places=3)
         editor.camera.x += 70
         editor.camera.y += 14
         editor.zoom(1, pixel)
-        self.assertIs(editor.pick(self.pixel(gate, x + dx, y + dy)), gate)
+        self.assertIs(editor.pick(self.pixel(wall, x + dx, y + dy)), wall)
         editor.history()
-        self.assertEqual(object_in(editor.document, gate["id"])["position"], original)
+        self.assertEqual(object_in(editor.document, wall["id"])["position"], original)
         editor.history(True)
-        self.assertEqual(object_in(editor.document, gate["id"])["position"], gate["position"])
-        moved = gate["position"].copy()
-        pixel = self.pixel(gate, x + dx, y + dy)
+        self.assertEqual(object_in(editor.document, wall["id"])["position"], wall["position"])
+        moved = wall["position"].copy()
+        pixel = self.pixel(wall, x + dx, y + dy)
         self.event(pico.SDL_MOUSEBUTTONDOWN, button=pico.SDL_BUTTON_LEFT, x=pixel[0], y=pixel[1])
         self.event(pico.SDL_MOUSEMOTION, x=pixel[0] + 10, y=pixel[1])
         self.event(pico.SDL_WINDOWEVENT)
         self.assertIsNone(editor.drag)
-        self.assertEqual(object_in(editor.document, gate["id"])["position"], moved)
+        self.assertEqual(object_in(editor.document, wall["id"])["position"], moved)
         pico.SDL_ClearError()
         editor.draw()
         self.assertFalse(pico.SDL_GetError())
 
     def test_duplicate_delete_lock_and_draft_preview(self):
         editor = self.editor
-        editor.selected = "fortress-gate"
+        editor.selected = "bridge-window-wall"
         editor.duplicate_or_delete(duplicate=True)
         duplicate_id = editor.selected
-        self.assertNotEqual(duplicate_id, "fortress-gate")
+        self.assertNotEqual(duplicate_id, "bridge-window-wall")
         editor.duplicate_or_delete()
         editor.history()
         self.assertEqual(object_in(editor.document, duplicate_id)["id"], duplicate_id)
@@ -176,7 +176,7 @@ class SectionEditorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "게임에서 관리"):
             editor.duplicate_or_delete()
         original_seal = deepcopy(editor.object)
-        editor.selected = "fortress-gate"
+        editor.selected = "bridge-window-wall"
         editor.lock_object()
         with self.assertRaisesRegex(ValueError, "잠겨"):
             editor.require_object()
@@ -194,9 +194,9 @@ class SectionEditorTests(unittest.TestCase):
         editor.open_draft(example=True)
         self.assertIsNot(editor.document, editor.session.document)
         self.assertEqual(editor.session.document, original)
-        with patch("section_editor.dialog", return_value=SimpleNamespace(result=["fortress-gate", "draft-door-step"])):
+        with patch("section_editor.dialog", return_value=SimpleNamespace(result=["bridge-window-wall", "draft-door-step"])):
             editor.apply()
-        self.assertEqual(object_in(editor.document, "fortress-gate"), object_in(original, "fortress-gate"))
+        self.assertEqual(object_in(editor.document, "bridge-window-wall"), object_in(original, "bridge-window-wall"))
         self.assertEqual(object_in(editor.document, "bridge-seal"), original_seal)
         self.assertEqual(object_in(editor.document, "draft-door-step")["type"], "solid")
         editor.history()
@@ -311,7 +311,7 @@ class SectionEditorTests(unittest.TestCase):
 
     def test_editor_f5_passes_copy_and_esc_returns_to_same_editor(self):
         editor = self.editor
-        editor.selected = "fortress-gate"
+        editor.selected = "bridge-window-wall"
         previous_camera = (editor.camera.x, editor.camera.y, editor.camera.zoom)
         events = iter([[SimpleNamespace(type=pico.SDL_KEYDOWN, key=pico.SDLK_F5, mod=0)],
                        [SimpleNamespace(type=pico.SDL_KEYDOWN, key=pico.SDLK_ESCAPE, mod=0)]])
@@ -321,13 +321,13 @@ class SectionEditorTests(unittest.TestCase):
             payload, spawn, sealed = section_test
             self.assertEqual(spawn, tuple(editor.section["spawn"]))
             self.assertFalse(sealed)
-            object_in(payload, "fortress-gate")["position"][0] += 123
+            object_in(payload, "bridge-window-wall")["position"][0] += 123
             return False
 
         with patch("section_editor.SectionEditor", return_value=editor):
             run_editor(None, main.Camera, lambda: next(events), play, main.set_fullscreen)
         self.assertEqual(editor.document, before)
-        self.assertEqual(editor.selected, "fortress-gate")
+        self.assertEqual(editor.selected, "bridge-window-wall")
         self.assertEqual((editor.camera.x, editor.camera.y, editor.camera.zoom), previous_camera)
 
 

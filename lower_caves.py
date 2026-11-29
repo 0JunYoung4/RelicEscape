@@ -1,7 +1,6 @@
 """Playable lower caves and the first boss passage."""
 
 import json
-from ctypes import byref
 from math import hypot
 
 from pico2d import pico2d as pico
@@ -77,13 +76,6 @@ COMBAT_TERRAIN = (*map(tuple, COMBAT_ART["wall_colliders"]),
                   (COMBAT_EXIT_LEFT, -COMBAT_COVER_THICKNESS, COMBAT_EXIT_RIGHT, 0))
 COMBAT_OPEN_TERRAIN = COMBAT_TERRAIN[:-1]
 ROOM_EDGE = 96
-TEMPLE_ENTRY_X = right_bridge.WORLD_WIDTH - 130
-TEMPLE_RETURN_X = right_bridge.WORLD_WIDTH - 140
-HALL_ENTRY_X = right_bridge.WORLD_WIDTH + 190
-HALL_EXIT_X = right_bridge.WORLD_WIDTH + 140
-HALL_CAMERA_ZOOM = .60
-HALL_CAMERA_Y = -230
-TEMPLE_FADE_HALF = .18
 
 
 class LowerCaves:
@@ -106,8 +98,6 @@ class LowerCaves:
         self.has_relic = False
         self.b1_cleared = False
         self.bridge = None
-        self.entrance_hall = None
-        self.temple_fade = None
         self.bridge_release_seen = False
         self.bridge_release_age = None
         self.bridge_contact_age = None
@@ -180,7 +170,7 @@ class LowerCaves:
 
     @property
     def in_bridge_span(self):
-        return self.room in ("right_bridge", "map2_a")
+        return self.room == "right_bridge"
 
     @property
     def restart_room(self):
@@ -244,14 +234,10 @@ class LowerCaves:
     def allows_relic_destination(self, destination):
         if destination is not None and self.in_bridge_span:
             x = destination[0]
-            if self.temple_fade is not None:
-                return False
             if not self.b1_cleared:
                 return x + STANDING_HITBOX_WIDTH / 2 <= right_bridge.BARRIER[0] + CONTACT_EPSILON
             if self.section_test is None:
-                if self.room == "map2_a":
-                    return HALL_EXIT_X < x <= right_bridge.HALL_END - WORLD_MARGIN
-                return WORLD_MARGIN <= x < TEMPLE_ENTRY_X
+                return WORLD_MARGIN <= x <= right_bridge.HALL_END - WORLD_MARGIN
         return (destination is None or self.room != "combat" or not self.entrance_locked
                 or destination[0] >= COMBAT_ENTRANCE_BARRIER[2])
 
@@ -279,22 +265,11 @@ class LowerCaves:
         for golem in self.golems:
             golem.attack_time = None
             golem.attack_target = None
-        if self.room == "map2_a":
-            if self.entrance_hall is None:
-                self.entrance_hall = right_bridge.Map2EntranceHall(self.cave.height)
-            player.world_left = camera.world_left = right_bridge.WORLD_WIDTH
-            player.world_width = camera.world_width = right_bridge.HALL_END
-            player.ground_y = 0
-            player.terrain = ()
-            player.recover_at(HALL_ENTRY_X, 0, 0)
-            player.facing = 1
-            self.follow_camera(player, camera)
-            return
         if self.room == "right_bridge":
             if self.section_test is None:
                 layout = None
-                spawn = (TEMPLE_RETURN_X, 0) if from_right else right_bridge.ENTRY_SPAWN[:2]
-                world_left, world_right, ground = 0, right_bridge.WORLD_WIDTH, 0
+                spawn = (right_bridge.HALL_END - 140, 0) if from_right else right_bridge.ENTRY_SPAWN[:2]
+                world_left, world_right, ground = 0, right_bridge.HALL_END, 0
             else:
                 layout, spawn, _ = self.section_test
                 world_left, world_right = right_bridge.test_span(layout)
@@ -360,11 +335,6 @@ class LowerCaves:
         self.follow_camera(player, camera)
 
     def follow_camera(self, player, camera, dt=None):
-        if self.room == "map2_a":
-            camera.zoom = HALL_CAMERA_ZOOM
-            camera.y = HALL_CAMERA_Y
-            camera.follow(player.x)
-            return
         if self.room == "right_bridge":
             camera.zoom = right_bridge.CAMERA_ZOOM
             camera.y = right_bridge.CAMERA_Y
@@ -428,9 +398,6 @@ class LowerCaves:
 
     def update(self, player, camera, dt, *, interact, direction, running, jump_pressed,
                jump_held, crouching, attack_pressed):
-        if self.temple_fade is not None:
-            self._advance_temple_fade(player, camera, dt)
-            return
         if interact and self.target(player) is not None:
             if self.room == "landing":
                 self.passage_time = 0
@@ -481,41 +448,13 @@ class LowerCaves:
                     self.bridge_contact_age = 0
                     self.bridge_contact_y = (top + bottom) / 2
                     player.recoil_from_hit(1, object())
-            elif self.section_test is None and direction > 0 and player.grounded and player.x >= TEMPLE_ENTRY_X:
-                self.temple_fade = 0.0
-        elif self.room == "map2_a" and direction < 0 and player.grounded and player.x <= HALL_EXIT_X:
-            self.temple_fade = 0.0
         if self.in_lower_route:
             for route in (self.route_a, self.route_b):
                 if route is not None:
                     route.update(player, dt)
         self.follow_camera(player, camera, dt)
 
-    def _advance_temple_fade(self, player, camera, dt):
-        age = self.temple_fade
-        closing = age < TEMPLE_FADE_HALF
-        phase_end = TEMPLE_FADE_HALF if closing else 2 * TEMPLE_FADE_HALF
-        next_age = min(age + dt, phase_end)
-        toward_door = 1 if self.room == "right_bridge" else -1
-        player.update(toward_door if closing else -toward_door, False, next_age - age, jump_held=False)
-        if closing and next_age == phase_end:
-            # Swap while fully black, before revealing the destination's camera.
-            self.temple_fade = TEMPLE_FADE_HALF
-            returning = self.room == "map2_a"
-            walk_time = player.animation_time if player.state == "walk" else None
-            self.room = "right_bridge" if returning else "map2_a"
-            self.enter(player, camera, from_right=returning)
-            if walk_time is not None:
-                player.state = "walk"
-                player.animation_time = walk_time
-            return
-        self.temple_fade = next_age if next_age < phase_end else None
-        self.follow_camera(player, camera)
-
     def draw(self, camera):
-        if self.room == "map2_a":
-            self.entrance_hall.draw(camera)
-            return
         if self.room == "right_bridge":
             self.bridge.draw(camera, sealed=not self.b1_cleared,
                              contact_age=self.bridge_contact_age, contact_y=self.bridge_contact_y,
@@ -755,9 +694,7 @@ class LowerCaves:
                                     self.cave.width / 2, 38, self.attack_hints.w, height)
 
     def draw_foreground(self, camera):
-        if self.room == "map2_a":
-            self.entrance_hall.draw_foreground(camera)
-        elif self.room == "right_bridge":
+        if self.room == "right_bridge":
             self.bridge.draw_foreground(camera)
         elif self.room == "combat":
             self.art.combat_scenery().draw_foreground(camera, COMBAT_LEFT_WALL,
@@ -777,17 +714,6 @@ class LowerCaves:
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
             pico.SDL_SetRenderDrawColor(pico.renderer, 4, 13, 16, opacity)
             pico.SDL_RenderFillRect(pico.renderer, None)
-        elif self.in_bridge_span and self.temple_fade is not None:
-            portion = 1 - abs(self.temple_fade / TEMPLE_FADE_HALF - 1)
-            opacity = round(255 * portion * portion * (3 - 2 * portion))
-            blend_mode = pico.SDL_BlendMode()
-            pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(blend_mode))
-            pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
-            try:
-                pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, opacity)
-                pico.SDL_RenderFillRect(pico.renderer, None)
-            finally:
-                pico.SDL_SetRenderDrawBlendMode(pico.renderer, blend_mode)
 
     def relic_position(self, player):
         if self.room != "gallery" or self.has_relic:

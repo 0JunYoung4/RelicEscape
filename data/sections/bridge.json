@@ -8,7 +8,7 @@
       "objects": [
         {
           "id": "bridge-recess", "type": "sprite", "resource": "recess",
-          "position": [-220,-865], "size": [4420,2055], "anchor": [0,0],
+          "position": [-220,-865], "size": [5500,2055], "anchor": [0,0],
           "parallax": [0.55,1], "layer": "background", "order": 0,
           "collision": null, "links": {}, "locked": true
         },
@@ -16,6 +16,12 @@
           "id": "bridge-corridor-wall", "type": "sprite", "resource": "bridge-corridor-wall",
           "position": [285,-35], "size": [5425,1125], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 6,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "bridge-window-wall", "type": "sprite", "resource": "bridge-window-wall",
+          "position": [1750,-45], "size": [5650,1120], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 8,
           "collision": null, "links": {}, "locked": false
         },
         {
@@ -38,20 +44,8 @@
         },
         {
           "id": "bridge-corridor-ceiling", "type": "sprite", "resource": "bridge-corridor-ceiling",
-          "position": [545,695], "size": [4900,360], "anchor": [0,0],
+          "position": [545,695], "size": [6780,360], "anchor": [0,0],
           "parallax": [1,1], "layer": "background", "order": 23,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "fortress-rear-wall", "type": "sprite", "resource": "fortress-rear-wall",
-          "position": [4430,-35], "size": [1350,1310], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 25,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "fortress-gate", "type": "sprite", "resource": "fortress-gate",
-          "position": [4740,0], "size": [840,990], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 0,
           "collision": null, "links": {}, "locked": false
         },
         {
@@ -61,15 +55,15 @@
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "bridge-deck-extension", "type": "sprite", "resource": "bridge-deck-before-gate",
-          "position": [2790,-336], "size": [1944.07,343], "anchor": [0,0],
+          "id": "bridge-deck-extension", "type": "sprite", "resource": "bridge-deck-middle",
+          "position": [2790,-336], "size": [2117.75,343], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 20,
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "gate-footing", "type": "sprite", "resource": "bridge-fortress-join",
-          "position": [4734.07,-508.96], "size": [865.93,511.4], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 21,
+          "id": "bridge-deck-hall", "type": "sprite", "resource": "bridge-deck-extension",
+          "position": [4907.75,-336], "size": [2325,343], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 20,
           "collision": null, "links": {}, "locked": false
         },
         {
@@ -100,46 +94,16 @@
     },
     {
       "id": "map2-a", "name": "A 입구홀",
-      "bounds": [5520,-85,1660,830], "spawn": [5710,0], "locked": false,
+      "bounds": [5520,-85,1660,1120], "spawn": [5710,0], "locked": false,
       "objects": [
         {
-          "id": "entrance-rear-wall", "type": "sprite", "resource": "hall-backwall",
-          "position": [5360,-155], "size": [1950,980], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 25,
+          "id": "entrance-cool-light", "type": "sprite", "resource": "mint-light",
+          "position": [5260,-160], "size": [1920,1170], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 20,
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "entrance-vestibule", "type": "sprite", "resource": "hall-vestibule",
-          "position": [5480,-4], "size": [500,638], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 30,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "entrance-pillar-first", "type": "sprite", "resource": "hall-pillar-shadow",
-          "position": [5910,2], "size": [170,698], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 29,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "entrance-pillar-middle", "type": "sprite", "resource": "hall-pillar",
-          "position": [6290,2], "size": [229,716], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 27,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "entrance-pillar-lit", "type": "sprite", "resource": "hall-pillar-lit",
-          "position": [6740,2], "size": [234,722], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 27,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "entrance-foundation", "type": "sprite", "resource": "hall-footing",
-          "position": [5520,-410], "size": [1660,412], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 11,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "entrance-floor", "type": "solid", "resource": "hall-floor",
+          "id": "entrance-floor", "type": "solid", "resource": null,
           "position": [5520,-53], "size": [1660,60], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 31,
           "collision": {"offset":[0,-7],"size":[1660,60]}, "links": {}, "locked": false

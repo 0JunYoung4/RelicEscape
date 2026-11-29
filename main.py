@@ -941,7 +941,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             use = pico.SDLK_e in pressed_keys
             destination = None
             route = lower.route
-            if lower.has_relic and lower.temple_fade is None:
+            if lower.has_relic:
                 if use:
                     handled = False
                     if route is not None:

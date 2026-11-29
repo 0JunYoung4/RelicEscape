@@ -11,7 +11,7 @@ from lower_route_a_art import ART as ROUTE_A_ART
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SEED, TEST_WORLD_RIGHT,
-                            collision_bounds, find_section, image_bounds, load, placements, terrain)
+                            collision_bounds, image_bounds, load, placements, terrain)
 
 
 WORLD_WIDTH = 5520
@@ -21,7 +21,6 @@ LEFT_EXIT = 72
 CAMERA_ZOOM = .42
 CAMERA_LEFT, CAMERA_Y = ORIGIN_CAMERA
 BRIDGE_START = 500
-TEMPLE_THRESHOLD = 5220
 BARRIER = collision_bounds(DEVICE)
 TERRAIN = ((0, BARRIER[3], BARRIER[2], 1320),)
 CONTACT_DURATION = .34
@@ -41,7 +40,7 @@ _JAMB_CROPS = {
 _ROOF_EDGE = (
     (-210, 550), (60, 557), (260, 550), (BARRIER[2], BARRIER[3]),
     (500, 608), (620, 733), (770, 939), (1010, 1136),
-    (1280, 1265), (1550, 1305), (5740, 1320),
+    (1280, 1265), (1550, 1305), (7400, 1320),
 )
 
 
@@ -156,34 +155,18 @@ class _SectionArt:
                            crop=_crop(image, crop), tint=tint)
 
 
-class Map2EntranceHall(_SectionArt):
-    """Draw the enclosed entrance hall without the bridge or exterior gate."""
-
-    def __init__(self, screen_height):
-        super().__init__()
-        self.screen_height = screen_height
-        section = find_section(load(SEED), "map2-a")
-        self.objects = sorted(section["objects"], key=lambda obj: obj["order"])
-
-    def draw(self, camera):
-        pico.draw_rectangle(0, 0, pico.canvas_width, self.screen_height, 7, 13, 22, filled=True)
-        self._draw_layer(camera, self.objects, "background")
-        self._draw_layer(camera, self.objects, "play")
-        _draw_hall_light(camera, self.objects)
-
-    def draw_foreground(self, camera):
-        self._draw_foreground(camera, self.objects, LAYERS)
-
-
 class RightBridge(_SectionArt):
-    """Draw the chasm, bridge, exterior gate and seal effects."""
+    """Draw the continuous covered bridge, hall scenery and seal effects."""
 
     def __init__(self, screen_height, layout=None, *, blockout=False):
         super().__init__()
         self.screen_height = screen_height
         self.layout = layout
         self.blockout = blockout
-        self.base_objects = () if layout is not None else find_section(load(SEED), "bridge")["objects"]
+        self.base_objects = () if layout is not None else [
+            obj for section in load(SEED)["sections"] if section["id"] in ("bridge", "map2-a")
+            for obj in section["objects"]
+        ]
         self.time = 0.0
         self.masonry = self._image("cave-wall")
         self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
