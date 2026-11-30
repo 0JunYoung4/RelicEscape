@@ -51,7 +51,7 @@ class RoarRockfall:
             for slot in range(3):
                 # Stratification leaves navigable gaps while varying every trial.
                 x = left + cell * (slot + self.rng.uniform(.20, .80))
-                half = self.rng.uniform(40, 60)
+                half = self.rng.uniform(60, 90)
                 surface = max((top for x1, _, x2, top in ledges
                                if x + half > x1 and x - half < x2), default=0)
                 self.rocks.append(FallingRock(onset + wave * WAVE_INTERVAL, x, half,

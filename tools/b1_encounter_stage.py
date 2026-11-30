@@ -717,13 +717,13 @@ class B1EncounterStage(B1RoarStage):
             if not rock.birth <= self.age < rock.impact + ROCK_DUST_TIME:
                 continue
             if self.age < rock.impact:
-                self.jump_marker.opacify(.8)
-                try:
-                    self.jump_marker.draw(*self.camera.world_to_screen(rock.x, rock.surface + 4),
-                                          rock.half_width * 2 * self.camera.zoom,
-                                          18 * self.camera.zoom)
-                finally:
-                    self.jump_marker.opacify(1)
+                # A broad soft shadow with a dark core is visible from the first
+                # warning frame, even against the floor lip and boss's feet.
+                center = self.camera.world_to_screen(rock.x, rock.surface)
+                for width, height in ((rock.half_width * 2.48, 44),
+                                      (rock.half_width * 2, 28)):
+                    self.jump_marker.draw(*center, width * self.camera.zoom,
+                                          height * self.camera.zoom)
                 if self.age >= rock.release:
                     self.rock.draw(*self.camera.world_to_screen(rock.x, rock.center_y(self.age)),
                                    rock.half_width * 2 * self.camera.zoom,

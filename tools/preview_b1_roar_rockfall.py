@@ -64,7 +64,10 @@ def main():
                 assert stage.boss_hp == BOSS_MAX_HP
                 if tick % 4 == 0 or stage.state != "roar":
                     stage.draw()
-                    frames.append(_read_pixels(pico, pixels).resize((480, 270), Image.Resampling.LANCZOS))
+                    rendered = _read_pixels(pico, pixels)
+                    if not dodge and tick == 56:
+                        rendered.save(ROOT / "docs/b1-roar-rockfall-warning.png")
+                    frames.append(rendered.resize((480, 270), Image.Resampling.LANCZOS))
                     records.append(dict(age=round(stage.age, 4), state=stage.state,
                                         hp=stage.health.current, x=round(stage.player.x, 2)))
                 if stage.state != "roar":
