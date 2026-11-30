@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageFilter
 from pico2d import pico2d as pico
 
 from player import Animation, CROUCH_DURATION, Player
+from tools.b1_body_scale import ROAR_BODY_SCALE
 from tools.b1_room_art import B1RoomArt, ROOM_ART, ROOM_SIZE, WORLD_PER_ART_PIXEL, rgba_texture
 from tools.b1_room_atmosphere import B1Motes
 from tools.preview_b1_intro import ART, GROUND, SHELL_X
@@ -49,8 +50,16 @@ def _load_boss():
                "width": width, "height": height} for frame in spec["frames"]]
     durations = tuple(frame["duration_ms"] for frame in spec["frames"])
     atlas_path = ROAR_V4 / "boss-roar-sheet.png"
+    # The original atlas is smaller than the combat body. Use the rigid shell
+    # plate for scale, and the supporting foot edge for each grounded pose.
+    with Image.open(atlas_path) as source:
+        for frame in frames:
+            x, y = frame["x"], frame["y"]
+            alpha = source.crop((x, y, x + width, y + height)).convert("RGBA").getchannel("A")
+            bottom = alpha.point(lambda value: 255 if value >= 128 else 0).getbbox()[3]
+            frame["foot_anchor"] = (spec["pivot"][0], bottom)
     animation = Animation(atlas_path, frames, spec["pivot"],
-                          WORLD_PER_ART_PIXEL, 0, durations)
+                          WORLD_PER_ART_PIXEL * ROAR_BODY_SCALE, 0, durations)
     animation.image = _lit_boss_atlas(atlas_path, frames)
     apex = next(start for start, frame in zip(accumulate((0, *durations)), spec["frames"])
                 if frame["label"] == "K5")

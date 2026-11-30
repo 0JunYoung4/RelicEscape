@@ -24,6 +24,7 @@ from tools.b1_defeat_sequence import B1DefeatSequence, DURATION as DEFEAT_DURATI
 from tools.b1_puzzle_rails import B1PuzzleRails
 from tools.b1_opening import (ROCK_RELEASE, ROCK_IMPACT, OPENING_END,
                               opening_particles, wake_pose)
+from tools.b1_body_scale import RETRACT_BODY_SCALE
 from tools.b1_roar_game_stage import B1RoarStage
 from tools.b1_room_art import ROOM_SIZE, WORLD_PER_ART_PIXEL, _draw_plate, _green_grade, rgba_texture
 from tools.preview_b1_intro import (APPROACH_LIMIT, ART, GROUND, INTERACT_DISTANCE, LAST_TREMOR,
@@ -89,13 +90,18 @@ class _Pose:
 
 
 class _Motion:
-    def __init__(self, filename, anchor, hold_frame=None, hold_time=0, *, limit=None):
+    def __init__(self, filename, anchor, hold_frame=None, hold_time=0, *, limit=None,
+                 scale=SCALE, grounded=False):
         frames, durations = [], []
         with Image.open(ART.parent / filename) as source:
             for index in range(source.n_frames if limit is None else min(limit, source.n_frames)):
                 source.seek(index)
                 frame = source.convert("RGBA")
-                frames.append(_Pose(frame, anchor) if frame.getbbox() else None)
+                bounds = frame.getbbox()
+                support = (frame.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+                           .getbbox()) if grounded and bounds else None
+                pivot = (anchor[0], support[3]) if support else anchor
+                frames.append(_Pose(frame, pivot, scale) if bounds else None)
                 durations.append(source.info["duration"] / 1000)
         if hold_frame is not None:
             durations[hold_frame] = hold_time
@@ -206,9 +212,10 @@ class B1EncounterStage(B1RoarStage):
         self.claw = _Claw()
         self.jump = _Jump()
         # The next frame in the source starts revealing the old crystal weakpoint.
-        self.retract = _Motion("shell-reveal-animation-v3.webp", (310, 505), limit=26)
+        self.retract = _Motion("shell-reveal-animation-v3.webp", (310, 505), limit=26,
+                               scale=SCALE * RETRACT_BODY_SCALE, grounded=True)
         closed = self.retract.frames[-1]
-        self.opening_contact_y = GROUND - (closed.dy + closed.image.h * closed.scale / 2) / SCALE + 7
+        self.opening_contact_y = GROUND - (closed.dy + closed.image.h * closed.scale / 2) / SCALE
         self.boulder = B1BoulderImpact(self.room_art.ceiling_boulder)
         self.rails = B1PuzzleRails()
         self.scuttle = _scuttle()
@@ -652,10 +659,8 @@ class B1EncounterStage(B1RoarStage):
         duration = self.retract.ends[-1]
         elapsed, angle = wake_pose(self.age, duration)
         flash = max(0, 1 - hit_age / .14)
-        # Use the same settled ground anchor as the existing shell/reveal motion.
-        settle = -7 * SCALE * smoothstep(elapsed / duration)
         standing = smoothstep((self.age - (OPENING_END - .14)) / .14)
-        self.retract.draw(self.camera, self.boss_x, 1, elapsed, y=settle,
+        self.retract.draw(self.camera, self.boss_x, 1, elapsed,
                           angle=angle, opacity=1 - standing, flash=flash)
         if standing > 0:
             self.boss.image.opacify(standing)
@@ -714,10 +719,10 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "dying":
             self.defeat.draw_lighting(self.camera, self.boss_x, self.boss_facing, self.age)
         if self.state == "waiting":
-            self.retract.draw(self.camera, self.boss_x, 1, self.retract.ends[-1], y=-7 * SCALE)
+            self.retract.draw(self.camera, self.boss_x, 1, self.retract.ends[-1])
         elif self.state == "tremor":
             if self.age < ROCK_IMPACT:
-                self.retract.draw(self.camera, self.boss_x, 1, self.retract.ends[-1], y=-7 * SCALE)
+                self.retract.draw(self.camera, self.boss_x, 1, self.retract.ends[-1])
             else:
                 self._draw_opening_wake()
             self._draw_tremor()
@@ -776,9 +781,7 @@ class B1EncounterStage(B1RoarStage):
             elapsed = 0
         else:
             elapsed = duration
-        # The tucked asset's supporting edge is seven art pixels higher.
-        settle = -7 * SCALE * smoothstep(elapsed / duration)
-        self.retract.draw(self.camera, self.boss_x, self.boss_facing, max(0, elapsed), y=settle,
+        self.retract.draw(self.camera, self.boss_x, self.boss_facing, max(0, elapsed),
                           flash=flash_strength(self))
 
     def _draw_boulder(self):
