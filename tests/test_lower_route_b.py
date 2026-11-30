@@ -297,7 +297,7 @@ class LowerRouteBTests(unittest.TestCase):
         with patch.object(shield.death, "draw", wraps=shield.death.draw) as collapse, \
                 patch("shield_soldier.draw_blue_pixels", wraps=draw_blue_pixels) as dissolve:
             room.draw(camera)
-            collapse.assert_called_once_with(x, y, 1, 0, camera)
+            collapse.assert_called_once_with(x, y, 1, 0, camera, flash=1)
             room.update_enemies(player, shield.death.duration - .01)
             room.draw(camera)
             self.assertEqual(shield.death.frame_at(shield.death_time), 5)

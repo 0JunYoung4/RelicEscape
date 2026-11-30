@@ -4,6 +4,7 @@ import json
 
 from death_pixels import draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
+from enemy_hit_feedback import advance_hit_flash, flash_strength, trigger_hit_flash
 from player import ASSET_ROOT, Animation
 
 
@@ -34,6 +35,7 @@ class ShieldSoldier:
         self.direction = 1
         self.hp = MAX_HP
         self.last_swing = None
+        self.hit_flash_remaining = 0.0
         self.knockback_remaining = 0.0
         self.strike_direction = 1
         self.support_edges = support_edges
@@ -67,6 +69,7 @@ class ShieldSoldier:
                 self.block_time = 0.0
             return False
         self.hp = max(0, self.hp - damage)
+        trigger_hit_flash(self)
         if self.hp > 0:
             self.knockback_remaining = KNOCKBACK_DURATION
             self.strike_direction = self.direction
@@ -86,6 +89,7 @@ class ShieldSoldier:
         self.cooldown = max(self.cooldown, TURN_COOLDOWN)
 
     def update(self, dt, player_box, terrain, world_width):
+        advance_hit_flash(self, dt)
         if self.death_time is not None:
             end = self.death.duration + DEATH_DISSOLVE_DURATION
             self.death_time = min(end, self.death_time + max(0, dt))
@@ -158,12 +162,14 @@ class ShieldSoldier:
             animation, elapsed = self.block, self.block_time
         else:
             animation, elapsed = self.walk, self.walk_time
-        animation.draw(self.x, self.floor_y, self.direction, elapsed, camera)
+        animation.draw(self.x, self.floor_y, self.direction, elapsed, camera,
+                       flash=flash_strength(self))
 
     def draw_death(self, camera):
         elapsed = self.death_time
         if elapsed < self.death.duration:
-            self.death.draw(self.x, self.floor_y, self.direction, elapsed, camera)
+            self.death.draw(self.x, self.floor_y, self.direction, elapsed, camera,
+                            flash=flash_strength(self))
         elif elapsed < self.death.duration + DEATH_DISSOLVE_DURATION:
             frame = self.death.frames[-1]
             left, _, right, _ = frame["body_bounds"]

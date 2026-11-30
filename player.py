@@ -9,6 +9,7 @@ from pathlib import Path
 from pico2d import draw_rectangle, load_image
 from pico2d import pico2d as pico
 
+from enemy_hit_feedback import draw_flash, register_flash_source
 from slash_effect import SLASH_DURATION, draw_slash, forward_slash_bounds
 
 
@@ -32,7 +33,7 @@ ATTACK_BUFFER_WINDOW = 0.05
 STANDING_HITBOX_WIDTH = 40.0
 STANDING_HITBOX_HEIGHT = 140.0
 STARTING_ATTACK_POWER = 12
-ATTACK_RECOIL_SPEED = 360.0
+ATTACK_RECOIL_SPEED = 420.0
 ATTACK_RECOIL_DURATION = 0.12
 CROUCH_HITBOX_WIDTH = 100.0
 CROUCH_HITBOX_HEIGHT = 80.0
@@ -46,6 +47,7 @@ CONTACT_EPSILON = 0.000001
 class Animation:
     def __init__(self, image_path, frames, foot_anchor, scale, fps, frame_durations_ms=()):
         self.image = load_image(str(image_path))
+        register_flash_source(self.image, image_path)
         self.frames = frames
         self.foot_anchor = foot_anchor
         self.scale = scale
@@ -60,7 +62,7 @@ class Animation:
             return min(bisect_right(self.frame_ends_ms, elapsed * 1000), len(self.frames) - 1)
         return int(elapsed * self.fps) % len(self.frames)
 
-    def draw(self, x, y, facing, elapsed, camera, frame_index=None, *, tint=None):
+    def draw(self, x, y, facing, elapsed, camera, frame_index=None, *, tint=None, flash=0):
         if frame_index is None:
             frame_index = self.frame_at(elapsed)
         frame = self.frames[frame_index]
@@ -83,6 +85,11 @@ class Animation:
         finally:
             if tint is not None:
                 pico.SDL_SetTextureColorMod(self.image.texture, 255, 255, 255)
+        draw_flash(self.image, "clip_composite_draw", (
+            frame["x"], self.image.h - frame["y"] - height,
+            width, height, 0, "h" if facing < 0 else "",
+            screen_x, screen_y, width * display_scale, height * display_scale,
+        ), flash)
 
 
 class Player:

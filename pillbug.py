@@ -1,10 +1,13 @@
 """Patrol, rolling charge, overturning and recovery for the stone pillbug."""
 
 from math import hypot, pi, sin, sqrt
+from pathlib import Path
 from pico2d import pico2d as pico
 from death_pixels import COLORS as DEATH_PIXEL_COLORS, draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
 from enemy_knockback import KNOCKBACK_SPEED as KNOCKBACK_SPEED
+from enemy_hit_feedback import (advance_hit_flash, draw_flash, flash_strength,
+                                register_flash_source, trigger_hit_flash)
 
 
 BODY_LENGTH = 164
@@ -39,6 +42,7 @@ class Pillbug:
         self.hit = False
         self.hp = MAX_HP
         self.last_swing = None
+        self.hit_flash_remaining = 0.0
         self.hurt_remaining = 0.0
         self.knockback_remaining = 0.0
         self.strike_direction = 1
@@ -65,6 +69,7 @@ class Pillbug:
         if left < x + width / 2 and right > x - width / 2 and low < bottom + height and high > bottom:
             self.last_swing = swing_id
             self.hp = max(0, self.hp - damage)
+            trigger_hit_flash(self)
             self.hurt_remaining = HURT_TIME
             self.knockback_remaining = KNOCKBACK_DURATION
             self.strike_direction = facing
@@ -86,6 +91,7 @@ class Pillbug:
         self.phase, self.time = "emerge", 0.0
         self.hurt_remaining = 0.0
         self.knockback_remaining = 0.0
+        self.hit_flash_remaining = 0.0
 
     def _clearance(self, box):
         """Horizontal travel before the rolling circle first touches a solid box."""
@@ -102,6 +108,7 @@ class Pillbug:
         return max(0.0, near - reach) if far > -reach else float("inf")
 
     def update(self, dt, player_box, terrain, world_width):
+        advance_hit_flash(self, dt)
         if self.death_time is not None:
             self.death_time = min(DEATH_DURATION, self.death_time + max(0, dt))
             return
@@ -235,7 +242,8 @@ class Pillbug:
         if self.hp == 0:
             return
         if self.phase == "crawl":
-            crawl.draw(self.x, self.floor_y, -self.direction, self.time, camera)
+            crawl.draw(self.x, self.floor_y, -self.direction, self.time, camera,
+                       flash=flash_strength(self))
             return
         pose, angle, x, lift, width, height = self.attack_pose()
         poses.clip_composite_draw(pose * 168, 0, width, height, angle,
@@ -251,11 +259,13 @@ class Pillbug:
             frame = animation.frames[index]
             left, top, right, bottom = frame["body_bounds"]
             width, height = right - left, bottom - top
-            animation.image.clip_composite_draw(
+            args = (
                 frame["x"] + left, animation.image.h - frame["y"] - bottom,
                 width, height, 0, flip,
                 *camera.world_to_screen(self.x, self.floor_y + height * animation.scale / 2),
                 width * animation.scale * camera.zoom, height * animation.scale * camera.zoom)
+            animation.image.clip_composite_draw(*args)
+            draw_flash(animation.image, "clip_composite_draw", args, flash_strength(self))
             return
         draw_blue_pixels(animation, camera, self.x, self.floor_y, facing,
                          self.death_time - DEATH_CURL_DURATION, flipped=self.death_flipped)
@@ -273,9 +283,14 @@ class Pillbug:
             upside_down = self.phase in ("flip", "overturned") or (self.phase == "recover" and self.time < RIGHTING_TIME / 2)
             art, source_x, w, h = hurt_poses, 160 if upside_down else 0, 160, 86
             angle = 0
-        art.clip_composite_draw(source_x, 0, w, h, angle - side * .18 * kick, flip,
-                                *camera.world_to_screen(x + side * 8 * kick, lift + height / 2 + 9 * kick),
-                                width * camera.zoom, (height + 6 * kick) * camera.zoom)
+        args = (source_x, 0, w, h, angle - side * .18 * kick, flip,
+                *camera.world_to_screen(x + side * 8 * kick, lift + height / 2 + 9 * kick),
+                width * camera.zoom, (height + 6 * kick) * camera.zoom)
+        art.clip_composite_draw(*args)
+        if self.hit_flash_remaining > 0:
+            filename = "stone-pillbug-roll-flip.png" if art is poses else "stone-pillbug-hurt.png"
+            register_flash_source(art, Path(__file__).resolve().parent / "assets/sprites/enemies" / filename)
+            draw_flash(art, "clip_composite_draw", args, flash_strength(self))
         for vx, vy, size, color in ((-54, 108, 4, (161, 173, 170)), (82, 150, 3, (177, 178, 112)),
                                     (39, 78, 3, (92, 118, 64)), (-96, 55, 2, (148, 166, 167))):
             age = HURT_TIME - self.hurt_remaining

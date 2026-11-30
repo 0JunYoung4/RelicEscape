@@ -11,6 +11,7 @@ from combat_scenery import COMBAT_ART
 from crystal_golem import CrystalGolem
 from crystal_projectile import DAMAGE as CRYSTAL_DAMAGE
 from hit_impact import IMPACT_DURATION, HitImpact
+from hit_stop import HITSTOP_DURATION
 from lower_route_a import ENTRY_LEDGE, LowerRouteA
 from lower_route_b import LowerRouteB
 from lower_route_b_layout import WIDTH as B_ROUTE_WIDTH
@@ -147,6 +148,7 @@ class LowerCaves:
         self.crystal_image = pico.load_image(str(ASSET_ROOT / "sprites/projectiles/back-crystal-shard-v2.png"))
         self.projectiles = []
         self.hit_impacts = []
+        self.pending_hitstop = 0.0
         self.attack_poses = pico.load_image(str(ASSET_ROOT / "sprites/enemies/stone-pillbug-roll-flip.png"))
         self.hurt_poses = pico.load_image(str(ASSET_ROOT / "sprites/enemies/stone-pillbug-hurt.png"))
         frames = [{"x": i % 4 * 170, "y": i // 4 * 72, "width": 170, "height": 72}
@@ -262,6 +264,7 @@ class LowerCaves:
         self.wall_effects.progress = self.entrance_progress
         self.projectiles.clear()
         self.hit_impacts.clear()
+        self.pending_hitstop = 0.0
         for golem in self.golems:
             golem.attack_time = None
             golem.attack_target = None
@@ -540,6 +543,11 @@ class LowerCaves:
                                  self.pillbug_emergence, self.pillbug_death)
             route_b.shield.draw(camera)
 
+    def take_hitstop(self):
+        duration = getattr(self, "pending_hitstop", 0.0)
+        self.pending_hitstop = 0.0
+        return duration
+
     def update_enemies(self, player, dt):
         route_b = self.route_b if self.in_lower_route else None
         b_enemies = ()
@@ -563,6 +571,7 @@ class LowerCaves:
                     else:
                         hit = enemy.check_strike(strike, facing, player.attack_power, player.swing_id)
                     if hit:
+                        self.pending_hitstop = max(getattr(self, "pending_hitstop", 0.0), HITSTOP_DURATION)
                         self.hit_impacts.append(HitImpact.from_strike(
                             strike, body, facing, downward=downward, heavy=isinstance(enemy, CrystalGolem)))
                         player.recoil_from_hit(facing, player.swing_id)

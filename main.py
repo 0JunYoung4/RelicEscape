@@ -12,6 +12,7 @@ from pico2d import pico2d as pico
 import opening_cave
 from opening_cutscene import SigilApproach
 from health import Health, SpikeBed
+from hit_stop import HitStopClock
 from input_events import poll_events
 from launcher import FLIGHT_RADIUS, Crossbow
 from lower_caves import LowerCaves
@@ -828,10 +829,11 @@ def draw_b1(stage, travel, relic_image, now, *, show_hitboxes, relic_view_held):
     return relic_center
 
 
-def present_cave_frame(health, relic_center, frame_start):
-    health.draw_hud(SCREEN_HEIGHT, frame_start)
+def present_cave_frame(health, relic_center, frame_start, *, now=None):
+    now = frame_start if now is None else now
+    health.draw_hud(SCREEN_HEIGHT, now)
     draw_relic_indicator(relic_center)
-    health.draw_blackout(SCREEN_WIDTH, SCREEN_HEIGHT, frame_start)
+    health.draw_blackout(SCREEN_WIDTH, SCREEN_HEIGHT, now)
     pico.update_canvas()
     sleep(max(0, 1 / 60 - (perf_counter() - frame_start)))
 
@@ -867,6 +869,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         lower, health = start_checkpoint()
     show_hitboxes = False
     previous_time = perf_counter()
+    clock = HitStopClock(previous_time)
     while True:
         frame_start = perf_counter()
         delta_time = min(frame_start - previous_time, 0.05)
@@ -890,7 +893,18 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             relic_view_held = bool(keys[pico.SDL_SCANCODE_C])
         else:
             pressed_keys.clear()
-        if pico.SDLK_r in pressed_keys or (section_test is not None and health.ready_to_restart(frame_start)):
+            clock.clear_keys()
+        if lower is not None:
+            clock.request(lower.take_hitstop())
+            if lower.room == "b1":
+                clock.request(b1_stage.take_hitstop())
+        clock.buffer_keys(pressed_keys - {pico.SDLK_r, pico.SDLK_F11})
+        delta_time = clock.advance(delta_time)
+        now = clock.now
+        simulation_paused = delta_time <= 0
+        pressed_keys = (clock.take_keys() if not simulation_paused else set()) | (pressed_keys & {pico.SDLK_r})
+        if pico.SDLK_r in pressed_keys or (section_test is not None and health.ready_to_restart(now)):
+            clock.reset()
             lower = None
             travel.reset()
             health = Health(opening_cave.SPAWN)
@@ -905,7 +919,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             pressed_keys.clear()
             direction, running, crouching = 0, False, False
             jump_held = False
-        elif lower is not None and health.ready_to_restart(frame_start):
+        elif lower is not None and health.ready_to_restart(now):
+            clock.reset()
             if lower.room == "b1":
                 lower.leave_b1(player, camera, retry=True)
             else:
@@ -925,19 +940,21 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 else:
                     lower.enter(player, camera, seal_open=seal_open)
             travel.reset()
-            health = Health((player.x, player.y, player.crouch_time), returned_at=frame_start)
+            health = Health((player.x, player.y, player.crouch_time), returned_at=now)
             pressed_keys.clear()
-        if lower is None and pico.SDLK_e in pressed_keys:
+        if not simulation_paused and lower is None and pico.SDLK_e in pressed_keys:
             approach.start(player)
-        if lower is not None and lower.room == "b1":
-            update_b1(b1_stage, travel, delta_time, frame_start, pressed_keys=pressed_keys,
+        if simulation_paused:
+            pass
+        elif lower is not None and lower.room == "b1":
+            update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,
                       direction=direction, running=running, crouching=crouching, jump_held=jump_held)
             if b1_stage.state == "victory" and not lower.b1_cleared:
                 lower.b1_cleared = True
             if direction > 0 and b1_stage.can_leave:
                 lower.leave_b1(player, camera)
                 travel.reset()
-        elif lower is not None and not health.recovering(frame_start):
+        elif lower is not None and not health.recovering(now):
             use = pico.SDLK_e in pressed_keys
             destination = None
             route = lower.route
@@ -947,12 +964,12 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                     if route is not None:
                         handled, destination = route.use_relic(player, relic_placed=travel.anchor is not None)
                     if not handled:
-                        destination = travel.place_or_recall(player, frame_start)
+                        destination = travel.place_or_recall(player, now)
                 elif pico.SDLK_q in pressed_keys and (route is None or route.mounted_carriage is None):
-                    destination = travel.return_pose(frame_start)
+                    destination = travel.return_pose(now)
             if not lower.allows_relic_destination(destination):
                 destination = None
-            if travel.teleport(player, camera, destination, frame_start, reclaim=use):
+            if travel.teleport(player, camera, destination, now, reclaim=use):
                 if route is not None and use and route.mounted_carriage is not None:
                     route.mounted_carriage.relic_mounted = False
                 lower.follow_camera(player, camera)
@@ -964,7 +981,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                              jump_held=jump_held, crouching=crouching, attack_pressed=pico.SDLK_x in pressed_keys)
                 if lower.room != previous_room and not (was_on_lower_route and lower.in_lower_route):
                     travel.reset()
-            lower.update_relic_seal(player, frame_start)
+            lower.update_relic_seal(player, now)
             if direction < 0 and lower.can_enter_b1(player):
                 if route is not None and route.mounted_carriage is not None:
                     route.mounted_carriage.relic_mounted = False
@@ -976,7 +993,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 else:
                     b1_stage.enter(player, health, defeated=lower.b1_cleared)
                 lower.room = "b1"
-            elif lower.room == "route_b" and lower.route_b.check_spikes(player, health, frame_start):
+            elif lower.room == "route_b" and lower.route_b.check_spikes(player, health, now):
                 travel.reset()
                 lower.projectiles.clear()
             else:
@@ -984,9 +1001,9 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 lower.update_enemies(player, delta_time)
                 if not encounter_started and lower.encounter_started:
                     travel.reset()
-                health.check_contact(player, lower.enemies, frame_start)
-                lower.update_projectiles(player, health, delta_time, frame_start)
-        elif lower is not None and lower.room == "route_b" and health.return_to_safety(player, frame_start):
+                health.check_contact(player, lower.enemies, now)
+                lower.update_projectiles(player, health, delta_time, now)
+        elif lower is not None and lower.room == "route_b" and health.return_to_safety(player, now):
             lower.follow_camera(player, camera)
         elif lower is None and approach.active:
             approach.update(player, delta_time)
@@ -1000,9 +1017,9 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 crouch_held=crouching, attack_pressed=pico.SDLK_x in pressed_keys,
             )
         if lower is not None and lower.room == "b1":
-            relic_center = draw_b1(b1_stage, travel, relic_image, frame_start,
+            relic_center = draw_b1(b1_stage, travel, relic_image, now,
                                    show_hitboxes=show_hitboxes, relic_view_held=relic_view_held)
-            present_cave_frame(health, relic_center, frame_start)
+            present_cave_frame(health, relic_center, frame_start, now=now)
             continue
         shaft_cut = approach.phase in ("descent", "impact")
         relic_center = None
@@ -1011,7 +1028,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             route = lower.route
             carriage = route.mounted_carriage if route is not None else None
             mounted_position = carriage.position if carriage is not None else None
-            if relic_view_held and not lower.in_bridge_span and not health.recovering(frame_start):
+            if relic_view_held and not lower.in_bridge_span and not health.recovering(now):
                 target = mounted_position or travel.anchor_position
                 if target is not None:
                     if lower.in_lower_route:
@@ -1029,7 +1046,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 lower.draw_combat_exit(camera)
             relic = lower.relic_position(player)
             if relic is not None:
-                draw_relic(relic_image, camera, *relic, frame_start)
+                draw_relic(relic_image, camera, *relic, now)
             if mounted_position is not None:
                 relic_center = camera.world_to_screen(*mounted_position)
                 draw_relic(relic_image, camera, *mounted_position, None)
@@ -1046,16 +1063,16 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 0, SCREEN_WIDTH, SCREEN_HEIGHT - round(CAVE_FLOOR_SCREEN_Y + shake_y), SCREEN_HEIGHT,
             )
         if lower is not None:
-            if not travel.effect.draw(player, camera, frame_start, None):
-                player.draw(camera, tint=health.hit_tint(frame_start))
+            if not travel.effect.draw(player, camera, now, None):
+                player.draw(camera, tint=health.hit_tint(now))
             lower.draw_hit_impacts(camera)
-            health.draw_hit(camera, frame_start)
+            health.draw_hit(camera, now)
             if travel.anchor is not None:
                 anchor = travel.anchor
-                elapsed = frame_start - anchor.placed_at
+                elapsed = now - anchor.placed_at
                 relic_center = relic_screen_center(camera, anchor.x, anchor.display_y, elapsed)
                 draw_relic(relic_image, camera, anchor.x, anchor.display_y, elapsed)
-            travel.draw_marks(player, camera, relic_center, frame_start)
+            travel.draw_marks(player, camera, relic_center, now)
             lower.draw_foreground(camera)
             lower.draw_attack_hint(player)
         else:
@@ -1069,15 +1086,15 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             prompt = route.prompt(player, travel.anchor is not None)
             if prompt is not None:
                 position, launch = prompt
-                draw_mount_prompt(camera, position, frame_start, launch=launch)
+                draw_mount_prompt(camera, position, now, launch=launch)
         elif lower is not None and has_focus and lower.target(player) is not None:
-            draw_mount_prompt(camera, (lower.target(player), STANDING_HITBOX_HEIGHT), frame_start)
+            draw_mount_prompt(camera, (lower.target(player), STANDING_HITBOX_HEIGHT), now)
         elif lower is None and has_focus and approach.can_start(player):
-            draw_mount_prompt(camera, (player.x, player.y + STANDING_HITBOX_HEIGHT), frame_start)
+            draw_mount_prompt(camera, (player.x, player.y + STANDING_HITBOX_HEIGHT), now)
         if lower is not None:
             # Shake only the world render; keep tracking, collision and HUD stable.
             camera.x, camera.y = render_origin
-        present_cave_frame(health, relic_center, frame_start)
+        present_cave_frame(health, relic_center, frame_start, now=now)
 
 
 def main(*, test_room=False, after_relic=False, opening=False, map_editor=None):

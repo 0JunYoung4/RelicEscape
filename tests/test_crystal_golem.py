@@ -74,9 +74,10 @@ class CrystalGolemTests(unittest.TestCase):
                 self.assertTrue(golem.check_strike((650, 150, 750, 240), direction, 1, 1))
                 golem.update(KNOCKBACK_DURATION, (), (platform,), 2000)
                 self.assertAlmostEqual(golem.x, start + direction * KNOCKBACK_DISTANCE)
+                edge = platform[0] + BODY_WIDTH / 2 if direction < 0 else platform[2] - BODY_WIDTH / 2
+                golem.x = edge - direction * 10
                 self.assertTrue(golem.check_strike((golem.x - 20, 150, golem.x + 20, 240), direction, 1, 2))
                 golem.update(KNOCKBACK_DURATION / 2, (), (platform,), 2000)
-                edge = platform[0] + BODY_WIDTH / 2 if direction < 0 else platform[2] - BODY_WIDTH / 2
                 self.assertAlmostEqual(golem.x, edge)
                 self.assertEqual(golem.knockback_remaining, 0)
 

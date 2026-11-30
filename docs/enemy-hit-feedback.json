@@ -1,0 +1,115 @@
+{
+  "renderer": "SDL software; actual game classes and sprite draw methods",
+  "capture_size": [
+    1080,
+    320
+  ],
+  "real_duration_ms": 2200,
+  "step_ms": 20,
+  "hit_real_ms": 400,
+  "hitstop_ms": 40,
+  "identical_frozen_scene_frames": [
+    true,
+    true
+  ],
+  "golem_released_real_ms": 660,
+  "golem_release_charge_seconds": 0.72,
+  "golem_original_target_preserved": true,
+  "hp_after_hit": [
+    33,
+    18,
+    53
+  ],
+  "samples": [
+    {
+      "real_ms": 380,
+      "game_ms": 380.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.48000000000000015,
+      "golem_fired": false,
+      "golem_flash": 0.0,
+      "scene_sha256": "a7be6bf4a5bd3a4028f4b5f137a0a7e776a519d2f74fbdce43a51d49d854f7a0"
+    },
+    {
+      "real_ms": 400,
+      "game_ms": 400.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.5000000000000001,
+      "golem_fired": false,
+      "golem_flash": 0.05,
+      "scene_sha256": "2a903259ec3164bfb8995d27ff65c48afd64f5d741e13c5a078e8911863c885f"
+    },
+    {
+      "real_ms": 420,
+      "game_ms": 400.0,
+      "active_dt_ms": 0.0,
+      "golem_charge": 0.5000000000000001,
+      "golem_fired": false,
+      "golem_flash": 0.05,
+      "scene_sha256": "2a903259ec3164bfb8995d27ff65c48afd64f5d741e13c5a078e8911863c885f"
+    },
+    {
+      "real_ms": 440,
+      "game_ms": 400.0,
+      "active_dt_ms": 0.0,
+      "golem_charge": 0.5000000000000001,
+      "golem_fired": false,
+      "golem_flash": 0.05,
+      "scene_sha256": "2a903259ec3164bfb8995d27ff65c48afd64f5d741e13c5a078e8911863c885f"
+    },
+    {
+      "real_ms": 460,
+      "game_ms": 420.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.5200000000000001,
+      "golem_fired": false,
+      "golem_flash": 0.030000000000000002,
+      "scene_sha256": "494332e4d2812974d8c253abfc202897aa83bc2dd280343c1a2a7935cae830f3"
+    },
+    {
+      "real_ms": 480,
+      "game_ms": 440.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.5400000000000001,
+      "golem_fired": false,
+      "golem_flash": 0.010000000000000002,
+      "scene_sha256": "b7868a96e1fb4f2510b769ff8e310e8594aeed181f2b01648ff92de37c9549d2"
+    },
+    {
+      "real_ms": 500,
+      "game_ms": 460.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.5600000000000002,
+      "golem_fired": false,
+      "golem_flash": 0.0,
+      "scene_sha256": "11778ff2fa4b687055a3850fd16c6178020b78b8964721786aecca6856bf8113"
+    },
+    {
+      "real_ms": 520,
+      "game_ms": 480.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.5800000000000002,
+      "golem_fired": false,
+      "golem_flash": 0.0,
+      "scene_sha256": "f50a54926e5840ba5a560110a7c88d43710fb03ad3712ff4708a8de410280a44"
+    },
+    {
+      "real_ms": 540,
+      "game_ms": 500.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.6000000000000002,
+      "golem_fired": false,
+      "golem_flash": 0.0,
+      "scene_sha256": "1d07522040e91c1cd4cffd6cb90bf064772d5cf40740e0f671f51ae7076957b3"
+    },
+    {
+      "real_ms": 660,
+      "game_ms": 620.0,
+      "active_dt_ms": 20.0,
+      "golem_charge": 0.7200000000000003,
+      "golem_fired": true,
+      "golem_flash": 0.0,
+      "scene_sha256": "e4c0ec75192e8bc0802db6b29579100262660a52334ca791306deb71ac03afe4"
+    }
+  ]
+}

@@ -3,11 +3,12 @@
 from crystal_projectile import CrystalProjectile
 from death_pixels import draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
+from enemy_hit_feedback import advance_hit_flash, flash_strength, trigger_hit_flash
 
 
 MAX_HP = 45
 WALK_SPEED = 22.0
-KNOCKBACK_DISTANCE = 110.0
+KNOCKBACK_DISTANCE = 70.0
 KNOCKBACK_SPEED = 2 * KNOCKBACK_DISTANCE / KNOCKBACK_DURATION
 BODY_WIDTH = 140
 BODY_HEIGHT = 140
@@ -31,6 +32,7 @@ class CrystalGolem:
         self.phase = "active"
         self.time = 0.0
         self.last_swing = None
+        self.hit_flash_remaining = 0.0
         self.knockback_remaining = 0.0
         self.strike_direction = 1
         self.support_edges = None
@@ -59,6 +61,7 @@ class CrystalGolem:
         self.attack_target = None
         self.fired = False
         self.knockback_remaining = 0.0
+        self.hit_flash_remaining = 0.0
 
     def check_strike(self, box, facing, damage, swing_id):
         if box is None or self.hp == 0 or self.phase == "emerge" or self.last_swing == swing_id:
@@ -69,6 +72,7 @@ class CrystalGolem:
             return False
         self.hp = max(0, self.hp - damage)
         self.last_swing = swing_id
+        trigger_hit_flash(self)
         if self.hp == 0:
             self.phase, self.death_time = "death", 0.0
             self.attack_time = None
@@ -80,6 +84,7 @@ class CrystalGolem:
         return True
 
     def update(self, dt, player_box, terrain, world_width):
+        advance_hit_flash(self, dt)
         if self.death_time is not None:
             self.death_time = min(DEATH_DURATION, self.death_time + max(0, dt))
             return
@@ -150,7 +155,8 @@ class CrystalGolem:
         if self.death_time is not None:
             if death is not None and self.death_time < DEATH_DURATION:
                 if self.death_time < DEATH_COLLAPSE_DURATION:
-                    death.draw(self.x, self.floor_y, -self.direction, self.death_time, camera)
+                    death.draw(self.x, self.floor_y, -self.direction, self.death_time, camera,
+                               flash=flash_strength(self))
                 else:
                     draw_blue_pixels(death, camera, self.x, self.floor_y, -self.direction,
                                      self.death_time - DEATH_COLLAPSE_DURATION)
@@ -163,6 +169,7 @@ class CrystalGolem:
             return
         if self.attack_time is not None and attack_animation is not None:
             attack_animation.draw(self.x, self.floor_y, -self.direction, self.attack_time,
-                                  camera)
+                                  camera, flash=flash_strength(self))
         else:
-            animation.draw(self.x, self.floor_y, -self.direction, self.time, camera)
+            animation.draw(self.x, self.floor_y, -self.direction, self.time, camera,
+                           flash=flash_strength(self))

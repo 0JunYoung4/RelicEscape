@@ -47,12 +47,14 @@ def capture_stills(pico, stage, destination):
 
 
 def play(pico, stage):
+    from hit_stop import HitStopClock
     from input_events import poll_events
     from main import read_movement
 
     title = "RelicEscape · B1 전투 AI 테스트 | E 조사 · R 다시 · Esc 종료"
     pico.SDL_SetWindowTitle(pico.window, title.encode("utf-8"))
     previous = perf_counter()
+    clock = HitStopClock()
     while True:
         now = perf_counter()
         keys = set()
@@ -64,14 +66,25 @@ def play(pico, stage):
         if pico.SDLK_ESCAPE in keys:
             return
         direction, running, crouching = read_movement()
+        focused = bool(pico.SDL_GetKeyboardFocus())
+        if not focused:
+            keys.clear()
+            clock.clear_keys()
         if pico.SDLK_r in keys:
             stage.reset()
+            clock = HitStopClock()
         else:
+            clock.request(stage.take_hitstop())
+            clock.buffer_keys(keys)
+            dt = clock.advance(min(.05, now - previous))
+            pressed = clock.take_keys() if dt > 0 else set()
             keyboard = pico.SDL_GetKeyboardState(None)
-            stage.advance(min(.05, now - previous), direction, running=running, crouching=crouching,
-                          jump_pressed=pico.SDLK_SPACE in keys,
-                          jump_held=bool(keyboard[pico.SDL_SCANCODE_SPACE]),
-                          inspect_pressed=pico.SDLK_e in keys, attack_pressed=pico.SDLK_x in keys)
+            if dt > 0:
+                stage.advance(dt, direction, running=running, crouching=crouching,
+                              jump_pressed=pico.SDLK_SPACE in pressed,
+                              jump_held=focused and bool(keyboard[pico.SDL_SCANCODE_SPACE]),
+                              inspect_pressed=pico.SDLK_e in pressed, attack_pressed=pico.SDLK_x in pressed,
+                              now=clock.now)
         previous = now
         stage.draw()
         pico.update_canvas()

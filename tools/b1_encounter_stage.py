@@ -10,7 +10,10 @@ from PIL import Image, ImageDraw, ImageFont
 from pico2d import pico2d as pico
 
 from health import Health
+from enemy_hit_feedback import (advance_hit_flash, draw_flash, flash_strength,
+                                register_flash_source, trigger_hit_flash)
 from hit_impact import HitImpact, IMPACT_DURATION
+from hit_stop import HITSTOP_DURATION
 from player import Animation, WORLD_MARGIN
 from slash_effect import FORWARD_SLASH_REACH
 from tools.b1_boulder_fx import B1BoulderImpact
@@ -60,16 +63,20 @@ REVEAL_RECOVERY = 1.20
 class _Pose:
     def __init__(self, image, anchor, scale=SCALE):
         left, top, right, bottom = image.getbbox()
-        self.image = rgba_texture(image.crop((left, top, right, bottom)))
+        cropped = image.crop((left, top, right, bottom))
+        self.image = rgba_texture(cropped)
+        register_flash_source(self.image, cropped.getchannel("A"))
         self.dx = ((left + right) / 2 - anchor[0]) * scale
         self.dy = (anchor[1] - (top + bottom) / 2) * scale
         self.scale = scale
 
-    def draw(self, camera, x, y=0, facing=1):
+    def draw(self, camera, x, y=0, facing=1, *, flash=0):
         center = camera.world_to_screen(x + facing * self.dx, y + self.dy)
         scale = self.scale * camera.zoom
-        self.image.composite_draw(0, "h" if facing < 0 else "", *center,
-                                  self.image.w * scale, self.image.h * scale)
+        args = (0, "h" if facing < 0 else "", *center,
+                self.image.w * scale, self.image.h * scale)
+        self.image.composite_draw(*args)
+        draw_flash(self.image, "composite_draw", args, flash)
 
 
 class _Motion:
@@ -86,11 +93,11 @@ class _Motion:
         self.frames = frames
         self.ends = tuple(accumulate(durations))
 
-    def draw(self, camera, x, facing, elapsed, *, y=0):
+    def draw(self, camera, x, facing, elapsed, *, y=0, flash=0):
         index = min(bisect_right(self.ends, elapsed), len(self.frames) - 1)
         frame = self.frames[index]
         if frame is not None:
-            frame.draw(camera, x, y, facing=facing)
+            frame.draw(camera, x, y, facing=facing, flash=flash)
 
 
 class _Claw(_Motion):
@@ -204,6 +211,7 @@ class B1EncounterStage(B1RoarStage):
     def reset(self, *, health=None):
         self.state = "waiting"
         self.age = self.time = self.health_time = 0.0
+        self.hit_flash_remaining = 0.0
         self.boss_x = SHELL_X * SCALE
         self.boss_facing = 1
         self.gate_progress = 0.0
@@ -224,6 +232,7 @@ class B1EncounterStage(B1RoarStage):
         self.phase = "first"
         self.last_player_swing = None
         self.sword_impact = None
+        self.pending_hitstop = 0.0
         self.rock_hit_at = None
         self.defeat_view = None
         self.rails.reset()
@@ -304,6 +313,7 @@ class B1EncounterStage(B1RoarStage):
     def advance(self, dt, direction=0, *, running=False, crouching=False, jump_pressed=False,
                 jump_held=False, inspect_pressed=False, attack_pressed=False, now=None,
                 teleported=False, teleport_rail=None):
+        advance_hit_flash(self, dt)
         self.time += dt
         self.health_time = self.time if now is None else now
         if self.state == "dying":
@@ -463,6 +473,11 @@ class B1EncounterStage(B1RoarStage):
             return self.boss_x - half, 0, self.boss_x + half, 180 * SCALE
         return None
 
+    def take_hitstop(self):
+        duration = self.pending_hitstop
+        self.pending_hitstop = 0.0
+        return duration
+
     def _check_player_strike(self):
         if self.player.slash is None or self.player.swing_id == self.last_player_swing:
             return
@@ -486,7 +501,12 @@ class B1EncounterStage(B1RoarStage):
             self._enter("boulder_fall")
         else:
             floor = BOSS_HALF_HP if self.phase == "first" else 0
+            previous_hp = self.boss_hp
             self.boss_hp = max(floor, self.boss_hp - self.player.attack_power)
+            if self.boss_hp < previous_hp:
+                trigger_hit_flash(self)
+                self.pending_hitstop = max(self.pending_hitstop, HITSTOP_DURATION)
+                self.player.recoil_from_hit(self.player.attack_facing, self.player.swing_id)
 
     def end_combat(self, *, victory=False):
         if not victory:
@@ -635,7 +655,8 @@ class B1EncounterStage(B1RoarStage):
         elif self.state in ("approach", "return_center"):
             # Both directions have their own frames in the scuttle atlas.
             index = int(self.age * 50) % 16 + (16 if self.boss_facing < 0 else 0)
-            self.scuttle.draw(self.boss_x, 0, 1, 0, self.camera, frame_index=index)
+            self.scuttle.draw(self.boss_x, 0, 1, 0, self.camera, frame_index=index,
+                              flash=flash_strength(self))
         elif self.state in ("claw", "center_claw"):
             self._draw_claw()
         elif self.state == "jump":
@@ -643,12 +664,15 @@ class B1EncounterStage(B1RoarStage):
         elif self.state in ("withdraw", "hidden", "boulder_fall", "reveal", "wait_floor"):
             self._draw_shell()
         elif self.state == "face_open":
-            self.jump.draw(self.camera, self.boss_x, self.boss_facing, self.jump.impact + .12)
+            self.jump.draw(self.camera, self.boss_x, self.boss_facing, self.jump.impact + .12,
+                           flash=flash_strength(self))
         elif self.state in ("dying", "victory"):
             self.defeat.draw_boss(self.camera, self.boss_x, self.boss_facing,
-                                  self.age if self.state == "dying" else DEFEAT_DURATION)
+                                  self.age if self.state == "dying" else DEFEAT_DURATION,
+                                  flash=flash_strength(self))
         else:
-            self.claw.draw(self.camera, self.boss_x, self.boss_facing, self.claw.ends[-1])
+            self.claw.draw(self.camera, self.boss_x, self.boss_facing, self.claw.ends[-1],
+                           flash=flash_strength(self))
         self._draw_boulder()
         if draw_player is None or not draw_player(self.camera):
             self.player.draw(self.camera, tint=self.health.hit_tint(now))
@@ -680,7 +704,8 @@ class B1EncounterStage(B1RoarStage):
             elapsed = duration
         # The tucked asset's supporting edge is seven art pixels higher.
         settle = -7 * SCALE * smoothstep(elapsed / duration)
-        self.retract.draw(self.camera, self.boss_x, self.boss_facing, max(0, elapsed), y=settle)
+        self.retract.draw(self.camera, self.boss_x, self.boss_facing, max(0, elapsed), y=settle,
+                          flash=flash_strength(self))
 
     def _draw_boulder(self):
         if self.state == "boulder_fall":
@@ -695,7 +720,8 @@ class B1EncounterStage(B1RoarStage):
         center = self.claw_center / SCALE
         if self.claw.tell <= self.age < self.claw.impact:
             _draw_plate(self.camera, self.claw_marker, center - self.claw_marker.w / 2, GROUND - 9)
-        self.claw.draw(self.camera, self.boss_x, self.boss_facing, self.age)
+        self.claw.draw(self.camera, self.boss_x, self.boss_facing, self.age,
+                       flash=flash_strength(self))
         since_impact = self.age - self.claw.impact
         if 0 <= since_impact < .26:
             self._draw_dust(center, GROUND - 31, since_impact)
@@ -712,7 +738,8 @@ class B1EncounterStage(B1RoarStage):
                     x = left / SCALE + width * fraction
                     y = GROUND - size - 105 * (1 - flight ** 2)
                     _draw_plate(self.camera, self.rock, x, y, size=(size, size))
-        self.jump.draw(self.camera, self.boss_x, self.boss_facing, self.age)
+        self.jump.draw(self.camera, self.boss_x, self.boss_facing, self.age,
+                       flash=flash_strength(self))
         since_impact = self.age - self.jump.impact
         if 0 <= since_impact < .26:
             self._draw_dust(self.boss_x / SCALE, GROUND - 32, since_impact)

@@ -7,6 +7,7 @@ from PIL import Image
 from pico2d import pico2d as pico
 
 from player import ASSET_ROOT
+from enemy_hit_feedback import draw_flash, register_flash_source
 from tools.b1_room_art import rgba_texture
 from tools.preview_b1_intro import smoothstep
 from tools.render_b1_defeat_preview import (
@@ -45,7 +46,9 @@ def _light_texture(color):
 def _sprite(path):
     with Image.open(path) as source:
         box = source.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
-        texture = rgba_texture(source.crop(box))
+        cropped = source.crop(box)
+        texture = rgba_texture(cropped)
+        register_flash_source(texture, cropped.getchannel("A"))
         offset = ((box[0] + box[2]) / 2 - source.width / 2) * POSE_SCALE
     return texture, offset
 
@@ -79,7 +82,7 @@ class B1DefeatSequence:
             return 0, 0
         return sin(t * .083) * strength, sin(t * .061) * strength * .46
 
-    def draw_boss(self, camera, boss_x, facing, elapsed=DURATION):
+    def draw_boss(self, camera, boss_x, facing, elapsed=DURATION, *, flash=0):
         t = elapsed * 1000
         texture, offset = self.before if t < SWAP_POSE else self.after
         shiver = shiver_offset(t) * PREVIEW_TO_WORLD
@@ -92,8 +95,10 @@ class B1DefeatSequence:
             lift = 0
         height = texture.h * POSE_SCALE * stretch
         center = camera.world_to_screen(boss_x + facing * offset + shiver, height / 2 + lift)
-        texture.composite_draw(0, "h" if facing < 0 else "", *center,
-                               texture.w * POSE_SCALE * camera.zoom, height * camera.zoom)
+        args = (0, "h" if facing < 0 else "", *center,
+                texture.w * POSE_SCALE * camera.zoom, height * camera.zoom)
+        texture.composite_draw(*args)
+        draw_flash(texture, "composite_draw", args, flash)
 
     @staticmethod
     def _draw_light(texture, camera, x, y, size, alpha, *, aspect=1.0):
