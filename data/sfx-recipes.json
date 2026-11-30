@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "sample_rate": 44100,
+  "effects": {
+    "relic-place": {
+      "layers": [
+        {
+          "type": "tone",
+          "hz": 660,
+          "end_hz": 640,
+          "duration": 0.2,
+          "gain": 0.65,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 990,
+          "end_hz": 970,
+          "duration": 0.28,
+          "gain": 0.25,
+          "at": 0.018
+        }
+      ]
+    },
+    "relic-teleport": {
+      "seed": 51,
+      "layers": [
+        {
+          "type": "noise",
+          "smoothing": 0.83,
+          "duration": 0.23,
+          "gain": 0.7,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 310,
+          "end_hz": 780,
+          "duration": 0.26,
+          "gain": 0.4,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 780,
+          "end_hz": 625,
+          "duration": 0.17,
+          "gain": 0.22,
+          "at": 0.09
+        }
+      ]
+    },
+    "relic-recall": {
+      "layers": [
+        {
+          "type": "tone",
+          "hz": 820,
+          "end_hz": 785,
+          "duration": 0.22,
+          "gain": 0.5,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 1230,
+          "end_hz": 1175,
+          "duration": 0.26,
+          "gain": 0.23,
+          "at": 0.017
+        }
+      ]
+    },
+    "sword-swing": {
+      "seed": 17,
+      "layers": [
+        {
+          "type": "noise",
+          "smoothing": 0.28,
+          "duration": 0.18,
+          "gain": 1.5,
+          "at": 0,
+          "attack": 0.035
+        },
+        {
+          "type": "tone",
+          "hz": 160,
+          "end_hz": 100,
+          "duration": 0.08,
+          "gain": 0.2,
+          "at": 0
+        }
+      ]
+    },
+    "sword-hit": {
+      "seed": 21,
+      "layers": [
+        {
+          "type": "noise",
+          "smoothing": 0.4,
+          "duration": 0.11,
+          "gain": 1.55,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 190,
+          "end_hz": 75,
+          "duration": 0.14,
+          "gain": 0.55,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 650,
+          "end_hz": 420,
+          "duration": 0.13,
+          "gain": 0.18,
+          "at": 0
+        }
+      ]
+    },
+    "boss-rockfall": {
+      "seed": 31,
+      "layers": [
+        {
+          "type": "noise",
+          "smoothing": 0.62,
+          "duration": 0.33,
+          "gain": 1.3,
+          "at": 0
+        },
+        {
+          "type": "tone",
+          "hz": 107,
+          "end_hz": 43,
+          "duration": 0.38,
+          "gain": 0.8,
+          "at": 0
+        },
+        {
+          "type": "noise",
+          "smoothing": 0.35,
+          "duration": 0.21,
+          "gain": 0.5,
+          "at": 0.05
+        }
+      ]
+    },
+    "barrier-release": {
+      "seed": 41,
+      "layers": [
+        {
+          "type": "tone",
+          "hz": 200,
+          "end_hz": 400,
+          "duration": 0.36,
+          "gain": 0.4,
+          "at": 0
+        },
+        {
+          "type": "noise",
+          "smoothing": 0.9,
+          "duration": 0.53,
+          "gain": 1.1,
+          "at": 0.17
+        },
+        {
+          "type": "tone",
+          "hz": 640,
+          "end_hz": 620,
+          "duration": 0.55,
+          "gain": 0.4,
+          "at": 0.25
+        },
+        {
+          "type": "tone",
+          "hz": 980,
+          "end_hz": 940,
+          "duration": 0.46,
+          "gain": 0.22,
+          "at": 0.29
+        }
+      ]
+    }
+  }
+}

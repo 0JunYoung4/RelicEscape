@@ -15,6 +15,10 @@
 - 앞으로 모든 코딩 작업에서 불필요한 하드코딩을 피한다. 자주 바뀌거나 환경에 따라 달라지는 값은 프로젝트의 기존 설정·데이터·매개변수로 분리하고, 같은 값은 한 곳에서 관리한다. 알고리즘의 불변 조건이나 프로토콜이 정한 값은 이름 있는 상수로 두며, 단순한 코드에 불필요한 설정이나 추상화를 추가하지 않는다.
 - RelicEscape에서는 밸런스·타이밍은 `data/gameplay.json`, 맵 1 배치는 `data/map1-layout.json`, 다리·맵 2 입구의 배치는 기존 구간 JSON을 우선 사용한다. 새 설정에는 기본값과 입력 검증을 갖추고, 구조만 바꾸는 작업에서는 게임 동작을 유지한다. [설정 구조](docs/data-driven-gameplay.md)
 
+## Sound production
+
+- RelicEscape의 효과음 제작 요청은 [효과음 제작 가이드](docs/sfx-workflow.md)와 `data/sfx-recipes.json`을 먼저 확인하고 `sfx.cmd`로 시안을 만든다. 공개 저장소에는 재배포 가능한 소리만 출처와 함께 넣고, 제작과 게임 연결은 구분한다.
+
 ## Git
 
 - Commit repository changes at the end of each completed task. Include only changes made for that task.
