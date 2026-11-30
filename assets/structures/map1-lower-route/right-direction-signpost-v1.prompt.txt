@@ -1,0 +1,21 @@
+제작 도구: 내장 image_gen / 투명 배경
+용도: 첫 맵과 다리 진입 통로에 사용할 수 있는 오른쪽 방향 표지판 이미지
+상태: 이미지 제작만 완료. 게임 배치 및 충돌은 추가하지 않음.
+참고 ID: HK-GP18
+참고 판단: 굵고 어두운 실루엣, 제한된 이끼 테두리, 작은 화면에서 읽히는 단순한 방향 기호.
+프로젝트 재질 참고: assets/terrain/moss-grotto-floor-decor/weathered-marker-fragment.png
+기존 자산 비교: assets/structures/map1-lower-route/lower-cave-safe-waymarker-v1.png (재질만 참고; 등불/왼쪽 방향/비석 비례 제외)
+생성 이미지의 알파와 원본 픽셀을 변경 없이 보존한다.
+
+=== Exact generation prompt ===
+Use case: stylized-concept.
+Asset type: ONE production-quality isolated transparent PNG environment prop for RelicEscape, a hand-painted 2D side-scrolling underground ruins platformer.
+Primary request: a simple ancient signpost that unmistakably points RIGHT (toward the right edge of the image). Single complete prop, straight-on front elevation, orthographic 2D game sprite.
+
+Design: one broad, low horizontal dark slate stone sign plaque on one short stout worn stone post, with a small compact stone foot. The plaque has a rounded rectangular left end and a slightly angular right-pointing outer end. Its central face displays ONE large, simple solid pale desaturated mint/ivory RIGHT ARROW with a horizontal shaft and triangular arrowhead facing RIGHT. This is a shallow carved/inlaid direction symbol, not glowing, not letters. The complete arrow is readable at small in-game size. The plaque is wider than the post and occupies the upper half of the object. Overall compact near-square silhouette, slightly wider than tall. The whole post and foot are visible, with 8 percent transparent clear margin on all sides.
+Materials/style: match crisp dark inked outlines, slightly rounded irregular stone shapes, dark blue-teal flat shadows, restrained cool gray edge highlights, softly painted grouped values, as in the existing weathered-marker-fragment art in this project. Light age wear: two or three small cracks and a few chipped stone edges. Sparse small rounded olive-green moss only near the left top edge and foot, keeping the arrow unobstructed. No elaborate ornament.
+Lighting: subdued cave ambient light from upper left, darker right/underside; clearly separated stone planes; readable pale arrow without emission, no bloom. Flat painted game art, not photorealistic, not 3D render, not isometric, not pixel art.
+Visual reference principle: HK-GP18 Greenpath reference, thick dark silhouettes with restrained moss edging; use principles only, create an original stone prop.
+
+Output: actual transparent alpha outside the physical object, including gaps. ONLY this single right-direction signpost. No scene, no floor strip, no ground plane, no scenery, no shadows outside the silhouette, no fog, no backdrop, no checkerboard graphic, no characters, no lantern, no ropes or hanging objects, no words, no letters, no numerals, no extra symbols, no watermark, no frame.
+

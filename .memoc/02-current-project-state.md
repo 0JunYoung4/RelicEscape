@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
+- 2026-11-30 오른쪽 화살표 [석조 표지판 PNG](../assets/structures/map1-lower-route/right-direction-signpost-v1.png)를 내장 image_gen으로 제작했다. 1312×1199 RGBA·투명 배경·균열/소량 이끼·문자/광원 없음. 이미지 제작만 완료했으며 게임 배치는 미적용이다. [참고·정확한 프롬프트](../assets/structures/map1-lower-route/right-direction-signpost-v1.prompt.txt)
+
 - 2026-11-30 전투방 완료 후 오른쪽 출구→독립 `bridge_approach` 봉인 통로→긴 다리로 연결했다. 통로 폭1100·장치340~400·B1해제, 기존 낙하와 A/B/C/B1·유물 범위·편집기 유지. 실제 SDL 왕복50프레임과 관련38개 검사 통과. [구조·현재 화면](../docs/bridge-approach.md)
 
 - 2026-11-30 유물 이끼통로를 독립 원경/중경뿌리/근접식생으로 분리했다. 시차0.25/0.60/1.10·기준x4386, 뒤 틈광→안개→중경차폐로 합성한다. 제단/기둥/발판/유물은1.0, gallery전용색조와 backlit모드로 위 제단광을 분리했다. SDL획득전/중/후·점프/이동과 관련16개 검사를 확인했다. [현재 명세](../docs/relic-gallery-depth.md)
