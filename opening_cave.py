@@ -104,17 +104,11 @@ class OpeningCave:
         for tile in range(int(left // tile_width), ceil(right / tile_width)):
             tile_left = tile * tile_width
             start, end = max(left, tile_left), min(right, tile_left + tile_width)
-            source_left = round((start - tile_left) / scale)
-            source_right = min(self.floor.w, round((end - tile_left) / scale))
-            x1, x2 = round((start - camera.x) * camera.zoom), round((end - camera.x) * camera.zoom)
-            if x1 == x2 or source_left == source_right:
-                continue
-            y = surface_y - depth / 2
-            self.floor.clip_composite_draw(
-                source_left, 0, source_right - source_left, FLOOR_ART_HEIGHT,
-                0, "", (x1 + x2) / 2, round((y - camera.y) * camera.zoom),
-                x2 - x1, round(depth * camera.zoom),
-            )
+            draw_layer(self.floor, camera,
+                       (start, surface_y - depth, end, surface_y),
+                       crop=((start - tile_left) / tile_width, 1 - FLOOR_ART_HEIGHT / self.floor.h,
+                             (end - tile_left) / tile_width, 1),
+                       shade=self.depth_art.shade_surface)
 
     def _draw_entrance_light(self, camera):
         self.depth_art.draw_entrance_light(camera)
@@ -169,6 +163,8 @@ class OpeningCave:
                 else:
                     source_left = 8 + source_start
                 x1, x2 = round((start - camera.x) * camera.zoom), round((end - camera.x) * camera.zoom)
+                pico.SDL_SetTextureColorMod(
+                    self.stalactites.texture, *self.depth_art.shade_ceiling((start + end) / 2, roof))
                 self.stalactites.clip_composite_draw(
                     source_left, 0, source_end - source_start, source_height, 0,
                     "h" if tile % 2 else "", (x1 + x2) / 2, top - height / 2,
@@ -181,14 +177,14 @@ class OpeningCave:
         pico.SDL_RenderClear(pico.renderer)
         self.depth_art.draw_far(camera)
         self.depth_art.draw_fog(camera, elapsed)
-        self.depth_art.draw_midground(camera, elapsed)
         self._draw_entrance_light(camera)
+        self.depth_art.draw_midground(camera, elapsed)
         # Keep the authored rune wall and its lighting fixed to the collision wall.
         # The original rock closes the shallow recess gradually at the right end.
         width = WORLD_WIDTH * camera.zoom
         draw_layer(self.backdrop, camera,
                    (0, 0, WORLD_WIDTH, WORLD_WIDTH * self.backdrop.h / self.backdrop.w),
-                   tint=(76, 80, 88), fade_range=(3950, 5550))
+                   tint=(76, 80, 88), shade=self.depth_art.shade_wall, fade_range=(3950, 5550))
         if sigil_light > 0:
             # Authored against the 128 x 402 source patch starting at (2044, 237).
             scale = width / self.backdrop.w
@@ -229,6 +225,8 @@ class OpeningCave:
                     height = width * frame[3] / frame[2]
                     x, y = camera.world_to_screen(left + width / 2, top - height / 2)
                     tilt = min(elapsed, 1) * (0.48 if i % 2 else -0.38)
+                    pico.SDL_SetTextureColorMod(
+                        self.slabs.texture, *self.depth_art.shade_surface(left + width / 2, top))
                     self.slabs.clip_composite_draw(*frame, tilt, "", x, y,
                                                    width * camera.zoom, height * camera.zoom)
                 left += width

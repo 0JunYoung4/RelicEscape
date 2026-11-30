@@ -16,6 +16,24 @@ ART_ROOT = ASSET_ROOT / "terrain/opening-cave-depth-v1"
 FAR_PARALLAX = .45
 MID_PARALLAX = .75
 NEAR_PARALLAX = 1.06
+# The near bank is outside the entrance opening's light path. Preserve its alpha,
+# but suppress authored bright faces instead of inheriting the background wash.
+NEAR_SHADOW_TINT = (14, 21, 28)
+
+
+def entrance_exposure(x, y):
+    """Static light field from the left opening; independent of the camera."""
+    distance = max(0, x + 90)
+    center_y = 715 - min(distance, 1500) * .12
+    return exp(-distance / 1050) * exp(-((y - center_y) / 360) ** 2)
+
+
+def shade_midground(x, y, tint):
+    """Exposed upper rock catches entrance light; its foot stays in cool shadow."""
+    exposure = entrance_exposure(x, y)
+    foot = .58 + .42 * max(0, min(1, (y - 380) / 210))
+    return tuple(round((ambient + direct * exposure) * foot)
+                 for ambient, direct in zip((48, 69, 84), (53, 54, 48)))
 
 
 def layer_camera(camera, factor):
@@ -40,7 +58,31 @@ class OpeningCaveArt:
         # Overscan covers both limits and the approach zoom without repeating motifs.
         width = self.world_width + 320
         draw_layer(self.far, view, (-160, 0, width - 160, width * self.far.h / self.far.w),
-                   tint=self.far_tint)
+                   tint=self.far_tint, shade=self.shade_far)
+
+    @staticmethod
+    def shade_far(x, y, tint):
+        exposure = entrance_exposure(x, y)
+        return tuple(round(channel * (ambient + .30 * exposure))
+                     for channel, ambient in zip(tint, (.62, .68, .72)))
+
+    def shade_surface(self, x, y, tint=(255, 255, 255)):
+        exposure = entrance_exposure(x, self.ground_y)
+        # Light reaches the walking lip, not the deep cutaway under it.
+        depth = max(.18, min(1, 1 - (self.ground_y - y) / 240))
+        return tuple(round((ambient + direct * exposure) * depth)
+                     for ambient, direct in zip((118, 134, 150), (54, 52, 42)))
+
+    @staticmethod
+    def shade_ceiling(x, y):
+        exposure = entrance_exposure(x, y) * .55
+        return tuple(round(ambient + direct * exposure)
+                     for ambient, direct in zip((40, 55, 69), (30, 35, 35)))
+
+    @staticmethod
+    def shade_wall(x, y, tint):
+        exposure = entrance_exposure(x, y)
+        return tuple(round(channel * (.82 + .18 * exposure)) for channel in tint)
 
     def draw_fog(self, camera, elapsed=0, *, strength=1.0):
         """A low-alpha air band behind terrain and actors, with no screen-wide wash."""
@@ -96,7 +138,7 @@ class OpeningCaveArt:
         ):
             height = width * self.rock.h / self.rock.w
             draw_layer(self.rock, view, (x, bottom, x + width, bottom + height),
-                       tint=(87, 111, 123), crop=(1, 0, 0, 1) if flip else None)
+                       shade=shade_midground, crop=(1, 0, 0, 1) if flip else None)
         self.draw_fog(camera, elapsed, strength=.30)
 
     def draw_near(self, camera):
@@ -113,4 +155,4 @@ class OpeningCaveArt:
             bottom = self.ground_y - 340
             draw_layer(self.near, view,
                        (x - width / 2, bottom, x + width / 2, bottom + height),
-                       tint=(125, 148, 160), crop=(1, 0, 0, 1) if flip else None)
+                       tint=NEAR_SHADOW_TINT, crop=(1, 0, 0, 1) if flip else None)

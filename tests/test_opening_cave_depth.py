@@ -12,6 +12,8 @@ from pico2d import pico2d as pico
 
 import main
 import opening_cave as cave
+from lower_route_atmosphere import draw_layer
+from opening_cave_art import shade_midground
 
 
 class OpeningCaveDepthTests(unittest.TestCase):
@@ -113,6 +115,53 @@ class OpeningCaveDepthTests(unittest.TestCase):
             self.assertEqual(blend.value, pico.SDL_BLENDMODE_ADD)
             self.assertEqual((self.camera.x, self.camera.y, self.camera.zoom), before)
 
+    def test_near_stalagmite_body_stays_dark_against_entrance_backlight(self):
+        # Infer the solid silhouette from its actual occlusion of a white backing;
+        # transparent edges may transmit light, while the rock body must not.
+        def draw_over(color):
+            pico.SDL_SetRenderDrawColor(pico.renderer, *color, 255)
+            pico.SDL_RenderClear(pico.renderer)
+            self.scene.depth_art.draw_near(self.camera)
+            return self.pixels()
+
+        dark = draw_over((0, 0, 0))
+        bright = draw_over((255, 255, 255))
+        body = [index for index in range(0, len(dark), 4)
+                if 0 < max(dark[index:index + 3])
+                and max(abs(bright[index + channel] - dark[index + channel])
+                        for channel in range(3)) <= 3]
+        self.assertGreater(len(body), 200)
+        body_values = sorted(max(dark[index:index + 3]) for index in body)
+        self.assertLessEqual(body_values[len(body_values) * 99 // 100], 32)
+
+        pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
+        pico.SDL_RenderClear(pico.renderer)
+        self.scene.depth_art.draw_far(self.camera)
+        self.scene.depth_art.draw_fog(self.camera, elapsed=2.0)
+        self.scene.depth_art.draw_entrance_light(self.camera)
+        self.scene.depth_art.draw_near(self.camera)
+        backlit = self.pixels()
+        self.assertLessEqual(max(abs(backlit[index + channel] - dark[index + channel])
+                                 for index in body for channel in range(3)), 4)
+
+    def test_same_midground_rock_receives_less_light_deeper_inside(self):
+        # Keep size, UVs and framing identical so authored highlights cannot
+        # explain the difference between an exposed and a sheltered rock face.
+        def draw_at(world_x):
+            self.set_view(world_x - 200)
+            pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
+            pico.SDL_RenderClear(pico.renderer)
+            draw_layer(self.scene.depth_art.rock, self.camera,
+                       (world_x, 380, world_x + 400, 980), shade=shade_midground)
+            return self.pixels((100, 130, 200, 300))
+
+        exposed = draw_at(240)
+        sheltered = draw_at(3300)
+        exposed_rgb = sum(value for index, value in enumerate(exposed) if index % 4 != 3)
+        sheltered_rgb = sum(value for index, value in enumerate(sheltered) if index % 4 != 3)
+        self.assertGreater(sheltered_rgb, 0)
+        self.assertGreater(exposed_rgb, sheltered_rgb * 1.10)
+
     def test_sigil_still_brightens_in_place_during_the_collapse(self):
         self.set_view(4080)
         self.render(elapsed=2.0, collapse_time=.25)
@@ -122,6 +171,22 @@ class OpeningCaveDepthTests(unittest.TestCase):
         unlit_rgb = sum(value for index, value in enumerate(unlit) if index % 4 != 3)
         lit_rgb = sum(value for index, value in enumerate(lit) if index % 4 != 3)
         self.assertGreater(lit_rgb, unlit_rgb)
+
+    def test_collapsed_gap_is_not_covered_by_the_neighboring_floor_mesh(self):
+        self.set_view(4080)
+        center_x = (cave.PIT_LEFT + cave.END_WALL_X) / 2
+        sx, sy = self.camera.world_to_screen(center_x, cave.GROUND_Y - 24)
+        rect = (round(sx) - 8, main.SCREEN_HEIGHT - round(sy) - 8, 16, 16)
+        self.render(elapsed=2.0)
+        solid = self.pixels(rect)
+        # At this point every breakaway slab has fallen below the camera. The
+        # neighboring floor's clipped texture must not bridge the open shaft.
+        self.render(elapsed=2.0, collapse_time=1.0)
+        gap = self.pixels(rect)
+        solid_rgb = sum(value for index, value in enumerate(solid) if index % 4 != 3)
+        gap_rgb = sum(value for index, value in enumerate(gap) if index % 4 != 3)
+        self.assertGreater(solid_rgb, 16 * 16 * 3)
+        self.assertLess(gap_rgb, solid_rgb * .20)
 
 
 if __name__ == "__main__":
