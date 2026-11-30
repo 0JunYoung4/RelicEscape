@@ -17,6 +17,7 @@ from tools.b1_encounter_stage import (B1EncounterStage, BOSS_MAX_HP, CLAW_DAMAGE
                                      JUMP_RECOVERY, JUMP_TELL, JUMP_WAIT, JUMP_WALL_MARGIN, SCALE, SPAWN)
 from tools.preview_b1_intro import LAST_TREMOR, SIZE
 from tools.b1_opening import ROCK_IMPACT, RISE_START, OPENING_END, wake_pose
+from tools.b1_roar_rockfall import FallingRock, FALL_TIME, ROCK_DAMAGE
 
 
 DT = 1 / 60
@@ -46,6 +47,8 @@ class B1EncounterTests(unittest.TestCase):
 
     def start_claw(self):
         self.start_intro()
+        self.advance_until(lambda: self.stage.state == "roar")
+        self.stage.roar_rocks.clear()  # Isolate attack tests from the random opening hazard.
         self.advance_until(lambda: self.stage.state == "claw")
 
     def finish_attack(self, **controls):
@@ -74,12 +77,59 @@ class B1EncounterTests(unittest.TestCase):
         self.advance_until(lambda: stage.state == "roar", inspect_pressed=True)
         self.assertEqual(stage.gate_progress, 1)
         self.assertGreaterEqual(stage.time, LAST_TREMOR)
+        stage.roar_rocks.clear()  # Damage and evasion are covered separately below.
         self.advance_until(lambda: stage.state == "approach", inspect_pressed=True)
         self.assertEqual(stage.player.x, position)
         self.assertEqual(stage.health.current, MAX_HEALTH)
         self.assertEqual(len(stage.player.terrain), len(stage.ledges) + 1)
         stage.advance(.10, direction=1)
         self.assertGreater(stage.player.x, position)
+
+    def test_roar_unlocks_evasion_and_preserves_jump_into_first_attack(self):
+        self.start_intro()
+        stage = self.stage
+        self.advance_until(lambda: stage.state == "roar")
+        stage.roar_rocks.clear()
+        position = stage.player.x
+        stage.advance(.3, direction=-1, jump_pressed=True)
+        self.assertEqual(stage.player.x, position)
+        self.assertEqual(stage.player.y, 0)
+        self.advance_until(lambda: stage.accepts_player_input)
+        stage.advance(.10, direction=-1, jump_pressed=True, jump_held=True)
+        self.assertLess(stage.player.x, position)
+        self.assertGreater(stage.player.y, 0)
+        stage.age = stage.duration_ms / 1000 - DT / 2
+        stage.advance(DT, jump_held=True)
+        self.assertEqual(stage.state, "approach")
+        self.assertGreater(stage.player.y, 0)
+        self.assertEqual(stage.roar_rocks.rocks, [])
+
+    def test_roar_rock_damages_player_and_death_reset_clears_hazard(self):
+        self.start_intro()
+        stage = self.stage
+        self.advance_until(lambda: stage.state == "roar")
+        rock = FallingRock(stage.apex_ms / 1000, stage.player.x, 50, 0, 1000)
+        stage.roar_rocks.rocks = [rock]
+        stage.age = rock.release - .10
+        stage.advance(.05)
+        self.assertEqual(stage.health.current, MAX_HEALTH)
+        stage.age = rock.release
+        stage.advance(FALL_TIME * .99)
+        self.assertEqual(stage.health.current, MAX_HEALTH - ROCK_DAMAGE)
+        self.assertEqual(stage.boss_hp, BOSS_MAX_HP)
+        stage.health.current = ROCK_DAMAGE
+        stage.health.contact_hit_at = None
+        rock.spent = False
+        stage.age = rock.release
+        stage.advance(FALL_TIME * .99)
+        self.assertEqual(stage.health.current, 0)
+        self.assertEqual(stage.roar_rocks.rocks, [])
+        stage.advance(2)
+        self.assertEqual(stage.state, "roar")
+        stage.reset()
+        self.assertEqual(stage.state, "waiting")
+        self.assertEqual(stage.health.current, MAX_HEALTH)
+        self.assertEqual(stage.roar_rocks.rocks, [])
 
     def test_opening_rocks_cover_ceiling_and_hit_reacts_before_continuous_rise(self):
         self.start_intro()

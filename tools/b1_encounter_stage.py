@@ -277,7 +277,9 @@ class B1EncounterStage(B1RoarStage):
 
     @property
     def accepts_player_input(self):
-        return self.state not in ("tremor", "roar", "dying", "defeated")
+        if self.state == "roar":
+            return self.age >= self.apex_ms / 1000
+        return self.state not in ("tremor", "dying", "defeated")
 
     @property
     def _passage_open(self):
@@ -336,6 +338,9 @@ class B1EncounterStage(B1RoarStage):
         self.state = state
         self.age = 0.0
         if state == "roar":
+            self.player.world_left = 0
+            gate_wall = (GATE_LEFT * SCALE, 0, (GATE_LEFT + self.gate.w) * SCALE, GROUND * SCALE)
+            self.player.terrain = (*self.ledges, gate_wall)
             left, _, right, _ = camera_box(self.intro_camera)
             self.roar_rocks.start(self.apex_ms / 1000, (left + 90) * SCALE,
                                   min(right - 90, GATE_LEFT - 90) * SCALE,
@@ -347,6 +352,9 @@ class B1EncounterStage(B1RoarStage):
         advance_hit_flash(self, dt)
         self.time += dt
         self.health_time = self.time if now is None else now
+        if self.state == "roar" and self.health.current == 0:
+            self.roar_rocks.clear()
+            return
         if self.state == "dying":
             before = self.age
             self.age = min(DEFEAT_DURATION, self.age + dt)
@@ -379,16 +387,17 @@ class B1EncounterStage(B1RoarStage):
                 self.combat_left = camera_box(self.intro_camera)[0]
                 self._enter("roar")
         elif self.state == "roar":
+            before = self.age
             self.age += dt
+            self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
+                                      self.health, self.health_time)
+            if self.health.current == 0:
+                self.roar_rocks.clear()
+                return
             if self.age * 1000 >= self.duration_ms:
-                self.player.recover_at(self.player.x, 0, 0)
-                self.player.world_left = 0
-                # The closed gate fills the opening, with solid rock above it.
-                gate_wall = (GATE_LEFT * SCALE, 0, (GATE_LEFT + self.gate.w) * SCALE, GROUND * SCALE)
-                self.player.terrain = (*self.ledges, gate_wall)
                 self._enter("ready")
                 self.combat.tick(self, 0)
-            else:
+            elif not self.accepts_player_input:
                 self._brace_player(self.age * 1000)
         elif self.state != "waiting":
             if self.state == "victory" and self.defeat_view is not None:

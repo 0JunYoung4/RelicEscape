@@ -17,6 +17,7 @@ class FallingRock:
     half_width: float
     surface: float
     start_y: float
+    spent: bool = False
 
     @property
     def height(self):
@@ -55,3 +56,21 @@ class RoarRockfall:
                                if x + half > x1 and x - half < x2), default=0)
                 self.rocks.append(FallingRock(onset + wave * WAVE_INTERVAL, x, half,
                                               surface, ceiling_y))
+
+    def check_hit(self, before, age, hitbox, health, now):
+        """Sweep each falling stone so a slow frame cannot skip the player's body."""
+        left, bottom, right, top = hitbox
+        landed = False
+        for rock in self.rocks:
+            if rock.spent or age <= rock.release or before >= rock.impact:
+                continue
+            start, end = max(before, rock.release), min(age, rock.impact)
+            high = rock.center_y(start) + rock.height / 2
+            low = max(rock.surface, rock.center_y(end) - rock.height / 2)
+            if (left < rock.x + rock.half_width and right > rock.x - rock.half_width
+                    and bottom < high and top > low):
+                rock.spent = True
+                position = ((max(left, rock.x - rock.half_width) + min(right, rock.x + rock.half_width)) / 2,
+                            (max(bottom, low) + min(top, high)) / 2)
+                landed = health.take_enemy_hit(position, now, ROCK_DAMAGE) or landed
+        return landed

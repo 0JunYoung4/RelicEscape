@@ -43,6 +43,8 @@ class B1ShellPhaseTests(unittest.TestCase):
         stage = self.stage
         self.wait_for(lambda: stage.can_inspect, direction=-1, running=True)
         stage.advance(DT, inspect_pressed=True)
+        self.wait_for(lambda: stage.state == "roar")
+        stage.roar_rocks.clear()  # Shell/attack tests isolate the random opening hazard.
         self.wait_for(lambda: stage.state == "claw")
 
     def line_up_with_claw(self):
