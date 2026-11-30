@@ -11,6 +11,8 @@ tags:
 ---
 # Project Rules
 
+- 2026-11-30 사용자 지정: 시작 동굴은 좁은 암벽을 유지하며 원경·중경·전경과 입구의 약한 안개/산란광을 분리한다. 바닥 접합이 어색한 작은 조형물은 없애고 화면 앞쪽에 석순을 몇 군데 둔다. 기존 시작 동굴 보존 지침의 이번 미술 예외이며 판정·천장/바닥 높이·문양과 붕괴 연출은 유지한다. [현재 명세](../docs/opening-cave-depth.md)
+
 Durable user and project preferences live here. Update when the user gives a rule that should persist across sessions.
 
 ## Operating Rules

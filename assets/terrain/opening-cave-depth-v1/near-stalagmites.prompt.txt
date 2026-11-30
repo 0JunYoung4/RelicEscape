@@ -1,0 +1,8 @@
+제작: 내장 image_gen, 투명 근접 전경 석순 군집.
+사용자 수정: 바닥의 작은 조형물은 접합이 어색하므로 제거하고 화면 앞쪽에 석순을 몇 군데 둔다. 보행면보다 아래의 독립 근접 지반에서 자란 모습으로 배치한다.
+입력: 동일 폴더 far-wall.png와 midground-rock.png. 참고 HK-GP11의 근접 실루엣과 겹침, 기존 맵의 짙은 청록 그림자·절제한 밝은 윤곽을 반영했다. 원본 알파와 비율을 보존한다.
+
+Use case: stylized-concept / background-extraction
+Asset type: ONE independent NEAR FOREGROUND stalagmite silhouette sprite, transparent background, for RelicEscape's narrow damp starting cave.
+Reference 1 is our current cave rock texture; reference 2 is the existing midground outcrop. Match their original dark blue-gray wet stone, muted deep teal shadows and irregular rounded rock planes.
+Create a single compact asymmetrical cluster of three naturally upward-tapering cave stalagmites growing from a common irregular rock base. One tallest blunt uneven spire and two much shorter rounded broken points, not a symmetric crown. Broad grounded irregular silhouette, not crystals, not skyscrapers, not ruins. This goes VERY CLOSE TO THE CAMERA in front of the character, anchored below the screen's walkable floor so only the upper tips and some mass are visible. Make it almost black with restrained dark teal edge planes and a very faint cool upper-left rim. Keep the silhouette crisp and the internal details quiet, matching the later game's strong dark contours. No moss, plants, roots, pebbles, glyphs, mist, glow or light effects. NO surrounding cave, NO horizontal floor strip, no cast shadow on a backdrop, no text. One isolated full silhouette with small transparent padding and TRUE TRANSPARENT ALPHA. Horizontal-ish cluster, width about 1.4 times its height.

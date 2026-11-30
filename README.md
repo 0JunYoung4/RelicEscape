@@ -37,7 +37,7 @@
 
 살아 있는 공벌레의 몸에 닿으면 체력이 10 감소하고, 0.8초 동안 접촉 피해를 다시 받지 않습니다. 뒤집히거나 일어나는 중에도 접촉 피해가 있으며, 처치한 몬스터는 피해를 주지 않습니다. 체력이 0이면 암전 후 이끼 통로 입구에서 체력·몬스터·유물을 초기화해 재시작합니다. 공벌레는 뒤집힌 상태로 약 1.25초 머문 뒤 약 0.52초 동안 몸을 일으킵니다. 일어난 직후에는 잠깐 순찰하고 다시 구르기를 사용할 수 있습니다.
 
-이끼 동굴 구간의 최신 미술은 [미술 방향 문서](docs/environment-art-direction.md)를 따릅니다. 첫 시작 동굴과 처음 추락하는 착지방은 기존 모습으로 유지하고, 옆 이끼 통로·전투방·하강에는 검은 지형 내부, 작은 돌과 이끼 가장자리, 푸른 원경과 전경 뿌리를 적용했습니다. [이끼 통로](docs/green-style-gallery.png) · [배경 시차 GIF](docs/green-style-gallery-parallax.gif) · [전투방](docs/green-style-combat.png) · [하강 통로](docs/green-style-shaft.png).
+이끼 동굴 구간의 최신 미술은 [미술 방향 문서](docs/environment-art-direction.md)를 따릅니다. [첫 시작 동굴](docs/opening-cave-depth.md)은 낮은 천장과 기존 바닥·문양을 유지하면서 가까운 뒤 암벽과 중경 암반 4개의 얕은 층, 입구의 부드러운 빛과 안개를 적용해 좁은 동굴로 표현했습니다. 바닥에 맞지 않던 작은 조형물은 제거하고 캐릭터 앞쪽에 독립된 석순 4군집을 배치합니다. 처음 추락하는 착지방은 기존 모습으로 유지합니다. 옆 이끼 통로·전투방·하강에는 검은 지형 내부, 작은 돌과 이끼 가장자리, 푸른 원경과 전경 뿌리를 적용했습니다. [이끼 통로](docs/green-style-gallery.png) · [배경 시차 GIF](docs/green-style-gallery-parallax.gif) · [전투방](docs/green-style-combat.png) · [하강 통로](docs/green-style-shaft.png).
 
 이끼 통로 오른쪽 끝의 낮은 왼쪽 입구를 통과하면 이끼 동굴 전투방으로 들어갑니다. 안개 속 석조 고리와 먼 비석 앞에 기울어진 비석과 부서진 아치가 있고, 벽과 바닥을 따라 이끼와 고사리가 자랍니다. 천장 틈에서 내려오는 두 빛줄기는 유적과 발판 가장자리를 스치고, 바닥에 닿아 이끼와 앞쪽 잎 끝을 밝힙니다. 왼쪽 출구로 돌아가면 유물 획득 상태는 유지하고 설치한 유물과 귀환 문양은 회수합니다. [전투 화면](docs/combat-room-lighting-gameplay.png) · [천장과 상단 발판](docs/combat-room-lighting-ceiling.png) · [중경 유적 생성 기록](assets/terrain/combat-room-v2/midground-prompts.md)
 

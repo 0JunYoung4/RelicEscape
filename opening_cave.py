@@ -1,10 +1,12 @@
 """The opening cave and the breakaway floor in front of the sigil slab."""
 
-from ctypes import byref, c_int
+from ctypes import c_int
 from math import ceil, inf
 
 from pico2d import pico2d as pico
 
+from lower_route_atmosphere import draw_layer
+from opening_cave_art import OpeningCaveArt
 from player import ASSET_ROOT
 
 
@@ -60,6 +62,9 @@ class OpeningCave:
         self.width = width
         self.height = height
         self.backdrop = pico.load_image(str(BACKDROP_IMAGE))
+        # The source is opaque: opt into vertex-alpha blending for the closing wall fade.
+        pico.SDL_SetTextureBlendMode(self.backdrop.texture, pico.SDL_BLENDMODE_BLEND)
+        self.depth_art = OpeningCaveArt(width, height, GROUND_Y, WORLD_WIDTH)
         self.shaft = pico.load_image(str(ASSET_ROOT / "terrain/opening-fall-shaft-v4.png"))
         pico.SDL_SetTextureColorMod(self.shaft.texture, 154, 163, 174)
         self.emission = pico.load_image(str(ASSET_ROOT / "terrain/opening-slab-edge-emission.png"))
@@ -112,23 +117,7 @@ class OpeningCave:
             )
 
     def _draw_entrance_light(self, camera):
-        if camera.x >= 780:
-            return
-        positions = ((0, GROUND_Y), (0, GROUND_Y + 420), (780, GROUND_Y + 260), (780, GROUND_Y))
-        near, far = (26, 49, 62, 140), (26, 49, 62, 0)
-        vertices = (pico.SDL_Vertex * 4)(*(
-            pico.SDL_Vertex((x, self.height - y), near if index < 2 else far)
-            for index, position in enumerate(positions)
-            for x, y in (camera.world_to_screen(*position),)
-        ))
-        indices = (c_int * 6)(0, 1, 2, 0, 2, 3)
-        previous_blend = pico.SDL_BlendMode()
-        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous_blend))
-        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
-        try:
-            pico.SDL_RenderGeometry(pico.renderer, None, vertices, 4, indices, 6)
-        finally:
-            pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous_blend)
+        self.depth_art.draw_entrance_light(camera)
 
     def _draw_shaft(self, camera):
         # Vertical rock faces catch a little light at the broken lips of the shaft.
@@ -185,16 +174,21 @@ class OpeningCave:
                     "h" if tile % 2 else "", (x1 + x2) / 2, top - height / 2,
                     x2 - x1, height,
                 )
+        self.depth_art.draw_near(camera)
 
-    def draw(self, camera, *, show_hitboxes=False, sigil_light=0.0, collapse_time=None):
+    def draw(self, camera, *, show_hitboxes=False, sigil_light=0.0, collapse_time=None, elapsed=0):
         pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
         pico.SDL_RenderClear(pico.renderer)
-        # One panorama is fixed to the world: no repeated wall motifs or distant parallax.
+        self.depth_art.draw_far(camera)
+        self.depth_art.draw_fog(camera, elapsed)
+        self.depth_art.draw_midground(camera, elapsed)
+        self._draw_entrance_light(camera)
+        # Keep the authored rune wall and its lighting fixed to the collision wall.
+        # The original rock closes the shallow recess gradually at the right end.
         width = WORLD_WIDTH * camera.zoom
-        self.backdrop.draw_to_origin(
-            -camera.x * camera.zoom, -camera.y * camera.zoom,
-            width, width * self.backdrop.h / self.backdrop.w,
-        )
+        draw_layer(self.backdrop, camera,
+                   (0, 0, WORLD_WIDTH, WORLD_WIDTH * self.backdrop.h / self.backdrop.w),
+                   tint=(76, 80, 88), fade_range=(3950, 5550))
         if sigil_light > 0:
             # Authored against the 128 x 402 source patch starting at (2044, 237).
             scale = width / self.backdrop.w
@@ -216,8 +210,6 @@ class OpeningCave:
             triangles = (c_int * 12)(0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4)
             pico.SDL_RenderGeometry(pico.renderer, self.fissure.texture,
                                     (pico.SDL_Vertex * 6)(*vertices), 6, triangles, 12)
-        self._draw_entrance_light(camera)
-
         surface = round(camera.world_to_screen(0, GROUND_Y)[1])
         pico.draw_rectangle(0, 0, self.width - 1, surface - 1, 0, 0, 0, filled=True)
         if collapse_time is None:

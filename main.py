@@ -1119,7 +1119,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             camera.x += shake_x / camera.zoom
             camera.y = opening_cave.GROUND_Y - (CAVE_FLOOR_SCREEN_Y + shake_y) / camera.zoom
             cave.draw(camera, show_hitboxes=show_hitboxes, sigil_light=approach.sigil_light,
-                      collapse_time=approach.collapse_time)
+                      collapse_time=approach.collapse_time, elapsed=now)
             shade_stone_depth(
                 0, SCREEN_WIDTH, SCREEN_HEIGHT - round(CAVE_FLOOR_SCREEN_Y + shake_y), SCREEN_HEIGHT,
             )

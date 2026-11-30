@@ -86,7 +86,7 @@ class OpeningCaveTests(unittest.TestCase):
         self.assertEqual(player.y, cave.GROUND_Y)
         self.assertTrue(player.grounded)
 
-    def test_background_is_darkened_and_both_camera_limits_render(self):
+    def test_far_background_is_darkened_and_both_camera_limits_render(self):
         pico.open_canvas(main.SCREEN_WIDTH, main.SCREEN_HEIGHT)
         self.addCleanup(pico.close_canvas)
         scene = cave.OpeningCave(main.SCREEN_WIDTH, main.SCREEN_HEIGHT)
@@ -105,10 +105,10 @@ class OpeningCaveTests(unittest.TestCase):
             return sum(sum(pixels[i:i + 3]) for i in range(0, len(pixels), 4))
 
         camera.follow(cave.WORLD_WIDTH / 2)
-        scene.draw(camera)
+        scene.depth_art.draw_far(camera)
         dark = sample_wall()
-        pico.SDL_SetTextureColorMod(scene.backdrop.texture, 255, 255, 255)
-        scene.draw(camera)
+        scene.depth_art.far_tint = (255, 255, 255)
+        scene.depth_art.draw_far(camera)
         self.assertGreater(sample_wall(), dark)
         self.assertGreater(dark, 0)
         for x in (cave.SPAWN[0], cave.DOOR_X):

@@ -1,0 +1,12 @@
+제작: 내장 image_gen, 기존 시작 동굴의 파생 원경. 깊은 공동을 만든 첫 시안은 제외하고 사용자의 좁은 동굴 수정에 맞춰 재제작했다.
+편집 대상: assets/terrain/opening-cave-backdrop-rune-v7.png
+스타일 기준: assets/terrain/combat-room-v2/background.png
+열어 본 참고: HK-GP11의 앞뒤 겹침과 중경 대비, HK-EX03의 넓고 부드러운 공기층. 원작 지형·캐릭터·장식은 가져오지 않았다.
+결정: 가까운 젖은 회청색 암벽과 얕은 틈만 남긴다. 먼 아치·거대한 기둥·대공동을 피한다. 좌측 입구광은 제한된 범위에 번지고 문양벽은 별도 월드 좌표 합성한다.
+
+Use case: lighting-weather
+Asset type: separate FAR BACK WALL plate for a NARROW LOW CAVE CORRIDOR in RelicEscape. Wide 3:1 panorama.
+Input 1 is the original opening cave target; input 2 is the first atmosphere draft. The user explicitly corrects that the cave must NOT look deep or grand; keep it narrow and intimate.
+Edit the draft's depth and atmosphere: return much closer to input 1's continuous nearby wet blue-gray rock wall. Make a shallow corridor back wall only a few steps behind the gameplay lane, with a few gently overlapping rounded slabs and shallow little pockets, not a cavern receding into the distance. No monumental columns, no deep arches, no abyss, no long vanishing point, no great hall. The narrow cave's ceiling will be just above the player and is drawn separately.
+Keep the same original dark wet rounded basalt planes, thin cracks, occasional short moss. Dark blue-gray and muted teal shadows. Subdued cool ambient air between the shallow rock planes. A restrained soft light enters horizontally from beyond the LEFT edge and gently dissipates by the left third; the rest stays dim. Thin subtle humid haze, not a bright blue fog wall. No concentrated white orb, no drawn light shaft/cone or hard boundary.
+This is an opaque back-wall-only game layer, NOT a full scene. No foreground silhouettes, no gameplay floor, no platforms, no characters, no runes or door, no ruins, no UI/text. Leave the whole panorama as a mostly continuous close irregular rock wall with only modest depth. Match RelicEscape's original 2D painterly rock language and existing subsequent moss cave material.

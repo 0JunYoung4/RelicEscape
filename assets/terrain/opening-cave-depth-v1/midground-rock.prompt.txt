@@ -1,0 +1,7 @@
+제작: 내장 image_gen, 투명 중경 바위 1종. 좁은 동굴의 가까운 돌출 암반이며 단독 스프라이트로 재사용한다.
+참고: 동일 폴더의 far-wall.png. HK-GP11의 겹침과 HK-EX03의 공기층 원리, 기존 시작 동굴의 회청색 암석 재질.
+
+Use case: background-extraction / stylized-concept
+Asset type: ONE separate transparent midground rock buttress sprite for a narrow low cave in RelicEscape.
+Reference image is our approved shallow wet blue-gray cave wall. Create one compact irregular upright outcrop, made of three or four interlocking rounded basalt slabs with a tapered uneven top and broad grounded base. A short close wall projection, NOT a tall column, not a stalagmite tower, not an arch. Painterly 2D side-view game asset, crisp dark contours, deep desaturated teal shadows, just a few tiny muted moss tufts, light on upper-left rock edges. Same wet rounded stone material as reference, very restrained detail and highlights. The sprite will be drawn dark immediately behind the gameplay floor, so the clear asymmetrical outside rock silhouette matters.
+One single isolated rock mass centered with small transparent padding, full contour visible. No floor strip, no surrounding wall or background, no mist or baked glow, no ruins, no glyph, no character, no text. True transparent alpha background.
