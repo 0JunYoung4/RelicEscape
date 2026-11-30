@@ -7,7 +7,6 @@ from math import ceil, cos, pi, sin
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
-from lower_route_a_art import ART as ROUTE_A_ART
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, index_buffer, pack_vertex, vertex_buffer
 from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SEED, TEST_WORLD_RIGHT,
@@ -43,11 +42,21 @@ RELEASE_DURATION = 1.8
 RELEASE_APPROACH_X = BARRIER[0] - 90
 
 _CENTER_X = (BARRIER[0] + BARRIER[2]) / 2
-_CENTER_Y = BARRIER[3] / 2
+_CENTER_Y = (BARRIER[1] + BARRIER[3]) / 2
+_SEAL_ART = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
+# Use the same stone crop and beam-to-mount width ratio as the concept preview.
+_MOUNT_SOURCE_X, _MOUNT_SOURCE_Y = 152, 148
+_MOUNT_SOURCE_WIDTH, _MOUNT_SOURCE_HEIGHT = 720, 308
+_MOUNT_WIDTH = 3.4 * (BARRIER[2] - BARRIER[0])
+_MOUNT_HEIGHT = _MOUNT_WIDTH * _MOUNT_SOURCE_HEIGHT / _MOUNT_SOURCE_WIDTH
+_MOUNT_INSET = .26 * _MOUNT_HEIGHT
+_STREAM_WIDTH = _MOUNT_WIDTH * 124 / 134
+_STREAM_HALF_HEIGHT = (BARRIER[3] - BARRIER[1]) / 2 - .35 * _MOUNT_HEIGHT
+_STREAM_COLUMNS, _STREAM_ROWS = 6, 4
+_STREAM_FRAME_SECONDS = .05
 _ENERGY = (63, 216, 249)
 _BLUE = (26, 123, 223)
 _CORE = (219, 247, 255)
-_SPILL = (145, 197, 226)
 _JAMB_CROPS = {
     "fortress-gate": (507, 875, 597, 1310),
     "hall-vestibule": (581, 805, 686, 1404),
@@ -207,7 +216,9 @@ class RightBridge(_SectionArt):
         self.approach_objects = _APPROACH["objects"]
         self.time = 0.0
         self.masonry = self._image("cave-wall")
-        self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
+        if not self.blockout:
+            self.seal_mounts = load_image(_SEAL_ART / "energy-mounts-v4.png")
+            self.seal_stream = load_image(_SEAL_ART / "energy-stream-v9-mono-sheet.png")
         self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
         self.drape = load_image(ASSET_ROOT / "terrain/moss-grotto-floor-decor/ceiling-moss-drip.png")
 
@@ -253,21 +264,13 @@ class RightBridge(_SectionArt):
             self._draw_window_shadows(camera, windows, objects)
         if not approach and self.layout is None and layout is None:
             return
-        bracket_crop = _crop(self.bracket, (705, 141, 1468, 579))
-        draw_layer(self.bracket, camera, (_CENTER_X - 81, BARRIER[3] - 34,
-                                         _CENTER_X + 81, BARRIER[3] + 67),
-                   crop=bracket_crop, tint=(127, 154, 157))
-        draw_layer(self.bracket, camera, (_CENTER_X - 67, -57, _CENTER_X + 67, -1),
-                   crop=bracket_crop, tint=(176, 194, 196))
-
         if sealed:
-            hit = contact_age is not None and 0 <= contact_age < CONTACT_DURATION
-            impact = contact_age / CONTACT_DURATION if hit else 1.0
-            self._draw_seal(camera, extent=1.0, strength=1.0, impact=impact, impact_y=contact_y)
-            if hit:
-                self._draw_impact(camera, impact, contact_y)
+            self._draw_seal(camera, extent=1.0, strength=1.0)
         elif release_age is not None and 0 <= release_age < RELEASE_DURATION:
             self._draw_release(camera, release_age)
+        self._draw_seal_mounts(camera)
+        if sealed and contact_age is not None and 0 <= contact_age < CONTACT_DURATION:
+            self._draw_impact(camera, contact_age / CONTACT_DURATION, contact_y)
 
     def _draw_materials(self, camera, objects, layer, windows):
         outside = next((obj for obj in objects
@@ -479,45 +482,30 @@ class RightBridge(_SectionArt):
         for left, top, width, height in ((-48, 571, 278, 126), (203, 556, 108, 70)):
             draw_layer(self.drape, camera, (left, top - height, left + width, top), tint=(100, 134, 137))
 
-    def _draw_seal(self, camera, *, extent, strength, impact=1.0, impact_y=0.0):
-        draw_soft_light(camera, (_CENTER_X, _CENTER_Y), (150 * extent + 44, 360 * extent + 24),
-                        _BLUE, round(68 * strength))
-        draw_soft_light(camera, (_CENTER_X, -1), (225, 22), _SPILL, round(75 * strength * extent))
-        rows = 30
-        columns = (-1.0, -.62, -.11, .27, .69, 1.0)
-        phases = ((0, _BLUE), (74, _BLUE), (128, _ENERGY),
-                  (103, _SPILL), (57, _BLUE), (0, _BLUE))
-        geometry = vertex_buffer((rows + 1) * len(columns))
-        offset = 0
-        for row in range(rows + 1):
-            part = row / rows
-            y = _CENTER_Y + (2 * part - 1) * _CENTER_Y * extent
-            bend = sin(part * 17 + self.time * 4.7) * 8 + sin(part * 44 - self.time * 5) * 3.5
-            contact = max(0, 1 - abs(y - impact_y) / 100)
-            bend += 31 * (1 - impact) ** 2 * contact ** 2
-            flicker = .85 + .15 * sin(part * 29 - self.time * 6.8)
-            half = (37 + 8 * cos(part * 18 - self.time * 4.4)) * extent
-            for column, (alpha, color) in zip(columns, phases):
-                x = _CENTER_X + bend * extent + column * half
-                sx, sy = camera.world_to_screen(x, y)
-                pack_vertex(geometry, offset, sx, self.screen_height - sy, *color,
-                            round(alpha * strength * flicker), 0, 0)
-                offset += VERTEX_SIZE
-        indices = grid_indices(len(columns) - 1, rows)
-        previous = pico.SDL_BlendMode()
-        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
-        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_ADD)
-        try:
-            pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), indices, len(indices))
-            for point in range(10):
-                part = (point * .213 + self.time * .25) % 1.0
-                y = _CENTER_Y + (2 * part - 1) * _CENTER_Y * extent
-                x = _CENTER_X + sin(part * 38 + point) * 25 * extent
-                start = camera.world_to_screen(x, y)
-                end = camera.world_to_screen(x + 1, y + 6 + point % 4)
-                pico.draw_line(*start, *end, *_CORE, round(129 * strength))
-        finally:
-            pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
+    def _draw_seal_mounts(self, camera):
+        half_width = _MOUNT_WIDTH / 2
+        left, right = _CENTER_X - half_width, _CENTER_X + half_width
+        roof_top = BARRIER[3] + _MOUNT_INSET
+        floor_bottom = BARRIER[1] - _MOUNT_INSET
+        x1, y1 = _MOUNT_SOURCE_X, _MOUNT_SOURCE_Y
+        x2, y2 = x1 + _MOUNT_SOURCE_WIDTH, y1 + _MOUNT_SOURCE_HEIGHT
+        draw_layer(self.seal_mounts, camera, (left, roof_top - _MOUNT_HEIGHT, right, roof_top),
+                   crop=_crop(self.seal_mounts, (x1, y1, x2, y2)))
+        lower_crop = (x1, self.seal_mounts.h - y2, x2, self.seal_mounts.h - y1)
+        draw_layer(self.seal_mounts, camera, (left, floor_bottom, right, floor_bottom + _MOUNT_HEIGHT),
+                   crop=_crop(self.seal_mounts, lower_crop))
+
+    def _draw_seal(self, camera, *, extent, strength):
+        frame = int(self.time / _STREAM_FRAME_SECONDS) % (_STREAM_COLUMNS * _STREAM_ROWS)
+        row, column = divmod(frame, _STREAM_COLUMNS)
+        crop = (column / _STREAM_COLUMNS, row / _STREAM_ROWS,
+                (column + 1) / _STREAM_COLUMNS, (row + 1) / _STREAM_ROWS)
+        half_width = _STREAM_WIDTH / 2 * extent
+        half_height = _STREAM_HALF_HEIGHT * extent
+        draw_layer(self.seal_stream, camera,
+                   (_CENTER_X - half_width, _CENTER_Y - half_height,
+                    _CENTER_X + half_width, _CENTER_Y + half_height),
+                   crop=crop, opacity=round(255 * strength))
 
     def _draw_impact(self, camera, part, y):
         fade = (1 - part) ** 1.4
