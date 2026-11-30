@@ -25,7 +25,7 @@ from tools.b1_puzzle_rails import B1PuzzleRails
 from tools.b1_opening import (ROCK_RELEASE, ROCK_IMPACT, OPENING_END,
                               opening_particles, wake_pose)
 from tools.b1_body_scale import RETRACT_BODY_SCALE
-from tools.b1_roar_rockfall import RoarRockfall, IMPACT_TIME as ROCK_DUST_TIME
+from tools.b1_roar_rockfall import RoarRockfall, IMPACT_TIME as ROCK_IMPACT_TIME
 from tools.b1_roar_game_stage import B1RoarStage
 from tools.b1_room_art import ROOM_SIZE, WORLD_PER_ART_PIXEL, _draw_plate, _green_grade, rgba_texture
 from tools.preview_b1_intro import (APPROACH_LIMIT, ART, GROUND, INTERACT_DISTANCE, LAST_TREMOR,
@@ -641,7 +641,9 @@ class B1EncounterStage(B1RoarStage):
                 return view[0] + dx, view[1] + dy, view[2] + dx, view[3] + dy
             return view
         if self.state == "roar":
-            return camera_box(self.intro_camera)
+            view = camera_box(self.intro_camera)
+            dx, dy = self.roar_rocks.shake_offset(self.age)
+            return view[0] + dx, view[1] + dy, view[2] + dx, view[3] + dy
         width, top = COMBAT_WIDTH, 35
         top = min(top, max(0, GROUND - (self.player.y + 250) / SCALE))
         if self.state in ("claw", "center_claw", "jump"):
@@ -714,7 +716,7 @@ class B1EncounterStage(B1RoarStage):
 
     def _draw_roar_rocks(self):
         for rock in self.roar_rocks.rocks:
-            if not rock.birth <= self.age < rock.impact + ROCK_DUST_TIME:
+            if not rock.birth <= self.age < rock.impact + ROCK_IMPACT_TIME:
                 continue
             if self.age < rock.impact:
                 # A broad soft shadow with a dark core is visible from the first
@@ -729,8 +731,28 @@ class B1EncounterStage(B1RoarStage):
                                    rock.half_width * 2 * self.camera.zoom,
                                    rock.height * self.camera.zoom)
             else:
-                self._draw_dust(rock.x / SCALE, GROUND - rock.surface / SCALE - 18,
-                                self.age - rock.impact)
+                self._draw_roar_rock_impact(rock, self.age - rock.impact)
+
+    def _draw_roar_rock_impact(self, rock, age):
+        if age < .26:
+            self._draw_dust(rock.x / SCALE, GROUND - rock.surface / SCALE - 18, age)
+        # Larger stone chips arc upward and outward, then fade at the landing plane.
+        chips = ((-460, 400, .28), (-330, 560, .42), (-210, 460, .33), (-90, 620, .46),
+                 (110, 560, .38), (240, 480, .30), (355, 600, .44), (480, 400, .28))
+        self.rock.opacify(max(0, 1 - age / ROCK_IMPACT_TIME) ** .7)
+        try:
+            for index, (vx, vy, fraction) in enumerate(chips):
+                size = rock.half_width * fraction
+                rise = vy * age - 2000 * age ** 2
+                if rise < 0:
+                    continue
+                x = rock.x + vx * (age + .025)
+                y = rock.surface + size / 2 + rise
+                self.rock.composite_draw(index * .8 + age * vx / 45, "",
+                                         *self.camera.world_to_screen(x, y),
+                                         size * self.camera.zoom, size * .8 * self.camera.zoom)
+        finally:
+            self.rock.opacify(1)
 
     def _draw_dust(self, center, top, age):
         pico.SDL_SetTextureAlphaMod(self.dust.texture, round(255 * (1 - age / .26)))

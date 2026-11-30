@@ -1,11 +1,13 @@
 """Random, telegraphed ceiling rocks for the B1 opening roar, in world units."""
 
 from dataclasses import dataclass
+from math import cos, sin
 from random import Random
 
 TELL_TIME = .75
 FALL_TIME = 1.0
-IMPACT_TIME = .26
+IMPACT_TIME = .32
+SHAKE_TIME = .18
 WAVE_INTERVAL = .60
 ROCK_DAMAGE = 15
 
@@ -43,6 +45,15 @@ class RoarRockfall:
 
     def clear(self):
         self.rocks = []
+
+    def shake_offset(self, age):
+        """A bounded camera impulse in art pixels; simultaneous rocks do not stack."""
+        since = min((age - rock.impact for rock in self.rocks
+                     if 0 <= age - rock.impact < SHAKE_TIME), default=None)
+        if since is None:
+            return 0, 0
+        strength = 2.8 * (1 - since / SHAKE_TIME) ** 2
+        return .55 * strength * cos(since * 90), strength * sin(since * 115)
 
     def start(self, onset, left, right, ceiling_y, ledges):
         self.clear()

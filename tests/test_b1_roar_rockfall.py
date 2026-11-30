@@ -4,10 +4,27 @@ from random import Random
 import unittest
 
 from health import Health, MAX_HEALTH
-from tools.b1_roar_rockfall import RoarRockfall, FallingRock, ROCK_DAMAGE
+from tools.b1_roar_rockfall import RoarRockfall, FallingRock, ROCK_DAMAGE, SHAKE_TIME
 
 
 class RoarRockfallTests(unittest.TestCase):
+    def test_impact_shake_starts_on_contact_is_bounded_and_settles(self):
+        fall = RoarRockfall()
+        rock = FallingRock(0, 500, 75, 0, 1300)
+        fall.rocks = [rock]
+        self.assertEqual(fall.shake_offset(rock.impact - .01), (0, 0))
+        offset = fall.shake_offset(rock.impact + .03)
+        self.assertNotEqual(offset, (0, 0))
+        fall.rocks = [rock, FallingRock(0, 1000, 75, 0, 1300), FallingRock(0, 1500, 75, 0, 1300)]
+        self.assertEqual(fall.shake_offset(rock.impact + .03), offset)
+        for step in range(19):
+            dx, dy = fall.shake_offset(rock.impact + step * .01)
+            self.assertLessEqual(abs(dx), 1.54)
+            self.assertLessEqual(abs(dy), 2.8)
+        self.assertEqual(fall.shake_offset(rock.impact + SHAKE_TIME + .001), (0, 0))
+        fall.clear()
+        self.assertEqual(fall.shake_offset(rock.impact), (0, 0))
+
     def test_falling_sweep_hits_once_but_shadow_and_landed_rock_do_not(self):
         fall = RoarRockfall()
         health = Health((0, 0, 0))

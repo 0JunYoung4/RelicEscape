@@ -67,9 +67,12 @@ def main():
                     rendered = _read_pixels(pico, pixels)
                     if not dodge and tick == 56:
                         rendered.save(ROOT / "docs/b1-roar-rockfall-warning.png")
+                    if not dodge and tick == 152:
+                        rendered.save(ROOT / "docs/b1-roar-rockfall-impact.png")
                     frames.append(rendered.resize((480, 270), Image.Resampling.LANCZOS))
                     records.append(dict(age=round(stage.age, 4), state=stage.state,
-                                        hp=stage.health.current, x=round(stage.player.x, 2)))
+                                        hp=stage.health.current, x=round(stage.player.x, 2),
+                                        shake=[round(v, 4) for v in stage.roar_rocks.shake_offset(stage.age)]))
                 if stage.state != "roar":
                     break
             assert stage.state == "approach" and not stage.roar_rocks.rocks
