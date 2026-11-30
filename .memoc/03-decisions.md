@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-11-30 사용자는 보스 몸체가 아니라 집게를 평소에도 공격해 피해를 줄 수 있도록 명확히 지정했다. 양쪽 노출 집게에 별도 프레임 판정을 두며 점프 공격도 실제 집게 높이에 닿으면 적용한다. 숨은 등껍질·기존 얼굴 노출 구간은 유지한다. [B1 집게 피격](../docs/b1-claw-hitboxes.md)
+
 - 2026-11-30 사용자는 집게를 내려찍고 회수하기 전의 간격을 늘려 보스에게 반격할 시간을 더 주도록 요청했다. 일반 집게의 바닥 자세0.70초·전체 반격1.40초로 적용하며 예비 자세와 최초 피해 시점은 유지한다. [B1 반격 구간](../docs/b1-hermit-crab-combat-design.md)
 
 - 2026-11-30 사용자 요청으로 보스 낙하 위치는 주황 타원 표식 대신 어두운 그림자 형태로 표시한다. 그림자v2의 전체 폭을 피해 범위에 맞추고 예고 시간과 위치 고정 규칙은 유지한다. [B1 전투](../docs/b1-hermit-crab-combat-design.md)

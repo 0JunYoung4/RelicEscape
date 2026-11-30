@@ -1,0 +1,87 @@
+{
+  "renderer": "SDL software with actual stage.advance, Player attacks, and HitStopClock",
+  "hitbox_metadata_sha256": "63e2dccbdf92bd1806631dfac959377db93b5a9db23e6f811fe0dad529baf667",
+  "frame_size": [
+    960,
+    540
+  ],
+  "source_frames": 147,
+  "duration_ms": 2940,
+  "contacts": [
+    {
+      "real_ms": 180,
+      "game_seconds": 0.18,
+      "boss_state": "claw",
+      "boss_age": 0.16,
+      "player_x": 1200.0,
+      "player_y": 0,
+      "player_grounded": true,
+      "attack_kind": "attack",
+      "swing_id": 1,
+      "claw_hitboxes": [
+        [
+          1308,
+          82,
+          1588,
+          344
+        ],
+        [
+          2000,
+          106,
+          2290,
+          372
+        ]
+      ],
+      "hp_before": 96,
+      "hp_after": 84
+    },
+    {
+      "real_ms": 760,
+      "game_seconds": 0.7200000000000003,
+      "boss_state": "claw",
+      "boss_age": 0.7000000000000003,
+      "player_x": 1174.8,
+      "player_y": 129.6,
+      "player_grounded": false,
+      "attack_kind": "air_attack",
+      "swing_id": 2,
+      "claw_hitboxes": [
+        [
+          1308,
+          82,
+          1588,
+          344
+        ],
+        [
+          2180,
+          602,
+          2472,
+          878
+        ]
+      ],
+      "hp_before": 84,
+      "hp_after": 72
+    }
+  ],
+  "slam_events": [
+    {
+      "real_ms": 1420,
+      "game_seconds": 1.3400000000000007,
+      "boss_age": 1.3400000000000007,
+      "state": "claw"
+    }
+  ],
+  "completion_events": [
+    {
+      "real_ms": 2820,
+      "game_seconds": 2.740000000000002,
+      "expected_game_seconds": 2.74
+    }
+  ],
+  "frozen_frames": 4,
+  "frozen_ms": 80,
+  "player_hp": 100,
+  "boss_hp": 72,
+  "attack_kept_running": true,
+  "camera": "fixed only while rendering capture"
+}

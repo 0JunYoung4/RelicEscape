@@ -65,10 +65,11 @@ class B1ShellPhaseTests(unittest.TestCase):
         stage._enter("face_open")
         self.wait_for(lambda: stage.phase == "second" and stage.combat.attack is not None)
 
-    def test_only_recovery_sword_hit_damages_boss_once_per_swing(self):
+    def test_ground_slash_under_raised_claw_misses_then_hits_grounded_claw_once(self):
         stage = self.stage
         self.start_claw()
         self.line_up_with_claw()
+        self.wait_for(lambda: stage.age >= stage.claw.tell)
         self.swing()
         self.assertLess(stage.age, stage.claw.impact)
         self.assertEqual(stage.boss_hp, BOSS_MAX_HP)
@@ -89,7 +90,7 @@ class B1ShellPhaseTests(unittest.TestCase):
             # A real swing at one second after impact was outside the old .85s recovery.
             self.wait_for(lambda: stage.age >= stage.claw.impact + .95)
             self.assertEqual(stage.state, "claw")
-            self.assertIsNotNone(stage._vulnerable_bounds())
+            self.assertTrue(stage._claw_hitboxes())
             self.swing()
             self.assertGreaterEqual(stage.age, stage.claw.impact + 1.0)
             self.assertEqual(stage.boss_hp, BOSS_MAX_HP - stage.player.attack_power)
@@ -103,7 +104,8 @@ class B1ShellPhaseTests(unittest.TestCase):
             self.wait_for(lambda: stage.state != "claw")
             self.assertEqual(stage.state, "ready")
             self.assertEqual(stage.combat.completed, 1)
-            self.assertIsNone(stage._vulnerable_bounds())
+            self.assertIsNone(stage._recovery_bounds())
+            self.assertTrue(stage._claw_hitboxes())
             self.assertEqual(strike.call_count, 1)
 
     def test_half_health_waits_for_openers_then_center_claw_and_hidden(self):
@@ -248,7 +250,7 @@ class B1ShellPhaseTests(unittest.TestCase):
             self.wait_for(lambda: stage.hit_landed is not None)
             self.assertTrue(stage.hit_landed)
             self.assertEqual(stage.health.current, starting_health - JUMP_DAMAGE)
-            self.assertIsNone(stage._vulnerable_bounds())
+            self.assertIsNone(stage._recovery_bounds())
             first_impact = stage.time
 
             self.assertTrue(stage.player.recover_at(second_x, 0, 0))

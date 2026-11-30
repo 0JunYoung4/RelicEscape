@@ -3,6 +3,7 @@
 from bisect import bisect_right
 from itertools import accumulate
 from math import sin
+import json
 import os
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from enemy_hit_feedback import (advance_hit_flash, draw_flash, flash_strength,
 from hit_impact import HitImpact, IMPACT_DURATION
 from hit_stop import HITSTOP_DURATION
 from player import Animation, WORLD_MARGIN
-from slash_effect import FORWARD_SLASH_REACH
+from slash_effect import FORWARD_SLASH_REACH, downward_slash_bounds
 from tools.b1_boulder_fx import B1BoulderImpact
 from tools.b1_combat_tree import Attack, B1CombatTree, Status
 from tools.b1_combat_terrain import GATE_LEFT, LEDGES
@@ -204,6 +205,8 @@ class B1EncounterStage(B1RoarStage):
         self.boulder = B1BoulderImpact(self.room_art.ceiling_boulder)
         self.rails = B1PuzzleRails()
         self.scuttle = _scuttle()
+        self.claw_hitbox_art = json.loads(
+            (ART.parent / "boss-claw-hitboxes-v1.json").read_text(encoding="utf-8"))["animations"]
         self.claw_marker = _attack_marker(CLAW_HALF_WIDTH, 19)
         self.jump_marker = rgba_texture(rgba(ART.parent / "boss-landing-shadow-v2.png"))
         self.labels = _labels()
@@ -467,10 +470,37 @@ class B1EncounterStage(B1RoarStage):
         return ((BOULDER_X - rock.w / 2) * SCALE, (GROUND - BOULDER_TOP - rock.h) * SCALE,
                 (BOULDER_X + rock.w / 2) * SCALE, (GROUND - BOULDER_TOP) * SCALE)
 
-    def _vulnerable_bounds(self):
-        if self.state == "claw" and self.age >= self.claw.impact:
-            return (self.claw_center - CLAW_HALF_WIDTH, 0,
-                    self.claw_center + CLAW_HALF_WIDTH, CLAW_HEIGHT)
+    def _claw_hitboxes(self):
+        """Expose each visible pincer at the exact pose and transform being drawn."""
+        if self.phase not in ("first", "second"):
+            return ()
+        facing = self.boss_facing
+        if self.state == "approach":
+            name = "boss-scuttle-poses-v1.png"
+            index = int(self.age * 50) % 16 + (16 if facing < 0 else 0)
+            facing = 1  # The atlas already contains separate left/right poses.
+        elif self.state == "jump":
+            name = "boss-jump-animation-v4.webp"
+            index = min(bisect_right(self.jump.ends, self.age), len(self.jump.frames) - 1)
+        elif self.state in ("ready", "claw"):
+            name = "claw-approach-slam-animation-v2.webp"
+            index = (len(self.claw.frames) - 1 if self.state == "ready" else
+                     min(bisect_right(self.claw.ends, self.age), len(self.claw.frames) - 1))
+        else:
+            return ()
+        spec = self.claw_hitbox_art[name]
+        anchor_x, anchor_y = spec["anchor"]
+        scale = spec["scale"]
+        result = []
+        for left, top, right, bottom in spec["frames"][index]:
+            x1 = self.boss_x + facing * (left - anchor_x) * scale
+            x2 = self.boss_x + facing * (right - anchor_x) * scale
+            result.append((min(x1, x2), (anchor_y - bottom) * scale,
+                           max(x1, x2), (anchor_y - top) * scale))
+        return tuple(result)
+
+    def _recovery_bounds(self):
+        """Existing exposed-face/landing opening, in addition to the claw regions."""
         if self.state == "face_open" or (self.state == "jump" and not self.jump_relaunch
                                          and self.age >= self.jump.impact):
             half = 170 * SCALE
@@ -485,21 +515,29 @@ class B1EncounterStage(B1RoarStage):
     def _check_player_strike(self):
         if self.player.slash is None or self.player.swing_id == self.last_player_swing:
             return
-        strike = self.player.get_attack_hitbox()
+        downward = self.player.slash[2] == "air_down_attack"
+        strike = (downward_slash_bounds(self.player.x, self.player.y, self.player.attack_facing)
+                  if downward else self.player.get_attack_hitbox())
         if strike is None:
             return
         rock = self.state == "hidden"
-        bounds = self._boulder_bounds() if rock else self._vulnerable_bounds()
+        if rock:
+            regions = (self._boulder_bounds(),)
+        else:
+            regions = self._claw_hitboxes()
+            recovery = self._recovery_bounds()
+            if recovery is not None:
+                regions = (*regions, recovery)
+        bounds = next((box for box in regions if strike[0] < box[2] and strike[2] > box[0]
+                       and strike[1] < box[3] and strike[3] > box[1]), None)
         if bounds is None:
             return
         left, bottom, right, top = bounds
-        if strike[0] >= right or strike[2] <= left or strike[1] >= top or strike[3] <= bottom:
-            return
 
         self.last_player_swing = self.player.swing_id
         self.sword_impact = HitImpact.from_strike(
             strike, ((left + right) / 2, bottom, right - left, top - bottom),
-            self.player.attack_facing, downward=False, heavy=rock,
+            self.player.attack_facing, downward=downward, heavy=rock,
         )
         if rock:
             self._enter("boulder_fall")
@@ -692,6 +730,9 @@ class B1EncounterStage(B1RoarStage):
             self.defeat.draw_flash(self.age)
         if show_hitboxes:
             self.player.draw_hitbox(self.camera)
+            for left, bottom, right, top in self._claw_hitboxes():
+                pico.draw_rectangle(*self.camera.world_to_screen(left, bottom),
+                                    *self.camera.world_to_screen(right, top), 255, 185, 70)
         if show_hud:
             self.health.draw_hud(SIZE[1], now)
         self._draw_ui()

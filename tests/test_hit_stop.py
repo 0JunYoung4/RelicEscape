@@ -107,11 +107,12 @@ class HitStopDamageTests(unittest.TestCase):
         self.assertEqual(shield.hp, 53)
         self.assertEqual(room.take_hitstop(), HITSTOP_DURATION)
 
-    def test_boss_invulnerability_and_phase_floor_do_not_trigger_damage_pause(self):
+    def test_boss_body_invulnerability_and_phase_floor_do_not_trigger_damage_pause(self):
         stage = B1EncounterStage.__new__(B1EncounterStage)
         stage.player = Player(600, 0, GALLERY_WIDTH)
         stage.boss_x, stage.boss_hp = 750, BOSS_MAX_HP
         stage.phase, stage.state = "first", "ready"
+        stage._claw_hitboxes = lambda: ()  # Isolate the unchanged face/phase-floor rules.
         stage.last_player_swing = stage.sword_impact = None
         stage.pending_hitstop, stage.hit_flash_remaining = 0, 0
         stage.player.slash = (0, 1, "attack")
