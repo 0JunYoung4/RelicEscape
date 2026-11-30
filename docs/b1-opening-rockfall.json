@@ -1,0 +1,15 @@
+{
+  "renderer": "Actual B1EncounterStage SDL software render",
+  "start": "E shell inspection",
+  "frame_size": [
+    960,
+    540
+  ],
+  "source_frames": 75,
+  "duration_ms": 4150,
+  "step_ms": 50,
+  "rock_release_seconds": 2.15,
+  "rock_impact_seconds": 2.7,
+  "end_state": "roar",
+  "gameplay_changed": false
+}
