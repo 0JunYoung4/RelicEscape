@@ -1,0 +1,289 @@
+{
+  "image": "stone-crystal-golem-hurt-left-v1.png",
+  "status": "preview_only_not_integrated",
+  "frame_size": [
+    448,
+    448
+  ],
+  "frame_count": 8,
+  "columns": 4,
+  "rows": 2,
+  "fps": 0,
+  "loop": false,
+  "facing": "left",
+  "pose": "hurt_flinch",
+  "foot_anchor": [
+    222.5,
+    397
+  ],
+  "anchor_coordinates": "frame top-left",
+  "display_height": 140,
+  "scale": 0.39325842696629215,
+  "duration_ms": 540,
+  "frame_durations_ms": [
+    70,
+    40,
+    50,
+    60,
+    60,
+    80,
+    90,
+    90
+  ],
+  "previews": {
+    "gif": "stone-crystal-golem-hurt-left-v1-preview.gif",
+    "apng": "stone-crystal-golem-hurt-left-v1-preview.apng",
+    "gif_frame_durations_ms": [
+      700,
+      40,
+      50,
+      60,
+      60,
+      80,
+      90,
+      650
+    ],
+    "gif_background": [
+      20,
+      31,
+      38
+    ],
+    "gif_has_review_pause": true,
+    "apng_has_review_pause": false
+  },
+  "design_reference": "assets/sprites/enemies/stone-crystal-golem-idle-left-v1.png",
+  "visual_references": [
+    {
+      "id": "HK-CP-02",
+      "source": "docs/references/hollow-knight-silksong/images/hk-cp-02.png",
+      "decision": "각진 수정의 면 구분과 어두운 암석 외곽의 판독만 참고. 골렘의 기존 회청색 돌·청색 수정·올리브 이끼를 유지."
+    }
+  ],
+  "generation": {
+    "tool": "built-in image_gen",
+    "source_size": [
+      1774,
+      887
+    ],
+    "source_sha256": "da02f455b7dd0a05fcfba635989e2a07912c239b9683eeae02f2f465e27ae4d6",
+    "postprocess": "Grid extraction and 2px transparent padding only. No pose edits, scaling, alpha thresholding, or recoloring. Original RGBA retained."
+  },
+  "frames": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 70,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        27,
+        41,
+        417,
+        397
+      ],
+      "source_rect": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 448,
+      "y": 0,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 40,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        27,
+        54,
+        417,
+        397
+      ],
+      "source_rect": [
+        444,
+        0,
+        887,
+        444
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 896,
+      "y": 0,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 50,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        28,
+        72,
+        418,
+        397
+      ],
+      "source_rect": [
+        887,
+        0,
+        1330,
+        444
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 1344,
+      "y": 0,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 60,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        28,
+        94,
+        418,
+        397
+      ],
+      "source_rect": [
+        1330,
+        0,
+        1774,
+        444
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 0,
+      "y": 448,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 60,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        29,
+        97,
+        418,
+        397
+      ],
+      "source_rect": [
+        0,
+        444,
+        444,
+        887
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 448,
+      "y": 448,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 80,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        27,
+        81,
+        417,
+        397
+      ],
+      "source_rect": [
+        444,
+        444,
+        887,
+        887
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 896,
+      "y": 448,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 90,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        28,
+        63,
+        418,
+        397
+      ],
+      "source_rect": [
+        887,
+        444,
+        1330,
+        887
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 1344,
+      "y": 448,
+      "width": 448,
+      "height": 448,
+      "duration_ms": 90,
+      "foot_anchor": [
+        222.5,
+        397
+      ],
+      "solid_bbox": [
+        27,
+        43,
+        418,
+        397
+      ],
+      "source_rect": [
+        1330,
+        444,
+        1774,
+        887
+      ],
+      "source_padding": [
+        2,
+        2
+      ]
+    }
+  ]
+}
