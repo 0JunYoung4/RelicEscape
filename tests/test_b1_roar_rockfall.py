@@ -4,7 +4,8 @@ from random import Random
 import unittest
 
 from health import Health, MAX_HEALTH
-from tools.b1_roar_rockfall import RoarRockfall, FallingRock, ROCK_DAMAGE, SHAKE_TIME
+from tools.b1_roar_rockfall import (RoarRockfall, FallingRock, ROCK_DAMAGE, SHAKE_TIME,
+                                    ROAR_STUN_TIME, IMPACT_TIME)
 
 
 class RoarRockfallTests(unittest.TestCase):
@@ -52,17 +53,25 @@ class RoarRockfallTests(unittest.TestCase):
         self.assertFalse(fall.check_hit(rock.release, rock.impact, body, health, 2.1))
         self.assertEqual(health.current, MAX_HEALTH - 10)
 
-    def test_trials_change_positions_and_each_wave_leaves_gaps(self):
+    def test_whole_ceiling_rocks_have_independent_timing_after_stun(self):
         fall = RoarRockfall(Random(17))
-        fall.start(.72, 100, 2300, 1360)
+        fall.start(.72, 0, 4820, 1360)
         first = [r.x for r in fall.rocks]
         self.assertEqual(len(first), 9)
-        for start in (0, 3, 6):
-            wave = fall.rocks[start:start + 3]
-            self.assertTrue(all(100 < r.x - r.half_width < r.x + r.half_width < 2300 for r in wave))
-            self.assertTrue(all(b.x - b.half_width - (a.x + a.half_width) > 100
-                                for a, b in zip(wave, wave[1:])))
-        fall.start(.72, 100, 2300, 1360)
+        spatial = sorted(fall.rocks, key=lambda rock: rock.x)
+        self.assertLess(spatial[0].x, 4820 * .15)
+        self.assertGreater(spatial[-1].x, 4820 * .85)
+        self.assertTrue(all(0 < r.x - r.half_width < r.x + r.half_width < 4820 for r in spatial))
+        self.assertTrue(all(b.x - b.half_width - (a.x + a.half_width) > 100
+                            for a, b in zip(spatial, spatial[1:])))
+        releases = [r.release for r in fall.rocks]
+        self.assertTrue(all(b - a > .05 for a, b in zip(releases, releases[1:])))
+        self.assertTrue(all(r.birth >= .72 + ROAR_STUN_TIME for r in fall.rocks))
+        self.assertLess(max(r.impact + IMPACT_TIME for r in fall.rocks), 4)
+        self.assertEqual(fall.shake_offset(.71), (0, 0))
+        self.assertNotEqual(fall.shake_offset(.80), (0, 0))
+        self.assertEqual(fall.shake_offset(.72 + ROAR_STUN_TIME + .01), (0, 0))
+        fall.start(.72, 0, 4820, 1360)
         self.assertNotEqual(first, [r.x for r in fall.rocks])
         fall.clear()
         self.assertEqual(fall.rocks, [])

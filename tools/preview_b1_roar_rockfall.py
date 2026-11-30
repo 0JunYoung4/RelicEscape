@@ -46,18 +46,23 @@ def main():
                     break
                 stage.advance(DT)
             assert stage.state == "roar"
-            target = next(r for r in stage.roar_rocks.rocks[:3] if r.surface == 0)
+            target = min(stage.roar_rocks.rocks, key=lambda r: abs(r.x - stage.player.x))
             target_x = target.x
+            ordered = sorted(stage.roar_rocks.rocks, key=lambda r: r.x)
+            gaps = [(a.x + a.half_width, b.x - b.half_width) for a, b in zip(ordered, ordered[1:])]
+            safe_x = min(((a + b) / 2 for a, b in gaps if b - a > 80 and b < 4000),
+                         key=lambda x: abs(x - target_x))
+            dodge_at = target.impact - .65
+            captures = set()
             frames, records = [], []
             hit_at = None
             for tick in range(260):
                 if tick:
                     direction = 0
                     if stage.accepts_player_input:
-                        if stage.age < 2.05 and stage.player.x > target_x + 5:
-                            direction = -1
-                        elif dodge and stage.age >= 2.05 and stage.player.x < target_x + 260:
-                            direction = 1
+                        goal = safe_x if dodge and stage.age >= dodge_at else target_x
+                        if (stage.age < dodge_at or dodge) and abs(goal - stage.player.x) > 5:
+                            direction = 1 if goal > stage.player.x else -1
                     stage.advance(DT, direction, running=True)
                 if hit_at is None and stage.health.current < MAX_HEALTH:
                     hit_at = stage.age
@@ -65,13 +70,16 @@ def main():
                 if tick % 4 == 0 or stage.state != "roar":
                     stage.draw()
                     rendered = _read_pixels(pico, pixels)
-                    if not dodge and tick == 56:
-                        rendered.save(ROOT / "docs/b1-roar-rockfall-warning.png")
-                    if not dodge and tick == 152:
-                        rendered.save(ROOT / "docs/b1-roar-rockfall-impact.png")
+                    if not dodge:
+                        for label, age in (("stun", .90), ("warning", target.birth + .10),
+                                           ("impact", target.impact + .06)):
+                            if label not in captures and stage.age >= age:
+                                rendered.save(ROOT / "docs" / ("b1-roar-stun.png" if label == "stun"
+                                              else f"b1-roar-rockfall-{label}.png"))
+                                captures.add(label)
                     frames.append(rendered.resize((480, 270), Image.Resampling.LANCZOS))
                     records.append(dict(age=round(stage.age, 4), state=stage.state,
-                                        hp=stage.health.current, x=round(stage.player.x, 2),
+                                        hp=stage.health.current, x=round(stage.player.x, 2), stunned=stage.roar_stunned,
                                         shake=[round(v, 4) for v in stage.roar_rocks.shake_offset(stage.age)]))
                 if stage.state != "roar":
                     break
@@ -79,7 +87,8 @@ def main():
             assert stage.health.current == MAX_HEALTH if dodge else stage.health.current < MAX_HEALTH
             runs.append((frames, records))
             results.append(dict(mode="dodge" if dodge else "hit", health=stage.health.current,
-                                first_hit=hit_at, target_x=target_x, frames=records))
+                                first_hit=hit_at, target_x=target_x, frames=records,
+                                warning=target.birth, release=target.release, impact=target.impact))
 
         font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 17)
         combined = []
@@ -98,8 +107,9 @@ def main():
         combined[0].save(ROOT / "docs/b1-roar-rockfall.gif", save_all=True,
                          append_images=combined[1:], duration=durations, loop=0)
         indexes = [min(range(len(runs[0][1])), key=lambda i: abs(runs[0][1][i]['age'] - age))
-                   for age in (.95, 2.15, results[0]['first_hit'] + .04)]
-        board = Image.new("RGB", (960, 310 * 3))
+                   for age in (.90, results[0]['warning'] + .10, results[0]['impact'] - .25,
+                               results[0]['first_hit'] + .04)]
+        board = Image.new("RGB", (960, 310 * len(indexes)))
         for row, i in enumerate(indexes):
             board.paste(combined[i], (0, row * 310))
         board.save(ROOT / "docs/b1-roar-rockfall.png")

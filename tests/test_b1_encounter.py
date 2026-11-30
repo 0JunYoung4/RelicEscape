@@ -17,7 +17,7 @@ from tools.b1_encounter_stage import (B1EncounterStage, BOSS_MAX_HP, CLAW_DAMAGE
                                      JUMP_RECOVERY, JUMP_TELL, JUMP_WAIT, JUMP_WALL_MARGIN, SCALE, SPAWN)
 from tools.preview_b1_intro import LAST_TREMOR, SIZE
 from tools.b1_opening import ROCK_IMPACT, RISE_START, OPENING_END, wake_pose
-from tools.b1_roar_rockfall import FallingRock, FALL_TIME, ROCK_DAMAGE
+from tools.b1_roar_rockfall import FallingRock, FALL_TIME, ROCK_DAMAGE, ROAR_STUN_TIME
 
 
 DT = 1 / 60
@@ -144,7 +144,7 @@ class B1EncounterTests(unittest.TestCase):
         self.assertIs(stage.combat.attack, Attack.ROAR)
         return stage
 
-    def test_combat_roar_keeps_controls_causes_damage_and_returns_to_regular_attacks(self):
+    def test_combat_roar_causes_damage_and_returns_to_regular_attacks(self):
         stage = self.prepare_combat_roar()
         self.assertTrue(stage.accepts_player_input)
         self.assertEqual(len(stage.roar_rocks.rocks), 9)
@@ -170,6 +170,49 @@ class B1EncounterTests(unittest.TestCase):
         self.assertIn(stage.combat.next_roar_at - stage.combat.completed, (3, 4, 5))
         stage.advance(DT)
         self.assertIsNot(stage.combat.attack, Attack.ROAR)
+
+    def test_roar_stun_blocks_actions_then_unlocks_before_any_rocks_fall(self):
+        for opening in (True, False):
+            with self.subTest(opening=opening):
+                self.stage.reset()
+                if opening:
+                    self.start_intro()
+                    self.advance_until(lambda: self.stage.state == "roar")
+                    stage = self.stage
+                else:
+                    stage = self.prepare_combat_roar()
+                self.assertLess(min(r.x for r in stage.roar_rocks.rocks), 4820 * .15)
+                self.assertGreater(max(r.x for r in stage.roar_rocks.rocks), 4820 * .85)
+                stage.age = stage.apex_ms / 1000 + .02
+                position = stage.player.x
+                stage.player.buffered_attack_down = True
+                stage.player.jump_buffer_remaining = .1
+                stage.advance(.12, direction=1, jump_pressed=True, attack_pressed=True)
+                self.assertFalse(stage.accepts_player_input)
+                self.assertEqual((stage.player.x, stage.player.y), (position, 0))
+                self.assertIsNone(stage.player.attack_time)
+                self.assertIsNone(stage.player.slash)
+                self.assertIsNone(stage.player.buffered_attack_down)
+                self.assertEqual(stage.player.jump_buffer_remaining, 0)
+                self.assertTrue(all(stage.age < r.birth for r in stage.roar_rocks.rocks))
+                stage.age = stage.apex_ms / 1000 + ROAR_STUN_TIME + .001
+                stage.advance(DT, direction=-1)
+                self.assertTrue(stage.accepts_player_input)
+                self.assertLess(stage.player.x, position)
+                self.assertEqual(stage.player.y, 0)
+                self.assertIsNone(stage.player.attack_time)
+                self.assertTrue(all(stage.age < r.release for r in stage.roar_rocks.rocks))
+                stage.advance(DT, jump_pressed=True)
+                self.assertGreater(stage.player.y, 0)
+
+    def test_roar_stun_preserves_airborne_gravity(self):
+        stage = self.prepare_combat_roar()
+        stage.player.recover_at(2400, 200, 0)
+        stage.age = stage.apex_ms / 1000 + .02
+        stage.advance(.10, direction=1, attack_pressed=True, jump_pressed=True)
+        self.assertEqual(stage.player.x, 2400)
+        self.assertLess(stage.player.y, 200)
+        self.assertGreater(stage.player.y, 0)
 
     def test_combat_roar_finishes_before_half_health_transition_and_cleans_up_on_death(self):
         stage = self.prepare_combat_roar()

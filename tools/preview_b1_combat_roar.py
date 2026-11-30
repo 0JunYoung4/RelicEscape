@@ -40,6 +40,7 @@ def main():
         active = resumed_at = None
         direction, prior_state = -1, None
         jumped = False
+        rock_schedule = []
         font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 18)
         for tick in range(3000):
             state = stage.state
@@ -66,6 +67,9 @@ def main():
             assert stage.health.current > 0, (stage.state, stage.time)
             if stage.state == "combat_roar" and active is None:
                 active = stage.time
+                rock_schedule = [dict(x=round(r.x, 2), birth=round(r.birth, 4),
+                                      release=round(r.release, 4), impact=round(r.impact, 4))
+                                 for r in stage.roar_rocks.rocks]
                 frames.extend(item[0] for item in history)
                 records.extend(item[1] for item in history)
             if active is not None and stage.state != "combat_roar" and resumed_at is None:
@@ -76,10 +80,14 @@ def main():
                 rendered = _read_pixels(pico, pixels)
                 record = dict(time=round(stage.time, 3), state=stage.state, age=round(stage.age, 3),
                               completed=stage.combat.completed, player_hp=stage.health.current,
-                              boss_x=round(stage.boss_x, 2), controls=stage.accepts_player_input)
+                              boss_x=round(stage.boss_x, 2), controls=stage.accepts_player_input,
+                              stunned=stage.roar_stunned,
+                              falling=sum(r.release <= stage.age < r.impact for r in stage.roar_rocks.rocks))
                 frame = Image.new("RGB", (768, 464), (16, 26, 30))
                 frame.paste(rendered.resize((768, 432), Image.Resampling.LANCZOS), (0, 32))
-                label = "전투 중 포효 · 무작위 낙석" if stage.state == "combat_roar" else "일반 공격으로 연결"
+                label = ("포효 충격 · 짧은 경직" if stage.roar_stunned else
+                         "전투 중 포효 · 천장 전체 개별 낙석" if stage.state == "combat_roar" else
+                         "일반 공격으로 연결")
                 ImageDraw.Draw(frame).text((12, 6), label, font=font, fill=(238, 232, 215))
                 if active is None:
                     history.append((frame, record))
@@ -93,14 +101,15 @@ def main():
         durations[-1] += 400
         frames[0].save(ROOT / "docs/b1-combat-roar.gif", save_all=True, append_images=frames[1:],
                        duration=durations, loop=0)
-        samples = (0, min(range(len(records)), key=lambda i: abs(records[i]['time'] - active - 2.2)), len(frames) - 1)
-        board = Image.new("RGB", (768, 464 * 3))
+        samples = tuple(min(range(len(records)), key=lambda i: abs(records[i]['time'] - active - age))
+                        for age in (.90, 1.4, 2.5)) + (len(frames) - 1,)
+        board = Image.new("RGB", (768, 464 * len(samples)))
         for row, index in enumerate(samples):
             board.paste(frames[index], (0, row * 464))
         board.save(ROOT / "docs/b1-combat-roar.png")
         (ROOT / "docs/b1-combat-roar.json").write_text(json.dumps(
             dict(preview_seed=2, frames=records, transitions=transitions,
-                 roar_start=active, resumed=resumed_at), indent=2) + "\n", encoding="utf-8")
+                 roar_start=active, resumed=resumed_at, rock_schedule=rock_schedule), indent=2) + "\n", encoding="utf-8")
         print(f"Captured {len(frames)} frames; roar after 3 normal attacks; resumed at {resumed_at:.3f}s; "
               f"player HP{stage.health.current}; boss x{stage.boss_x:.1f}")
     finally:

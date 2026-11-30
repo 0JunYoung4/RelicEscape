@@ -8,7 +8,9 @@ TELL_TIME = .75
 FALL_TIME = 1.0
 IMPACT_TIME = .32
 SHAKE_TIME = .18
-WAVE_INTERVAL = .60
+ROAR_STUN_TIME = .35
+ROCK_COUNT = 9
+DROP_INTERVAL = .10
 ROCK_DAMAGE = 15
 
 
@@ -45,9 +47,14 @@ class RoarRockfall:
 
     def clear(self):
         self.rocks = []
+        self.roar_onset = None
 
     def shake_offset(self, age):
-        """Gentle falling rumble and a bounded landing impulse, in art pixels."""
+        """Roar shock, gentle falling rumble and bounded impacts, in art pixels."""
+        if self.roar_onset is not None and 0 <= age - self.roar_onset < ROAR_STUN_TIME:
+            since = age - self.roar_onset
+            strength = 4 * (1 - since / ROAR_STUN_TIME)
+            return .65 * strength * cos(since * 90), strength * sin(since * 110)
         since = min((age - rock.impact for rock in self.rocks
                      if 0 <= age - rock.impact < SHAKE_TIME), default=None)
         if since is None:
@@ -60,14 +67,16 @@ class RoarRockfall:
 
     def start(self, onset, left, right, ceiling_y):
         self.clear()
-        cell = (right - left) / 3
-        for wave in range(3):
-            for slot in range(3):
-                # Stratification leaves navigable gaps while varying every trial.
-                x = left + cell * (slot + self.rng.uniform(.20, .80))
-                half = self.rng.uniform(60, 90)
-                self.rocks.append(FallingRock(onset + wave * WAVE_INTERVAL, x, half,
-                                              0, ceiling_y))
+        self.roar_onset = onset
+        cell = (right - left) / ROCK_COUNT
+        slots = list(range(ROCK_COUNT))
+        self.rng.shuffle(slots)
+        for order, slot in enumerate(slots):
+            half = self.rng.uniform(60, 90)
+            margin = half + min(60, cell * .1)
+            x = self.rng.uniform(left + cell * slot + margin, left + cell * (slot + 1) - margin)
+            birth = onset + ROAR_STUN_TIME + order * DROP_INTERVAL + self.rng.uniform(0, .04)
+            self.rocks.append(FallingRock(birth, x, half, 0, ceiling_y))
 
     def check_hit(self, before, age, hitbox, health, now):
         """Sweep each falling stone so a slow frame cannot skip the player's body."""

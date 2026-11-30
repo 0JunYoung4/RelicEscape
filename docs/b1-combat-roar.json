@@ -6,495 +6,605 @@
       "state": "jump",
       "age": 4.35,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 24.817,
       "state": "jump",
       "age": 4.45,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 24.917,
       "state": "jump",
       "age": 4.55,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.017,
       "state": "jump",
       "age": 4.65,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.117,
       "state": "jump",
       "age": 4.75,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.217,
       "state": "jump",
       "age": 4.85,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.317,
       "state": "jump",
       "age": 4.95,
       "completed": 2,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.417,
       "state": "ready",
       "age": 0.0,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.517,
       "state": "combat_roar",
       "age": 0.083,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.617,
       "state": "combat_roar",
       "age": 0.183,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.717,
       "state": "combat_roar",
       "age": 0.283,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.817,
       "state": "combat_roar",
       "age": 0.383,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 25.917,
       "state": "combat_roar",
       "age": 0.483,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.017,
       "state": "combat_roar",
       "age": 0.583,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.117,
       "state": "combat_roar",
       "age": 0.683,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.217,
       "state": "combat_roar",
       "age": 0.783,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": false,
+      "stunned": true,
+      "falling": 0
     },
     {
       "time": 26.317,
       "state": "combat_roar",
       "age": 0.883,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": false,
+      "stunned": true,
+      "falling": 0
     },
     {
       "time": 26.417,
       "state": "combat_roar",
       "age": 0.983,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": false,
+      "stunned": true,
+      "falling": 0
     },
     {
       "time": 26.517,
       "state": "combat_roar",
       "age": 1.083,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.617,
       "state": "combat_roar",
       "age": 1.183,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.717,
       "state": "combat_roar",
       "age": 1.283,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.817,
       "state": "combat_roar",
       "age": 1.383,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 26.917,
       "state": "combat_roar",
       "age": 1.483,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 27.017,
       "state": "combat_roar",
       "age": 1.583,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 27.117,
       "state": "combat_roar",
       "age": 1.683,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 27.217,
       "state": "combat_roar",
       "age": 1.783,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 27.317,
       "state": "combat_roar",
       "age": 1.883,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 1
     },
     {
       "time": 27.417,
       "state": "combat_roar",
       "age": 1.983,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 2
     },
     {
       "time": 27.517,
       "state": "combat_roar",
       "age": 2.083,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 3
     },
     {
       "time": 27.617,
       "state": "combat_roar",
       "age": 2.183,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 4
     },
     {
       "time": 27.717,
       "state": "combat_roar",
       "age": 2.283,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 5
     },
     {
       "time": 27.817,
       "state": "combat_roar",
       "age": 2.383,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 6
     },
     {
       "time": 27.917,
       "state": "combat_roar",
       "age": 2.483,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 7
     },
     {
       "time": 28.017,
       "state": "combat_roar",
       "age": 2.583,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 8
     },
     {
       "time": 28.117,
       "state": "combat_roar",
       "age": 2.683,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 9
     },
     {
       "time": 28.217,
       "state": "combat_roar",
       "age": 2.783,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 9
     },
     {
       "time": 28.317,
       "state": "combat_roar",
       "age": 2.883,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 8
     },
     {
       "time": 28.417,
       "state": "combat_roar",
       "age": 2.983,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 7
     },
     {
       "time": 28.517,
       "state": "combat_roar",
       "age": 3.083,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 6
     },
     {
       "time": 28.617,
       "state": "combat_roar",
       "age": 3.183,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 5
     },
     {
       "time": 28.717,
       "state": "combat_roar",
       "age": 3.283,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 4
     },
     {
       "time": 28.817,
       "state": "combat_roar",
       "age": 3.383,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 3
     },
     {
       "time": 28.917,
       "state": "combat_roar",
       "age": 3.483,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 2
     },
     {
       "time": 29.017,
       "state": "combat_roar",
       "age": 3.583,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 1
     },
     {
       "time": 29.117,
       "state": "combat_roar",
       "age": 3.683,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.217,
       "state": "combat_roar",
       "age": 3.783,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.317,
       "state": "combat_roar",
       "age": 3.883,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.417,
       "state": "combat_roar",
       "age": 3.983,
       "completed": 3,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.517,
       "state": "jump",
       "age": 0.05,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.617,
       "state": "jump",
       "age": 0.15,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.717,
       "state": "jump",
       "age": 0.25,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.817,
       "state": "jump",
       "age": 0.35,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 29.917,
       "state": "jump",
       "age": 0.45,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 30.017,
       "state": "jump",
       "age": 0.55,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     },
     {
       "time": 30.117,
       "state": "jump",
       "age": 0.65,
       "completed": 4,
-      "player_hp": 100,
+      "player_hp": 85,
       "boss_x": 3170.0,
-      "controls": true
+      "controls": true,
+      "stunned": false,
+      "falling": 0
     }
   ],
   "transitions": [
@@ -578,5 +688,61 @@
     }
   ],
   "roar_start": 25.43333333333317,
-  "resumed": 29.44999999999961
+  "resumed": 29.44999999999961,
+  "rock_schedule": [
+    {
+      "x": 343.67,
+      "birth": 1.0986,
+      "release": 1.8486,
+      "impact": 2.8486
+    },
+    {
+      "x": 1882.97,
+      "birth": 1.1896,
+      "release": 1.9396,
+      "impact": 2.9396
+    },
+    {
+      "x": 803.55,
+      "birth": 1.3033,
+      "release": 2.0533,
+      "impact": 3.0533
+    },
+    {
+      "x": 4662.18,
+      "birth": 1.406,
+      "release": 2.156,
+      "impact": 3.156
+    },
+    {
+      "x": 1357.9,
+      "birth": 1.5068,
+      "release": 2.2568,
+      "impact": 3.2568
+    },
+    {
+      "x": 2406.45,
+      "birth": 1.5789,
+      "release": 2.3289,
+      "impact": 3.3289
+    },
+    {
+      "x": 3003.22,
+      "birth": 1.6766,
+      "release": 2.4266,
+      "impact": 3.4266
+    },
+    {
+      "x": 3422.23,
+      "birth": 1.8065,
+      "release": 2.5565,
+      "impact": 3.5565
+    },
+    {
+      "x": 4149.24,
+      "birth": 1.8982,
+      "release": 2.6482,
+      "impact": 3.6482
+    }
+  ]
 }

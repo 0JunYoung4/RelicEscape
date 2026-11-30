@@ -25,7 +25,7 @@ from tools.b1_puzzle_rails import B1PuzzleRails
 from tools.b1_opening import (ROCK_RELEASE, ROCK_IMPACT, OPENING_END,
                               opening_particles, wake_pose)
 from tools.b1_body_scale import RETRACT_BODY_SCALE
-from tools.b1_roar_rockfall import RoarRockfall, IMPACT_TIME as ROCK_IMPACT_TIME
+from tools.b1_roar_rockfall import RoarRockfall, ROAR_STUN_TIME, IMPACT_TIME as ROCK_IMPACT_TIME
 from tools.b1_roar_game_stage import B1RoarStage
 from tools.b1_room_art import ROOM_SIZE, WORLD_PER_ART_PIXEL, _draw_plate, _green_grade, rgba_texture
 from tools.preview_b1_intro import (APPROACH_LIMIT, ART, GROUND, INTERACT_DISTANCE, LAST_TREMOR,
@@ -258,6 +258,7 @@ class B1EncounterStage(B1RoarStage):
         self.pending_hitstop = 0.0
         self.rock_hit_at = None
         self.roar_rocks.clear()
+        self.roar_stun_applied = False
         self.defeat_view = None
         self.rails.reset()
         self.combat.reset()
@@ -278,8 +279,15 @@ class B1EncounterStage(B1RoarStage):
     @property
     def accepts_player_input(self):
         if self.state == "roar":
-            return self.age >= self.apex_ms / 1000
+            return self.age >= self.apex_ms / 1000 + ROAR_STUN_TIME
+        if self.roar_stunned:
+            return False
         return self.state not in ("tremor", "dying", "defeated")
+
+    @property
+    def roar_stunned(self):
+        return (self.state in ("roar", "combat_roar")
+                and self.apex_ms / 1000 <= self.age < self.apex_ms / 1000 + ROAR_STUN_TIME)
 
     @property
     def _passage_open(self):
@@ -335,6 +343,9 @@ class B1EncounterStage(B1RoarStage):
     def _enter(self, state):
         if self.state in ("roar", "combat_roar") and state != self.state:
             self.roar_rocks.clear()
+            if self.roar_stun_applied:
+                self.player.crouch_time = 0
+                self.roar_stun_applied = False
         self.state = state
         self.age = 0.0
         if state == "roar":
@@ -342,13 +353,7 @@ class B1EncounterStage(B1RoarStage):
             gate_wall = (GATE_LEFT * SCALE, 0, (GATE_LEFT + self.gate.w) * SCALE, GROUND * SCALE)
             self.player.terrain = (*self.ledges, gate_wall)
         if state in ("roar", "combat_roar"):
-            if state == "roar":
-                left, _, right, _ = camera_box(self.intro_camera)
-            else:
-                left = clamp(self.combat_left, 0, ROOM_SIZE[0] - COMBAT_WIDTH)
-                right = left + COMBAT_WIDTH
-            self.roar_rocks.start(self.apex_ms / 1000, (left + 90) * SCALE,
-                                  min(right - 90, GATE_LEFT - 90) * SCALE,
+            self.roar_rocks.start(self.apex_ms / 1000, 0, ROOM_SIZE[0] * SCALE,
                                   (GROUND - 40) * SCALE)
 
     def advance(self, dt, direction=0, *, running=False, crouching=False, jump_pressed=False,
@@ -381,6 +386,15 @@ class B1EncounterStage(B1RoarStage):
         if inspect_pressed and self.rails_enabled:
             arrived = self.rails.interact(self.player, teleport=teleport_rail)
             teleported = teleported or (arrived and teleport_rail is not None)
+        if self.roar_stunned and self.health.current > 0:
+            self.player.attack_time = self.player.slash = self.player.buffered_attack_down = None
+            self.player.jump_buffer_remaining = self.player.wall_jump_remaining = self.player.recoil_remaining = 0
+            self.roar_stun_applied = True
+            self.player.update(0, False, dt, crouch_held=self.player.grounded, jump_held=False)
+        else:
+            if self.roar_stun_applied:
+                self.player.crouch_time = 0
+                self.roar_stun_applied = False
         if self.accepts_player_input and self.health.current > 0 and not teleported:
             self.player.update(direction, running, dt, jump_pressed, crouching,
                                attack_pressed=attack_pressed, jump_held=jump_held)
@@ -402,8 +416,6 @@ class B1EncounterStage(B1RoarStage):
             if self.age * 1000 >= self.duration_ms:
                 self._enter("ready")
                 self.combat.tick(self, 0)
-            elif not self.accepts_player_input:
-                self._brace_player(self.age * 1000)
         elif self.state != "waiting":
             if self.state == "victory" and self.defeat_view is not None:
                 self.age += dt
