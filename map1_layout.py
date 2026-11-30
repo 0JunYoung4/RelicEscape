@@ -11,6 +11,9 @@ MAP1_PATH = Path(__file__).resolve().parent / "data" / "map1-layout.json"
 
 ROUTE_A_ART_ZOOM = .4
 
+# Optional decoration placement keeps older layout files loadable.
+DEFAULTS = {"route_a": {"landing_sign_position": [2028, 409], "landing_sign_width": 100}}
+
 # Rectangles are [left, bottom, right, top] in world coordinates, or
 # [left, top, right, bottom] in Route A's authored image coordinates.
 SCHEMA = {
@@ -31,6 +34,7 @@ SCHEMA = {
     "route_a": {
         "ground_row": "positive", "exit_ledge": "box", "entry_ledge": "box", "entry_step": "box",
         "recess_back": "box", "overhangs": "boxes", "ceiling_lips": "boxes", "entry_spawn": "point",
+        "landing_sign_position": "point", "landing_sign_width": "positive",
         "button_columns": "span", "button_center": "point", "recovery": "point",
         "recovery_radius": "positive", "lower_dock": "point", "upper_dock": "point",
         "rail_column": "positive", "rail_bend_radius": "positive", "seal_gate": "box",
@@ -106,6 +110,8 @@ def load_map1(path=MAP1_PATH):
     sections = {}
     for name, spec in SCHEMA.items():
         section = raw[name]
+        if isinstance(section, dict):
+            section = {**DEFAULTS.get(name, {}), **section}
         require_fields(section, spec, f"{path}.{name}")
         sections[name] = MappingProxyType({
             key: _parse(section[key], rule, f"{path}.{name}.{key}") for key, rule in spec.items()

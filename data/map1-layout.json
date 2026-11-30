@@ -44,6 +44,8 @@
       [2000, 0, 2172, 120]
     ],
     "entry_spawn": [1950, 63],
+    "landing_sign_position": [2028, 409],
+    "landing_sign_width": 100,
     "button_columns": [1103, 1170],
     "button_center": [1137, 616],
     "recovery": [1434, 572],

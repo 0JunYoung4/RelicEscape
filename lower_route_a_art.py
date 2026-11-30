@@ -6,6 +6,7 @@ from math import exp, sin
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import ROUTE_ART, draw_layer, draw_soft_light, load_image
+from map1_layout import MAP1
 from player import ASSET_ROOT
 
 
@@ -23,6 +24,7 @@ LIGHTS = (
     (1599, 38, 450, 430, 230, 407),
 )
 DECOR = ASSET_ROOT / "terrain/moss-grotto-floor-decor"
+SIGN = ASSET_ROOT / "structures/map1-lower-route/right-direction-signpost-v1.json"
 FLOOR_GROUPS = (
     ("round-fan-fern", 514, 625, 68),
     ("moss-rock-chips", 624, 626, 58),
@@ -59,6 +61,8 @@ class LowerRouteAArt:
         self.decor = {name: load_image(DECOR / f"{name}.png") for name in decor_names}
         self.decor_info = {entry["file"][:-4]: entry for entry in json.loads(
             (DECOR / "placement.json").read_text(encoding="utf-8"))["assets"]}
+        self.sign_info = json.loads(SIGN.read_text(encoding="utf-8"))
+        self.sign = load_image(SIGN.parent / self.sign_info["image"])
         self.time = 0.0
 
     def point(self, x, y):
@@ -144,6 +148,22 @@ class LowerRouteAArt:
         for name, px, py, width in FLOOR_GROUPS:
             self.draw_decor(camera, name, px, py, width)
         self.draw_rail_supports(camera)
+        self.draw_landing_sign(camera)
+
+    def draw_landing_sign(self, camera):
+        layout = MAP1["route_a"]
+        px, py = layout["landing_sign_position"]
+        width = layout["landing_sign_width"] * SCALE
+        x0, y0, x1, y1 = self.sign_info["visible_bounds_px"]
+        pivot_x, pivot_y = self.sign_info["foot_anchor_px"]
+        scale = width / (x1 - x0)
+        anchor_x, anchor_y = self.point(px, py)
+        left = anchor_x - (pivot_x - x0) * scale
+        top = anchor_y + (pivot_y - y0) * scale
+        draw_soft_light(camera, (anchor_x, anchor_y + 3), (width * .21, 8), (3, 12, 15), 105)
+        self.draw_image(self.sign, camera, (left, top - (y1 - y0) * scale, left + width, top),
+                        crop=(x0 / self.sign.w, y0 / self.sign.h, x1 / self.sign.w, y1 / self.sign.h),
+                        tint=self.surface_tint(anchor_x, anchor_y, (255, 255, 255)))
 
     def surface_tint(self, x, y, tint):
         px = (x - self.origin[0]) / SCALE

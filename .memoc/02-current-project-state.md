@@ -15,7 +15,7 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
-- 2026-11-30 오른쪽 화살표 [석조 표지판 PNG](../assets/structures/map1-lower-route/right-direction-signpost-v1.png)를 내장 image_gen으로 제작했다. 1312×1199 RGBA·투명 배경·균열/소량 이끼·문자/광원 없음. 이미지 제작만 완료했으며 게임 배치는 미적용이다. [참고·정확한 프롬프트](../assets/structures/map1-lower-route/right-direction-signpost-v1.prompt.txt)
+- 2026-11-30 오른쪽 화살표 [석조 표지판 PNG](../assets/structures/map1-lower-route/right-direction-signpost-v1.png)를 전투방 낙하 후 A 착지대 오른쪽에 배치했다. 원화2028/409·폭100(월드10970/80·폭250), 시차1.0·배우뒤·충돌없음. JSON배치/기본값/검증과 원본알파를 유지한다. 실제 낙하→착지→우측이동14프레임 및 관련20검사 통과. [게임 화면](../docs/landing-right-direction-signpost.png)
 
 - 2026-11-30 전투방 완료 후 오른쪽 출구→독립 `bridge_approach` 봉인 통로→긴 다리로 연결했다. 통로 폭1100·장치340~400·B1해제, 기존 낙하와 A/B/C/B1·유물 범위·편집기 유지. 실제 SDL 왕복50프레임과 관련38개 검사 통과. [구조·현재 화면](../docs/bridge-approach.md)
 
