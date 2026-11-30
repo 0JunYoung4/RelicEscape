@@ -12,7 +12,7 @@ os.environ["SDL_RENDER_DRIVER"] = "software"
 
 from pico2d import pico2d as pico
 
-from lower_caves import COMBAT_CEILING_Y, GALLERY_WIDTH, LowerCaves
+from lower_caves import COMBAT_CEILING_Y, GALLERY_CEILING_Y, GALLERY_WIDTH, LowerCaves
 from main import Camera
 from moss_art import MossCaveArt
 from relic_shrine import RelicShrine
@@ -44,20 +44,25 @@ class CanopyTrackingTests(unittest.TestCase):
         self.camera = Camera(960, GALLERY_WIDTH, zoom=.5)
         self.camera.x = 2040
 
-    def render_foreground(self):
+    def render_foreground(self, *, canopy_only=False):
         pico.SDL_SetRenderDrawColor(pico.renderer, 61, 91, 111, 255)
         pico.SDL_RenderClear(pico.renderer)
-        self.room.draw_foreground(self.camera)
+        if canopy_only:
+            # Attached ceiling vines retain the terrain transform. Independent
+            # gallery foliage is tested with its own depth and camera contract.
+            self.art.draw_canopy(self.camera, GALLERY_CEILING_Y)
+        else:
+            self.room.draw_foreground(self.camera)
         pixels = (c_ubyte * (960 * 540 * 4))()
         self.assertEqual(pico.SDL_RenderReadPixels(pico.renderer, None,
                          pico.SDL_PIXELFORMAT_RGBA32, pixels, 960 * 4), 0)
         return bytes(pixels)
 
-    def assert_pan_matches(self, dx, dy):
-        before = self.render_foreground()
+    def assert_pan_matches(self, dx, dy, *, canopy_only=False):
+        before = self.render_foreground(canopy_only=canopy_only)
         self.camera.x += dx / self.camera.zoom
         self.camera.y += dy / self.camera.zoom
-        after = self.render_foreground()
+        after = self.render_foreground(canopy_only=canopy_only)
         total_error, samples = 0, 0
         for row in range(540 - dy):
             start = (row * 960 + dx) * 4
@@ -74,7 +79,7 @@ class CanopyTrackingTests(unittest.TestCase):
             with self.subTest(room=room):
                 self.room.room = room
                 self.camera.x, self.camera.y = (0 if room == "combat" else 2040), 100
-                self.assert_pan_matches(32, 40)
+                self.assert_pan_matches(32, 40, canopy_only=room == "gallery")
 
     def test_ceiling_above_view_does_not_add_screen_edge_vines(self):
         for room in ("gallery", "combat"):
@@ -83,7 +88,7 @@ class CanopyTrackingTests(unittest.TestCase):
                 self.camera.y = -1000
                 if room == "combat":
                     self.camera.x, self.camera.y, self.camera.zoom = 480, 320, 1
-                pixels = self.render_foreground()
+                pixels = self.render_foreground(canopy_only=room == "gallery")
                 self.assertEqual(pixels, bytes((61, 91, 111, 255)) * (960 * 540))
 
     def test_crossing_former_screen_threshold_does_not_snap_canopy(self):

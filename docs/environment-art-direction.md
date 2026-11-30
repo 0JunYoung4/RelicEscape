@@ -27,7 +27,8 @@
 
 ## 적용 범위와 확인 화면
 
-- [이끼 통로](green-style-gallery.png) · [이동과 배경 시차 GIF](green-style-gallery-parallax.gif)
+- [이끼 통로](relic-gallery-depth-platform.png) · [이동과 배경 시차 WebP](relic-gallery-depth-motion.webp)
+- [이전 통로 미술 화면](green-style-gallery.png) · [이전 배경 시차 GIF](green-style-gallery-parallax.gif)
 - [전투방 수정탄 발사 장면](combat-readability-projectiles.png) · [조정 전후 비교](combat-readability-comparison.jpg) · [높은 발판 시점](combat-readability-high.png)
 - [시작 동굴의 얕은 층과 입구광](opening-cave-depth-entry.png) · [기존 문양과 접촉 위치 유지](opening-cave-depth-sigil.png) · [설계와 검토 기록](opening-cave-depth.md)
 
@@ -89,9 +90,11 @@ SDL 소프트웨어 렌더로 위 화면과 GIF를 생성해 확인했다. 재�
 
 [투명 구조물 PNG](../assets/concepts/relic-acquisition-shrine-v1.png) · [원본](../assets/concepts/relic-acquisition-shrine-v1-source.png) · [정확한 내장 imagegen 프롬프트](../assets/concepts/relic-acquisition-shrine-v1.prompt.txt) · [배치 메타데이터](../assets/concepts/relic-acquisition-shrine-v1.json) · [기본 배율 배치 시안](relic-acquisition-shrine-v1-gallery.png) · [확대 배치 시안](relic-acquisition-shrine-v1-closeup.png).
 
-최신 조명 시안 v2는 천장의 작은 틈에서 내려오는 청백색 빛이 봉인석의 깨진 상단을 지나 유물을 비추도록 수정했다. 유물의 밝은 청색 중심과 작은 후광, 받침대·주변 이끼의 반사광, 빛줄기 속 먼지를 강조하고 주변 동굴은 어둡게 정리했다. v1 배치 화면을 내장 imagegen으로 편집한 **전체 장면 콘셉트 이미지**다. 게임은 `relic_shrine.py`의 SDL 조명으로 청백색 사선 빛줄기·작은 유물 후광·바닥 반사광·22개 먼지 입자를 실시간 표현한다. 월드 좌표에 고정되며 획득 후 후광은 사라지고 천장 빛은 55%로 약해진다. 기존 구조물 PNG를 그대로 사용한다. [조명 시안 v2](../assets/concepts/relic-acquisition-shrine-lighting-v2.png) · [정확한 편집 프롬프트](../assets/concepts/relic-acquisition-shrine-lighting-v2.prompt.txt) · [출처·상태 메타데이터](../assets/concepts/relic-acquisition-shrine-lighting-v2.json).
+이전 조명 시안 v2는 천장의 작은 틈에서 내려오는 청백색 빛이 봉인석의 깨진 상단을 지나 유물을 비추도록 구성했다. 유물의 밝은 청색 중심과 작은 후광, 받침대·주변 이끼의 반사광, 빛줄기 속 먼지를 강조한 **전체 장면 콘셉트 이미지**이며 v1 배치 화면을 내장 imagegen으로 편집한 기록이다. [조명 시안 v2](../assets/concepts/relic-acquisition-shrine-lighting-v2.png) · [정확한 편집 프롬프트](../assets/concepts/relic-acquisition-shrine-lighting-v2.prompt.txt) · [출처·상태 메타데이터](../assets/concepts/relic-acquisition-shrine-lighting-v2.json).
 
-실제 게임 SDL 배치 미리보기 재생성: `.\.venv\Scripts\python.exe tools/preview_relic_shrine.py`. 실제 LowerCaves 렌더러·유물·캐릭터를 사용해 `docs/relic-shrine-runtime-{gallery,closeup,collected}.png`를 저장한다. 이 명령은 imagegen 조명 시안 v2를 재생성하지 않는다.
+현재 [유물 통로](relic-gallery-depth.md)는 `GalleryScenery`의 독립 원경·중경·근접 전경을 사용한다. 내장 imagegen으로 새 원경 동굴과 투명 중경 뿌리를 각1종 제작하고, 장식23종 중 근접 식생4종을 재사용했다. 뒤 틈 입사광 → 중경 차폐 → 지형·봉인석 → 배우 → 천장·근접 식생 순으로 합성한다. 고정 기준 카메라x4386에서 원경0.25·중경0.60·전경1.10의 수평 시차를 적용하며 실제 바닥·기둥·발판·봉인석은1.0을 유지한다. 이 통로의 기존 천장 빛줄기는 `RelicShrine`의 `backlit=True` 모드로 대체하고, 유물 후광·작은 바닥 반사광·빛 입자10개를 따로 그린다. 획득 후 후광은 사라지고 뒤 광막·번짐은55%로 약해진다. 기존 구조물 PNG와 유물 획득 위치·거리135·시간0.32초, 기둥 충돌을 유지한다. [현재 제단 화면](relic-gallery-depth-shrine.png) · [레이어 자산과 정확한 프롬프트](../assets/terrain/relic-gallery-depth-v1/README.md).
+
+현재 통로의 실제 SDL 레이어·획득 전후·점프·이동 미리보기는 `.\.venv\Scripts\python.exe tools/preview_relic_gallery_depth.py`로 생성한다. [진입](relic-gallery-depth-entry.png) · [기둥과 발판](relic-gallery-depth-platform.png) · [획득 전](relic-gallery-depth-shrine.png) · [획득 중](relic-gallery-depth-pickup.png) · [획득 후](relic-gallery-depth-collected.png) · [점프](relic-gallery-depth-jump.png) · [이동](relic-gallery-depth-motion.webp). 기존 `tools/preview_relic_shrine.py`도 그대로 두며 실제 LowerCaves 렌더러로 근접 배율의 `relic-shrine-runtime-{gallery,closeup,collected}.png`를 저장한다. 두 명령 모두 imagegen 콘셉트 시안 v2를 재생성하지 않는다.
 
 ## 녹색 거리 추가 조사 자료
 

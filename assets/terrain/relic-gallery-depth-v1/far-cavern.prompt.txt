@@ -1,0 +1,9 @@
+제작: 내장 image_gen. 유물 획득 이끼통로의 독립 원경. 기존 green-cavern-background-v1과 combat-room-v2/background의 재질을 잇되 앞쪽 형태를 별도로 분리했다.
+열어 본 참고: SS-SH-06의 뒤 사선 틈광/뿌리 사이 공기층, SS-MG-02의 낮은 대비 이끼 덩어리와 중앙 여백. 캐릭터나 원작 지형을 가져오지 않았다.
+설계: 원경 파노라마의 가운데 뒤 틈을 광원으로 둔다. 광막은 원경 앞/중경 뒤에 렌더하고, 실제 제단과 유물은 플레이 영역에서 별도 합성한다.
+
+Use case: lighting-weather / stylized-concept
+Asset type: FAR BACKGROUND ONLY for RelicEscape's moss-cave relic corridor. Opaque 3:1 continuous panorama.
+Input 1 is the existing corridor painting to reinterpret as the farthest independent layer. Input 2 is the approved later combat cave, for consistent wet stone, rounded organic shapes and moss-green restraint.
+Keep the original underground forest-cave identity: distant rounded mossy root arches embedded in dark blue-gray cave stone, a quiet humid teal atmosphere. Separate depth by lowering distant detail and internal contrast. Remove all close roots, close leaves, floor, walkable platforms, ruins, relic/shrine and foreground framing from this plate; those are separate sprites in the game.
+The light must originate BEHIND the space. Near the horizontal center, about 35 percent down from the top, show a slender irregular opening between distant hanging roots and cave rock with muted cool pale cyan daylight beyond. Light from this far cleft opens outward gently into a broad thin mist pocket in the central lower air; dark roots overlap the opening. This is a soft rear opening, NOT a front spotlight or a white beam painted across near surfaces. The engine will add subtle rays independently. Keep the central relic/actor area quiet, contrast lower than gameplay stone. The sides fade to deeper shadow, no repeated identical openings, no bright all-over turquoise wash. Original painterly 2D game material, crisp large silhouettes softened by distance, sparse small moss rather than detailed leafy wallpaper. No text or characters.

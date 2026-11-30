@@ -1,0 +1,9 @@
+제작: 내장 image_gen. 유물 이끼통로의 독립 중경 뿌리/암반 1종. far-cavern.png와 기존 green-cavern-background-v1 재질을 참조했다.
+참고: SS-SH-06의 사선 역광과 뿌리의 겹침, SS-MG-02의 둥근 이끼 덩어리와 중앙 여백을 실제 이미지에서 확인했다. 앞면은 그늘에 두고 옆/윗면 일부에 주변광을 남긴다.
+
+Use case: background-extraction / stylized-concept
+Asset type: ONE isolated TRANSPARENT MIDGROUND moss-cave root buttress for RelicEscape, portrait 2:3 composition.
+Image 1 is the established corridor style and material; image 2 is the new far rear-lit cavern for palette and light direction only.
+Create a gnarled thick organic root trunk emerging from an irregular mossy rock foot, rising on the left and curving gently toward the upper right like one half of a natural crooked arch. A compact asymmetrical side structure to frame a cavern opening; not a whole doorway or complete arch. Original rounded wet bark/stone planes, crisp dark contours, deep teal shadows, sparse rounded moss tufts and a few short hanging rootlets. Richer and sharper than the distant backdrop, but subdued enough to stay behind the gameplay.
+Light comes from BEHIND: the front face is dark, a few side/top edges catch restrained cool blue-green indirect light. Preserve the volume through selected subdued planes rather than uniformly black or uniformly illuminated. No bright outline or glowing leaves. Full object silhouette visible from irregular foot to curved upper branch, slight transparent padding.
+ONE root mass only, no characters, no relic, no pedestal, ruins, text, floor strip, fog, landscape, cast shadow on a backdrop or opaque dark background. Real transparent alpha.

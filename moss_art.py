@@ -9,6 +9,8 @@ from pico2d import pico2d as pico
 
 from player import ASSET_ROOT
 from combat_scenery import CombatScenery
+from gallery_scenery import GalleryScenery
+from lower_route_atmosphere import draw_layer
 
 
 WALL_SKIN_WIDTH = 360
@@ -33,6 +35,7 @@ class MossCaveArt:
         pico.SDL_SetTextureColorMod(self.background.texture, 172, 199, 214)
         self.started = perf_counter()
         self._combat_scenery = None
+        self._gallery_scenery = None
 
     def draw_background(self, camera, *, tint=None):
         height = self.height * 1.24
@@ -55,14 +58,22 @@ class MossCaveArt:
             self._combat_scenery = CombatScenery(self.width, self.height)
         return self._combat_scenery
 
-    def draw_platform(self, camera, bounds):
+    def gallery_scenery(self, world_width, ceiling, relic_x):
+        if self._gallery_scenery is None:
+            self._gallery_scenery = GalleryScenery(self.width, self.height, world_width, ceiling, relic_x)
+        return self._gallery_scenery
+
+    def draw_platform(self, camera, bounds, *, tint=None):
         left, bottom, right, top = bounds
         image = self.platform
         height = (top - bottom) * image.h / (image.h - self.platform_art["surface_y"])
-        image.draw_to_origin(*camera.world_to_screen(left, bottom),
-                             (right - left) * camera.zoom, height * camera.zoom)
+        if tint is None:
+            image.draw_to_origin(*camera.world_to_screen(left, bottom),
+                                 (right - left) * camera.zoom, height * camera.zoom)
+        else:
+            draw_layer(image, camera, (left, bottom, right, bottom + height), tint=tint)
 
-    def draw_pillar(self, camera, bounds):
+    def draw_pillar(self, camera, bounds, *, tint=None):
         """Align the solid stone with collision, leaving foliage outside the block."""
         left, bottom, right, top = bounds
         image = self.pillar
@@ -71,8 +82,12 @@ class MossCaveArt:
         scale_y = (top - bottom) / (ground - surface)
         origin_x = left - stone_left * scale_x
         origin_y = bottom - (image.h - ground) * scale_y
-        image.draw_to_origin(*camera.world_to_screen(origin_x, origin_y),
-                             image.w * scale_x * camera.zoom, image.h * scale_y * camera.zoom)
+        if tint is None:
+            image.draw_to_origin(*camera.world_to_screen(origin_x, origin_y),
+                                 image.w * scale_x * camera.zoom, image.h * scale_y * camera.zoom)
+        else:
+            draw_layer(image, camera, (origin_x, origin_y, origin_x + image.w * scale_x,
+                                      origin_y + image.h * scale_y), tint=tint)
 
     def draw_corner(self, camera, x, y, *, width=120, right_wall=False, grow_up=False, alpha=1.0):
         image = self.corner_ivy
@@ -92,7 +107,7 @@ class MossCaveArt:
         finally:
             pico.SDL_SetTextureAlphaMod(image.texture, 255)
 
-    def draw_floor(self, camera, left, right, top, depth=128, *, tiled=True):
+    def draw_floor(self, camera, left, right, top, depth=128, *, tiled=True, tint=(255, 255, 255)):
         """Put the authored walk line on the actual collision plane."""
         image = self.floor
         surface = self.floor_art["surface_y"]
@@ -114,10 +129,10 @@ class MossCaveArt:
             if source_right <= source_left:
                 continue
             self.draw_surface(camera, image, start, bottom, end - start, height,
-                              source_left=source_left, source_right=source_right)
+                              source_left=source_left, source_right=source_right, tint=tint)
 
     def draw_surface(self, camera, image, left, bottom, width, height, *, source_left=0,
-                     source_right=None, profile_origin=None, amount=1.0):
+                     source_right=None, profile_origin=None, amount=1.0, tint=(255, 255, 255)):
         """Give decorative stone and moss a continuous uneven edge, without moving collision."""
         source_right = image.w if source_right is None else source_right
         profile_origin = left if profile_origin is None else profile_origin
@@ -131,7 +146,7 @@ class MossCaveArt:
             u = (source_left + (source_right - source_left) * part) / image.w
             for y, v in ((bottom + lift, 1), (bottom + height + lift, 0)):
                 sx, sy = camera.world_to_screen(x, y)
-                vertices.append(pico.SDL_Vertex((sx, self.height - sy), (255, 255, 255, 255), (u, v)))
+                vertices.append(pico.SDL_Vertex((sx, self.height - sy), (*tint, 255), (u, v)))
             if index < steps:
                 first = index * 2
                 indices.extend((first, first + 1, first + 2, first + 1, first + 2, first + 3))
@@ -155,7 +170,7 @@ class MossCaveArt:
                 source_top - source_bottom, 0, "h" if right_wall else "", sx, sy,
                 skin_width * camera.zoom, (high - low) * camera.zoom)
 
-    def draw_canopy(self, camera, roof, *, height_scale=1.0):
+    def draw_canopy(self, camera, roof, *, height_scale=1.0, tint=(255, 255, 255)):
         """Attach hanging roots to the map ceiling, independent of the viewport."""
         width = 1120
         height = width * self.canopy.h / self.canopy.w * height_scale
@@ -171,7 +186,7 @@ class MossCaveArt:
         for tile in range(floor(camera.x / width), ceil((camera.x + camera.view_width) / width)):
             self.draw_surface(camera, self.canopy, tile * width, bottom,
                               width + 2, height,
-                              profile_origin=tile * width, amount=-1.8)
+                              profile_origin=tile * width, amount=-1.8, tint=tint)
 
     def draw_motes(self, camera, floor_y, ceiling_y, *, left=0, right=None, count=32,
                    opacity_scale=1.0):

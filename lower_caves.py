@@ -24,6 +24,7 @@ from slash_effect import downward_slash_bounds, forward_slash_bounds
 from stone_wall_effects import StoneWallEffects
 from moss_art import MossCaveArt
 from relic_shrine import RelicShrine
+from gallery_scenery import CANOPY_TINT, TERRAIN_TINT
 from player import ASSET_ROOT, CONTACT_EPSILON, STANDING_HITBOX_WIDTH, WORLD_MARGIN, Animation
 
 
@@ -510,16 +511,19 @@ class LowerCaves:
             for projectile in self.projectiles:
                 projectile.draw(self.crystal_image, camera)
             return
-        self.art.draw_background(camera)
-        self.art.draw_motes(camera, 0, GALLERY_CEILING_Y, right=GALLERY_WIDTH)
-        self.shrine.draw_stone(camera, RELIC_X)
-        self.art.draw_pillar(camera, PILLAR)
-        self.art.draw_floor(camera, 0, GALLERY_WIDTH, 0)
+        scenery = self.art.gallery_scenery(GALLERY_WIDTH, GALLERY_CEILING_Y, RELIC_X)
+        elapsed = getattr(self, "gallery_elapsed", None)
+        scenery.draw_background(camera, collected=self.has_relic, elapsed=elapsed)
+        self.art.draw_motes(camera, 0, GALLERY_CEILING_Y, right=GALLERY_WIDTH,
+                            count=16, opacity_scale=.42)
+        self.shrine.draw_stone(camera, RELIC_X, tint=(172, 199, 185))
+        self.art.draw_pillar(camera, PILLAR, tint=TERRAIN_TINT)
+        self.art.draw_floor(camera, 0, GALLERY_WIDTH, 0, tint=TERRAIN_TINT)
         self.art.shadow_floor(camera, 0)
-        self.art.draw_platform(camera, AIR_PLATFORM)
+        self.art.draw_platform(camera, AIR_PLATFORM, tint=TERRAIN_TINT)
         # Light the scenery first so additive shafts cannot wash out the relic sprite.
         self.shrine.draw_light(camera, RELIC_X, RELIC_Y, GALLERY_CEILING_Y,
-                               collected=self.has_relic)
+                               collected=self.has_relic, elapsed=elapsed, backlit=True)
         for bug in self.pillbugs:
             bug.draw(self.crawl, self.attack_poses, camera, self.hurt_poses, death=self.pillbug_death)
 
@@ -723,7 +727,8 @@ class LowerCaves:
             self.art.combat_scenery().draw_foreground(camera, COMBAT_LEFT_WALL,
                                                      COMBAT_RIGHT_WALL, COMBAT_CEILING_Y)
         elif self.room == "gallery":
-            self.art.draw_canopy(camera, GALLERY_CEILING_Y)
+            self.art.draw_canopy(camera, GALLERY_CEILING_Y, tint=CANOPY_TINT)
+            self.art.gallery_scenery(GALLERY_WIDTH, GALLERY_CEILING_Y, RELIC_X).draw_foreground(camera)
         elif self.in_lower_route and self.route_a is not None:
             if self.route_b is not None:
                 self.route_b.art.draw_foreground(camera)

@@ -12,7 +12,8 @@ tags:
 # Session Summary
 Last: 2026-11-30 (Asia/Seoul)
 
-- 조정값·맵 배치 JSON 분리. docs/data-driven-gameplay.md.
-- 시작 동굴: 큰중경 제거·전경큰4/작은6. 윗면/측면 일부는주변광,앞면/밑동은그늘. 최신9검사. docs/opening-cave-depth.md.
-- B1: HP192·집게224. 일반3~5회→포효4초. 경직.35→예고.75→천장9개 낙석·피해15. 진동2.7초/C시점 유지. docs/b1-roar-rockfall-plan.md.
-- 석교→A 지하. A/B/C 카메라.45. A3초 퍼즐→B·사망 유지/R초기화. B 무정차 레일·비밀방.
+- 유물통로: 원/중/전경.25/.60/1.10·뒤틈광·제단후광분리. docs/relic-gallery-depth.md.
+- 시작동굴: 중경제거·전경큰4/작은6·부분면주변광. docs/opening-cave-depth.md.
+- 조정값/맵JSON: docs/data-driven-gameplay.md.
+- B1 HP192·집게224·포효4초/낙석9개·진동2.7초/C유지. docs/b1-roar-rockfall-plan.md.
+- A/B/C카메라.45. A3초퍼즐→B·사망유지/R초기화. B무정차레일·비밀방.

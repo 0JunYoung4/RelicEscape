@@ -8,6 +8,7 @@ from time import perf_counter
 from pico2d import pico2d as pico
 
 from player import ASSET_ROOT
+from lower_route_atmosphere import draw_layer
 
 
 class RelicShrine:
@@ -21,21 +22,28 @@ class RelicShrine:
         pico.SDL_SetTextureScaleMode(self.glow.texture, pico.SDL_ScaleModeLinear)
         self.started = perf_counter()
 
-    def draw_stone(self, camera, x):
+    def draw_stone(self, camera, x, *, tint=None):
         anchor, ground = self.metadata["ground_anchor"]
         scale = self.metadata["world_height"] / ground
-        self.stone.draw_to_origin(*camera.world_to_screen(x - anchor * scale,
-            -(self.stone.h - ground) * scale), self.stone.w * scale * camera.zoom,
-            self.stone.h * scale * camera.zoom)
+        left, bottom = x - anchor * scale, -(self.stone.h - ground) * scale
+        if tint is None:
+            self.stone.draw_to_origin(*camera.world_to_screen(left, bottom),
+                self.stone.w * scale * camera.zoom, self.stone.h * scale * camera.zoom)
+        else:
+            draw_layer(self.stone, camera, (left, bottom, left + self.stone.w * scale,
+                                           bottom + self.stone.h * scale), tint=tint)
 
     def glow_at(self, camera, x, y, width, height, alpha):
         pico.SDL_SetTextureAlphaMod(self.glow.texture, round(alpha))
         self.glow.draw(*camera.world_to_screen(x, y), width * camera.zoom, height * camera.zoom)
 
-    def draw_light(self, camera, x, y, ceiling, *, collected=False, elapsed=None):
+    def draw_light(self, camera, x, y, ceiling, *, collected=False, elapsed=None, backlit=False):
         if x + 650 < camera.x or x - 650 > camera.x + camera.view_width:
             return
         elapsed = perf_counter() - self.started if elapsed is None else elapsed
+        if backlit:
+            self.draw_backlit_focus(camera, x, y, collected=collected, elapsed=elapsed)
+            return
         pulse = .94 + .06 * sin(elapsed * 1.3)
         # The quiet daylight remains after pickup; the magical halo disappears.
         strength = (.55 if collected else 1) * pulse
@@ -77,6 +85,27 @@ class RelicShrine:
                 alpha = (32 + 65 * (.5 + .5 * sin(elapsed * .8 + index))) * strength
                 size = 5 + index % 3 * 2
                 self.glow_at(camera, px, height, size, size, alpha)
+        finally:
+            pico.SDL_SetTextureAlphaMod(self.glow.texture, 255)
+            pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
+
+    def draw_backlit_focus(self, camera, x, y, *, collected, elapsed):
+        """Keep the functional halo on its own plane; the daylight is drawn farther back."""
+        pulse = .95 + .05 * sin(elapsed * 1.3)
+        strength = (.55 if collected else 1) * pulse
+        previous = pico.SDL_BlendMode()
+        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
+        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_ADD)
+        try:
+            self.glow_at(camera, x + 12, 16, 330, 48, 30 * strength)
+            if not collected:
+                self.glow_at(camera, x, y, 160, 170, 58 * pulse)
+                self.glow_at(camera, x, y, 60, 58, 26 * pulse)
+            for index in range(10):
+                py = 32 + (index * 37.7 + elapsed * (5 + index % 3)) % 330
+                px = x + (index * 73 % 190) - 95 + sin(elapsed * .3 + index) * 18
+                alpha = (20 + 22 * (.5 + .5 * sin(elapsed * .8 + index))) * strength
+                self.glow_at(camera, px, py, 4 + index % 2 * 2, 4 + index % 2 * 2, alpha)
         finally:
             pico.SDL_SetTextureAlphaMod(self.glow.texture, 255)
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
