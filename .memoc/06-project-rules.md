@@ -17,6 +17,8 @@ Durable user and project preferences live here. Update when the user gives a rul
 
 ## Operating Rules
 
+- 새 코드는 변경 가능한 값과 동작을 분리하고 불필요한 하드코딩을 피한다. 기존 설정과 데이터 구조를 우선 재사용한다. [프로젝트 기본 원칙](../AGENTS.md#data-driven-code) · [설정 구조](../docs/data-driven-gameplay.md)
+
 - 2026-11-30 사용자 지정: 포효할 때 화면과 카메라가 분명하게 흔들려야 한다. 포효 유지 구간에도 진동을 지속하고 유물 보기 시점으로 덮어쓰지 않으며 실제 월드/충돌 좌표는 유지한다.
 
 - 2026-11-30 사용자 지정: 포효 충격 때 화면이 흔들리고 플레이어가 잠깐 경직된 뒤 천장 낙석을 시작한다. 낙석 범위는 맵 천장 전체이며 돌마다 낙하 시점이 달라야 한다. 도입/전투 포효 모두 경직 해제 뒤 회피 시간을 보장한다.
