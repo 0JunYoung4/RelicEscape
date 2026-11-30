@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-11-30 포효 낙석4단계 완료: `tools/b1_roar_rockfall.py`는 시도마다 새 위치를 고르며0.75초 예고·1초 낙하·15 피해/기존 무적을 처리한다.0.72초부터 회피, 발판 차폐·사망/종료 정리를 적용했다. 실제 SDL 피격85/회피100·보스192와 관련30개 검사를 확인했다. 최신 미리보기는 `tools/preview_b1_roar_rockfall.py`; 전체화면 수동 감각과 성능은 미측정이다. [명세](../docs/b1-roar-rockfall-plan.md)
+
 - 2026-11-30 B1 몸체 배율은 `tools/b1_body_scale.py`의 기존 돌판 폭130px 기준이다. 숨기기1.04·포효130/107배이며 알파128 이상의 발 끝을 프레임별 접지점으로 쓴다. 원본을 바꾸면 측정 기준을 재확인한다. [같은 카메라의 전후 비교](../docs/b1-body-scale.md), 관련4개 검사와 SDL 자세/동작을 확인했다. 전체화면 수동 감각·성능은 미측정이다.
 
 - 2026-11-30 B1 도입은 `tools/b1_opening.py`의 충돌2.70초·기상 완료4.97초 뒤 포효로 이어진다. 초기 등딱지도 `shell-reveal-animation-v3.webp`의 닫힌 자세로 통일했다. 피격은 연출뿐이며 HP192 유지. `python tools/preview_b1_opening.py`로 실제 SDL GIF를 재생성한다. 관련4개 검사·장면별 접지/크기를 확인했고 전체화면 수동 감각·성능은 미측정이다. [현재 화면](../docs/b1-opening-rockfall-v2.gif)

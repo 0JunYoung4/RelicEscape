@@ -42,7 +42,8 @@ def main():
         duration = stage.retract.ends[-1]
         poses = (("waiting", 0, "숨은 자세"), ("reveal", duration / 2, "몸을 펴는 중"),
                  ("reveal", duration, "기상 완료"), ("roar", 0, "포효 시작"),
-                 ("roar", 1.999, "포효 복귀"), ("claw", 0, "기존 전투 자세"))
+                 ("roar", stage.duration_ms / 1000 - .001, "포효 복귀"),
+                 ("claw", 0, "기존 전투 자세"))
         board = Image.new("RGB", (1280, 400 * 3), (16, 26, 30))
         pen = ImageDraw.Draw(board)
         font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 20)
@@ -53,7 +54,7 @@ def main():
         board.save(ROOT / "docs" / f"{args.name}.png")
         frames = [capture("waiting", 0)] * 5
         frames += [capture("reveal", duration * i / 18) for i in range(19)]
-        frames += [capture("roar", i * .08) for i in range(25)]
+        frames += [capture("roar", i * .08) for i in range(round(stage.duration_ms / 80))]
         frames += [capture("claw", 0)] * 8
         frames[0].save(ROOT / "docs" / f"{args.name}.gif", save_all=True,
                        append_images=frames[1:], duration=80, loop=0)
