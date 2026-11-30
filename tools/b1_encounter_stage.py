@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
 from health import Health
 from enemy_hit_feedback import (advance_hit_flash, draw_flash, flash_strength,
                                 register_flash_source, trigger_hit_flash)
@@ -37,32 +38,34 @@ from tools.render_b1_roar_preview import rgba
 SCALE = WORLD_PER_ART_PIXEL
 SPAWN = (2235 * SCALE, 0, 0)
 EXIT_X = 2350 * SCALE
-GATE_DURATION = .44
-CLAW_HOLD = .64
-CLAW_GROUND_HOLD = .70
-CLAW_RECOVERY = 1.40
+GATE_DURATION = GAMEPLAY.boss.gate_duration
+CLAW_HOLD = GAMEPLAY.boss.claw_hold
+CLAW_GROUND_HOLD = GAMEPLAY.boss.claw_ground_hold
+CLAW_RECOVERY = GAMEPLAY.boss.claw_recovery
 CLAW_OFFSET = 260 * SCALE
 CLAW_HALF_WIDTH = 54 * SCALE
 CLAW_HEIGHT = 116 * SCALE
-CLAW_DAMAGE = 25
-APPROACH_SPEED = 840
-APPROACH_MAX_TIME = .75
-JUMP_WAIT, JUMP_TELL, JUMP_RECOVERY = 1.4, .80, 1.10
-JUMP_RELAUNCH_DELAY = .12
-DOUBLE_JUMP_RECOVERY = 1.25
+CLAW_DAMAGE = GAMEPLAY.boss.claw_damage
+APPROACH_SPEED = GAMEPLAY.boss.approach_speed
+APPROACH_MAX_TIME = GAMEPLAY.boss.approach_max_time
+JUMP_WAIT = GAMEPLAY.boss.jump_wait
+JUMP_TELL = GAMEPLAY.boss.jump_tell
+JUMP_RECOVERY = GAMEPLAY.boss.jump_recovery
+JUMP_RELAUNCH_DELAY = GAMEPLAY.boss.jump_relaunch_delay
+DOUBLE_JUMP_RECOVERY = GAMEPLAY.boss.double_jump_recovery
 JUMP_HALF_WIDTH = 120 * SCALE
 JUMP_HEIGHT = 80 * SCALE
 JUMP_WALL_MARGIN = 60 * SCALE
-JUMP_DAMAGE = 25
+JUMP_DAMAGE = GAMEPLAY.boss.jump_damage
 COMBAT_WIDTH = 1264
 DEFEAT_VIEW_WIDTH = 1040
 DEFEAT_CAMERA_RETURN = .30
-BOSS_MAX_HP = 192
+BOSS_MAX_HP = GAMEPLAY.boss.boss_max_hp
 BOSS_HALF_HP = BOSS_MAX_HP // 2
 CENTER_IMPACT_HOLD = .16
 BOULDER_X, BOULDER_TOP, BOULDER_IMPACT_Y = SHELL_X + 5, 42, 512
-BOULDER_FALL = .70
-REVEAL_RECOVERY = 1.20
+BOULDER_FALL = GAMEPLAY.boss.boulder_fall
+REVEAL_RECOVERY = GAMEPLAY.boss.reveal_recovery
 
 
 class _Pose:

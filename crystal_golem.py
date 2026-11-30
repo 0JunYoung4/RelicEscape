@@ -5,17 +5,19 @@ from death_pixels import draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
 from enemy_hit_feedback import advance_hit_flash, flash_strength, trigger_hit_flash
 
+from game_config import GAMEPLAY
 
-MAX_HP = 45
-WALK_SPEED = 22.0
-KNOCKBACK_DISTANCE = 70.0
+
+MAX_HP = GAMEPLAY.golem.max_hp
+WALK_SPEED = GAMEPLAY.golem.walk_speed
+KNOCKBACK_DISTANCE = GAMEPLAY.golem.knockback_distance
 KNOCKBACK_SPEED = 2 * KNOCKBACK_DISTANCE / KNOCKBACK_DURATION
 BODY_WIDTH = 140
 BODY_HEIGHT = 140
-ATTACK_RANGE = 1400.0
-ATTACK_RELEASE = 0.72
-ATTACK_DURATION = 1.44
-ATTACK_COOLDOWN = 2.0
+ATTACK_RANGE = GAMEPLAY.golem.attack_range
+ATTACK_RELEASE = GAMEPLAY.golem.attack_release
+ATTACK_DURATION = GAMEPLAY.golem.attack_duration
+ATTACK_COOLDOWN = GAMEPLAY.golem.attack_cooldown
 EMERGE_DURATION = 1.92
 EMERGE_ATTACK_DELAY = .65
 DEATH_COLLAPSE_DURATION = 1.28

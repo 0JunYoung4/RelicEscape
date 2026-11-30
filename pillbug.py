@@ -3,6 +3,8 @@
 from math import hypot, pi, sin, sqrt
 from pathlib import Path
 from pico2d import pico2d as pico
+
+from game_config import GAMEPLAY
 from death_pixels import COLORS as DEATH_PIXEL_COLORS, draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
 from enemy_knockback import KNOCKBACK_SPEED as KNOCKBACK_SPEED
@@ -14,16 +16,16 @@ BODY_LENGTH = 164
 NOTICE_DISTANCE = BODY_LENGTH * 1.7
 MAX_ROLL = BODY_LENGTH * 3
 RADIUS = 50
-CRAWL_SPEED = 28
-ROLL_SPEED = 485
-CURL_TIME = 0.24
-FLIP_TIME = 0.52
-OVERTURNED_TIME = 1.25
-RIGHTING_TIME = 0.52
-ATTACK_COOLDOWN = 0.65
+CRAWL_SPEED = GAMEPLAY.pillbug.crawl_speed
+ROLL_SPEED = GAMEPLAY.pillbug.roll_speed
+CURL_TIME = GAMEPLAY.pillbug.curl_time
+FLIP_TIME = GAMEPLAY.pillbug.flip_time
+OVERTURNED_TIME = GAMEPLAY.pillbug.overturned_time
+RIGHTING_TIME = GAMEPLAY.pillbug.righting_time
+ATTACK_COOLDOWN = GAMEPLAY.pillbug.attack_cooldown
 POSE_SIZES = ((120, 102), (100, 100), (136, 102), (164, 76))
-HURT_TIME = .28
-MAX_HP = 30
+HURT_TIME = GAMEPLAY.pillbug.hurt_time
+MAX_HP = GAMEPLAY.pillbug.max_hp
 EMERGE_DURATION = 1.6
 DEATH_CURL_DURATION = .64
 DEATH_SCATTER_DURATION = .72

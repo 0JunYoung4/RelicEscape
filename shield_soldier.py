@@ -2,6 +2,7 @@
 
 import json
 
+from game_config import GAMEPLAY
 from death_pixels import draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
 from enemy_hit_feedback import advance_hit_flash, flash_strength, trigger_hit_flash
@@ -9,14 +10,14 @@ from player import ASSET_ROOT, Animation
 
 
 BODY_WIDTH, BODY_HEIGHT = 96, 120
-MAX_HP = 65
-BASH_DAMAGE = 15
-BASH_REACH = 126
-WALK_SPEED = 54
-KNOCKBACK_DISTANCE = 45.0
+MAX_HP = GAMEPLAY.shield.max_hp
+BASH_DAMAGE = GAMEPLAY.shield.bash_damage
+BASH_REACH = GAMEPLAY.shield.bash_reach
+WALK_SPEED = GAMEPLAY.shield.walk_speed
+KNOCKBACK_DISTANCE = GAMEPLAY.shield.knockback_distance
 KNOCKBACK_SPEED = 2 * KNOCKBACK_DISTANCE / KNOCKBACK_DURATION
-REAR_OPENING = 1.5
-TURN_COOLDOWN = .55
+REAR_OPENING = GAMEPLAY.shield.rear_opening
+TURN_COOLDOWN = GAMEPLAY.shield.turn_cooldown
 DEATH_DISSOLVE_DURATION = .72
 
 

@@ -1,7 +1,8 @@
 """Brief real-time impact pauses without advancing gameplay or losing key presses."""
 
+from game_config import GAMEPLAY
 
-HITSTOP_DURATION = .04
+HITSTOP_DURATION = GAMEPLAY.hit_stop.hitstop_duration
 
 
 class HitStopClock:

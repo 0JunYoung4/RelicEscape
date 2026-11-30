@@ -2,14 +2,16 @@
 
 from math import exp
 
+from game_config import GAMEPLAY
 
-ROUTE_CAMERA_ZOOM = .45
-FOOT_LINE = .22
-RISE_LINE = .44
-FALL_LINE = .16
-HORIZONTAL_RESPONSE = 10.0
-VERTICAL_RESPONSE = 10.0
-B_CAMERA_HEADROOM = 240
+
+ROUTE_CAMERA_ZOOM = GAMEPLAY.route_camera.route_camera_zoom
+FOOT_LINE = GAMEPLAY.route_camera.foot_line
+RISE_LINE = GAMEPLAY.route_camera.rise_line
+FALL_LINE = GAMEPLAY.route_camera.fall_line
+HORIZONTAL_RESPONSE = GAMEPLAY.route_camera.horizontal_response
+VERTICAL_RESPONSE = GAMEPLAY.route_camera.vertical_response
+B_CAMERA_HEADROOM = GAMEPLAY.route_camera.b_camera_headroom
 
 
 def camera_y(player_y, view_height, bottom, top):

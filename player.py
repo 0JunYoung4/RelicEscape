@@ -9,38 +9,39 @@ from pathlib import Path
 from pico2d import draw_rectangle, load_image
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
 from enemy_hit_feedback import draw_flash, register_flash_source
 from slash_effect import SLASH_DURATION, draw_slash, forward_slash_bounds
 
 
 ASSET_ROOT = Path(__file__).resolve().parent / "assets"
-IDLE_FLOURISH_DELAY = 5.0
-WALK_SPEED = 300.0
-RUN_SPEED = 575.0
-CROUCH_SPEED = 90.0
-CROUCH_DURATION = 0.15
+IDLE_FLOURISH_DELAY = GAMEPLAY.player.idle_flourish_delay
+WALK_SPEED = GAMEPLAY.player.walk_speed
+RUN_SPEED = GAMEPLAY.player.run_speed
+CROUCH_SPEED = GAMEPLAY.player.crouch_speed
+CROUCH_DURATION = GAMEPLAY.player.crouch_duration
 WORLD_MARGIN = 64
-JUMP_SPEED = 900.0
-GRAVITY = 2000.0
-MEDIUM_JUMP_HOLD = 0.09
-LONG_JUMP_HOLD = 0.18
-SHORT_JUMP_HEIGHT = 90.0
-MEDIUM_JUMP_HEIGHT = 145.0
-TAKEOFF_FRAME_DURATION = 0.06
-LAND_DURATION = 0.12
-JUMP_BUFFER_DURATION = 0.10
-ATTACK_BUFFER_WINDOW = 0.05
-STANDING_HITBOX_WIDTH = 40.0
-STANDING_HITBOX_HEIGHT = 140.0
-STARTING_ATTACK_POWER = 12
-ATTACK_RECOIL_SPEED = 420.0
-ATTACK_RECOIL_DURATION = 0.12
-CROUCH_HITBOX_WIDTH = 100.0
-CROUCH_HITBOX_HEIGHT = 80.0
-WALL_SLIDE_SPEED = 120.0
-WALL_JUMP_SPEED_X = 480.0
-WALL_JUMP_SPEED_Y = 820.0
-WALL_JUMP_PUSH_TIME = 0.18
+JUMP_SPEED = GAMEPLAY.player.jump_speed
+GRAVITY = GAMEPLAY.player.gravity
+MEDIUM_JUMP_HOLD = GAMEPLAY.player.medium_jump_hold
+LONG_JUMP_HOLD = GAMEPLAY.player.long_jump_hold
+SHORT_JUMP_HEIGHT = GAMEPLAY.player.short_jump_height
+MEDIUM_JUMP_HEIGHT = GAMEPLAY.player.medium_jump_height
+TAKEOFF_FRAME_DURATION = GAMEPLAY.player.takeoff_frame_duration
+LAND_DURATION = GAMEPLAY.player.land_duration
+JUMP_BUFFER_DURATION = GAMEPLAY.player.jump_buffer_duration
+ATTACK_BUFFER_WINDOW = GAMEPLAY.player.attack_buffer_window
+STANDING_HITBOX_WIDTH = GAMEPLAY.player.standing_hitbox_width
+STANDING_HITBOX_HEIGHT = GAMEPLAY.player.standing_hitbox_height
+STARTING_ATTACK_POWER = GAMEPLAY.player.starting_attack_power
+ATTACK_RECOIL_SPEED = GAMEPLAY.player.attack_recoil_speed
+ATTACK_RECOIL_DURATION = GAMEPLAY.player.attack_recoil_duration
+CROUCH_HITBOX_WIDTH = GAMEPLAY.player.crouch_hitbox_width
+CROUCH_HITBOX_HEIGHT = GAMEPLAY.player.crouch_hitbox_height
+WALL_SLIDE_SPEED = GAMEPLAY.player.wall_slide_speed
+WALL_JUMP_SPEED_X = GAMEPLAY.player.wall_jump_speed_x
+WALL_JUMP_SPEED_Y = GAMEPLAY.player.wall_jump_speed_y
+WALL_JUMP_PUSH_TIME = GAMEPLAY.player.wall_jump_push_time
 CONTACT_EPSILON = 0.000001
 
 

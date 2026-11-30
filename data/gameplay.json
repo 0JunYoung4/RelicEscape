@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "player": {
+    "idle_flourish_delay": 5.0,
+    "walk_speed": 300.0,
+    "run_speed": 575.0,
+    "crouch_speed": 90.0,
+    "crouch_duration": 0.15,
+    "jump_speed": 900.0,
+    "gravity": 2000.0,
+    "medium_jump_hold": 0.09,
+    "long_jump_hold": 0.18,
+    "short_jump_height": 90.0,
+    "medium_jump_height": 145.0,
+    "takeoff_frame_duration": 0.06,
+    "land_duration": 0.12,
+    "jump_buffer_duration": 0.1,
+    "attack_buffer_window": 0.05,
+    "standing_hitbox_width": 40.0,
+    "standing_hitbox_height": 140.0,
+    "attack_recoil_speed": 420.0,
+    "attack_recoil_duration": 0.12,
+    "crouch_hitbox_width": 100.0,
+    "crouch_hitbox_height": 80.0,
+    "wall_slide_speed": 120.0,
+    "wall_jump_speed_x": 480.0,
+    "wall_jump_speed_y": 820.0,
+    "wall_jump_push_time": 0.18,
+    "starting_attack_power": 12
+  },
+  "health": {
+    "contact_invulnerability": 0.8,
+    "hit_flash_duration": 0.12,
+    "fade_out": 0.18,
+    "blackout_hold": 0.08,
+    "fade_in": 0.22,
+    "restart_delay": 0.95,
+    "max_health": 100,
+    "spike_damage": 25,
+    "contact_damage": 10
+  },
+  "relic": {
+    "return_mark_duration": 3.0
+  },
+  "hit_stop": {
+    "hitstop_duration": 0.04
+  },
+  "route_camera": {
+    "route_camera_zoom": 0.45,
+    "foot_line": 0.22,
+    "rise_line": 0.44,
+    "fall_line": 0.16,
+    "horizontal_response": 10.0,
+    "vertical_response": 10.0,
+    "b_camera_headroom": 240
+  },
+  "golem": {
+    "walk_speed": 22.0,
+    "knockback_distance": 70.0,
+    "attack_range": 1400.0,
+    "attack_release": 0.72,
+    "attack_duration": 1.44,
+    "attack_cooldown": 2.0,
+    "max_hp": 45
+  },
+  "pillbug": {
+    "crawl_speed": 28,
+    "roll_speed": 485,
+    "max_hp": 30,
+    "curl_time": 0.24,
+    "flip_time": 0.52,
+    "overturned_time": 1.25,
+    "righting_time": 0.52,
+    "attack_cooldown": 0.65,
+    "hurt_time": 0.28
+  },
+  "shield": {
+    "max_hp": 65,
+    "bash_damage": 15,
+    "bash_reach": 126,
+    "walk_speed": 54,
+    "knockback_distance": 45.0,
+    "rear_opening": 1.5,
+    "turn_cooldown": 0.55
+  },
+  "boss": {
+    "boss_max_hp": 192,
+    "claw_damage": 25,
+    "jump_damage": 25,
+    "approach_speed": 840,
+    "gate_duration": 0.44,
+    "claw_hold": 0.64,
+    "claw_ground_hold": 0.7,
+    "claw_recovery": 1.4,
+    "approach_max_time": 0.75,
+    "jump_relaunch_delay": 0.12,
+    "double_jump_recovery": 1.25,
+    "boulder_fall": 0.7,
+    "reveal_recovery": 1.2,
+    "jump_wait": 1.4,
+    "jump_tell": 0.8,
+    "jump_recovery": 1.1
+  },
+  "rockfall": {
+    "roar_shake_time": 2.7,
+    "rock_damage": 15
+  },
+  "seal": {
+    "seal_window": 3.0,
+    "seal_open_duration": 0.52,
+    "seal_plate_half_width": 64
+  },
+  "rail": {
+    "rail_mount_radius": 90,
+    "rail_travel_speed": 660
+  },
+  "launcher": {
+    "aim_radius": 90,
+    "launch_speed": 1500,
+    "flight_gravity": 950
+  }
+}

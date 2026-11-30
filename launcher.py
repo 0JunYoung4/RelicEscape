@@ -5,14 +5,15 @@ from math import ceil, cos, degrees, hypot, radians, sin
 
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
 from player import STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH, WORLD_MARGIN
 
 
-AIM_RADIUS = 90
+AIM_RADIUS = GAMEPLAY.launcher.aim_radius
 MAX_ELEVATION = radians(55)
 AIM_SPEED = radians(60)
-LAUNCH_SPEED = 1500
-FLIGHT_GRAVITY = 950
+LAUNCH_SPEED = GAMEPLAY.launcher.launch_speed
+FLIGHT_GRAVITY = GAMEPLAY.launcher.flight_gravity
 FLIGHT_RADIUS = STANDING_HITBOX_WIDTH / 2
 # The neutral socket sits at standing torso height. Coordinates are in the source crops.
 ART_SCALE = STANDING_HITBOX_HEIGHT / (2 * 462)

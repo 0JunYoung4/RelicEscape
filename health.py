@@ -6,20 +6,22 @@ from math import ceil
 
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
 
-MAX_HEALTH = 100
-SPIKE_DAMAGE = 25
-CONTACT_DAMAGE = 10
-CONTACT_INVULNERABILITY = 0.8
+
+MAX_HEALTH = GAMEPLAY.health.max_health
+SPIKE_DAMAGE = GAMEPLAY.health.spike_damage
+CONTACT_DAMAGE = GAMEPLAY.health.contact_damage
+CONTACT_INVULNERABILITY = GAMEPLAY.health.contact_invulnerability
 SPIKE_HEIGHT = 44
 SPIKE_ROOT_DEPTH = 6
 SPIKE_TILE_WIDTH = 196
 SAFE_CLEARANCE = 108
-HIT_FLASH_DURATION = 0.12
-FADE_OUT = 0.18
-BLACKOUT_HOLD = 0.08
-FADE_IN = 0.22
-RESTART_DELAY = 0.95
+HIT_FLASH_DURATION = GAMEPLAY.health.hit_flash_duration
+FADE_OUT = GAMEPLAY.health.fade_out
+BLACKOUT_HOLD = GAMEPLAY.health.blackout_hold
+FADE_IN = GAMEPLAY.health.fade_in
+RESTART_DELAY = GAMEPLAY.health.restart_delay
 
 STONE = (62, 79, 92)
 STONE_EDGE = (107, 130, 144)

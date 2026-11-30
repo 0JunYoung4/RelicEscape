@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from math import cos, sin
 from random import Random
 
+from game_config import GAMEPLAY
+
 TELL_TIME = .75
 FALL_TIME = 1.0
 IMPACT_TIME = .32
@@ -11,8 +13,8 @@ SHAKE_TIME = .18
 ROAR_STUN_TIME = .35
 ROCK_COUNT = 9
 DROP_INTERVAL = .10
-ROCK_DAMAGE = 15
-ROAR_SHAKE_TIME = 2.70
+ROCK_DAMAGE = GAMEPLAY.rockfall.rock_damage
+ROAR_SHAKE_TIME = GAMEPLAY.rockfall.roar_shake_time
 
 
 def roar_camera_shake(age, onset):

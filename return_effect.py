@@ -8,6 +8,8 @@ from typing import NamedTuple
 from PIL import Image
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
+
 
 DEPARTURE_DURATION = 0.36
 ARRIVAL_DELAY = 0.16
@@ -18,7 +20,7 @@ CAPTURE_HEIGHT = 104
 CAPTURE_FEET_X = 64
 CAPTURE_FEET_Y = 76
 FRAGMENT_SIZE = 2
-RETURN_MARK_DURATION = 3.0
+RETURN_MARK_DURATION = GAMEPLAY.relic.return_mark_duration
 RETURN_MARK_ABSORB_DURATION = 0.85
 MARK_WORLD_SIZE = 42  # 14 px at the normal camera zoom.
 MARK_SAMPLE_SIZE = 14
