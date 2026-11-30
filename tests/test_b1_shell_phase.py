@@ -80,6 +80,32 @@ class B1ShellPhaseTests(unittest.TestCase):
         self.wait_for(lambda: stage.player.slash is None)
         self.assertEqual(stage.boss_hp, BOSS_MAX_HP - stage.player.attack_power)
 
+    def test_late_claw_counterattack_remains_open_without_repeating_slam_damage(self):
+        stage = self.stage
+        self.start_claw()
+        self.line_up_with_claw()
+        health_before = stage.health.current
+        with patch.object(stage, "_strike", wraps=stage._strike) as strike:
+            # A real swing at one second after impact was outside the old .85s recovery.
+            self.wait_for(lambda: stage.age >= stage.claw.impact + .95)
+            self.assertEqual(stage.state, "claw")
+            self.assertIsNotNone(stage._vulnerable_bounds())
+            self.swing()
+            self.assertGreaterEqual(stage.age, stage.claw.impact + 1.0)
+            self.assertEqual(stage.boss_hp, BOSS_MAX_HP - stage.player.attack_power)
+            self.wait_for(lambda: stage.player.slash is None)
+            self.assertEqual(stage.boss_hp, BOSS_MAX_HP - stage.player.attack_power)
+            self.assertEqual(stage.health.current, health_before)
+            self.assertEqual(strike.call_count, 1)
+
+            self.wait_for(lambda: stage.age >= stage.claw.impact + 1.35)
+            self.assertEqual(stage.state, "claw")
+            self.wait_for(lambda: stage.state != "claw")
+            self.assertEqual(stage.state, "ready")
+            self.assertEqual(stage.combat.completed, 1)
+            self.assertIsNone(stage._vulnerable_bounds())
+            self.assertEqual(strike.call_count, 1)
+
     def test_half_health_waits_for_openers_then_center_claw_and_hidden(self):
         stage = self.stage
         self.start_claw()

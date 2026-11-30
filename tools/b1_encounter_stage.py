@@ -35,7 +35,8 @@ EXIT_X = 2350 * SCALE
 ROCK_RELEASE, ROCK_IMPACT = 2.15, 2.70
 GATE_DURATION = .44
 CLAW_HOLD = .64
-CLAW_RECOVERY = .85
+CLAW_GROUND_HOLD = .70
+CLAW_RECOVERY = 1.40
 CLAW_OFFSET = 260 * SCALE
 CLAW_HALF_WIDTH = 54 * SCALE
 CLAW_HEIGHT = 116 * SCALE
@@ -104,6 +105,9 @@ class _Claw(_Motion):
     def __init__(self):
         # Frame 22 holds the raised claw; frame 31 is the first contact.
         super().__init__("claw-approach-slam-animation-v2.webp", (310, 505), 22, CLAW_HOLD)
+        extra_hold = CLAW_GROUND_HOLD - (self.ends[31] - self.ends[30])
+        self.ends = tuple(end + (extra_hold if index >= 31 else 0)
+                          for index, end in enumerate(self.ends))
         self.tell = self.ends[21]
         self.impact = self.ends[30]
 
