@@ -12,8 +12,6 @@ from pico2d import pico2d as pico
 
 import main
 import opening_cave as cave
-from lower_route_atmosphere import draw_layer
-from opening_cave_art import shade_midground
 
 
 class OpeningCaveDepthTests(unittest.TestCase):
@@ -115,7 +113,7 @@ class OpeningCaveDepthTests(unittest.TestCase):
             self.assertEqual(blend.value, pico.SDL_BLENDMODE_ADD)
             self.assertEqual((self.camera.x, self.camera.y, self.camera.zoom), before)
 
-    def test_near_stalagmite_body_stays_dark_against_entrance_backlight(self):
+    def test_near_stalagmite_body_remains_readable_in_shadow_and_backlight(self):
         # Infer the solid silhouette from its actual occlusion of a white backing;
         # transparent edges may transmit light, while the rock body must not.
         def draw_over(color):
@@ -133,6 +131,8 @@ class OpeningCaveDepthTests(unittest.TestCase):
         self.assertGreater(len(body), 200)
         body_values = sorted(max(dark[index:index + 3]) for index in body)
         self.assertLessEqual(body_values[len(body_values) * 99 // 100], 32)
+        # Retain a few readable upper/side faces inside the shaded silhouette.
+        self.assertGreaterEqual(body_values[len(body_values) * 95 // 100], 10)
 
         pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
         pico.SDL_RenderClear(pico.renderer)
@@ -143,24 +143,6 @@ class OpeningCaveDepthTests(unittest.TestCase):
         backlit = self.pixels()
         self.assertLessEqual(max(abs(backlit[index + channel] - dark[index + channel])
                                  for index in body for channel in range(3)), 4)
-
-    def test_same_midground_rock_receives_less_light_deeper_inside(self):
-        # Keep size, UVs and framing identical so authored highlights cannot
-        # explain the difference between an exposed and a sheltered rock face.
-        def draw_at(world_x):
-            self.set_view(world_x - 200)
-            pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
-            pico.SDL_RenderClear(pico.renderer)
-            draw_layer(self.scene.depth_art.rock, self.camera,
-                       (world_x, 380, world_x + 400, 980), shade=shade_midground)
-            return self.pixels((100, 130, 200, 300))
-
-        exposed = draw_at(240)
-        sheltered = draw_at(3300)
-        exposed_rgb = sum(value for index, value in enumerate(exposed) if index % 4 != 3)
-        sheltered_rgb = sum(value for index, value in enumerate(sheltered) if index % 4 != 3)
-        self.assertGreater(sheltered_rgb, 0)
-        self.assertGreater(exposed_rgb, sheltered_rgb * 1.10)
 
     def test_sigil_still_brightens_in_place_during_the_collapse(self):
         self.set_view(4080)

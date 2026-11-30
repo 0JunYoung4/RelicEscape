@@ -14,11 +14,29 @@ from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 ART_ROOT = ASSET_ROOT / "terrain/opening-cave-depth-v1"
 # Modest separation: this is a narrow passage, not the open caves below it.
 FAR_PARALLAX = .45
-MID_PARALLAX = .75
 NEAR_PARALLAX = 1.06
+SMALL_NEAR_PARALLAX = 1.10
 # The near bank is outside the entrance opening's light path. Preserve its alpha,
 # but suppress authored bright faces instead of inheriting the background wash.
-NEAR_SHADOW_TINT = (14, 21, 28)
+NEAR_SHADOW_TINT = (5, 9, 14)
+
+
+def near_face_shade(bounds, exposure=1.0):
+    """Approximate volume under dim indirect light without relighting the whole bank."""
+    left, bottom, right, top = bounds
+
+    def shade(x, y, tint):
+        u = max(0, min(1, (x - left) / (right - left)))
+        height = max(0, min(1, ((y - bottom) / (top - bottom) - .18) / .82))
+        height = height * height * (3 - 2 * height)
+        # An open upward/left face receives some ceiling bounce. Front/right
+        # faces and the base remain occluded; authored rock planes supply detail.
+        facing = .24 + .76 * (1 - u) ** .65
+        gain = height * facing * exposure
+        return tuple(round(shadow + bounce * gain)
+                     for shadow, bounce in zip(NEAR_SHADOW_TINT, (80, 100, 112)))
+
+    return shade
 
 
 def entrance_exposure(x, y):
@@ -26,14 +44,6 @@ def entrance_exposure(x, y):
     distance = max(0, x + 90)
     center_y = 715 - min(distance, 1500) * .12
     return exp(-distance / 1050) * exp(-((y - center_y) / 360) ** 2)
-
-
-def shade_midground(x, y, tint):
-    """Exposed upper rock catches entrance light; its foot stays in cool shadow."""
-    exposure = entrance_exposure(x, y)
-    foot = .58 + .42 * max(0, min(1, (y - 380) / 210))
-    return tuple(round((ambient + direct * exposure) * foot)
-                 for ambient, direct in zip((48, 69, 84), (53, 54, 48)))
 
 
 def layer_camera(camera, factor):
@@ -48,8 +58,8 @@ class OpeningCaveArt:
         self.width, self.height = width, height
         self.ground_y, self.world_width = ground_y, world_width
         self.far = load_image(ART_ROOT / "far-wall.png")
-        self.rock = load_image(ART_ROOT / "midground-rock.png")
         self.near = load_image(ART_ROOT / "near-stalagmites.png")
+        self.small_near = load_image(ART_ROOT / "near-small-stones.png")
         # SDL geometry reads vertex colors rather than texture color modulation.
         self.far_tint = (110, 126, 139)
 
@@ -127,18 +137,7 @@ class OpeningCaveArt:
             draw_soft_light(camera, center, radius, (103, 148, 164), opacity)
 
     def draw_midground(self, camera, elapsed=0):
-        view = layer_camera(camera, MID_PARALLAX)
-        # Small overlapping buttresses remain immediately behind the path. Their
-        # bases are hidden by the real floor; these shapes never suggest platforms.
-        for x, bottom, width, flip in (
-            (-240, 380, 670, False),
-            (1260, 380, 600, True),
-            (2740, 380, 780, False),
-            (4100, 380, 640, True),
-        ):
-            height = width * self.rock.h / self.rock.w
-            draw_layer(self.rock, view, (x, bottom, x + width, bottom + height),
-                       shade=shade_midground, crop=(1, 0, 0, 1) if flip else None)
+        # The middle-distance rock masses were removed; keep only the thin air layer.
         self.draw_fog(camera, elapsed, strength=.30)
 
     def draw_near(self, camera):
@@ -153,6 +152,21 @@ class OpeningCaveArt:
         ):
             height = width * self.near.h / self.near.w
             bottom = self.ground_y - 340
-            draw_layer(self.near, view,
-                       (x - width / 2, bottom, x + width / 2, bottom + height),
-                       tint=NEAR_SHADOW_TINT, crop=(1, 0, 0, 1) if flip else None)
+            bounds = (x - width / 2, bottom, x + width / 2, bottom + height)
+            draw_layer(self.near, view, bounds, shade=near_face_shade(bounds),
+                       crop=(1, 0, 0, 1) if flip else None)
+        # Short clusters sit closer to the camera and overlap only the lower bank.
+        # Their feet stay below the viewport or dissolve into its unlit base.
+        view = layer_camera(camera, SMALL_NEAR_PARALLAX)
+        for x, bottom, width, flip, exposure in (
+            (560, 130, 260, False, .95),
+            (1280, 145, 180, True, .80),
+            (2390, 100, 300, True, 1.00),
+            (3010, 135, 200, False, .86),
+            (4020, 125, 260, False, .92),
+            (5320, 125, 210, True, .78),
+        ):
+            height = width * self.small_near.h / self.small_near.w
+            bounds = (x - width / 2, bottom, x + width / 2, bottom + height)
+            draw_layer(self.small_near, view, bounds, shade=near_face_shade(bounds, exposure),
+                       crop=(1, 0, 0, 1) if flip else None)

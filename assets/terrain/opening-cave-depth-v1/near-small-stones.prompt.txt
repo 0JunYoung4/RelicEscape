@@ -1,0 +1,9 @@
+제작: 내장 image_gen. 원본 near-stalagmites.png의 재질을 참고한 작은 근접 석순/돌 군집 1종.
+사용자: 큰 중경암반을 제거하고 자잘한 전경도 추가. 완전히 검게 사라지기보다 3D 물체처럼 일부 면은 약한 주변광에 보이고 앞면/틈/밑동은 그늘에 묻히게 한다.
+열어 본 참고: HK-GP09의 가까운 전경이 뒤 공간을 가리는 겹침과 제한적인 면광, HK-GP11의 어두운 윤곽과 층 분리. 기존 RelicEscape 젖은 회청색 바위의 재질을 유지했다.
+
+Use case: stylized-concept / background-extraction
+Asset type: ONE SMALL LOW NEAR-FOREGROUND cave stone cluster for RelicEscape, true transparent alpha.
+Reference is our established near stalagmite rock. Make a different compact low cluster: two short asymmetrical blunt tapering stalagmite nubs with a small worn rounded stone tucked beside their base, a continuous irregular common base, no tall central tower. Width approximately twice the height, centered with slight transparent padding. Keep chunky rounded broken rock planes and crisp irregular contour, muted wet blue-gray stone and deep teal-black shadow.
+Treat this as a 3D volume in a 2D painted game sprite: only the upward-facing planes and a few side edges catch faint cool INDIRECT AMBIENT light, enough to describe their form. Most forward-facing lower faces, cracks, undercuts and the base are in deep shadow. Some planes should be visible, some should disappear into darkness. No direct sunlight, no bright rim/glow, no flat uniform black silhouette, no even all-over illumination.
+Match the supplied original material, do not copy its tower silhouette. No floor strip, no surroundings, plants, moss, crystals, runes, UI, text, cast-shadow backdrop or fog. ONE isolated compact cluster on a truly transparent background.
