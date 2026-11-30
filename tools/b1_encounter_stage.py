@@ -25,6 +25,7 @@ from tools.b1_puzzle_rails import B1PuzzleRails
 from tools.b1_opening import (ROCK_RELEASE, ROCK_IMPACT, OPENING_END,
                               opening_particles, wake_pose)
 from tools.b1_body_scale import RETRACT_BODY_SCALE
+from tools.b1_roar_rockfall import RoarRockfall, IMPACT_TIME as ROCK_DUST_TIME
 from tools.b1_roar_game_stage import B1RoarStage
 from tools.b1_room_art import ROOM_SIZE, WORLD_PER_ART_PIXEL, _draw_plate, _green_grade, rgba_texture
 from tools.preview_b1_intro import (APPROACH_LIMIT, ART, GROUND, INTERACT_DISTANCE, LAST_TREMOR,
@@ -219,6 +220,7 @@ class B1EncounterStage(B1RoarStage):
         self.boulder = B1BoulderImpact(self.room_art.ceiling_boulder)
         self.rails = B1PuzzleRails()
         self.scuttle = _scuttle()
+        self.roar_rocks = RoarRockfall()
         self.claw_hitbox_art = json.loads(
             (ART.parent / "boss-claw-hitboxes-v1.json").read_text(encoding="utf-8"))["animations"]
         self.claw_marker = _attack_marker(CLAW_HALF_WIDTH, 19)
@@ -255,6 +257,7 @@ class B1EncounterStage(B1RoarStage):
         self.sword_impact = None
         self.pending_hitstop = 0.0
         self.rock_hit_at = None
+        self.roar_rocks.clear()
         self.defeat_view = None
         self.rails.reset()
         self.combat.reset()
@@ -328,8 +331,15 @@ class B1EncounterStage(B1RoarStage):
         return self.rails_enabled and self.rails.can_interact(self.player)
 
     def _enter(self, state):
+        if self.state == "roar" and state != "roar":
+            self.roar_rocks.clear()
         self.state = state
         self.age = 0.0
+        if state == "roar":
+            left, _, right, _ = camera_box(self.intro_camera)
+            self.roar_rocks.start(self.apex_ms / 1000, (left + 90) * SCALE,
+                                  min(right - 90, GATE_LEFT - 90) * SCALE,
+                                  (GROUND - 40) * SCALE, self.ledges)
 
     def advance(self, dt, direction=0, *, running=False, crouching=False, jump_pressed=False,
                 jump_held=False, inspect_pressed=False, attack_pressed=False, now=None,
@@ -693,6 +703,26 @@ class B1EncounterStage(B1RoarStage):
         elif ROCK_IMPACT <= self.age < ROCK_IMPACT + .26:
             self._draw_dust(SHELL_X, self.opening_contact_y - 18, self.age - ROCK_IMPACT)
 
+    def _draw_roar_rocks(self):
+        for rock in self.roar_rocks.rocks:
+            if not rock.birth <= self.age < rock.impact + ROCK_DUST_TIME:
+                continue
+            if self.age < rock.impact:
+                self.jump_marker.opacify(.8)
+                try:
+                    self.jump_marker.draw(*self.camera.world_to_screen(rock.x, rock.surface + 4),
+                                          rock.half_width * 2 * self.camera.zoom,
+                                          18 * self.camera.zoom)
+                finally:
+                    self.jump_marker.opacify(1)
+                if self.age >= rock.release:
+                    self.rock.draw(*self.camera.world_to_screen(rock.x, rock.center_y(self.age)),
+                                   rock.half_width * 2 * self.camera.zoom,
+                                   rock.height * self.camera.zoom)
+            else:
+                self._draw_dust(rock.x / SCALE, GROUND - rock.surface / SCALE - 18,
+                                self.age - rock.impact)
+
     def _draw_dust(self, center, top, age):
         pico.SDL_SetTextureAlphaMod(self.dust.texture, round(255 * (1 - age / .26)))
         for sign in (-1, 1):
@@ -728,6 +758,7 @@ class B1EncounterStage(B1RoarStage):
             self._draw_tremor()
         elif self.state == "roar":
             self._draw_roar(self.age * 1000)
+            self._draw_roar_rocks()
         elif self.state in ("approach", "return_center"):
             # Both directions have their own frames in the scuttle atlas.
             index = int(self.age * 50) % 16 + (16 if self.boss_facing < 0 else 0)
@@ -859,4 +890,5 @@ class B1EncounterStage(B1RoarStage):
         self.rails = self.boulder = self.retract = None
         self.gate = self.rock = self.dust = self.claw = self.jump = self.scuttle = None
         self.claw_marker = self.jump_marker = self.labels = None
+        self.roar_rocks = None
         super().close()
