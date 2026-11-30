@@ -81,6 +81,8 @@ def main():
                 record = dict(time=round(stage.time, 3), state=stage.state, age=round(stage.age, 3),
                               completed=stage.combat.completed, player_hp=stage.health.current,
                               boss_x=round(stage.boss_x, 2), controls=stage.accepts_player_input,
+                              camera_x=round(stage.camera.x, 4), camera_y=round(stage.camera.y, 4),
+                              camera_zoom=round(stage.camera.zoom, 6),
                               stunned=stage.roar_stunned,
                               falling=sum(r.release <= stage.age < r.impact for r in stage.roar_rocks.rocks))
                 frame = Image.new("RGB", (768, 464), (16, 26, 30))

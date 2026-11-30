@@ -12,6 +12,17 @@ ROAR_STUN_TIME = .35
 ROCK_COUNT = 9
 DROP_INTERVAL = .10
 ROCK_DAMAGE = 15
+ROAR_SHAKE_TIME = 2.70
+
+
+def roar_camera_shake(age, onset):
+    """Sustained, bounded two-axis roar vibration, measured in art pixels."""
+    if onset is None or not 0 <= age - onset < ROAR_SHAKE_TIME:
+        return 0, 0
+    since = age - onset
+    envelope = min(1, since / .06) * min(1, (ROAR_SHAKE_TIME - since) / .25)
+    return (9 * envelope * (.75 * cos(since * 37) + .25 * sin(since * 83)),
+            6.5 * envelope * (.75 * sin(since * 43) + .25 * cos(since * 97)))
 
 
 @dataclass
@@ -50,20 +61,19 @@ class RoarRockfall:
         self.roar_onset = None
 
     def shake_offset(self, age):
-        """Roar shock, gentle falling rumble and bounded impacts, in art pixels."""
-        if self.roar_onset is not None and 0 <= age - self.roar_onset < ROAR_STUN_TIME:
-            since = age - self.roar_onset
-            strength = 4 * (1 - since / ROAR_STUN_TIME)
-            return .65 * strength * cos(since * 90), strength * sin(since * 110)
+        """One bounded camera offset; multiple falling rocks never stack."""
+        roar_x, roar_y = roar_camera_shake(age, self.roar_onset)
         since = min((age - rock.impact for rock in self.rocks
                      if 0 <= age - rock.impact < SHAKE_TIME), default=None)
         if since is None:
             falling = max((max(0, min(1, (age - rock.release) / .08,
                                       (rock.impact - age) / .08)) for rock in self.rocks
                            if rock.release <= age < rock.impact), default=0)
-            return .65 * falling * cos(age * 67), .85 * falling * sin(age * 83)
-        strength = 2.8 * (1 - since / SHAKE_TIME) ** 2
-        return .55 * strength * cos(since * 90), strength * sin(since * 115)
+            dx, dy = .65 * falling * cos(age * 67), .85 * falling * sin(age * 83)
+        else:
+            strength = 2.8 * (1 - since / SHAKE_TIME) ** 2
+            dx, dy = .55 * strength * cos(since * 90), strength * sin(since * 115)
+        return max(-12, min(12, roar_x + dx)), max(-9, min(9, roar_y + dy))
 
     def start(self, onset, left, right, ceiling_y):
         self.clear()

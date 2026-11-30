@@ -80,6 +80,7 @@ def main():
                     frames.append(rendered.resize((480, 270), Image.Resampling.LANCZOS))
                     records.append(dict(age=round(stage.age, 4), state=stage.state,
                                         hp=stage.health.current, x=round(stage.player.x, 2), stunned=stage.roar_stunned,
+                                        camera_x=round(stage.camera.x, 4), camera_y=round(stage.camera.y, 4),
                                         shake=[round(v, 4) for v in stage.roar_rocks.shake_offset(stage.age)]))
                 if stage.state != "roar":
                     break

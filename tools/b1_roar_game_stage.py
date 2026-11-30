@@ -10,6 +10,7 @@ from pico2d import pico2d as pico
 from player import Animation, CROUCH_DURATION, Player
 from enemy_hit_feedback import register_flash_source
 from tools.b1_body_scale import ROAR_BODY_SCALE
+from tools.b1_roar_rockfall import roar_camera_shake
 from tools.b1_room_art import B1RoomArt, ROOM_ART, ROOM_SIZE, WORLD_PER_ART_PIXEL, rgba_texture
 from tools.b1_room_atmosphere import B1Motes
 from tools.preview_b1_intro import ART, GROUND, SHELL_X
@@ -124,7 +125,7 @@ class B1RoarStage:
     def _set_camera(self, elapsed_ms, camera_view):
         if camera_view is None:
             phase = RELEASE_FRAME + (elapsed_ms - self.apex_ms) * FPS / 1000
-            camera_view = camera_box(phase)
+            camera_view = camera_box(phase, shake=False)
         left, _, right, bottom = camera_view
         scale = WORLD_PER_ART_PIXEL
         self.camera.zoom = self.camera.screen_width / ((right - left) * scale)
@@ -157,6 +158,9 @@ class B1RoarStage:
         ambient_ms = elapsed_ms if ambient_ms is None else ambient_ms
         elapsed_ms = min(self.duration_ms, max(0, elapsed_ms))
         self._set_camera(elapsed_ms, camera_view)
+        dx, dy = roar_camera_shake(elapsed_ms / 1000, self.apex_ms / 1000)
+        self.camera.x += dx * WORLD_PER_ART_PIXEL
+        self.camera.y -= dy * WORLD_PER_ART_PIXEL
         self._draw_room(ambient_ms)
         self._draw_roar(elapsed_ms)
         self._brace_player(elapsed_ms)

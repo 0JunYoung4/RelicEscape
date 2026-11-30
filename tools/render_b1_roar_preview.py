@@ -113,10 +113,10 @@ def draw_player(frame, index, idle, brace):
     frame.alpha_composite(pose, (PLAYER_X - anchor_x, GROUND - anchor_y))
 
 
-def camera_box(index):
+def camera_box(index, *, shake=True):
     elapsed = index - RELEASE_FRAME
     pullback = sin(pi * min(1, max(0, (elapsed + 2) / 28))) ** 2
-    shake = 3.2 * max(0, 1 - elapsed / 13) ** 2 if elapsed >= 0 else 0
+    shake = 3.2 * max(0, 1 - elapsed / 13) ** 2 if shake and elapsed >= 0 else 0
     width = 1280 + 52 * pullback
     height = width * SIZE[1] / SIZE[0]
     center_x = 1168 + shake * sin(elapsed * 2.2)

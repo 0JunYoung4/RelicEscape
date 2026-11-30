@@ -9,6 +9,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 2077.4611,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -20,6 +23,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 2054.1852,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -31,6 +37,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 2029.4591,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -42,6 +51,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 2003.667,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -53,6 +65,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1977.0914,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -64,6 +79,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1949.9397,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -75,6 +93,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1922.3647,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -86,6 +107,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1894.4784,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -97,6 +121,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1866.3632,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -108,6 +135,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1838.08,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -119,6 +149,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1809.673,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -130,6 +163,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1781.1752,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -141,6 +177,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1752.6106,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -152,6 +191,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1723.9969,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -163,6 +205,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1695.347,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -174,6 +219,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": false,
+      "camera_x": 1654.7887,
+      "camera_y": -93.1784,
+      "camera_zoom": 0.379747,
       "stunned": true,
       "falling": 0
     },
@@ -185,6 +233,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": false,
+      "camera_x": 1664.3135,
+      "camera_y": -89.3551,
+      "camera_zoom": 0.379747,
       "stunned": true,
       "falling": 0
     },
@@ -196,6 +247,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": false,
+      "camera_x": 1620.0593,
+      "camera_y": -79.7489,
+      "camera_zoom": 0.379747,
       "stunned": true,
       "falling": 0
     },
@@ -207,6 +261,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1625.4822,
+      "camera_y": -84.309,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -218,6 +275,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1609.5776,
+      "camera_y": -96.4315,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -229,6 +289,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1587.339,
+      "camera_y": -77.2388,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -240,6 +303,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1577.8566,
+      "camera_y": -83.7899,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -251,6 +317,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1537.4576,
+      "camera_y": -96.3164,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -262,6 +331,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1538.8028,
+      "camera_y": -79.1585,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -273,6 +345,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1488.5243,
+      "camera_y": -82.8893,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -284,6 +359,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1473.3328,
+      "camera_y": -92.8037,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -295,6 +373,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1457.9167,
+      "camera_y": -86.2978,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 1
     },
@@ -306,6 +387,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1402.8008,
+      "camera_y": -76.6311,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 2
     },
@@ -317,6 +401,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1404.8149,
+      "camera_y": -97.4277,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 3
     },
@@ -328,6 +415,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1356.6409,
+      "camera_y": -82.7309,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 4
     },
@@ -339,6 +429,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1334.0188,
+      "camera_y": -80.3499,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 5
     },
@@ -350,6 +443,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1308.2673,
+      "camera_y": -91.292,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 6
     },
@@ -361,6 +457,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1270.9258,
+      "camera_y": -88.9807,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 7
     },
@@ -372,6 +471,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1258.5009,
+      "camera_y": -77.7866,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 8
     },
@@ -383,6 +485,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1205.5483,
+      "camera_y": -89.1587,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 9
     },
@@ -394,6 +499,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1204.0261,
+      "camera_y": -92.9908,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 9
     },
@@ -405,6 +513,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1158.4989,
+      "camera_y": -71.4834,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 8
     },
@@ -416,6 +527,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1124.5392,
+      "camera_y": -86.626,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 7
     },
@@ -427,6 +541,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1094.6026,
+      "camera_y": -90.2092,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 6
     },
@@ -438,6 +555,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 1007.3568,
+      "camera_y": -81.836,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 5
     },
@@ -449,6 +569,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 968.0121,
+      "camera_y": -83.3699,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 4
     },
@@ -460,6 +583,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 907.9978,
+      "camera_y": -87.7144,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 3
     },
@@ -471,6 +597,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 850.9659,
+      "camera_y": -86.6151,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 2
     },
@@ -482,6 +611,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 791.2448,
+      "camera_y": -86.205,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 1
     },
@@ -493,6 +625,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 733.4206,
+      "camera_y": -83.1722,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -504,6 +639,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 678.0926,
+      "camera_y": -86.0601,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -515,6 +653,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 620.4167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -526,6 +667,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 562.9167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -537,6 +681,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 505.4167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -548,6 +695,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 447.9167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -559,6 +709,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 390.4167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -570,6 +723,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 332.9167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -581,6 +737,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 275.4167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -592,6 +751,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 217.9167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     },
@@ -603,6 +765,9 @@
       "player_hp": 85,
       "boss_x": 3170.0,
       "controls": true,
+      "camera_x": 160.4167,
+      "camera_y": -86.0,
+      "camera_zoom": 0.379747,
       "stunned": false,
       "falling": 0
     }

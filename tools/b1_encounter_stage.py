@@ -671,9 +671,7 @@ class B1EncounterStage(B1RoarStage):
                 return view[0] + dx, view[1] + dy, view[2] + dx, view[3] + dy
             return view
         if self.state == "roar":
-            view = camera_box(self.intro_camera)
-            dx, dy = self.roar_rocks.shake_offset(self.age)
-            return view[0] + dx, view[1] + dy, view[2] + dx, view[3] + dy
+            return camera_box(self.intro_camera)
         width, top = COMBAT_WIDTH, 35
         top = min(top, max(0, GROUND - (self.player.y + 250) / SCALE))
         if self.state in ("claw", "center_claw", "jump"):
@@ -687,10 +685,6 @@ class B1EncounterStage(B1RoarStage):
             if since_impact < .24:
                 top += 8 * sin(since_impact * 94) * (1 - since_impact / .24)
         left = clamp(self.combat_left, 0, ROOM_SIZE[0] - width)
-        if self.state == "combat_roar":
-            dx, dy = self.roar_rocks.shake_offset(self.age)
-            left = clamp(left + dx, 0, ROOM_SIZE[0] - width)
-            top += dy
         top = max(0, top)
         view = left, top, left + width, top + width * SIZE[1] / SIZE[0]
         if self.state == "victory" and self.defeat_view is not None:
@@ -807,6 +801,11 @@ class B1EncounterStage(B1RoarStage):
         if relic_focus is not None and self.accepts_player_input:
             self.camera.focus_relic(relic_focus, bottom=(GROUND - ROOM_SIZE[1]) * SCALE,
                                     top=GROUND * SCALE)
+        if self.state in ("roar", "combat_roar"):
+            # Apply once after tracking/relic focus, so the whole scene shares it.
+            dx, dy = self.roar_rocks.shake_offset(self.age)
+            self.camera.x = self.camera._clamp_x(self.camera.x + dx * SCALE)
+            self.camera.y -= dy * SCALE
         show_boulder = self.state != "boulder_fall" and self.rock_hit_at is None
         self._draw_room(self.time * 1000, airborne=self.airborne, show_boulder=show_boulder)
         self._draw_gate()

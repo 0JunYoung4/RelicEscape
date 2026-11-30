@@ -5,10 +5,29 @@ import unittest
 
 from health import Health, MAX_HEALTH
 from tools.b1_roar_rockfall import (RoarRockfall, FallingRock, ROCK_DAMAGE, SHAKE_TIME,
-                                    ROAR_STUN_TIME, IMPACT_TIME)
+                                    ROAR_STUN_TIME, IMPACT_TIME, ROAR_SHAKE_TIME, roar_camera_shake)
 
 
 class RoarRockfallTests(unittest.TestCase):
+    def test_roar_shakes_after_stun_during_sustained_voice_and_fades_out(self):
+        fall = RoarRockfall(Random(17))
+        fall.start(.72, 0, 4820, 1360)
+        for age in (1.10, 1.40, 2.10, 2.80, 3.10):
+            dx, dy = roar_camera_shake(age, .72)
+            self.assertNotEqual((dx, dy), (0, 0))
+            self.assertNotEqual(fall.shake_offset(age), (0, 0))
+        amplitudes = [max(map(abs, roar_camera_shake(1.1 + tick / 50, .72))) for tick in range(100)]
+        self.assertGreater(sum(amplitudes) / len(amplitudes), 3)
+        for tick in range(400):
+            dx, dy = fall.shake_offset(tick / 100)
+            self.assertLessEqual(abs(dx), 12)
+            self.assertLessEqual(abs(dy), 9)
+        near_end = roar_camera_shake(.72 + ROAR_SHAKE_TIME - .001, .72)
+        self.assertLess(max(map(abs, near_end)), .05)
+        self.assertEqual(fall.shake_offset(4.1), (0, 0))
+        fall.clear()
+        self.assertEqual(fall.shake_offset(1.4), (0, 0))
+
     def test_falling_rumble_and_landing_shake_are_bounded_and_settle(self):
         fall = RoarRockfall()
         rock = FallingRock(0, 500, 75, 0, 1300)
@@ -70,7 +89,7 @@ class RoarRockfallTests(unittest.TestCase):
         self.assertLess(max(r.impact + IMPACT_TIME for r in fall.rocks), 4)
         self.assertEqual(fall.shake_offset(.71), (0, 0))
         self.assertNotEqual(fall.shake_offset(.80), (0, 0))
-        self.assertEqual(fall.shake_offset(.72 + ROAR_STUN_TIME + .01), (0, 0))
+        self.assertNotEqual(fall.shake_offset(.72 + ROAR_STUN_TIME + .01), (0, 0))
         fall.start(.72, 0, 4820, 1360)
         self.assertNotEqual(first, [r.x for r in fall.rocks])
         fall.clear()
