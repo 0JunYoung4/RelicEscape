@@ -197,6 +197,14 @@ class RightBridge(_SectionArt):
         layout = self.layout if layout is None else layout
         return self.base_objects if layout is None else [obj for _, obj in placements(layout)]
 
+    def prepare_placement_art(self):
+        if not self.blockout:
+            for resource in dict.fromkeys(
+                obj["resource"] for obj in self._objects(None) if obj["type"] != "device"
+            ):
+                if resource is not None:
+                    self._image(resource)
+
     def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None,
              layout=None, visible=LAYERS):
         objects = sorted(self._objects(layout), key=lambda obj: obj["order"])

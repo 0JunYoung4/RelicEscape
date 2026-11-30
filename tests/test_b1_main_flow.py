@@ -225,11 +225,13 @@ class B1MainFlowTests(unittest.TestCase):
                 patch.object(B1EncounterStage, "draw", new=render_boss), \
                 patch.object(main, "Health", side_effect=create_health), \
                 patch.object(main, "RelicTravel", return_value=travel), \
+                patch.object(main, "show_loading_progress", return_value=True) as progress, \
                 patch.object(main, "poll_events", side_effect=events), \
                 patch.object(main, "read_movement", side_effect=lambda: (state.direction, True, False)), \
                 patch.object(main, "perf_counter", side_effect=time_now), \
                 patch.object(main, "sleep"), \
                 patch.object(pico, "SDL_GetKeyboardFocus", return_value=True), \
                 patch.object(pico, "update_canvas"):
-            main.run_opening_cave(False, after_relic=True)
+            main.run_opening_cave(False, after_relic=True, preload=True)
+        self.assertEqual([step.args for step in progress.call_args_list], [(n, 5) for n in range(6)])
         self.assertEqual(state.step, "done")

@@ -838,7 +838,50 @@ def present_cave_frame(health, relic_center, frame_start, *, now=None):
     sleep(max(0, 1 / 60 - (perf_counter() - frame_start)))
 
 
-def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, section_test=None):
+def show_loading_progress(completed, total):
+    # Keep SDL work on the render thread, and show progress before each expensive stage.
+    if quit_requested(poll_events()):
+        return False
+    pico.SDL_SetWindowTitle(pico.window, f"RelicEscape - Loading ({completed}/{total})".encode())
+    pico.clear_canvas()
+    left, bottom, width = SCREEN_WIDTH // 2 - 144, SCREEN_HEIGHT // 2 - 5, 288
+    pico.draw_rectangle(left, bottom, left + width, bottom + 10, 41, 56, 68, filled=True)
+    if completed:
+        pico.draw_rectangle(left, bottom, left + round(width * completed / total),
+                            bottom + 10, 111, 218, 215, filled=True)
+    pico.update_canvas()
+    return True
+
+
+def prepare_main_rooms(cave, *, progress):
+    if not progress(1, 5):
+        return None
+    lower = LowerCaves(cave)
+    if not progress(2, 5):
+        return None
+    lower.art.combat_scenery()
+    lower.prepare_routes()
+    if not progress(3, 5):
+        return None
+    lower.prepare_bridge().prepare_placement_art()
+    if not progress(4, 5):
+        return None
+    from tools.b1_encounter_stage import B1EncounterStage
+
+    # Build with a private preview player. Only enter() may bind the live player
+    # and move it to the actual boss spawn.
+    stage = B1EncounterStage()
+    if not progress(5, 5):
+        stage.close()
+        return None
+    return lower, stage
+
+
+def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, section_test=None,
+                     preload=False):
+    preload = preload and section_test is None
+    if preload and not show_loading_progress(0, 5):
+        return None
     cave = opening_cave.OpeningCave(SCREEN_WIDTH, SCREEN_HEIGHT)
     approach = SigilApproach()
     lower = None
@@ -851,8 +894,26 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         SCREEN_WIDTH, opening_cave.WORLD_WIDTH,
         y=opening_cave.GROUND_Y - CAVE_FLOOR_SCREEN_Y / EXPLORATION_CAMERA_ZOOM,
     )
+    prepared_lower = None
+    if preload:
+        try:
+            prepared = prepare_main_rooms(cave, progress=show_loading_progress)
+            if prepared is None:
+                return None
+            prepared_lower, b1_stage = prepared
+            del prepared
+        finally:
+            pico.SDL_SetWindowTitle(pico.window, b"RelicEscape")
+
+    def make_lower():
+        nonlocal prepared_lower
+        if prepared_lower is not None:
+            room, prepared_lower = prepared_lower, None
+            return room
+        return LowerCaves(cave) if section_test is None else LowerCaves(cave, section_test=section_test)
+
     def start_checkpoint():
-        room = LowerCaves(cave) if section_test is None else LowerCaves(cave, section_test=section_test)
+        room = make_lower()
         if section_test is not None:
             room.room, room.has_relic = "right_bridge", True
             room.b1_cleared = not section_test[2]
@@ -1008,7 +1069,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         elif lower is None and approach.active:
             approach.update(player, delta_time)
             if approach.stood_up:
-                lower = LowerCaves(cave)
+                lower = make_lower()
                 lower.enter(player, camera)
         elif lower is None:
             player.update(
@@ -1097,7 +1158,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         present_cave_frame(health, relic_center, frame_start, now=now)
 
 
-def main(*, test_room=False, after_relic=False, opening=False, map_editor=None):
+def main(*, test_room=False, after_relic=False, opening=False, map_editor=None, preload_regions=False):
     pico.SDL_SetHint(pico.SDL_HINT_RENDER_SCALE_QUALITY, b"0")
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     try:
@@ -1119,7 +1180,8 @@ def main(*, test_room=False, after_relic=False, opening=False, map_editor=None):
                     fullscreen = run_game(fullscreen)
                 else:
                     fullscreen = run_opening_cave(fullscreen, after_relic=after_relic,
-                                                  start_in_combat=not (opening or after_relic))
+                                                  start_in_combat=not (opening or after_relic),
+                                                  preload=preload_regions)
     finally:
         pico.close_canvas()
 
@@ -1134,5 +1196,8 @@ if __name__ == "__main__":
     starts.add_argument("--opening", action="store_true", help="Start the original opening cave")
     starts.add_argument("--map-editor", nargs="?", const="", metavar="WORKSPACE",
                         help="Open the section map editor, optionally with a saved workspace")
+    parser.add_argument("--preload-regions", action="store_true",
+                        help="Load main-game rooms before play to avoid first-entry loading pauses")
     args = parser.parse_args()
-    main(test_room=args.test_room, after_relic=args.after_relic, opening=args.opening, map_editor=args.map_editor)
+    main(test_room=args.test_room, after_relic=args.after_relic, opening=args.opening,
+         map_editor=args.map_editor, preload_regions=args.preload_regions)

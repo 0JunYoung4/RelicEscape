@@ -258,6 +258,22 @@ class LowerCaves:
             player.facing = 1
             self.follow_camera(player, camera)
 
+    def prepare_routes(self, *, seal_open=False):
+        if self.route_a is None:
+            self.route_a = LowerRouteA(A_ORIGIN, seal_open=seal_open)
+        if self.route_b is None:
+            self.route_b = LowerRouteB()
+        if self.route_c is None:
+            self.route_c = LowerRouteC()
+        if self.route_connection is None:
+            self.route_connection = LowerRouteConnection(self.route_a)
+
+    def prepare_bridge(self):
+        if self.bridge is None:
+            layout = None if self.section_test is None else self.section_test[0]
+            self.bridge = right_bridge.RightBridge(self.cave.height, layout, blockout=layout is not None)
+        return self.bridge
+
     def enter(self, player, camera, *, from_right=False, shaft_offset=None, seal_open=False):
         self.shaft_visibility = 0.0
         self.wall_effects.clear()
@@ -277,8 +293,7 @@ class LowerCaves:
                 layout, spawn, _ = self.section_test
                 world_left, world_right = right_bridge.test_span(layout)
                 ground = TEST_GROUND
-            if self.bridge is None:
-                self.bridge = right_bridge.RightBridge(self.cave.height, layout, blockout=layout is not None)
+            self.prepare_bridge()
             self.bridge_contact_age = None
             player.world_left = world_left
             camera.world_left = min(world_left, right_bridge.CAMERA_LEFT)
@@ -294,15 +309,8 @@ class LowerCaves:
             self.follow_camera(player, camera)
             return
         if self.in_lower_route:
-            if self.route_a is None:
-                self.route_a = LowerRouteA(A_ORIGIN, seal_open=seal_open)
-            if self.route_b is None:
-                self.route_b = LowerRouteB()
+            self.prepare_routes(seal_open=seal_open)
             self.route_b.return_docks_open = self.b1_cleared
-            if self.route_c is None:
-                self.route_c = LowerRouteC()
-            if self.route_connection is None:
-                self.route_connection = LowerRouteConnection(self.route_a)
             if self.room == "route_a":
                 self.route_a.enter(player, shaft_offset=shaft_offset)
             elif self.room == "route_b":

@@ -55,7 +55,8 @@ class LowerRouteAArt:
         self.glow = load_image(ASSET_ROOT / "sprites/relic/relic-blue-glow-v1.png")
         pico.SDL_SetTextureColorMod(self.glow.texture, 221, 225, 116)
         self.bracket = load_image(ART / "rail-bracket.png")
-        self.decor = {name: load_image(DECOR / f"{name}.png") for name, *_ in FLOOR_GROUPS}
+        decor_names = dict.fromkeys(name for name, *_ in FLOOR_GROUPS)
+        self.decor = {name: load_image(DECOR / f"{name}.png") for name in decor_names}
         self.decor_info = {entry["file"][:-4]: entry for entry in json.loads(
             (DECOR / "placement.json").read_text(encoding="utf-8"))["assets"]}
         self.time = 0.0
