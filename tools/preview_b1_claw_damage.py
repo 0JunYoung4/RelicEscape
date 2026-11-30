@@ -21,7 +21,7 @@ from pico2d import pico2d as pico
 
 from hit_stop import HitStopClock
 from tools.b1_combat_tree import Attack
-from tools.b1_encounter_stage import B1EncounterStage, CLAW_RECOVERY, SCALE
+from tools.b1_encounter_stage import B1EncounterStage, BOSS_MAX_HP, CLAW_RECOVERY, SCALE
 from tools.preview_b1_roar_game import SIZE, _read_pixels
 
 
@@ -113,7 +113,8 @@ def main():
             frames.append(frame)
 
         assert len(contacts) == 2, contacts
-        assert [hit["hp_after"] for hit in contacts] == [84, 72]
+        assert [hit["hp_after"] for hit in contacts] == [
+            BOSS_MAX_HP - stage.player.attack_power, BOSS_MAX_HP - 2 * stage.player.attack_power]
         assert [hit["player_grounded"] for hit in contacts] == [True, False]
         assert len({hit["swing_id"] for hit in contacts}) == 2
         assert all(hit["boss_state"] == "claw" and hit["boss_age"] < stage.claw.impact for hit in contacts)
