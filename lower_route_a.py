@@ -4,7 +4,9 @@ from math import exp, hypot
 
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
 from lower_route_a_art import LowerRouteAArt
+from map1_layout import MAP1, ROUTE_A_ART_ZOOM
 from pillbug import Pillbug
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, TAKEOFF_FRAME_DURATION
 from rail import (RAIL_ART_SCALE, RAIL_BEND_IMAGE, RAIL_CARRIAGE_IMAGE, RAIL_IMAGE,
@@ -12,7 +14,8 @@ from rail import (RAIL_ART_SCALE, RAIL_BEND_IMAGE, RAIL_CARRIAGE_IMAGE, RAIL_IMA
 from route_camera import camera_y
 
 
-ART_ZOOM = .4
+_LAYOUT = MAP1["route_a"]
+ART_ZOOM = ROUTE_A_ART_ZOOM
 ART_WIDTH, ART_HEIGHT = 2172, 724
 WIDTH, HEIGHT = ART_WIDTH / ART_ZOOM, ART_HEIGHT / ART_ZOOM
 HOLE_PIXEL = (1950, 90)
@@ -28,31 +31,31 @@ def solid(left, top, right, bottom):
     return left / ART_ZOOM, world(0, bottom)[1], right / ART_ZOOM, world(0, top)[1]
 
 
-GROUND_Y = world(0, 624)[1]
-EXIT_LEDGE = solid(0, 369, 851, 437)
-ENTRY_LEDGE = solid(1554, 407, ART_WIDTH, 624)
-ENTRY_STEP = solid(1467, 462, 1554, 624)
-RECESS_BACK = solid(0, 437, 507, 624)
+GROUND_Y = world(0, _LAYOUT["ground_row"])[1]
+EXIT_LEDGE = solid(*_LAYOUT["exit_ledge"])
+ENTRY_LEDGE = solid(*_LAYOUT["entry_ledge"])
+ENTRY_STEP = solid(*_LAYOUT["entry_step"])
+RECESS_BACK = solid(*_LAYOUT["recess_back"])
 # Set the rock undersides back in layers so none becomes a foothold.
-OVERHANG = (solid(495, 437, 640, 452), solid(670, 437, 805, 466))
-CEILING_LIPS = (solid(0, 0, 1908, 120), solid(2000, 0, ART_WIDTH, 120))
+OVERHANG = tuple(solid(*box) for box in _LAYOUT["overhangs"])
+CEILING_LIPS = tuple(solid(*box) for box in _LAYOUT["ceiling_lips"])
 TERRAIN = (EXIT_LEDGE, ENTRY_LEDGE, ENTRY_STEP, RECESS_BACK, *OVERHANG, *CEILING_LIPS)
-ENTRY_X, ENTRY_Y = world(1950, 63)
-BUTTON_LEFT, BUTTON_RIGHT = 1103 / ART_ZOOM, 1170 / ART_ZOOM
-BUTTON_CENTER = world(1137, 616)
+ENTRY_X, ENTRY_Y = world(*_LAYOUT["entry_spawn"])
+BUTTON_LEFT, BUTTON_RIGHT = (x / ART_ZOOM for x in _LAYOUT["button_columns"])
+BUTTON_CENTER = world(*_LAYOUT["button_center"])
 BUTTON_PILLBUGS = ((1000 / ART_ZOOM, 1), (1285 / ART_ZOOM, -1))
-RECOVERY = world(1434, 572)
-RECOVERY_RADIUS = 108
-LOWER_DOCK = world(725, 594)
-UPPER_DOCK = world(605, 329)
-RAIL_X = 975 / ART_ZOOM
-LIFT_BEND_RADIUS = 72
-SEAL_GATE = solid(414, 120, 488, 369)
-SEAL_LOWER_PLATE = (935 / ART_ZOOM, GROUND_Y)
-SEAL_UPPER_PLATE = (753 / ART_ZOOM, EXIT_LEDGE[3])
-SEAL_PLATE_HALF_WIDTH = 64
-SEAL_WINDOW = 3.0
-SEAL_OPEN_DURATION = .52
+RECOVERY = world(*_LAYOUT["recovery"])
+RECOVERY_RADIUS = _LAYOUT["recovery_radius"]
+LOWER_DOCK = world(*_LAYOUT["lower_dock"])
+UPPER_DOCK = world(*_LAYOUT["upper_dock"])
+RAIL_X = _LAYOUT["rail_column"] / ART_ZOOM
+LIFT_BEND_RADIUS = _LAYOUT["rail_bend_radius"]
+SEAL_GATE = solid(*_LAYOUT["seal_gate"])
+SEAL_LOWER_PLATE = (_LAYOUT["seal_lower_column"] / ART_ZOOM, GROUND_Y)
+SEAL_UPPER_PLATE = (_LAYOUT["seal_upper_column"] / ART_ZOOM, EXIT_LEDGE[3])
+SEAL_PLATE_HALF_WIDTH = GAMEPLAY.seal.seal_plate_half_width
+SEAL_WINDOW = GAMEPLAY.seal.seal_window
+SEAL_OPEN_DURATION = GAMEPLAY.seal.seal_open_duration
 SEAL_DIM = (73, 144, 151)
 SEAL_LIT = (130, 246, 222)
 

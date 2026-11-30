@@ -17,6 +17,7 @@ from lower_route_b import LowerRouteB
 from lower_route_b_layout import WIDTH as B_ROUTE_WIDTH
 from lower_route_c import BOSS_RETURN, CHECKPOINT as C_CHECKPOINT, LEFT as C_LEFT, RIGHT as C_RIGHT, LowerRouteC
 from lower_route_connection import A_ORIGIN, PASSAGE_CENTER, LowerRouteConnection
+from map1_layout import MAP1
 from opening_cave import SHAFT_FLOOR, SHAFT_SCALE, SHAFT_TOP
 from pillbug import Pillbug
 from slash_effect import downward_slash_bounds, forward_slash_bounds
@@ -26,15 +27,16 @@ from relic_shrine import RelicShrine
 from player import ASSET_ROOT, CONTACT_EPSILON, STANDING_HITBOX_WIDTH, WORLD_MARGIN, Animation
 
 
-GALLERY_SECTION_WIDTH = 3240
-GALLERY_WIDTH = 2 * GALLERY_SECTION_WIDTH
-GALLERY_CEILING_Y = 900
-RELIC_X = GALLERY_SECTION_WIDTH * 1.65
-RELIC_Y = 100
-PASSAGE_TIME = 0.55
-PICKUP_TIME = 0.32
-PILLAR = (3240, 0, 3380, 242)
-AIR_PLATFORM = (3488, 274, 3744, 364)
+_GALLERY, _COMBAT = MAP1["gallery"], MAP1["combat"]
+GALLERY_SECTION_WIDTH = _GALLERY["section_width"]
+GALLERY_WIDTH = _GALLERY["section_count"] * GALLERY_SECTION_WIDTH
+GALLERY_CEILING_Y = _GALLERY["ceiling_y"]
+RELIC_X = GALLERY_SECTION_WIDTH * _GALLERY["relic_section_position"]
+RELIC_Y = _GALLERY["relic_y"]
+PASSAGE_TIME = _GALLERY["passage_seconds"]
+PICKUP_TIME = _GALLERY["pickup_seconds"]
+PILLAR = _GALLERY["pillar"]
+AIR_PLATFORM = _GALLERY["air_platform"]
 GALLERY_TERRAIN = (PILLAR, AIR_PLATFORM)
 COMBAT_WIDTH = 1920
 # Preserve the doorway, walkable width and platform datum of the original room.
@@ -44,29 +46,32 @@ COMBAT_RIGHT_WALL = 1258 * COMBAT_ART_SCALE
 COMBAT_DOOR_HEIGHT = (888 - 770) * COMBAT_ART_SCALE
 COMBAT_CEILING_Y = (888 - 96) * COMBAT_ART_SCALE
 COMBAT_CENTER_X = (COMBAT_LEFT_WALL + COMBAT_RIGHT_WALL) / 2
-COMBAT_TRIGGER_RADIUS = 80
+COMBAT_TRIGGER_RADIUS = _COMBAT["trigger_radius"]
 # Keep the rising slab flush with the doorway's inner face and lintel.
 COMBAT_ENTRANCE_BARRIER = (COMBAT_LEFT_WALL - 112, 0,
                            COMBAT_LEFT_WALL, COMBAT_DOOR_HEIGHT)
-COMBAT_GATE_DURATION = .55
-# Lower all three platforms by 120 units, keeping the 200-unit step
-# from either side to the center within one held jump (202.5 units).
+COMBAT_GATE_DURATION = _COMBAT["entrance_gate_seconds"]
+# Both rendering and collision use these derived boxes.
+_side_bottom, _side_top = _COMBAT["side_platform_heights"]
+_center_bottom, _center_top = _COMBAT["center_platform_heights"]
+_side_width = _COMBAT["side_platform_width"]
+_center_half = _COMBAT["center_platform_half_width"]
 COMBAT_PLATFORMS = (
-    (COMBAT_LEFT_WALL, 158, COMBAT_LEFT_WALL + 280, 248),
-    (COMBAT_CENTER_X - 280, 358, COMBAT_CENTER_X + 280, 448),
-    (COMBAT_RIGHT_WALL - 280, 158, COMBAT_RIGHT_WALL, 248),
+    (COMBAT_LEFT_WALL, _side_bottom, COMBAT_LEFT_WALL + _side_width, _side_top),
+    (COMBAT_CENTER_X - _center_half, _center_bottom, COMBAT_CENTER_X + _center_half, _center_top),
+    (COMBAT_RIGHT_WALL - _side_width, _side_bottom, COMBAT_RIGHT_WALL, _side_top),
 )
-COMBAT_EXIT_LEFT = COMBAT_CENTER_X - 124
-COMBAT_EXIT_RIGHT = COMBAT_CENTER_X + 124
-COMBAT_SHAFT_LEFT = COMBAT_CENTER_X - 90
-COMBAT_SHAFT_RIGHT = COMBAT_CENTER_X + 90
+COMBAT_EXIT_LEFT = COMBAT_CENTER_X - _COMBAT["trapdoor_half_width"]
+COMBAT_EXIT_RIGHT = COMBAT_CENTER_X + _COMBAT["trapdoor_half_width"]
+COMBAT_SHAFT_LEFT = COMBAT_CENTER_X - _COMBAT["shaft_half_width"]
+COMBAT_SHAFT_RIGHT = COMBAT_CENTER_X + _COMBAT["shaft_half_width"]
 COMBAT_COVER_THICKNESS = COMBAT_ENTRANCE_BARRIER[2] - COMBAT_ENTRANCE_BARRIER[0]
-COMBAT_SHAFT_FLOOR = -960
-COMBAT_ROUTE_SEAM = COMBAT_SHAFT_FLOOR + 96
-COMBAT_EXIT_QUIET_DURATION = .5
-COMBAT_EXIT_LIGHT_DURATION = .6
+COMBAT_SHAFT_FLOOR = _COMBAT["shaft_floor_y"]
+COMBAT_ROUTE_SEAM = COMBAT_SHAFT_FLOOR + _COMBAT["shaft_transition_offset"]
+COMBAT_EXIT_QUIET_DURATION = _COMBAT["exit_quiet_seconds"]
+COMBAT_EXIT_LIGHT_DURATION = _COMBAT["exit_glow_seconds"]
 COMBAT_EXIT_DELAY = COMBAT_EXIT_QUIET_DURATION + COMBAT_EXIT_LIGHT_DURATION
-COMBAT_EXIT_DURATION = .7
+COMBAT_EXIT_DURATION = _COMBAT["exit_open_seconds"]
 COMBAT_FLOOR_BANKS = ((0, -COMBAT_COVER_THICKNESS, COMBAT_EXIT_LEFT, 0),
                       (COMBAT_EXIT_RIGHT, -COMBAT_COVER_THICKNESS, COMBAT_WIDTH, 0),
                       (0, COMBAT_SHAFT_FLOOR, COMBAT_SHAFT_LEFT, -COMBAT_COVER_THICKNESS),
@@ -76,7 +81,7 @@ COMBAT_TERRAIN = (*map(tuple, COMBAT_ART["wall_colliders"]),
                   *COMBAT_PLATFORMS, *COMBAT_FLOOR_BANKS,
                   (COMBAT_EXIT_LEFT, -COMBAT_COVER_THICKNESS, COMBAT_EXIT_RIGHT, 0))
 COMBAT_OPEN_TERRAIN = COMBAT_TERRAIN[:-1]
-ROOM_EDGE = 96
+ROOM_EDGE = _GALLERY["door_transition_margin"]
 
 
 class LowerCaves:
@@ -103,7 +108,7 @@ class LowerCaves:
         self.bridge_release_age = None
         self.bridge_contact_age = None
         self.bridge_contact_y = 0
-        self.pillbugs = [Pillbug(1120, 1450, 0.0), Pillbug.on_platform(AIR_PLATFORM)]
+        self.pillbugs = [Pillbug(*_GALLERY["floor_pillbug_patrol"], 0.0), Pillbug.on_platform(AIR_PLATFORM)]
         left, bottom, right, top = COMBAT_PLATFORMS[1]
         self.golems = [CrystalGolem.on_platform((left, bottom, COMBAT_CENTER_X, top),
                                                direction=1, support_edges=(left, right)),
@@ -112,8 +117,9 @@ class LowerCaves:
         # Start at opposite ends; each golem patrols its own half of the top platform.
         self.golems[0].x = self.golems[0].left
         self.golems[1].x = self.golems[1].right
-        self.combat_pillbugs = [Pillbug(COMBAT_LEFT_WALL + 140, COMBAT_LEFT_WALL + 480, 0),
-                               Pillbug(COMBAT_RIGHT_WALL - 480, COMBAT_RIGHT_WALL - 140, 0)]
+        near, far = _COMBAT["pillbug_wall_offsets"]
+        self.combat_pillbugs = [Pillbug(COMBAT_LEFT_WALL + near, COMBAT_LEFT_WALL + far, 0),
+                               Pillbug(COMBAT_RIGHT_WALL - far, COMBAT_RIGHT_WALL - near, 0)]
         for bug, direction in zip(self.combat_pillbugs, (1, -1)):
             bug.x = (bug.left + bug.right) / 2
             bug.direction = direction

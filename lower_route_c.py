@@ -8,6 +8,7 @@ from pico2d import pico2d as pico
 from lower_route_atmosphere import ROUTE_ART, load_image
 from lower_route_b_layout import C_PASSAGE, C_PASSAGE_LEFT, STONE_SURFACE, TOP
 from lower_route_c_scenery import LowerRouteCScenery
+from map1_layout import MAP1
 from pillbug import Pillbug
 from player import ASSET_ROOT
 from render_mesh import grid_indices
@@ -15,12 +16,13 @@ from render_mesh import grid_indices
 
 LEFT, RIGHT = C_PASSAGE_LEFT, C_PASSAGE[0]
 FLOOR = C_PASSAGE[3]
-ENTRANCE_X = -1290
-ENTRANCE_WIDTH = 220
+_LAYOUT = MAP1["route_c"]
+ENTRANCE_X = _LAYOUT["entrance_x"]
+ENTRANCE_WIDTH = _LAYOUT["entrance_width"]
 ENTRANCE_RIGHT = ENTRANCE_X + ENTRANCE_WIDTH / 2
-BOSS_RETURN = (-1065, FLOOR, 0.0)
-CHECKPOINT = (-710, FLOOR, 0.0)
-CHECKPOINT_RADIUS = 115
+BOSS_RETURN = (_LAYOUT["boss_return_x"], FLOOR, 0.0)
+CHECKPOINT = (_LAYOUT["checkpoint_x"], FLOOR, 0.0)
+CHECKPOINT_RADIUS = _LAYOUT["checkpoint_radius"]
 FLOOR_BOUNDS = (LEFT, STONE_SURFACE, RIGHT, FLOOR)
 ART_FLOOR_ROW = 589
 ART_DOOR_COLUMN = 254

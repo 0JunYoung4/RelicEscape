@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "gallery": {
+    "section_width": 3240,
+    "section_count": 2,
+    "ceiling_y": 900,
+    "relic_section_position": 1.65,
+    "relic_y": 100,
+    "pillar": [3240, 0, 3380, 242],
+    "air_platform": [3488, 274, 3744, 364],
+    "floor_pillbug_patrol": [1120, 1450],
+    "door_transition_margin": 96,
+    "passage_seconds": 0.55,
+    "pickup_seconds": 0.32
+  },
+  "combat": {
+    "trigger_radius": 80,
+    "side_platform_width": 280,
+    "side_platform_heights": [158, 248],
+    "center_platform_half_width": 280,
+    "center_platform_heights": [358, 448],
+    "trapdoor_half_width": 124,
+    "shaft_half_width": 90,
+    "shaft_floor_y": -960,
+    "shaft_transition_offset": 96,
+    "entrance_gate_seconds": 0.55,
+    "exit_quiet_seconds": 0.5,
+    "exit_glow_seconds": 0.6,
+    "exit_open_seconds": 0.7,
+    "pillbug_wall_offsets": [140, 480]
+  },
+  "route_a": {
+    "ground_row": 624,
+    "exit_ledge": [0, 369, 851, 437],
+    "entry_ledge": [1554, 407, 2172, 624],
+    "entry_step": [1467, 462, 1554, 624],
+    "recess_back": [0, 437, 507, 624],
+    "overhangs": [
+      [495, 437, 640, 452],
+      [670, 437, 805, 466]
+    ],
+    "ceiling_lips": [
+      [0, 0, 1908, 120],
+      [2000, 0, 2172, 120]
+    ],
+    "entry_spawn": [1950, 63],
+    "button_columns": [1103, 1170],
+    "button_center": [1137, 616],
+    "recovery": [1434, 572],
+    "recovery_radius": 108,
+    "lower_dock": [725, 594],
+    "upper_dock": [605, 329],
+    "rail_column": 975,
+    "rail_bend_radius": 72,
+    "seal_gate": [414, 120, 488, 369],
+    "seal_lower_column": 935,
+    "seal_upper_column": 753
+  },
+  "route_b": {
+    "c_passage": [0, 500, 680, 590],
+    "c_passage_left": -1600,
+    "c_approach_ledge": [680, 495, 1340, 590],
+    "shield_ledge": [2160, 495, 2900, 590],
+    "left_wall": [2800, 100, 2900, 495],
+    "pillbug_ledge": [3060, 85, 3650, 180],
+    "right_wall": [3150, 355, 3290, 1100],
+    "a_entry": [4460, 90, 5000, 180],
+    "vertical_bounds": [-900, 1370],
+    "stone_surface": -244,
+    "secret_levels": [-690, -525],
+    "secret_rock_face_x": 345,
+    "secret_relic_x": 455,
+    "rail_one": [
+      [3450, 280, 3698, 280],
+      [3698, 280, 3794, 376, 3698, 376],
+      [3794, 376, 3794, 774],
+      [3794, 774, 3890, 870, 3890, 774],
+      [3890, 870, 4108, 870],
+      [4108, 870, 4204, 774, 4108, 774],
+      [4204, 774, 4204, 376],
+      [4204, 376, 4300, 280, 4300, 376],
+      [4300, 280, 4620, 280]
+    ],
+    "rail_two": [
+      [1160, 690, 1418, 690],
+      [1418, 690, 1514, 594, 1418, 594],
+      [1514, 594, 1514, -464],
+      [1514, -464, 1610, -560, 1610, -464],
+      [1610, -560, 1848, -560],
+      [1848, -560, 1944, -464, 1848, -464],
+      [1944, -464, 1944, 594],
+      [1944, 594, 2040, 690, 2040, 594],
+      [2040, 690, 2320, 690]
+    ]
+  },
+  "route_c": {
+    "entrance_x": -1290,
+    "entrance_width": 220,
+    "boss_return_x": -1065,
+    "checkpoint_x": -710,
+    "checkpoint_radius": 115
+  }
+}

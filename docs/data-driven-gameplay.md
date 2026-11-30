@@ -1,0 +1,25 @@
+# 게임 설정과 맵 배치 변경 방법
+
+자주 조정하는 수치와 배치는 `data/`의 JSON에 두고, 파이썬은 해당 데이터를 읽어 동작을 계산한다. 기본값은 분리 직전과 동일하다. 값을 편집한 뒤 **게임을 완전히 종료하고 다시 실행**해야 반영된다. 게임 안의 R 키로는 파일을 다시 읽지 않는다.
+
+| 바꿀 것 | 파일과 키 |
+| --- | --- |
+| 이동·점프·벽타기·히트박스 | `gameplay.json` → `player` |
+| 플레이어 체력, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration` |
+| 적 체력·피해·공격 간격, B1 점프·집게 회복 | `gameplay.json` → `golem`, `pillbug`, `shield`, `boss`, `rockfall` |
+| 하단 카메라, 레일 속도, 석궁, A구간 봉인 제한 시간 | `gameplay.json` → `route_camera`, `rail`, `launcher`, `seal` |
+| 유물 위치, 전투방 발판과 바닥문 | `map1-layout.json` → `gallery`, `combat` |
+| 하단 A 지형·리프트, B 지형·레일, C 석등·보스방 입구 | `map1-layout.json` → `route_a`, `route_b`, `route_c` |
+| 다리와 맵 2 입구 오브젝트 | 기존 `data/sections/bridge.json`과 [구간 맵 에디터](section-map-editor.md) |
+
+예를 들어 유물 흔적을 3초에서 4초로 조정하려면 `gameplay.json`의 `relic.return_mark_duration`만 바꾼다. A구간 압력판은 별도 제한 시간(`seal.seal_window`)을 쓴다. 전투방 중앙 발판 높이는 `combat.center_platform_heights`의 바닥과 윗면 값으로 조절한다. 렌더링과 충돌이 같은 발판 좌표를 읽지만, 점프가 닿는지는 플레이해서 확인한다.
+
+맵 좌표는 기본적으로 월드 단위이고 직사각형은 `[왼쪽, 아래, 오른쪽, 위]`다. 예외로 A 지형의 사각형은 원본 이미지의 `[왼쪽, 위, 오른쪽, 아래]` 픽셀이고, `rail_bend_radius`만 월드 단위다. B 레일은 `[시작X, 시작Y, 끝X, 끝Y]`, 굽은 조각은 끝에 `중심X, 중심Y`를 추가한다. 이어지는 점은 정확히 일치해야 하며 곡선은 90도다. B 두 번째 레일의 5번 조각은 비밀방 정박 구간이다.
+
+두 설정은 `version: 1`을 사용한다. 잘못된 키, 값 타입, 역전된 충돌 박스나 이어지지 않는 레일은 시작 시 파일과 키를 표시하고 중단한다. 설정 파일만 검사하려면 프로젝트 루트에서 다음을 실행한다.
+
+```powershell
+.\.venv\Scripts\python.exe -c "import game_config, map1_layout; print('Config OK')"
+```
+
+플레이어 상태 전환, 충돌 해소, 보스 패턴 순서, 애니메이션 프레임 및 아트 원본에 묶인 좌표는 파이썬이나 기존 아트 메타데이터에 남겨 둔다. 새 밸런스 값은 기존 설정의 관련 묶음에 추가하고, 표시·판정이 같은 원본을 참조하게 한다.

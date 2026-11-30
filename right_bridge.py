@@ -14,9 +14,15 @@ from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SE
                             collision_bounds, image_bounds, load, placements, terrain)
 
 
-WORLD_WIDTH = 5520
-HALL_END = 7180
-ENTRY_SPAWN = (150, 0, 0)
+_MAIN_SECTIONS = tuple(section for section in load(SEED)["sections"] if section["id"] in ("bridge", "map2-a"))
+_BRIDGE, _HALL = (next((section for section in _MAIN_SECTIONS if section["id"] == name), None)
+                  for name in ("bridge", "map2-a"))
+if _BRIDGE is None or _HALL is None:
+    raise ValueError(f"{SEED}: playable sections bridge and map2-a are required")
+
+WORLD_WIDTH = _HALL["bounds"][0]
+HALL_END = WORLD_WIDTH + _HALL["bounds"][2]
+ENTRY_SPAWN = (*_BRIDGE["spawn"], 0)
 LEFT_EXIT = 72
 CAMERA_ZOOM = .42
 CAMERA_LEFT, CAMERA_Y = ORIGIN_CAMERA
@@ -184,7 +190,7 @@ class RightBridge(_SectionArt):
         self.layout = layout
         self.blockout = blockout
         self.base_objects = () if layout is not None else [
-            obj for section in load(SEED)["sections"] if section["id"] in ("bridge", "map2-a")
+            obj for section in _MAIN_SECTIONS
             for obj in section["objects"]
         ]
         self.time = 0.0
