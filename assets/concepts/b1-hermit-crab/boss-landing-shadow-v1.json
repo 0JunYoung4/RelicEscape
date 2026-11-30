@@ -1,0 +1,27 @@
+{
+  "image": "boss-landing-shadow-v1.png",
+  "preview": "boss-landing-shadow-v1-preview.png",
+  "description": "보스 점프 낙하 위치에 표시되는 현재 착지 예고 타원. 별도 파일 추출본이며 게임 연결은 변경하지 않음.",
+  "size": [
+    240,
+    27
+  ],
+  "mode": "RGBA",
+  "alpha_range": [
+    0,
+    239
+  ],
+  "source": "tools/b1_encounter_stage.py::_attack_marker(JUMP_HALF_WIDTH, 27)",
+  "method": "현재 생성 함수의 rgba_texture 업로드만 PIL 이미지 반환으로 대체하여 원본 픽셀을 그대로 저장.",
+  "role": "landing_tell",
+  "active_range": "jump.tell <= age < jump.impact",
+  "world_per_art_pixel": 2,
+  "unclamped_world_size": [
+    480,
+    54
+  ],
+  "preview_scale": 4,
+  "preview_resampling": "nearest",
+  "runtime_changed": false,
+  "sha256": "b295123d2eeaffed49d09324bee86263754ed47949409de6105d51233922772f"
+}
