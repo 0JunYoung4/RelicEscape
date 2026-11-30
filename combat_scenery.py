@@ -242,7 +242,40 @@ class CombatScenery:
         height = width * image.h / image.w if height is None else height
         image.draw_to_origin(*camera.world_to_screen(x, bottom), width * camera.zoom, height * camera.zoom)
 
-    def draw_terrain(self, camera, platforms, exit_left, exit_right, ceiling, *, broken):
+    def draw_right_exit(self, camera, bounds):
+        """Reuse the room's stone doorway for the cleared right-hand passage."""
+        left, bottom, right, top = bounds
+        # Match the original left doorway's thickness to the existing right wall.
+        # Its irregular underside keeps the opening from looking like a cut rectangle.
+        doorway = self.images["left-wall"]
+        door_left, door_bottom = COMBAT_ART["terrain_origins"]["left-wall"][:2]
+        left_door = next(box for box in COMBAT_ART["wall_colliders"]
+                         if box[0] == door_left and box[1] > 0)
+        width = doorway.w * (right - left) / (left_door[2] - door_left)
+        source_top = min(doorway.h, ceil(top - door_bottom + (right - left) * .38))
+        seam = source_top + door_bottom
+        with self.room_clip(camera, left - width, right, seam, bottom=bottom) as visible:
+            if visible:
+                with self.alpha_geometry():
+                    points = ((left - 80, bottom + 16), (right, bottom + 16),
+                              (right, top), (left - 80, top))
+                    colors = ((9, 25, 31, 0), (12, 34, 42, 255),
+                              (10, 28, 35, 255), (9, 25, 31, 0))
+                    self.geometry(camera, points, colors, (0, 1, 2, 0, 2, 3))
+                    self.soft_light(camera, (right - 20, bottom + (top - bottom) * .48),
+                                    (right - left, (top - bottom) * .66), (43, 104, 119), 38)
+                center = camera.world_to_screen(right - width / 2,
+                                                door_bottom + source_top / 2)
+                doorway.clip_composite_draw(0, 0, doorway.w, source_top, 0, "h", *center,
+                                             width * camera.zoom, source_top * camera.zoom)
+        right_wall = COMBAT_ART["terrain_origins"]["right-wall"]
+        with self.room_clip(camera, 0, self.room_width, right_wall[1] + right_wall[3],
+                            bottom=seam - 1) as visible:
+            if visible:
+                self.draw_sprite("right-wall", camera, *right_wall)
+
+    def draw_terrain(self, camera, platforms, exit_left, exit_right, ceiling, *, broken,
+                     right_exit=None):
         floor = self.images["floor"]
         _, bottom = COMBAT_ART["terrain_origins"]["floor"]
         sections = ((0, round(exit_left)), (round(exit_right), floor.w)) if broken else ((0, floor.w),)
@@ -263,7 +296,10 @@ class CombatScenery:
                                           72 * camera.zoom, (image.h - start) * scale * camera.zoom)
             self.draw_sprite(name, camera, left, bottom, right - left, image.h * scale)
         for name in ("left-wall", "right-wall", "ceiling"):
-            self.draw_sprite(name, camera, *COMBAT_ART["terrain_origins"][name])
+            if name == "right-wall" and right_exit is not None:
+                self.draw_right_exit(camera, right_exit)
+            else:
+                self.draw_sprite(name, camera, *COMBAT_ART["terrain_origins"][name])
         # The join covers the wall end while leaving the exposed jump edge clear.
         self.draw_sprite("vine-joint", camera, 244, 151, 126, 196)
         self.draw_sprite("vine-wall", camera, 1670, 489, 91, 204)

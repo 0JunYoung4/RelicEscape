@@ -12,6 +12,7 @@ tags:
 # Session Summary
 Last: 2026-11-30 (Asia/Seoul)
 
+- 전투방우측→짧은봉인통로→다리. docs/bridge-approach.md.
 - 유물통로: 원/중/전경.25/.60/1.10·뒤틈광·제단후광분리. docs/relic-gallery-depth.md.
 - 시작동굴: 중경제거·전경큰4/작은6·부분면주변광. docs/opening-cave-depth.md.
 - 조정값/맵JSON: docs/data-driven-gameplay.md.

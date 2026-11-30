@@ -17,7 +17,8 @@ from crystal_projectile import CrystalProjectile
 from health import Health
 from lower_caves import (COMBAT_CENTER_X, COMBAT_COVER_THICKNESS, COMBAT_EXIT_DELAY, COMBAT_EXIT_DURATION,
                          COMBAT_EXIT_LEFT, COMBAT_EXIT_LIGHT_DURATION, COMBAT_EXIT_QUIET_DURATION,
-                         COMBAT_EXIT_RIGHT, COMBAT_GATE_DURATION, COMBAT_OPEN_TERRAIN, COMBAT_SHAFT_FLOOR,
+                         COMBAT_EXIT_RIGHT, COMBAT_GATE_DURATION, COMBAT_OPEN_TERRAIN, COMBAT_RIGHT_EXIT_BARRIER,
+                         COMBAT_SHAFT_FLOOR,
                          COMBAT_TERRAIN, COMBAT_WIDTH, LowerCaves)
 from lower_route_a import ENTRY_LEDGE, ENTRY_X
 from lower_route_connection import A_ORIGIN
@@ -123,7 +124,8 @@ class CombatClearTests(unittest.TestCase):
         self.room.update_enemies(self.player, COMBAT_EXIT_DURATION / 2 + 1 / 60)
         self.assertTrue(self.room.exit_open)
         self.assertEqual(self.room.exit_seam_light, 0)
-        self.assertEqual(self.player.terrain, COMBAT_OPEN_TERRAIN)
+        self.assertEqual(self.player.terrain, tuple(box for box in COMBAT_OPEN_TERRAIN
+                                                   if box != COMBAT_RIGHT_EXIT_BARRIER))
 
     def test_opening_only_removes_center_floor_and_camera_follows_descent(self):
         self.player.recover_at(COMBAT_CENTER_X, 0, 0)

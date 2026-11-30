@@ -4,7 +4,7 @@
   "sections": [
     {
       "id": "bridge", "name": "석교",
-      "bounds": [60,-88,5420,1120], "spawn": [150,0], "locked": false,
+      "bounds": [1100,-88,4380,1120], "spawn": [1240,0], "locked": false,
       "objects": [
         {
           "id": "bridge-recess", "type": "sprite", "resource": "recess",
@@ -16,18 +16,6 @@
           "id": "bridge-window-outside", "type": "sprite", "resource": "bridge-window-outside",
           "position": [-240,40], "size": [4300,900], "anchor": [0,0],
           "parallax": [0.3,1], "layer": "background", "order": 4,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "bridge-corridor-wall", "type": "sprite", "resource": "bridge-corridor-entry",
-          "position": [285,-35], "size": [880.31,1125], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 6,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
-          "id": "entry-cave-wall", "type": "sprite", "resource": "cave-wall",
-          "position": [-260,-330], "size": [1105,1220], "anchor": [0,0],
-          "parallax": [1,1], "layer": "background", "order": 10,
           "collision": null, "links": {}, "locked": false
         },
         {
@@ -55,28 +43,22 @@
           "collision": null, "links": {}, "locked": false
         },
         {
-          "id": "entry-rock", "type": "sprite", "resource": "bridge-join",
-          "position": [-85,-424], "size": [758,441], "anchor": [0,0],
-          "parallax": [1,1], "layer": "play", "order": 40,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
           "id": "bridge-floor", "type": "solid", "resource": null,
           "position": [0,-110], "size": [5520,110], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 10,
           "collision": {"offset":[0,0],"size":[5520,110]}, "links": {}, "locked": false
         },
         {
-          "id": "entry-leaves", "type": "sprite", "resource": "near-leaves",
-          "position": [-196,-319], "size": [381,372], "anchor": [0,0],
-          "parallax": [1,1], "layer": "foreground", "order": -10,
-          "collision": null, "links": {}, "locked": false
-        },
-        {
           "id": "bridge-seal", "type": "device", "resource": "bridge-seal",
           "position": [340,0], "size": [60,550], "anchor": [0,0],
           "parallax": [1,1], "layer": "play", "order": 90,
           "collision": {"offset":[0,0],"size":[60,550]}, "links": {"open_when":"runtime:b1-cleared"}, "locked": true
+        },
+        {
+          "id": "bridge-window-entry-bay", "type": "sprite", "resource": "bridge-window-bay-mirror",
+          "position": [310.81,-15], "size": [832.5,1008], "anchor": [0,0],
+          "parallax": [0.72,1], "layer": "background", "order": 8,
+          "collision": null, "links": {}, "locked": false
         },
         {
           "id": "bridge-window-wall", "type": "sprite", "resource": "bridge-window-bay",
@@ -118,6 +100,81 @@
           "id": "bridge-window-7", "type": "sprite", "resource": "bridge-window-bay",
           "position": [6138.31,-15], "size": [832.5,1008], "anchor": [0,0],
           "parallax": [0.72,1], "layer": "background", "order": 8,
+          "collision": null, "links": {}, "locked": false
+        }
+      ]
+    },
+    {
+      "id": "bridge-approach", "name": "다리 앞 봉인 통로",
+      "bounds": [0,-424,1100,1120], "spawn": [150,0], "locked": false,
+      "return_spawn": [960,0],
+      "camera": [-590,-315,0.42],
+      "roof": [[-950,560],[60,557],[260,550],[400,550],[620,584],[940,620],[1040,585],[1100,340],[1210,220],[1430,190],[1900,190]],
+      "objects": [
+        {
+          "id": "bridge-corridor-wall", "type": "sprite", "resource": "bridge-corridor-entry",
+          "position": [285,-35], "size": [880.31,1125], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 6,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entry-cave-wall", "type": "sprite", "resource": "cave-wall",
+          "position": [-260,-330], "size": [1105,1220], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entry-rock", "type": "sprite", "resource": "bridge-join",
+          "position": [-85,-424], "size": [758,441], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 40,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "entry-leaves", "type": "sprite", "resource": "near-leaves",
+          "position": [-196,-319], "size": [381,372], "anchor": [0,0],
+          "parallax": [1,1], "layer": "foreground", "order": -10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-recess", "type": "sprite", "resource": "recess",
+          "position": [-850,-750], "size": [3000,1900], "anchor": [0,0],
+          "parallax": [0.55,1], "layer": "background", "order": 0,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-cave-back", "type": "sprite", "resource": "cave-wall",
+          "position": [-950,-330], "size": [1950,1220], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 2,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-stone-back", "type": "sprite", "resource": "bridge-corridor-entry",
+          "position": [1060,-35], "size": [880.31,1125], "anchor": [0,0],
+          "parallax": [1,1], "layer": "background", "order": 5,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-footing", "type": "sprite", "resource": "hall-footing",
+          "position": [480,-650], "size": [1430,610], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-floor", "type": "sprite", "resource": "hall-floor",
+          "position": [480,-53], "size": [1430,60], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 20,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-left-footing", "type": "sprite", "resource": "cave-wall",
+          "position": [-950,-650], "size": [1000,650], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 10,
+          "collision": null, "links": {}, "locked": false
+        },
+        {
+          "id": "approach-left-lip", "type": "sprite", "resource": "moss-rock",
+          "position": [-950,-125], "size": [930,135], "anchor": [0,0],
+          "parallax": [1,1], "layer": "play", "order": 25,
           "collision": null, "links": {}, "locked": false
         }
       ]

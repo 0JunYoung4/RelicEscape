@@ -109,6 +109,22 @@ class SectionLayoutTests(unittest.TestCase):
                     data.apply_draft(self.workspace, draft, "bridge", {"bridge-window-wall"})
                 self.assertEqual(self.workspace, before)
 
+    def test_approach_settings_reject_invalid_camera_roof_and_return_position(self):
+        for field, value in (("camera", [-590, -315, 0]),
+                             ("camera", [-590, float("nan"), .42]),
+                             ("return_spawn", [2000, 0]),
+                             ("roof", [[1100, 550], [0, 550]])):
+            with self.subTest(field=field, value=value):
+                document = deepcopy(self.workspace)
+                data.find_section(document, "bridge-approach")[field] = value
+                with self.assertRaisesRegex(ValueError, field):
+                    data.validate(document)
+        legacy = deepcopy(self.workspace)
+        approach = data.find_section(legacy, "bridge-approach")
+        for field in ("camera", "roof", "return_spawn"):
+            approach.pop(field)
+        data.validate(legacy)
+
 
 class SectionEditorTests(unittest.TestCase):
     def setUp(self):

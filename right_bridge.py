@@ -1,4 +1,4 @@
-"""The raised stone bridge and the blue seal on the right of passage A."""
+"""The separate sealed approach and the covered bridge into the second map."""
 
 from copy import copy
 from ctypes import byref
@@ -14,7 +14,8 @@ from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SE
                             collision_bounds, image_bounds, load, placements, terrain)
 
 
-_MAIN_SECTIONS = tuple(section for section in load(SEED)["sections"] if section["id"] in ("bridge", "map2-a"))
+_MAIN_SECTIONS = tuple(section for section in load(SEED)["sections"]
+                       if section["id"] in ("bridge-approach", "bridge", "map2-a"))
 _BRIDGE, _HALL = (next((section for section in _MAIN_SECTIONS if section["id"] == name), None)
                   for name in ("bridge", "map2-a"))
 if _BRIDGE is None or _HALL is None:
@@ -22,11 +23,19 @@ if _BRIDGE is None or _HALL is None:
 
 WORLD_WIDTH = _HALL["bounds"][0]
 HALL_END = WORLD_WIDTH + _HALL["bounds"][2]
+_APPROACH = next((section for section in _MAIN_SECTIONS if section["id"] == "bridge-approach"),
+                 {"bounds": [0, -424, 1100, 1120], "spawn": [150, 0], "objects": []})
+APPROACH_END = _APPROACH["bounds"][0] + _APPROACH["bounds"][2]
+APPROACH_SPAWN = (*_APPROACH["spawn"], 0)
+APPROACH_RETURN = (*_APPROACH.get("return_spawn", [APPROACH_END - 140, 0]), 0)
+APPROACH_CAMERA_X, APPROACH_CAMERA_Y, APPROACH_ZOOM = _APPROACH.get("camera", [-590, -315, .42])
+APPROACH_LEFT_EXIT = 72
+BRIDGE_LEFT = _BRIDGE["bounds"][0]
 ENTRY_SPAWN = (*_BRIDGE["spawn"], 0)
-LEFT_EXIT = 72
+LEFT_EXIT = BRIDGE_LEFT + APPROACH_LEFT_EXIT
 CAMERA_ZOOM = .42
 CAMERA_LEFT, CAMERA_Y = ORIGIN_CAMERA
-BRIDGE_START = 500
+BRIDGE_START = BRIDGE_LEFT
 BARRIER = collision_bounds(DEVICE)
 TERRAIN = ((0, BARRIER[3], BARRIER[2], 1320),)
 CONTACT_DURATION = .34
@@ -191,29 +200,34 @@ class RightBridge(_SectionArt):
         self.blockout = blockout
         self.base_objects = () if layout is not None else [
             obj for section in _MAIN_SECTIONS
+            if section["id"] != "bridge-approach"
             for obj in section["objects"]
+            if obj["id"] != DEVICE["id"]
         ]
+        self.approach_objects = _APPROACH["objects"]
         self.time = 0.0
         self.masonry = self._image("cave-wall")
         self.bracket = load_image(ROUTE_A_ART / "rail-bracket.png")
         self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
         self.drape = load_image(ASSET_ROOT / "terrain/moss-grotto-floor-decor/ceiling-moss-drip.png")
 
-    def _objects(self, layout):
+    def _objects(self, layout, *, approach=False):
         layout = self.layout if layout is None else layout
-        return self.base_objects if layout is None else [obj for _, obj in placements(layout)]
+        if layout is not None:
+            return [obj for _, obj in placements(layout)]
+        return self.approach_objects if approach else self.base_objects
 
     def prepare_placement_art(self):
         if not self.blockout:
             for resource in dict.fromkeys(
-                obj["resource"] for obj in self._objects(None) if obj["type"] != "device"
+                obj["resource"] for obj in (*self.base_objects, *self.approach_objects) if obj["type"] != "device"
             ):
                 if resource is not None:
                     self._image(resource)
 
     def draw(self, camera, *, sealed, contact_age=None, contact_y=75, release_age=None,
-             layout=None, visible=LAYERS):
-        objects = sorted(self._objects(layout), key=lambda obj: obj["order"])
+             layout=None, visible=LAYERS, approach=False):
+        objects = sorted(self._objects(layout, approach=approach), key=lambda obj: obj["order"])
         if self.blockout:
             if "play" in visible:
                 self._draw_blockout(camera, objects, sealed)
@@ -232,11 +246,13 @@ class RightBridge(_SectionArt):
             self._draw_window_rays(camera, windows, objects)
         if "play" not in visible:
             return
-        self._draw_roof(camera)
+        self._draw_roof(camera, approach=approach)
         self._draw_materials(camera, objects, "play", windows)
         if "background" in visible:
             _draw_hall_light(camera, objects)
             self._draw_window_shadows(camera, windows, objects)
+        if not approach and self.layout is None and layout is None:
+            return
         bracket_crop = _crop(self.bracket, (705, 141, 1468, 579))
         draw_layer(self.bracket, camera, (_CENTER_X - 81, BARRIER[3] - 34,
                                          _CENTER_X + 81, BARRIER[3] + 67),
@@ -443,18 +459,21 @@ class RightBridge(_SectionArt):
         if sealed:
             draw_block(camera, BARRIER, (87, 176, 225), (31, 83, 114))
 
-    def _draw_roof(self, camera):
-        geometry = vertex_buffer(3 * len(_ROOF_EDGE))
-        roof_left, roof_right = _ROOF_EDGE[0][0], _ROOF_EDGE[-1][0]
+    def _draw_roof(self, camera, *, approach=False):
+        edge = _APPROACH.get("roof", _ROOF_EDGE) if approach else _ROOF_EDGE
+        geometry = vertex_buffer(3 * len(edge))
+        roof_left, roof_right = edge[0][0], edge[-1][0]
         offset = 0
         for depth, tint in ((1, (35, 47, 50)), (.26, (70, 91, 93)), (0, (103, 127, 130))):
-            for x, edge_y in _ROOF_EDGE:
+            if approach:
+                tint = tuple(round(channel * .72) for channel in tint)
+            for x, edge_y in edge:
                 sx, sy = camera.world_to_screen(x, edge_y + (1350 - edge_y) * depth)
                 u = .015 + .50 * (x - roof_left) / (roof_right - roof_left)
                 v = .03 + .50 * (1 - depth)
                 pack_vertex(geometry, offset, sx, self.screen_height - sy, *tint, 255, u, v)
                 offset += VERTEX_SIZE
-        indices = grid_indices(len(_ROOF_EDGE) - 1, 2)
+        indices = grid_indices(len(edge) - 1, 2)
         pico.SDL_RenderGeometry(pico.renderer, self.masonry.texture, geometry, len(geometry),
                                 indices, len(indices))
         for left, top, width, height in ((-48, 571, 278, 126), (203, 556, 108, 70)):
@@ -536,7 +555,7 @@ class RightBridge(_SectionArt):
             draw_soft_light(camera, (_CENTER_X, _CENTER_Y), (17, 19 + 240 * flash),
                             _CORE, round(133 * (1 - flash) ** 1.4))
 
-    def draw_foreground(self, camera, *, layout=None, visible=LAYERS):
+    def draw_foreground(self, camera, *, layout=None, visible=LAYERS, approach=False):
         if self.blockout or "foreground" not in visible:
             return
-        self._draw_foreground(camera, sorted(self._objects(layout), key=lambda obj: obj["order"]), visible)
+        self._draw_foreground(camera, sorted(self._objects(layout, approach=approach), key=lambda obj: obj["order"]), visible)

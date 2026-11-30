@@ -82,6 +82,10 @@ COMBAT_TERRAIN = (*map(tuple, COMBAT_ART["wall_colliders"]),
                   *COMBAT_PLATFORMS, *COMBAT_FLOOR_BANKS,
                   (COMBAT_EXIT_LEFT, -COMBAT_COVER_THICKNESS, COMBAT_EXIT_RIGHT, 0))
 COMBAT_OPEN_TERRAIN = COMBAT_TERRAIN[:-1]
+COMBAT_RIGHT_EXIT_BARRIER = next(
+    tuple(box) for box in COMBAT_ART["wall_colliders"]
+    if box[0] >= COMBAT_RIGHT_WALL and box[1] == 0 and box[2] == COMBAT_WIDTH
+)
 ROOM_EDGE = _GALLERY["door_transition_margin"]
 
 
@@ -105,6 +109,7 @@ class LowerCaves:
         self.has_relic = False
         self.b1_cleared = False
         self.bridge = None
+        self.approach_return_room = "combat"
         self.bridge_release_seen = False
         self.bridge_release_age = None
         self.bridge_contact_age = None
@@ -179,7 +184,7 @@ class LowerCaves:
 
     @property
     def in_bridge_span(self):
-        return self.room == "right_bridge"
+        return self.room in ("bridge_approach", "right_bridge")
 
     @property
     def restart_room(self):
@@ -238,15 +243,21 @@ class LowerCaves:
 
     def combat_terrain(self):
         terrain = COMBAT_OPEN_TERRAIN if self.exit_progress > 0 else COMBAT_TERRAIN
+        if self.exit_open:
+            terrain = tuple(box for box in terrain if box != COMBAT_RIGHT_EXIT_BARRIER)
         return (*terrain, COMBAT_ENTRANCE_BARRIER) if self.entrance_locked else terrain
 
     def allows_relic_destination(self, destination):
         if destination is not None and self.in_bridge_span:
             x = destination[0]
-            if not self.b1_cleared:
-                return x + STANDING_HITBOX_WIDTH / 2 <= right_bridge.BARRIER[0] + CONTACT_EPSILON
+            approach = self.room == "bridge_approach"
             if self.section_test is None:
-                return WORLD_MARGIN <= x <= right_bridge.HALL_END - WORLD_MARGIN
+                left = 0 if approach else right_bridge.BRIDGE_LEFT
+                right = right_bridge.APPROACH_END if approach else right_bridge.HALL_END
+                if not left + WORLD_MARGIN <= x <= right - WORLD_MARGIN:
+                    return False
+            if (approach or self.section_test is not None) and not self.b1_cleared:
+                return x + STANDING_HITBOX_WIDTH / 2 <= right_bridge.BARRIER[0] + CONTACT_EPSILON
         return (destination is None or self.room != "combat" or not self.entrance_locked
                 or destination[0] >= COMBAT_ENTRANCE_BARRIER[2])
 
@@ -291,11 +302,17 @@ class LowerCaves:
         for golem in self.golems:
             golem.attack_time = None
             golem.attack_target = None
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
+            approach = self.room == "bridge_approach"
             if self.section_test is None:
                 layout = None
-                spawn = (right_bridge.HALL_END - 140, 0) if from_right else right_bridge.ENTRY_SPAWN[:2]
-                world_left, world_right, ground = 0, right_bridge.HALL_END, 0
+                if approach:
+                    spawn = (right_bridge.APPROACH_RETURN if from_right else right_bridge.APPROACH_SPAWN)[:2]
+                    world_left, world_right = 0, right_bridge.APPROACH_END
+                else:
+                    spawn = (right_bridge.HALL_END - 140, 0) if from_right else right_bridge.ENTRY_SPAWN[:2]
+                    world_left, world_right = right_bridge.BRIDGE_LEFT, right_bridge.HALL_END
+                ground = 0
             else:
                 layout, spawn, _ = self.section_test
                 world_left, world_right = right_bridge.test_span(layout)
@@ -303,10 +320,13 @@ class LowerCaves:
             self.prepare_bridge()
             self.bridge_contact_age = None
             player.world_left = world_left
-            camera.world_left = min(world_left, right_bridge.CAMERA_LEFT)
+            camera.world_left = (right_bridge.APPROACH_CAMERA_X if approach else
+                                 min(world_left, right_bridge.CAMERA_LEFT) if self.section_test is not None else
+                                 world_left)
             player.world_width = camera.world_width = world_right
             player.ground_y = ground
-            player.terrain = right_bridge.bridge_terrain(not self.b1_cleared, layout)
+            sealed = (approach or self.section_test is not None) and not self.b1_cleared
+            player.terrain = right_bridge.bridge_terrain(sealed, layout)
             if self.section_test is not None and not (world_left + WORLD_MARGIN <= spawn[0] <= world_right - WORLD_MARGIN
                                                        and ground <= spawn[1]):
                 raise ValueError("시작점이 다리와 입구의 플레이 범위 밖에 있습니다.")
@@ -353,7 +373,12 @@ class LowerCaves:
         self.follow_camera(player, camera)
 
     def follow_camera(self, player, camera, dt=None):
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
+            if self.room == "bridge_approach":
+                camera.zoom = right_bridge.APPROACH_ZOOM
+                camera.y = right_bridge.APPROACH_CAMERA_Y
+                camera.x = right_bridge.APPROACH_CAMERA_X
+                return
             camera.zoom = right_bridge.CAMERA_ZOOM
             camera.y = right_bridge.CAMERA_Y
             if self.section_test is not None:
@@ -449,16 +474,31 @@ class LowerCaves:
               and direction < 0 and player.x <= ROOM_EDGE):
             self.room = "gallery"
             self.enter(player, camera, from_right=True)
+        elif (self.room == "combat" and self.exit_open and direction > 0 and player.grounded
+              and player.x >= COMBAT_WIDTH - WORLD_MARGIN and abs(player.y) <= CONTACT_EPSILON):
+            self.approach_return_room = "combat"
+            self.room = "bridge_approach"
+            self.enter(player, camera)
         elif (self.room == "route_a" and direction > 0 and player.grounded
               and player.x >= self.route_a.world_width - WORLD_MARGIN
               and abs(player.y - self.route_a.point(0, ENTRY_LEDGE[3])[1]) <= CONTACT_EPSILON):
-            self.room = "right_bridge"
+            self.approach_return_room = "route_a"
+            self.room = "bridge_approach"
             self.enter(player, camera)
-        elif self.room == "right_bridge":
-            if self.section_test is None and direction < 0 and player.x <= right_bridge.LEFT_EXIT:
-                self.room = "route_a"
+        elif self.in_bridge_span:
+            approach = self.room == "bridge_approach"
+            if approach and direction < 0 and player.x <= right_bridge.APPROACH_LEFT_EXIT:
+                self.room = self.approach_return_room
                 self.enter(player, camera, from_right=True)
-            elif not self.b1_cleared:
+            elif (approach and direction > 0 and player.grounded
+                  and player.x >= right_bridge.APPROACH_END - WORLD_MARGIN):
+                self.room = "right_bridge"
+                self.enter(player, camera)
+            elif (not approach and self.section_test is None and direction < 0
+                  and player.x <= right_bridge.LEFT_EXIT):
+                self.room = "bridge_approach"
+                self.enter(player, camera, from_right=True)
+            elif (approach or self.section_test is not None) and not self.b1_cleared:
                 _, bottom, right, top = player.get_hitbox()
                 if (direction > 0 and self.bridge_contact_age is None
                         and abs(right - right_bridge.BARRIER[0]) <= CONTACT_EPSILON
@@ -473,10 +513,11 @@ class LowerCaves:
         self.follow_camera(player, camera, dt)
 
     def draw(self, camera):
-        if self.room == "right_bridge":
-            self.bridge.draw(camera, sealed=not self.b1_cleared,
+        if self.in_bridge_span:
+            approach = self.room == "bridge_approach"
+            self.bridge.draw(camera, sealed=(approach or self.section_test is not None) and not self.b1_cleared,
                              contact_age=self.bridge_contact_age, contact_y=self.bridge_contact_y,
-                             release_age=self.bridge_release_age)
+                             release_age=self.bridge_release_age, approach=approach)
             return
         if self.room == "landing":
             shaft = self.cave.shaft
@@ -496,7 +537,8 @@ class LowerCaves:
                                 left=COMBAT_LEFT_WALL, right=COMBAT_RIGHT_WALL,
                                 count=8, opacity_scale=.45)
             scenery.draw_terrain(camera, COMBAT_PLATFORMS, COMBAT_EXIT_LEFT, COMBAT_EXIT_RIGHT, COMBAT_CEILING_Y,
-                                 broken=self.exit_progress > 0)
+                                 broken=self.exit_progress > 0,
+                                 right_exit=COMBAT_RIGHT_EXIT_BARRIER if self.exit_open else None)
             scenery.draw_floor_plants(camera, COMBAT_LEFT_WALL, COMBAT_RIGHT_WALL, COMBAT_CEILING_Y)
             self.draw_combat_gate(camera)
             self.wall_effects.draw(camera)
@@ -631,11 +673,12 @@ class LowerCaves:
             self.bridge_release_age += dt
             if self.bridge_release_age >= right_bridge.RELEASE_DURATION:
                 self.bridge_release_age = None
-        elif (self.room == "right_bridge" and self.b1_cleared and not self.bridge_release_seen
+        elif ((self.room == "bridge_approach" or self.section_test is not None and self.room == "right_bridge")
+              and self.b1_cleared and not self.bridge_release_seen
               and player.x >= right_bridge.RELEASE_APPROACH_X):
             self.bridge_release_age = 0
             self.bridge_release_seen = True
-        if self.room == "right_bridge":
+        if self.in_bridge_span:
             self.bridge.time += dt
             if self.bridge_contact_age is not None:
                 self.bridge_contact_age += dt
@@ -721,8 +764,8 @@ class LowerCaves:
                                     self.cave.width / 2, 38, self.attack_hints.w, height)
 
     def draw_foreground(self, camera):
-        if self.room == "right_bridge":
-            self.bridge.draw_foreground(camera)
+        if self.in_bridge_span:
+            self.bridge.draw_foreground(camera, approach=self.room == "bridge_approach")
         elif self.room == "combat":
             self.art.combat_scenery().draw_foreground(camera, COMBAT_LEFT_WALL,
                                                      COMBAT_RIGHT_WALL, COMBAT_CEILING_Y)

@@ -123,6 +123,20 @@ def validate(document, *, base=None):
         bounds = _vector(section.get("bounds"), path + ".bounds", 4)
         _check(bounds[2] > 0 and bounds[3] > 0, path + ".bounds", "폭과 높이는 양수여야 합니다.")
         _vector(section.get("spawn"), path + ".spawn")
+        if "return_spawn" in section:
+            return_spawn = _vector(section["return_spawn"], path + ".return_spawn")
+            _check(bounds[0] <= return_spawn[0] <= bounds[0] + bounds[2]
+                   and bounds[1] <= return_spawn[1] <= bounds[1] + bounds[3],
+                   path + ".return_spawn", "귀환 시작점은 구간 범위 안에 배치해 주세요.")
+        if "camera" in section:
+            camera = _vector(section["camera"], path + ".camera", 3)
+            _check(0 < camera[2] <= 4, path + ".camera", "카메라 배율은 0 초과 4 이하여야 합니다.")
+        if "roof" in section:
+            roof = section["roof"]
+            _check(isinstance(roof, list) and len(roof) >= 2, path + ".roof", "두 개 이상의 천장 경계점이 필요합니다.")
+            for point in roof:
+                _vector(point, path + ".roof")
+            _check(all(a[0] < b[0] for a, b in zip(roof, roof[1:])), path + ".roof", "천장 경계점은 왼쪽부터 순서대로 배치해 주세요.")
         _check(type(section.get("locked")) is bool, path + ".locked", "true 또는 false 값이 필요합니다.")
         objects = section.get("objects")
         _check(isinstance(objects, list), path + ".objects", "배열이 필요합니다.")

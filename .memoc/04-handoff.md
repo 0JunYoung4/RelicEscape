@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-11-30 `bridge_approach`는 통로0..1100/고정카메라−590,−315,.42. combat 완료 우측문과 기존 A 우측이 진입하며 `approach_return_room`으로 왼쪽귀환을 고른다. bridge는1100..7180/장치없음. readonly DEVICE의bridge소속은구형editor호환용, 연결부4개ID는approach소속으로이동했다. 관련38검사·SDL왕복/50프레임확인. 전체화면수동감각미측정. [재현·개인초안주의](../docs/bridge-approach.md)
+
 - 2026-11-30 `gallery_scenery.py`를 MossCaveArt.gallery_scenery로lazy연결했다. 원경.25/중경.60/전경1.10, 기준x4386·light_x5526, bounds(3126,-400,7926,1200). 뒤광막→중경→지형/봉인석→기능후광→배우→천장/전경. `RelicShrine.draw_light(backlit=True)`는gallery만위빔을없애고작은반사광을남긴다. sharedMoss tint기본255로다른방보존. 유물5346/100·픽업135/.32·기둥/발판판정유지. 관련16개 검사와SDL6뷰/단독4층/이동24프레임확인. [재현](../docs/relic-gallery-depth.md). 수동전체화면/장시간성능미측정.
 
 - 2026-11-30 시작 동굴은 큰 중경암반/로드/전용shade를 제거해 `draw_midground`가 안개0.30만 그린다. 기존 큰 전경4군집1.06+새 `near-small-stones.png` 작은6군집1.10. `near_face_shade(bounds,exposure)`는 높이/면방향별 주변반사광으로 일부윗면·측면만 드러내고 앞면/밑동은그늘로 남긴다. 원본alpha유지·직사입구광미적용. 관련9검사15.013초(p95>=10,p99<=32,역광차<=4)와최종SDL/이동확인. 중경PNG는보관용. [현재 화면](../docs/opening-cave-depth.md)
