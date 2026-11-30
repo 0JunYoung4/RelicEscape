@@ -1,6 +1,7 @@
 """The opening cave and the breakaway floor in front of the sigil slab."""
 
 from ctypes import c_int
+from copy import copy
 from math import ceil, inf
 
 from pico2d import pico2d as pico
@@ -67,6 +68,8 @@ class OpeningCave:
         self.depth_art = OpeningCaveArt(width, height, GROUND_Y, WORLD_WIDTH)
         self.shaft = pico.load_image(str(ASSET_ROOT / "terrain/opening-fall-shaft-v4.png"))
         pico.SDL_SetTextureColorMod(self.shaft.texture, 154, 163, 174)
+        pico.SDL_SetTextureBlendMode(self.shaft.texture, pico.SDL_BLENDMODE_BLEND)
+        self._landing_art = None
         self.emission = pico.load_image(str(ASSET_ROOT / "terrain/opening-slab-edge-emission.png"))
         pico.SDL_SetTextureBlendMode(self.emission.texture, pico.SDL_BLENDMODE_ADD)
         self.fissure = pico.load_image(str(ASSET_ROOT / "terrain/opening-sigil-emission.png"))
@@ -79,20 +82,43 @@ class OpeningCave:
         pico.SDL_SetTextureColorMod(self.floor.texture, 158, 164, 174)
         pico.SDL_SetTextureColorMod(self.stalactites.texture, 96, 104, 112)
 
+    def landing_scenery(self):
+        if self._landing_art is None:
+            from landing_chamber_art import LandingChamberArt
+
+            self._landing_art = LandingChamberArt(self.width, self.height, self.shaft.w * SHAFT_SCALE)
+        return self._landing_art
+
     def draw_descent(self, camera, player):
+        from landing_chamber_art import CONFIG
+
         bottom = SHAFT_TOP - self.shaft.h * SHAFT_SCALE
         # In the painting the shaft opens at row 1005; finish pulling back above the floor.
         depth = (SHAFT_TOP - player.y) / SHAFT_SCALE
         u = min(1.0, max(0.0, (depth - 1005) / 380))
-        camera.zoom = camera.normal_zoom * (1 - 0.26 * u * u * (3 - 2 * u))
+        camera.zoom = camera.normal_zoom + (CONFIG["camera_zoom"] - camera.normal_zoom) * u * u * (3 - 2 * u)
         camera.x = player.x - camera.view_width / 2
         camera.y = max(SHAFT_FLOOR - self.height * 0.20 / camera.zoom,
                        min(SHAFT_TOP - self.height / camera.zoom,
                                    player.y - self.height * 0.50 / camera.zoom))
         scale = SHAFT_SCALE * camera.zoom
-        self.shaft.draw_to_origin((self.width - self.shaft.w * scale) / 2,
-                                  (bottom - camera.y) * camera.zoom,
-                                  self.shaft.w * scale, self.shaft.h * scale)
+        start, end = CONFIG["descent_blend"]
+        blend = max(0.0, min(1.0, (depth - start) / (end - start)))
+        blend = blend * blend * (3 - 2 * blend)
+        if blend > 0:
+            view = copy(camera)
+            view.x = self.shaft.w * SHAFT_SCALE / 2 - view.view_width / 2
+            view.y -= SHAFT_FLOOR
+            scenery = self.landing_scenery()
+            scenery.draw(view)
+            scenery.draw_foreground(view)
+        pico.SDL_SetTextureAlphaMod(self.shaft.texture, round(255 * (1 - blend)))
+        try:
+            self.shaft.draw_to_origin((self.width - self.shaft.w * scale) / 2,
+                                      (bottom - camera.y) * camera.zoom,
+                                      self.shaft.w * scale, self.shaft.h * scale)
+        finally:
+            pico.SDL_SetTextureAlphaMod(self.shaft.texture, 255)
 
     def _draw_rock(self, camera, left, right, surface_y, depth):
         left = max(left, camera.x)

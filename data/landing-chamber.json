@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "camera_zoom": 0.37,
+  "reference_x": 2048,
+  "descent_blend": [1250, 1390],
+  "ceiling_gap": [1840, 2256],
+  "layers": {
+    "far": {"bounds": [-2152,-460,6248,2340], "parallax": 0.25, "tint": [128,154,167], "opacity": 255},
+    "middle": {"bounds": [-240,-110,4336,1415.33], "parallax": 0.6, "tint": [145,174,184], "opacity": 255},
+    "play": {"bounds": [0,-460,4096,5684], "parallax": 1.0, "tint": [191,207,210], "opacity": 255},
+    "ceiling": {"bounds": [0,500,4096,1400], "parallax": 1.0, "tint": [170,187,197], "opacity": 255}
+  },
+  "back_fog": {"center": [2048,570], "radius": [3900,1500], "color": [43,74,85], "opacity": 25},
+  "rear_light": {"center": [2048,840], "radius": [1000,1400], "color": [55,99,112], "opacity": 24},
+  "middle_fog": {"center": [2048,155], "radius": [2800,430], "color": [42,73,83], "opacity": 18},
+  "foreground": [
+    {"position": [120,-300], "width": 640, "parallax": 1.1, "tint": [33,49,57], "flip": false},
+    {"position": [3900,-300], "width": 600, "parallax": 1.1, "tint": [31,47,55], "flip": true}
+  ]
+}

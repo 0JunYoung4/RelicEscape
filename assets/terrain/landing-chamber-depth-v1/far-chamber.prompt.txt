@@ -1,0 +1,9 @@
+제작 도구: 내장 image_gen
+용도: 첫 동굴 붕괴 후 착지방의 독립 far 레이어
+참고 ID: HK-CT-05 (먼 아치·중경 기둥·선명한 플레이 경계)
+프로젝트 기준: assets/terrain/opening-fall-shaft-v4.png. 원본 구조와 바닥 y0/출구 위치를 기준으로 합성한다.
+원본 픽셀과 알파를 보존하고 렌더 단계에서 각 층의 시차·색조·안개를 적용한다.
+
+=== Exact generation prompt ===
+Use case: stylized-concept. Produce one ORIGINAL game environment FAR BACKGROUND layer for RelicEscape, a hand-painted 2D side-scrolling underground cavern. It is the large hidden stone chamber at the bottom of a narrow collapse shaft, not outdoors. Landscape panorama about 3:1. Deep receding cavern walls, huge partly buried ancient arches and thin natural rock columns far in the distance, layered shadow recesses receding into desaturated blue-gray teal air. Very low local contrast, broad simple silhouettes and softened painted details, restrained dark blue-green values, no white highlights. Quiet dark distant architecture, not a brightly lit palace. Painterly original slate stone material matching the original opening-fall-shaft cavern, dark ink-like outlines only very subdued at this far distance. Build visual recession using overlapping larger and smaller arches and ambient air; distant floor sinks into mist at image bottom but there is NO recognizable walkable platform or foreground floor strip. Leave the central lower half calm behind the player. OPAQUE full-bleed background, complete image. No sky, sun, stars, outdoor landscape, lamps, torches, characters, HUD, text, symbols or foreground objects. No giant central glowing doorway or white light. Do not draw a close foreground ceiling or a close stone frame. Composition principle HK-CT-05 only: receding arch layers behind sharp player terrain; create original structures.
+

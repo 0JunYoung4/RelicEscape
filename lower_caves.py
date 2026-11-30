@@ -18,7 +18,8 @@ from lower_route_b_layout import WIDTH as B_ROUTE_WIDTH
 from lower_route_c import BOSS_RETURN, CHECKPOINT as C_CHECKPOINT, LEFT as C_LEFT, RIGHT as C_RIGHT, LowerRouteC
 from lower_route_connection import A_ORIGIN, PASSAGE_CENTER, LowerRouteConnection
 from map1_layout import MAP1
-from opening_cave import SHAFT_FLOOR, SHAFT_SCALE, SHAFT_TOP
+from landing_chamber_art import LANDING_ZOOM, LandingChamberArt
+from opening_cave import SHAFT_SCALE
 from pillbug import Pillbug
 from slash_effect import downward_slash_bounds, forward_slash_bounds
 from stone_wall_effects import StoneWallEffects
@@ -100,6 +101,7 @@ class LowerCaves:
         self.landing_width = cave.shaft.w * SHAFT_SCALE
         self.door_x = self.landing_width * 0.965
         self.room = "landing"
+        self.landing_art = None
         self.route_a = None
         self.route_b = None
         self.route_c = None
@@ -367,8 +369,7 @@ class LowerCaves:
             spawn_x = max(spawn_x, COMBAT_ENTRANCE_BARRIER[2] + STANDING_HITBOX_WIDTH / 2 + 16)
         player.recover_at(spawn_x, 0, 0)
         player.facing = -1 if from_right else 1
-        if not landing:
-            camera.zoom = camera.normal_zoom
+        camera.zoom = LANDING_ZOOM if landing else camera.normal_zoom
         camera.y = -self.cave.height * 0.20 / camera.zoom
         self.follow_camera(player, camera)
 
@@ -520,10 +521,7 @@ class LowerCaves:
                              release_age=self.bridge_release_age, approach=approach)
             return
         if self.room == "landing":
-            shaft = self.cave.shaft
-            bottom = SHAFT_TOP - SHAFT_FLOOR - shaft.h * SHAFT_SCALE
-            shaft.draw_to_origin(*camera.world_to_screen(0, bottom),
-                                 self.landing_width * camera.zoom, shaft.h * SHAFT_SCALE * camera.zoom)
+            self.landing_scenery().draw(camera)
             return
         if self.in_lower_route:
             self.draw_lower_route(camera)
@@ -763,8 +761,16 @@ class LowerCaves:
         self.attack_hints.clip_draw(0, (1 - row) * height, self.attack_hints.w, height,
                                     self.cave.width / 2, 38, self.attack_hints.w, height)
 
+    def landing_scenery(self):
+        if self.landing_art is None:
+            self.landing_art = (self.cave.landing_scenery() if hasattr(self.cave, "landing_scenery") else
+                                LandingChamberArt(self.cave.width, self.cave.height, self.landing_width))
+        return self.landing_art
+
     def draw_foreground(self, camera):
-        if self.in_bridge_span:
+        if self.room == "landing":
+            self.landing_scenery().draw_foreground(camera)
+        elif self.in_bridge_span:
             self.bridge.draw_foreground(camera, approach=self.room == "bridge_approach")
         elif self.room == "combat":
             self.art.combat_scenery().draw_foreground(camera, COMBAT_LEFT_WALL,

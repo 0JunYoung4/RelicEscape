@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 `LandingChamberArt`/`data/landing-chamber.json`: far.25→뒤fog/light→mid.60→midfog→play1/ceiling1→actor→near1.10. 새PNG3층·원본alpha유지. `OpeningCave.landing_scenery()`가캐시공유, draw_descent는oldshaftBLEND/alpha로1250~1390sourcepxcrossfade후255복원. `LowerCaves`landingenterzoom.37로save로드와일치. 원폭4096/floor0/door3952.64보존. 관련28검사·실제fall39/walk72/양끝뷰확인. [재현](../docs/landing-chamber-depth.md). 전체화면장시간/성능미측정.
+
 - 2026-12-01 main기본전투시작을폐지하고타이틀→save_menu→opening으로연결. save_game는LOCALAPPDATA/RelicEscape/saves의3슬롯원자저장/검증/백업,save_state는영구진행/안전재개,autosave는5초·milestone·최종flush. savedR는로드,사망은진행보존재시도. image_gen개별UI5PNG·원본alpha유지. latest89검사와메뉴3상태/시작SDL확인. 개발용--opening/--after-relic/--combat/editor는세이브우회. 전체화면장시간/강제전원차단미시험. [현재명세](../docs/save-system.md)
 
 - 2026-11-30 `bridge_approach`는 통로0..1100/고정카메라−590,−315,.42. combat 완료 우측문과 기존 A 우측이 진입하며 `approach_return_room`으로 왼쪽귀환을 고른다. bridge는1100..7180/장치없음. readonly DEVICE의bridge소속은구형editor호환용, 연결부4개ID는approach소속으로이동했다. 관련38검사·SDL왕복/50프레임확인. 전체화면수동감각미측정. [재현·개인초안주의](../docs/bridge-approach.md)

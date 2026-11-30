@@ -12,6 +12,7 @@
 | 유물 위치, 전투방 발판과 바닥문 | `map1-layout.json` → `gallery`, `combat` |
 | 하단 A 지형·리프트, B 지형·레일, C 석등·보스방 입구 | `map1-layout.json` → `route_a`, `route_b`, `route_c` |
 | 전투방 낙하 착지대의 오른쪽 표지판 | `map1-layout.json` → `route_a.landing_sign_position`, `route_a.landing_sign_width` (원화 좌표와 폭) |
+| 첫 동굴 추락 착지방의 레이어·시차·안개·카메라 | `data/landing-chamber.json` → `layers`, `back_fog`, `middle_fog`, `camera_zoom`, `descent_blend` |
 | 다리와 맵 2 입구 오브젝트 | 기존 `data/sections/bridge.json`과 [구간 맵 에디터](section-map-editor.md) |
 
 예를 들어 유물 흔적을 3초에서 4초로 조정하려면 `gameplay.json`의 `relic.return_mark_duration`만 바꾼다. A구간 압력판은 별도 제한 시간(`seal.seal_window`)을 쓴다. 전투방 중앙 발판 높이는 `combat.center_platform_heights`의 바닥과 윗면 값으로 조절한다. 렌더링과 충돌이 같은 발판 좌표를 읽지만, 점프가 닿는지는 플레이해서 확인한다.

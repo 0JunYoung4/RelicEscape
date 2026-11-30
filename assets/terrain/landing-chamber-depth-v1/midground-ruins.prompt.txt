@@ -1,0 +1,9 @@
+제작 도구: 내장 image_gen
+용도: 첫 동굴 붕괴 후 착지방의 독립 mid 레이어
+참고 ID: HK-CT-05 (먼 아치·중경 기둥·선명한 플레이 경계)
+프로젝트 기준: assets/terrain/opening-fall-shaft-v4.png. 원본 구조와 바닥 y0/출구 위치를 기준으로 합성한다.
+원본 픽셀과 알파를 보존하고 렌더 단계에서 각 층의 시차·색조·안개를 적용한다.
+
+=== Exact generation prompt ===
+Use case: stylized-concept. Generate one ORIGINAL transparent MIDGROUND environment layer for RelicEscape's 2D side-scrolling underground landing chamber. Wide landscape canvas about 3:1. On TRUE transparent alpha, a sparse arrangement of THREE aged dark slate stone forms: one tall thin broken ancient masonry pillar toward the left third, one partial collapsed arch near the far right third, and a slim irregular natural rock column farther to the right edge. Variable widths/heights, tops not all aligned. Keep the middle 35 percent largely OPEN and transparent so the player landing silhouette remains clear. Structures look some distance behind the playable floor: low-contrast desaturated blue teal, softly painted grouped shading, edges darker than distant backdrop but less crisp and less bright than player terrain. Compact stone feet barely visible along the bottom edge, no ground strip joining the objects. Original simple battered stonework with occasional tiny moss flecks; no ornate runes, no detailed bright vines. Reference principle HK-CT-05: intermediate columns partially obscure distant arches. These are BACKGROUND ruins, not traversable platforms. No perspective floor, no close ceiling, no landscape, no ground plane, no external fog or halos, no full backdrop, no characters, no UI, no letters or symbols. All open spaces and all space between forms must have actual transparent alpha. Complete silhouettes remain within canvas.
+
