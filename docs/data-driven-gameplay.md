@@ -6,6 +6,7 @@
 | --- | --- |
 | 이동·점프·벽타기·히트박스 | `gameplay.json` → `player` |
 | 플레이어 체력, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration` |
+| 자동 저장·실패 재시도 간격 | `gameplay.json` → `save.autosave_interval`, `save.write_retry_interval` (기본 각5초) |
 | 적 체력·피해·공격 간격, B1 점프·집게 회복 | `gameplay.json` → `golem`, `pillbug`, `shield`, `boss`, `rockfall` |
 | 하단 카메라, 레일 속도, 석궁, A구간 봉인 제한 시간 | `gameplay.json` → `route_camera`, `rail`, `launcher`, `seal` |
 | 유물 위치, 전투방 발판과 바닥문 | `map1-layout.json` → `gallery`, `combat` |

@@ -114,6 +114,10 @@
     "rail_mount_radius": 90,
     "rail_travel_speed": 660
   },
+  "save": {
+    "autosave_interval": 5.0,
+    "write_retry_interval": 5.0
+  },
   "launcher": {
     "aim_radius": 90,
     "launch_speed": 1500,

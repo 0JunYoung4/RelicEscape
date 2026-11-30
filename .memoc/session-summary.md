@@ -10,11 +10,11 @@ tags:
   - memoc/state
 ---
 # Session Summary
-Last: 2026-11-30 (Asia/Seoul)
+Last: 2026-12-01 (Asia/Seoul)
 
-- 전투방우측→짧은봉인통로→다리. docs/bridge-approach.md. 착지우측표지판배치.
-- 유물통로: 원/중/전경.25/.60/1.10·뒤틈광·제단후광분리. docs/relic-gallery-depth.md.
-- 시작동굴: 중경제거·전경큰4/작은6·부분면주변광. docs/opening-cave-depth.md.
-- 조정값/맵JSON: docs/data-driven-gameplay.md.
-- B1 HP192·집게224·포효4초/낙석9개·진동2.7초/C유지. docs/b1-roar-rockfall-plan.md.
-- A/B/C카메라.45. A3초퍼즐→B·사망유지/R초기화. B무정차레일·비밀방.
+- 기본:3슬롯→처음/로드.5초/종료저장·UI개별PNG5종. docs/save-system.md.
+- 봉인통로·착지표지판: docs/bridge-approach.md.
+- 깊이: docs/relic-gallery-depth.md / docs/opening-cave-depth.md.
+- 설정: docs/data-driven-gameplay.md.
+- B1포효4초/낙석9개/진동2.7초. docs/b1-roar-rockfall-plan.md.
+- A/B/C카메라.45·A3초퍼즐→B·B레일/비밀방.

@@ -26,7 +26,7 @@ class RelicStartTests(unittest.TestCase):
     def tearDown(self):
         gc.collect()
 
-    def test_default_enter_and_r_start_a_fresh_combat_room_with_the_relic(self):
+    def test_debug_combat_enter_and_r_start_a_fresh_room_with_the_relic(self):
         players, frames = [], []
         player_type, draw = main.Player, LowerCaves.draw
         event_index = count()
@@ -57,7 +57,7 @@ class RelicStartTests(unittest.TestCase):
                 patch.object(main, "read_movement", return_value=(0, False, False)), \
                 patch.object(main, "perf_counter", side_effect=count(step=1 / 60)), \
                 patch.object(main, "sleep"), patch.object(LowerCaves, "draw", new=record):
-            main.main()
+            main.main(combat=True)
 
         self.assertEqual(frames[0], ("combat", True, 130, False, 0))
         self.assertTrue(frames[1][3])

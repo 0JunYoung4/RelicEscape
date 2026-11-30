@@ -1,7 +1,7 @@
 """Versioned gameplay tuning. Load once at launch, without SDL or extra packages."""
 
 import json
-from dataclasses import dataclass, fields
+from dataclasses import asdict, dataclass, fields
 from math import isfinite
 from pathlib import Path
 
@@ -155,6 +155,12 @@ class LauncherTuning:
 
 
 @dataclass(frozen=True)
+class SaveTuning:
+    autosave_interval: float = 5.0
+    write_retry_interval: float = 5.0
+
+
+@dataclass(frozen=True)
 class GameplayConfig:
     player: PlayerTuning
     health: HealthTuning
@@ -169,6 +175,7 @@ class GameplayConfig:
     seal: SealTuning
     rail: RailTuning
     launcher: LauncherTuning
+    save: SaveTuning
 
 class ConfigError(ValueError):
     """A shipped configuration is missing or invalid."""
@@ -220,6 +227,11 @@ def _read_section(kind, raw, path):
 
 def load_gameplay(path=GAMEPLAY_PATH):
     data = read_config(path)
+    # Save settings were added after version 1; old configurations retain defaults.
+    if isinstance(data, dict):
+        save = data.get("save", {})
+        if isinstance(save, dict):
+            data = {**data, "save": {**asdict(SaveTuning()), **save}}
     schema = fields(GameplayConfig)
     validate_version(data, [field.name for field in schema], path)
     cfg = GameplayConfig(**{
