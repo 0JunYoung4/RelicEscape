@@ -201,7 +201,7 @@ class B1EncounterStage(B1RoarStage):
         self.rails = B1PuzzleRails()
         self.scuttle = _scuttle()
         self.claw_marker = _attack_marker(CLAW_HALF_WIDTH, 19)
-        self.jump_marker = _attack_marker(JUMP_HALF_WIDTH, 27)
+        self.jump_marker = rgba_texture(rgba(ART.parent / "boss-landing-shadow-v2.png"))
         self.labels = _labels()
         self.combat = B1CombatTree()
         self.defeat = B1DefeatSequence()

@@ -1,0 +1,26 @@
+{
+  "image": "boss-landing-shadow-v2.png",
+  "preview": "boss-landing-shadow-v2-preview.png",
+  "size": [
+    240,
+    27
+  ],
+  "mode": "RGBA",
+  "description": "보스 낙하 예고용 짙은 청흑색 타원 그림자. 주황 테두리와 중앙선 없이 중심에서 가장자리로 알파가 감쇠한다.",
+  "source": "tools/b1_room_art.py::_pool_image((240,27), (4,9,14), 225); alpha remap: t=min(1,a/40); round(225*t*t*(3-2*t))",
+  "color": [
+    4,
+    9,
+    14
+  ],
+  "opacity": 225,
+  "role": "landing_shadow",
+  "runtime_asset": true,
+  "active_range": "jump.tell <= age < jump.impact",
+  "unclamped_world_size": [
+    480,
+    54
+  ],
+  "gameplay": "낙하 위치·표시 시간·판정 폭 유지. 집게 공격 표식은 변경하지 않음.",
+  "alpha_profile": "기존 접지 그림자의 알파에서 t=min(1,a/40)를 구하고 225*t*t*(3-2*t)로 중심의 진한 면적을 넓힌다. 가장자리는 부드럽게 감쇠한다."
+}

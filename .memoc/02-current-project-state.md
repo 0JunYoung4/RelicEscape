@@ -15,7 +15,7 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
-- 2026-11-30 [B1 낙하 위치 그림자 PNG](../assets/concepts/b1-hermit-crab/boss-landing-shadow-v1.png)를 별도 추출했다. 현재 `_attack_marker(JUMP_HALF_WIDTH, 27)`의 240×27 RGBA 원본과4배 확대본·메타데이터이며 게임 코드는 변경하지 않았다.
+- 2026-11-30 B1 낙하 예고를 [짙은 타원 그림자v2](../assets/concepts/b1-hermit-crab/boss-landing-shadow-v2.png)로 적용했다. 주황 테두리·중앙선을 제거하고 기존 접지 그림자의 색·알파 감쇠를 재사용한다. 위치·예고 시간·피해 폭은 유지한다. 이전v1은 주황 표식 추출 기록이다. [화면 비교](../docs/b1-landing-shadow-comparison.png)
 
 - 2026-11-30 [몬스터 명중 표시](../docs/enemy-hit-feedback.md): 몸체 플래시0.07초·히트스톱0.04초. 골렘 넉백110→70, 플레이어 공격 반동21.6→25.2. 골렘은 조준·충전·발사를 유지한다. 일반3종·B1의 실제 피해에만 적용하며 입력은 정지 후 처리한다.
 
