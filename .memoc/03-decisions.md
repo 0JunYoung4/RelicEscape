@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-11-30 사용자 수정: 포효 돌은 공중 발판에 닿지 않고 가장 아래 바닥에만 떨어진다. 기존 발판 차폐/착지 규칙을 대체한다. 예고/파편을 최하단에 표시하고 낙하 중에도 약하게 흔들며 바닥 충돌에 짧은 충격을 준다. [명세](../docs/b1-roar-rockfall-plan.md)
+
 - 2026-11-30 사용자 요청으로 포효 낙석이 바닥에 닿을 때 파편을 튀기고 화면을 살짝 흔든다. 파편8개/0.32초·진동0.18초를 적용하며 동시 충돌의 진동 세기는 합산하지 않는다. [착지 명세](../docs/b1-roar-rockfall-plan.md)
 
 - 2026-11-30 사용자 요청으로 포효의 떨어지는 돌을1.5배로 키우고 낙하 전 바닥 그림자를 더 명확하게 표시한다. 그림자는 예고 시작부터 넓고 짙게, 실제 충돌은 커진 돌에 맞춘다. [명세](../docs/b1-roar-rockfall-plan.md)

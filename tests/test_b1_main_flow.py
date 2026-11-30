@@ -67,6 +67,8 @@ class B1MainFlowTests(unittest.TestCase):
                           f"health={state.health.current}")
             room, player, stage = state.room, state.player, state.stage
             state.direction = 0
+            if stage is not None and stage.state == "roar":
+                stage.roar_rocks.clear()  # This flow checks death from the first claw, independently of random rocks.
             if state.step == "place_c_relic":
                 self.assertTrue(room.route_c.checkpoint_reached)
                 state.health.current = CLAW_DAMAGE

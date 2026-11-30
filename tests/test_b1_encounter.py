@@ -155,6 +155,9 @@ class B1EncounterTests(unittest.TestCase):
         self.assertTrue(all(a > b for a, b in zip(poses, poses[1:])))
         self.advance_until(lambda: stage.state == "roar")
         self.assertEqual(stage.boss_hp, BOSS_MAX_HP)
+        self.assertTrue(all(rock.surface == 0 for rock in stage.roar_rocks.rocks))
+        self.assertTrue(any(x1 < rock.x < x2 for rock in stage.roar_rocks.rocks
+                            for x1, _, x2, _ in stage.ledges))
 
     def test_first_claw_warns_then_costs_health_exactly_once(self):
         self.start_claw()

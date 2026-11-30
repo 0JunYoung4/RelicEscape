@@ -344,7 +344,7 @@ class B1EncounterStage(B1RoarStage):
             left, _, right, _ = camera_box(self.intro_camera)
             self.roar_rocks.start(self.apex_ms / 1000, (left + 90) * SCALE,
                                   min(right - 90, GATE_LEFT - 90) * SCALE,
-                                  (GROUND - 40) * SCALE, self.ledges)
+                                  (GROUND - 40) * SCALE)
 
     def advance(self, dt, direction=0, *, running=False, crouching=False, jump_pressed=False,
                 jump_held=False, inspect_pressed=False, attack_pressed=False, now=None,

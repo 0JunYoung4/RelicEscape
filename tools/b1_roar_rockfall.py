@@ -47,15 +47,18 @@ class RoarRockfall:
         self.rocks = []
 
     def shake_offset(self, age):
-        """A bounded camera impulse in art pixels; simultaneous rocks do not stack."""
+        """Gentle falling rumble and a bounded landing impulse, in art pixels."""
         since = min((age - rock.impact for rock in self.rocks
                      if 0 <= age - rock.impact < SHAKE_TIME), default=None)
         if since is None:
-            return 0, 0
+            falling = max((max(0, min(1, (age - rock.release) / .08,
+                                      (rock.impact - age) / .08)) for rock in self.rocks
+                           if rock.release <= age < rock.impact), default=0)
+            return .65 * falling * cos(age * 67), .85 * falling * sin(age * 83)
         strength = 2.8 * (1 - since / SHAKE_TIME) ** 2
         return .55 * strength * cos(since * 90), strength * sin(since * 115)
 
-    def start(self, onset, left, right, ceiling_y, ledges):
+    def start(self, onset, left, right, ceiling_y):
         self.clear()
         cell = (right - left) / 3
         for wave in range(3):
@@ -63,10 +66,8 @@ class RoarRockfall:
                 # Stratification leaves navigable gaps while varying every trial.
                 x = left + cell * (slot + self.rng.uniform(.20, .80))
                 half = self.rng.uniform(60, 90)
-                surface = max((top for x1, _, x2, top in ledges
-                               if x + half > x1 and x - half < x2), default=0)
                 self.rocks.append(FallingRock(onset + wave * WAVE_INTERVAL, x, half,
-                                              surface, ceiling_y))
+                                              0, ceiling_y))
 
     def check_hit(self, before, age, hitbox, health, now):
         """Sweep each falling stone so a slow frame cannot skip the player's body."""
