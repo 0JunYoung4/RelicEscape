@@ -16,6 +16,7 @@ from tools.render_b1_roar_preview import FPS, PLAYER_X, RELEASE_FRAME, ROAR_ART,
 
 
 ROAR_V4 = ART.parent / "roar-v4"
+ROAR_HOLD_EXTENSION_MS = 2000
 
 
 def _lit_boss_atlas(path, frames):
@@ -48,7 +49,8 @@ def _load_boss():
     width, height = spec["frame_size"]
     frames = [{"x": frame["column"] * width, "y": frame["row"] * height,
                "width": width, "height": height} for frame in spec["frames"]]
-    durations = tuple(frame["duration_ms"] for frame in spec["frames"])
+    durations = tuple(frame["duration_ms"] + (ROAR_HOLD_EXTENSION_MS if frame["label"] == "K5" else 0)
+                      for frame in spec["frames"])
     atlas_path = ROAR_V4 / "boss-roar-sheet.png"
     # The original atlas is smaller than the combat body. Use the rigid shell
     # plate for scale, and the supporting foot edge for each grounded pose.

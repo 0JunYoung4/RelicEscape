@@ -34,7 +34,7 @@ class B1EncounterTests(unittest.TestCase):
         self.stage.reset()
 
     def advance_until(self, condition, **controls):
-        for _ in range(600):  # Includes the longer impact/writhe/rise opening.
+        for _ in range(900):  # Includes impact/writhe/rise and the extended roar.
             if condition():
                 return
             self.stage.advance(DT, **controls)
