@@ -26,12 +26,17 @@
 
 ## 실제 게임 화면
 
+- 전투 중에도 일반 공격3~5회마다4초 포효를 사용한다. 연속으로 포효하지 않으며 회복/은신 전환을 우선한다. 2페이즈의 일반 공격 순서는 포효를 끼워도 이어진다.
+- 전투 중 포효는 도입과 달리 조작을 잠그지 않는다. 양 집게19자세의 별도 판정으로 반격할 수 있고, 맞아도 포효를 계속한다. 최하단 낙석·그림자·피해15·파편·진동은 도입과 같다.
+- [일반 공격→전투 중 포효→다음 공격](b1-combat-roar.gif) · [장면 비교](b1-combat-roar.png) · [상태 기록](b1-combat-roar.json). 실제 조사부터 이동/점프만으로 일반 공격3회 뒤25.433초에 포효,29.450초에 다음 공격으로 복귀한55프레임을 기록했다. 미리보기만 난수 시드2를 사용한다. 관련37개 검사가 통과했고 전체화면 수동 감각/성능은 미측정이다.
 - [피격과 회피 동시 재생](b1-roar-rockfall.gif) · [낙하 전 그림자](b1-roar-rockfall-warning.png) · [착지 파편](b1-roar-rockfall-impact.png) · [예고/낙하/피격 비교](b1-roar-rockfall.png) · [체력·위치·진동 기록](b1-roar-rockfall.json)
 - 미리보기만 난수 시드2를 사용해 같은 배치를 비교한다. 본편은 시도마다 새 난수를 사용한다.
 - 두 경우 모두 실제 조사 위치에서 달려 낙석 예고 위치로 이동한다. 왼쪽은 머무르고 오른쪽은 낙하 전에 이동한다. 위치를 강제로 옮기거나 피해를 직접 주지 않는다.
 
 ```powershell
 .\.venv\Scripts\python.exe tools/preview_b1_roar_rockfall.py
+.\.venv\Scripts\python.exe tools/preview_b1_combat_roar.py
 .\.venv\Scripts\python.exe -m unittest tests.test_b1_roar_rockfall tests.test_b1_encounter tests.test_b1_shell_phase
 .\.venv\Scripts\python.exe -m unittest tests.test_b1_main_flow tests.test_b1_claw_damage
+.\.venv\Scripts\python.exe -m unittest tests.test_b1_combat_tree
 ```

@@ -333,7 +333,7 @@ class B1EncounterStage(B1RoarStage):
         return self.rails_enabled and self.rails.can_interact(self.player)
 
     def _enter(self, state):
-        if self.state == "roar" and state != "roar":
+        if self.state in ("roar", "combat_roar") and state != self.state:
             self.roar_rocks.clear()
         self.state = state
         self.age = 0.0
@@ -341,7 +341,12 @@ class B1EncounterStage(B1RoarStage):
             self.player.world_left = 0
             gate_wall = (GATE_LEFT * SCALE, 0, (GATE_LEFT + self.gate.w) * SCALE, GROUND * SCALE)
             self.player.terrain = (*self.ledges, gate_wall)
-            left, _, right, _ = camera_box(self.intro_camera)
+        if state in ("roar", "combat_roar"):
+            if state == "roar":
+                left, _, right, _ = camera_box(self.intro_camera)
+            else:
+                left = clamp(self.combat_left, 0, ROOM_SIZE[0] - COMBAT_WIDTH)
+                right = left + COMBAT_WIDTH
             self.roar_rocks.start(self.apex_ms / 1000, (left + 90) * SCALE,
                                   min(right - 90, GATE_LEFT - 90) * SCALE,
                                   (GROUND - 40) * SCALE)
@@ -425,12 +430,21 @@ class B1EncounterStage(B1RoarStage):
         self.jump_relaunch = attack is Attack.DOUBLE_JUMP
         self.jump_recovery = DOUBLE_JUMP_RECOVERY if self.jump_relaunch else JUMP_RECOVERY
         self.boss_facing = 1 if self.player.x >= self.boss_x else -1
-        self._enter("approach" if attack is Attack.CLAW else "jump")
+        self._enter("combat_roar" if attack is Attack.ROAR else
+                    "approach" if attack is Attack.CLAW else "jump")
 
     def advance_attack(self, dt):
         before = self.age
         self.age += dt
-        if self.state == "approach":
+        if self.state == "combat_roar":
+            self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
+                                      self.health, self.health_time)
+            if self.health.current == 0:
+                self.roar_rocks.clear()
+            elif self.age * 1000 >= self.duration_ms:
+                self._enter("ready")
+                return Status.SUCCESS
+        elif self.state == "approach":
             distance = self.player.x - self.boss_x
             self.boss_facing = 1 if distance >= 0 else -1
             closing = max(0, abs(distance) - CLAW_OFFSET)
@@ -519,10 +533,14 @@ class B1EncounterStage(B1RoarStage):
             name = "claw-approach-slam-animation-v2.webp"
             index = (len(self.claw.frames) - 1 if self.state == "ready" else
                      min(bisect_right(self.claw.ends, self.age), len(self.claw.frames) - 1))
+        elif self.state == "combat_roar":
+            name = "roar-v4/boss-roar-sheet.png"
+            index = self.boss.frame_at(self.age)
+            facing = 1  # The front-facing roar is drawn without mirroring.
         else:
             return ()
         spec = self.claw_hitbox_art[name]
-        anchor_x, anchor_y = spec["anchor"]
+        anchor_x, anchor_y = spec["anchors"][index] if "anchors" in spec else spec["anchor"]
         scale = spec["scale"]
         result = []
         for left, top, right, bottom in spec["frames"][index]:
@@ -657,6 +675,10 @@ class B1EncounterStage(B1RoarStage):
             if since_impact < .24:
                 top += 8 * sin(since_impact * 94) * (1 - since_impact / .24)
         left = clamp(self.combat_left, 0, ROOM_SIZE[0] - width)
+        if self.state == "combat_roar":
+            dx, dy = self.roar_rocks.shake_offset(self.age)
+            left = clamp(left + dx, 0, ROOM_SIZE[0] - width)
+            top += dy
         top = max(0, top)
         view = left, top, left + width, top + width * SIZE[1] / SIZE[0]
         if self.state == "victory" and self.defeat_view is not None:
@@ -787,8 +809,8 @@ class B1EncounterStage(B1RoarStage):
             else:
                 self._draw_opening_wake()
             self._draw_tremor()
-        elif self.state == "roar":
-            self._draw_roar(self.age * 1000)
+        elif self.state in ("roar", "combat_roar"):
+            self._draw_roar(self.age * 1000, flash=flash_strength(self))
             self._draw_roar_rocks()
         elif self.state in ("approach", "return_center"):
             # Both directions have their own frames in the scuttle atlas.

@@ -1,6 +1,7 @@
 """Priority behavior tree for B1's attacks and shell transition."""
 
 from enum import Enum, auto
+from random import Random
 
 
 class Status(Enum):
@@ -13,6 +14,7 @@ class Attack(Enum):
     CLAW = auto()
     JUMP = auto()
     DOUBLE_JUMP = auto()
+    ROAR = auto()
 
 
 OPENING = (Attack.CLAW, Attack.JUMP)
@@ -36,7 +38,8 @@ def _guard(condition, action):
 
 
 class B1CombatTree:
-    def __init__(self):
+    def __init__(self, rng=None):
+        self.rng = Random() if rng is None else rng
         self.root = _selector(
             _guard(lambda stage: stage.health.current == 0, self._defeat),
             _guard(lambda stage: stage.boss_hp == 0, self._victory),
@@ -44,6 +47,7 @@ class B1CombatTree:
             _guard(lambda stage: stage.shell_event_active, self._continue_shell_event),
             _guard(lambda stage: self.completed >= len(OPENING) and stage.half_health_reached,
                    self._start_shell_event),
+            _guard(lambda stage: self.completed >= self.next_roar_at, self._start_roar),
             _guard(lambda stage: stage.phase == "second", self._second_phase_attack),
             _selector(
                 _guard(lambda stage: self.completed < len(OPENING), self._opening_attack),
@@ -58,6 +62,7 @@ class B1CombatTree:
         self.attack = self.last_attack = None
         self.completed = self.streak = 0
         self.second_attack_index = 0
+        self.next_roar_at = self.rng.randint(3, 5)
 
     def tick(self, stage, dt):
         return self.root(stage, dt)
@@ -86,8 +91,14 @@ class B1CombatTree:
         result = stage.advance_attack(dt)
         if result is Status.SUCCESS:
             self.completed += 1
-            self.streak = self.streak + 1 if self.last_attack is self.attack else 1
-            self.last_attack, self.attack = self.attack, None
+            if self.attack is Attack.ROAR:
+                self.next_roar_at = self.completed + self.rng.randint(3, 5)
+                self.streak = 0
+                self.last_attack = None
+            else:
+                self.streak = self.streak + 1 if self.last_attack is self.attack else 1
+                self.last_attack = self.attack
+            self.attack = None
         return result
 
     def _opening_attack(self, stage, dt):
@@ -106,6 +117,9 @@ class B1CombatTree:
 
     def _start_jump(self, stage, dt):
         return self._start(stage, Attack.JUMP)
+
+    def _start_roar(self, stage, dt):
+        return self._start(stage, Attack.ROAR)
 
     def _start(self, stage, attack):
         self.attack = attack

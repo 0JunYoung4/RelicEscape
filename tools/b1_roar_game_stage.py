@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageFilter
 from pico2d import pico2d as pico
 
 from player import Animation, CROUCH_DURATION, Player
+from enemy_hit_feedback import register_flash_source
 from tools.b1_body_scale import ROAR_BODY_SCALE
 from tools.b1_room_art import B1RoomArt, ROOM_ART, ROOM_SIZE, WORLD_PER_ART_PIXEL, rgba_texture
 from tools.b1_room_atmosphere import B1Motes
@@ -41,7 +42,9 @@ def _lit_boss_atlas(path, frames):
         rgb.paste((255, 234, 171), (0, 0, width, height), eyes)
         rgb.putalpha(alpha)
         atlas.paste(rgb, (x, y))
-    return rgba_texture(atlas)
+    image = rgba_texture(atlas)
+    register_flash_source(image, atlas.getchannel("A"))
+    return image
 
 
 def _load_boss():
@@ -80,13 +83,13 @@ class _Effect:
         self.frames = frames
         self.ends = tuple(accumulate(durations))
 
-    def draw(self, camera, elapsed_ms, pivot):
+    def draw(self, camera, elapsed_ms, pivot, *, x=None):
         index = bisect_right(self.ends, elapsed_ms)
         if index == len(self.frames) or self.frames[index] is None:
             return
         image = self.frames[index]
         scale = WORLD_PER_ART_PIXEL
-        center_x = (SHELL_X + image.w / 2 - pivot[0]) * scale
+        center_x = (SHELL_X * scale if x is None else x) + (image.w / 2 - pivot[0]) * scale
         center_y = (pivot[1] - image.h / 2) * scale
         image.draw(*camera.world_to_screen(center_x, center_y),
                    image.w * scale * camera.zoom, image.h * scale * camera.zoom)
@@ -135,14 +138,14 @@ class B1RoarStage:
         boss_x = None if airborne else self.boss_x / WORLD_PER_ART_PIXEL
         self.room_art.draw_actor_shadows(self.camera, boss_x, self.player.x / WORLD_PER_ART_PIXEL)
 
-    def _draw_roar(self, elapsed_ms):
+    def _draw_roar(self, elapsed_ms, *, flash=0):
         since_release = (elapsed_ms - self.apex_ms) / 1000
         effect_elapsed = elapsed_ms - self.apex_ms + self.effect_in_point
         if since_release >= 0:
-            self.wave.draw(self.camera, effect_elapsed, self.effect_pivot)
-        self.boss.draw(self.boss_x, 0, 1, elapsed_ms / 1000, self.camera)
+            self.wave.draw(self.camera, effect_elapsed, self.effect_pivot, x=self.boss_x)
+        self.boss.draw(self.boss_x, 0, 1, elapsed_ms / 1000, self.camera, flash=flash)
         if since_release >= 0:
-            self.debris.draw(self.camera, effect_elapsed, self.effect_pivot)
+            self.debris.draw(self.camera, effect_elapsed, self.effect_pivot, x=self.boss_x)
 
     def _brace_player(self, elapsed_ms):
         since_release = (elapsed_ms - self.apex_ms) / 1000

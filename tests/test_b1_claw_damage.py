@@ -120,6 +120,20 @@ class B1ClawDamageTests(unittest.TestCase):
         self.assertEqual(stage.boss_hp, BOSS_MAX_HP - stage.player.attack_power)
         self.assertEqual((stage.state, stage.age, stage.boss_facing, stage.combat.attack), before)
 
+    def test_combat_roar_exposes_pincers_and_flash_without_interrupting_the_pattern(self):
+        stage = self.prepare(state="combat_roar", age=self.stage.apex_ms / 1000 + .2)
+        stage.combat.attack = Attack.ROAR
+        left, bottom, right, top = stage._claw_hitboxes()[0]
+        before = stage.state, stage.age, stage.boss_x
+        kinds = self.fixed_pose_swing(left - 70, bottom + 20, 1)
+        self.assertIn("air_attack", kinds)
+        self.assertEqual(stage.boss_hp, BOSS_MAX_HP - stage.player.attack_power)
+        self.assertEqual((stage.state, stage.age, stage.boss_x), before)
+        self.assertIs(stage.combat.attack, Attack.ROAR)
+        self.assertGreater(stage.hit_flash_remaining, 0)
+        self.assertEqual(stage.take_hitstop(), HITSTOP_DURATION)
+        stage.draw(show_hitboxes=True)  # Exercises the lit roar atlas's flash texture as well.
+
     def test_air_downward_sword_hits_a_pincer_once_per_swing(self):
         stage = self.prepare()
         kinds = self.fixed_pose_swing(2180, 380, -1, downward=True)

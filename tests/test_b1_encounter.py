@@ -131,6 +131,67 @@ class B1EncounterTests(unittest.TestCase):
         self.assertEqual(stage.health.current, MAX_HEALTH)
         self.assertEqual(stage.roar_rocks.rocks, [])
 
+    def prepare_combat_roar(self):
+        stage = self.stage
+        stage.player.world_left = 0
+        stage.player.recover_at(2400, 0, 0)
+        stage.boss_x = 1800
+        stage.combat_left = 380
+        stage.state = "ready"
+        stage.combat.completed = stage.combat.next_roar_at = 3
+        stage.advance(DT)
+        self.assertEqual(stage.state, "combat_roar")
+        self.assertIs(stage.combat.attack, Attack.ROAR)
+        return stage
+
+    def test_combat_roar_keeps_controls_causes_damage_and_returns_to_regular_attacks(self):
+        stage = self.prepare_combat_roar()
+        self.assertTrue(stage.accepts_player_input)
+        self.assertEqual(len(stage.roar_rocks.rocks), 9)
+        self.assertTrue(all(r.surface == 0 for r in stage.roar_rocks.rocks))
+        position = stage.player.x
+        stage.advance(.10, direction=1, jump_pressed=True, jump_held=True)
+        self.assertGreater(stage.player.x, position)
+        self.assertGreater(stage.player.y, 0)
+        rock = FallingRock(0, stage.player.x, 75, 0, 1300)
+        stage.roar_rocks.rocks = [rock]
+        stage.player.recover_at(rock.x, 0, 0)
+        stage.age = rock.release
+        stage.advance(.99)
+        self.assertEqual(stage.health.current, MAX_HEALTH - ROCK_DAMAGE)
+        self.assertEqual(stage.state, "combat_roar")
+        stage.draw(show_hud=False)
+        stage.age = stage.duration_ms / 1000 - DT / 2
+        stage.advance(DT)
+        self.assertEqual(stage.state, "ready")
+        self.assertEqual(stage.combat.completed, 4)
+        self.assertIsNone(stage.combat.attack)
+        self.assertEqual(stage.roar_rocks.rocks, [])
+        self.assertIn(stage.combat.next_roar_at - stage.combat.completed, (3, 4, 5))
+        stage.advance(DT)
+        self.assertIsNot(stage.combat.attack, Attack.ROAR)
+
+    def test_combat_roar_finishes_before_half_health_transition_and_cleans_up_on_death(self):
+        stage = self.prepare_combat_roar()
+        stage.roar_rocks.clear()
+        stage.boss_hp = BOSS_MAX_HP // 2
+        stage.advance(.2)
+        self.assertEqual(stage.state, "combat_roar")
+        stage.age = stage.duration_ms / 1000 - DT / 2
+        stage.advance(DT)
+        stage.advance(DT)
+        self.assertEqual((stage.phase, stage.state), ("shell", "return_center"))
+        for victory, expected in ((False, "defeated"), (True, "dying")):
+            stage.reset()
+            self.prepare_combat_roar()
+            if victory:
+                stage.boss_hp = 0
+            else:
+                stage.health.current = 0
+            stage.advance(DT)
+            self.assertEqual(stage.state, expected)
+            self.assertEqual(stage.roar_rocks.rocks, [])
+
     def test_opening_rocks_cover_ceiling_and_hit_reacts_before_continuous_rise(self):
         self.start_intro()
         stage = self.stage
@@ -262,6 +323,7 @@ class B1EncounterTests(unittest.TestCase):
             with self.subTest(position=position):
                 stage.reset()
                 self.start_claw()
+                stage.combat.next_roar_at = 100  # Isolate distance/repetition selection.
                 self.assertIs(stage.combat.attack, Attack.CLAW)
                 self.finish_attack()
                 stage.advance(DT)

@@ -279,6 +279,7 @@ class B1ShellPhaseTests(unittest.TestCase):
     def test_second_phase_cycle_repeats_and_restarts_after_reset(self):
         self.start_second_phase()
         stage = self.stage
+        stage.combat.next_roar_at = 100  # Roar insertion is exercised separately.
         with patch.object(stage, "_strike"):
             for attack in (Attack.DOUBLE_JUMP, Attack.CLAW, Attack.JUMP, Attack.CLAW):
                 self.assertIs(stage.combat.attack, attack)

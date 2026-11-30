@@ -4,15 +4,42 @@ from argparse import ArgumentParser
 from bisect import bisect_right
 import json
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.b1_body_scale import ROAR_BODY_SCALE
 ART = ROOT / "assets/concepts/b1-hermit-crab"
 CLAW_NAME = "claw-approach-slam-animation-v2.webp"
 SCUTTLE_NAME = "boss-scuttle-poses-v1.png"
 JUMP_NAME = "boss-jump-animation-v4.webp"
+ROAR_NAME = "roar-v4/boss-roar-sheet.png"
+
+# Both stone pincers reviewed in each of the 19 authored roar poses.
+ROAR_CLAWS = (
+    ((76,196,196,294), (347,199,468,298)),
+    ((88,205,201,300), (346,209,464,300)),
+    ((86,207,198,301), (346,215,467,307)),
+    ((88,231,203,308), (345,230,462,307)),
+    ((90,239,206,310), (334,238,464,313)),
+    ((90,231,207,307), (333,239,460,307)),
+    ((76,200,196,291), (344,216,457,305)),
+    ((70,192,197,289), (343,215,465,306)),
+    ((40,144,180,236), (344,177,475,263)),
+    ((48,146,182,231), (341,166,476,244)),
+    ((45,146,185,231), (344,162,480,241)),
+    ((20,80,180,194), (340,93,492,204)),
+    ((48,118,186,220), (341,64,489,188)),
+    ((62,172,191,269), (341,120,483,243)),
+    ((72,190,202,283), (339,188,480,285)),
+    ((74,203,205,302), (341,174,485,281)),
+    ((56,202,190,303), (341,191,486,287)),
+    ((67,184,200,281), (342,196,472,294)),
+    ((73,184,202,278), (343,194,475,293)),
+)
 
 # Source-frame coordinates. The intervals follow the stone pincers, not shoulders.
 CLAW_LEFT = (64, 333, 204, 464)
@@ -123,6 +150,12 @@ def clip(box, size):
 
 def load_frames(filename):
     with Image.open(ART / filename) as source:
+        if filename == ROAR_NAME:
+            spec = json.loads((ART / "roar-v4/boss-roar.json").read_text(encoding="utf-8"))
+            width, height = spec["frame_size"]
+            return [source.crop((f["column"] * width, f["row"] * height,
+                                 (f["column"] + 1) * width, (f["row"] + 1) * height)).convert("RGBA")
+                    for f in spec["frames"]]
         if filename == SCUTTLE_NAME:
             return [source.crop(((i % 8) * 616, (i // 8) * 410,
                                  (i % 8 + 1) * 616, (i // 8 + 1) * 410)).convert("RGBA")
@@ -155,7 +188,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ART / "boss-claw-hitboxes-v1.json")
     args = parser.parse_args()
     specs = ((CLAW_NAME, (310, 505), 58), (SCUTTLE_NAME, (308, 382), 32),
-             (JUMP_NAME, (296, 504), 115))
+             (JUMP_NAME, (296, 504), 115), (ROAR_NAME, (275, 329), 19))
     sources, animations = {}, {}
     for name, anchor, count in specs:
         images = load_frames(name)
@@ -167,6 +200,8 @@ def main():
                 raw = [list(CLAW_LEFT), interpolate(CLAW_RIGHT, index)]
             elif name == SCUTTLE_NAME:
                 raw = scuttle_boxes(index)
+            elif name == ROAR_NAME:
+                raw = ROAR_CLAWS[index]
             else:
                 raw = jump_boxes(index)
             visible = [clip(box, image.size) for box in raw]
@@ -176,6 +211,10 @@ def main():
             boxes.append(visible)
         animations[name] = dict(anchor=list(anchor), scale=2, frame_size=list(images[0].size),
                                 frame_count=count, frames=boxes)
+        if name == ROAR_NAME:
+            animations[name]["scale"] *= ROAR_BODY_SCALE
+            animations[name]["anchors"] = [[anchor[0], image.getchannel("A").point(
+                lambda value: 255 if value >= 128 else 0).getbbox()[3]] for image in images]
     metadata = dict(coordinate_system="frame_top_left", box_format="left_top_right_bottom",
                     description="집게 몸체와 끝부분을 개별 검수한 프레임별 AABB. 몸통·연결 팔을 감싸는 통합 판정은 사용하지 않는다.",
                     method="원본 프레임의 검수된 키프레임 좌표를 프레임 번호로 보간. 화면 밖과 집게가 뚜렷하지 않은 점프45~52는 빈 목록.",
@@ -185,6 +224,7 @@ def main():
     selected = [(CLAW_NAME, i) for i in (0, 10, 22, 26, 31, 40, 57)]
     selected += [(SCUTTLE_NAME, i) for i in (0, 8, 16, 24)]
     selected += [(JUMP_NAME, i) for i in (0, 23, 40, 47, 52, 60, 70, 76, 100)]
+    selected += [(ROAR_NAME, i) for i in (0, 4, 8, 11, 12, 15, 18)]
     columns, cell_width, cell_height = 4, 352, 300
     board = Image.new("RGB", (columns * cell_width,
                              ((len(selected) + columns - 1) // columns) * cell_height), (24, 35, 42))
@@ -196,7 +236,8 @@ def main():
         image.thumbnail((348, 270))
         x, y = ordinal % columns * cell_width, ordinal // columns * cell_height
         board.paste(image, (x, y + 25), image)
-        label = "claw" if name == CLAW_NAME else "scuttle" if name == SCUTTLE_NAME else "jump"
+        label = ("claw" if name == CLAW_NAME else "scuttle" if name == SCUTTLE_NAME else
+                 "roar" if name == ROAR_NAME else "jump")
         ImageDraw.Draw(board).text((x + 6, y + 7), f"{label} {index}", fill=(238, 238, 224))
     reference = ROOT / "docs/b1-claw-hitboxes-reference.png"
     board.save(reference)
