@@ -1,0 +1,437 @@
+{
+  "render_size": [
+    960,
+    540
+  ],
+  "gif_size": [
+    768,
+    432
+  ],
+  "source_frames": 70,
+  "duration_ms": 5920,
+  "rock_impact": 2.7,
+  "opening_end": 4.970000000000001,
+  "health": 192,
+  "sequence": [
+    {
+      "real_ms": 0,
+      "state": "tremor",
+      "age": 0.0,
+      "hp": 192
+    },
+    {
+      "real_ms": 80,
+      "state": "tremor",
+      "age": 0.08,
+      "hp": 192
+    },
+    {
+      "real_ms": 160,
+      "state": "tremor",
+      "age": 0.16,
+      "hp": 192
+    },
+    {
+      "real_ms": 240,
+      "state": "tremor",
+      "age": 0.24,
+      "hp": 192
+    },
+    {
+      "real_ms": 320,
+      "state": "tremor",
+      "age": 0.32,
+      "hp": 192
+    },
+    {
+      "real_ms": 400,
+      "state": "tremor",
+      "age": 0.4,
+      "hp": 192
+    },
+    {
+      "real_ms": 480,
+      "state": "tremor",
+      "age": 0.48,
+      "hp": 192
+    },
+    {
+      "real_ms": 560,
+      "state": "tremor",
+      "age": 0.56,
+      "hp": 192
+    },
+    {
+      "real_ms": 640,
+      "state": "tremor",
+      "age": 0.64,
+      "hp": 192
+    },
+    {
+      "real_ms": 720,
+      "state": "tremor",
+      "age": 0.72,
+      "hp": 192
+    },
+    {
+      "real_ms": 800,
+      "state": "tremor",
+      "age": 0.8,
+      "hp": 192
+    },
+    {
+      "real_ms": 880,
+      "state": "tremor",
+      "age": 0.88,
+      "hp": 192
+    },
+    {
+      "real_ms": 960,
+      "state": "tremor",
+      "age": 0.96,
+      "hp": 192
+    },
+    {
+      "real_ms": 1040,
+      "state": "tremor",
+      "age": 1.04,
+      "hp": 192
+    },
+    {
+      "real_ms": 1120,
+      "state": "tremor",
+      "age": 1.12,
+      "hp": 192
+    },
+    {
+      "real_ms": 1200,
+      "state": "tremor",
+      "age": 1.2,
+      "hp": 192
+    },
+    {
+      "real_ms": 1280,
+      "state": "tremor",
+      "age": 1.28,
+      "hp": 192
+    },
+    {
+      "real_ms": 1360,
+      "state": "tremor",
+      "age": 1.36,
+      "hp": 192
+    },
+    {
+      "real_ms": 1440,
+      "state": "tremor",
+      "age": 1.44,
+      "hp": 192
+    },
+    {
+      "real_ms": 1520,
+      "state": "tremor",
+      "age": 1.52,
+      "hp": 192
+    },
+    {
+      "real_ms": 1600,
+      "state": "tremor",
+      "age": 1.6,
+      "hp": 192
+    },
+    {
+      "real_ms": 1680,
+      "state": "tremor",
+      "age": 1.68,
+      "hp": 192
+    },
+    {
+      "real_ms": 1760,
+      "state": "tremor",
+      "age": 1.76,
+      "hp": 192
+    },
+    {
+      "real_ms": 1840,
+      "state": "tremor",
+      "age": 1.84,
+      "hp": 192
+    },
+    {
+      "real_ms": 1920,
+      "state": "tremor",
+      "age": 1.92,
+      "hp": 192
+    },
+    {
+      "real_ms": 2000,
+      "state": "tremor",
+      "age": 2.0,
+      "hp": 192
+    },
+    {
+      "real_ms": 2080,
+      "state": "tremor",
+      "age": 2.08,
+      "hp": 192
+    },
+    {
+      "real_ms": 2160,
+      "state": "tremor",
+      "age": 2.16,
+      "hp": 192
+    },
+    {
+      "real_ms": 2240,
+      "state": "tremor",
+      "age": 2.24,
+      "hp": 192
+    },
+    {
+      "real_ms": 2320,
+      "state": "tremor",
+      "age": 2.32,
+      "hp": 192
+    },
+    {
+      "real_ms": 2400,
+      "state": "tremor",
+      "age": 2.4,
+      "hp": 192
+    },
+    {
+      "real_ms": 2480,
+      "state": "tremor",
+      "age": 2.48,
+      "hp": 192
+    },
+    {
+      "real_ms": 2560,
+      "state": "tremor",
+      "age": 2.56,
+      "hp": 192
+    },
+    {
+      "real_ms": 2640,
+      "state": "tremor",
+      "age": 2.64,
+      "hp": 192
+    },
+    {
+      "real_ms": 2720,
+      "state": "tremor",
+      "age": 2.72,
+      "hp": 192
+    },
+    {
+      "real_ms": 2800,
+      "state": "tremor",
+      "age": 2.8,
+      "hp": 192
+    },
+    {
+      "real_ms": 2880,
+      "state": "tremor",
+      "age": 2.88,
+      "hp": 192
+    },
+    {
+      "real_ms": 2960,
+      "state": "tremor",
+      "age": 2.96,
+      "hp": 192
+    },
+    {
+      "real_ms": 3040,
+      "state": "tremor",
+      "age": 3.04,
+      "hp": 192
+    },
+    {
+      "real_ms": 3120,
+      "state": "tremor",
+      "age": 3.12,
+      "hp": 192
+    },
+    {
+      "real_ms": 3200,
+      "state": "tremor",
+      "age": 3.2,
+      "hp": 192
+    },
+    {
+      "real_ms": 3280,
+      "state": "tremor",
+      "age": 3.28,
+      "hp": 192
+    },
+    {
+      "real_ms": 3360,
+      "state": "tremor",
+      "age": 3.36,
+      "hp": 192
+    },
+    {
+      "real_ms": 3440,
+      "state": "tremor",
+      "age": 3.44,
+      "hp": 192
+    },
+    {
+      "real_ms": 3520,
+      "state": "tremor",
+      "age": 3.52,
+      "hp": 192
+    },
+    {
+      "real_ms": 3600,
+      "state": "tremor",
+      "age": 3.6,
+      "hp": 192
+    },
+    {
+      "real_ms": 3680,
+      "state": "tremor",
+      "age": 3.68,
+      "hp": 192
+    },
+    {
+      "real_ms": 3760,
+      "state": "tremor",
+      "age": 3.76,
+      "hp": 192
+    },
+    {
+      "real_ms": 3840,
+      "state": "tremor",
+      "age": 3.84,
+      "hp": 192
+    },
+    {
+      "real_ms": 3920,
+      "state": "tremor",
+      "age": 3.92,
+      "hp": 192
+    },
+    {
+      "real_ms": 4000,
+      "state": "tremor",
+      "age": 4.0,
+      "hp": 192
+    },
+    {
+      "real_ms": 4080,
+      "state": "tremor",
+      "age": 4.08,
+      "hp": 192
+    },
+    {
+      "real_ms": 4160,
+      "state": "tremor",
+      "age": 4.16,
+      "hp": 192
+    },
+    {
+      "real_ms": 4240,
+      "state": "tremor",
+      "age": 4.24,
+      "hp": 192
+    },
+    {
+      "real_ms": 4320,
+      "state": "tremor",
+      "age": 4.32,
+      "hp": 192
+    },
+    {
+      "real_ms": 4400,
+      "state": "tremor",
+      "age": 4.4,
+      "hp": 192
+    },
+    {
+      "real_ms": 4480,
+      "state": "tremor",
+      "age": 4.48,
+      "hp": 192
+    },
+    {
+      "real_ms": 4560,
+      "state": "tremor",
+      "age": 4.56,
+      "hp": 192
+    },
+    {
+      "real_ms": 4640,
+      "state": "tremor",
+      "age": 4.64,
+      "hp": 192
+    },
+    {
+      "real_ms": 4720,
+      "state": "tremor",
+      "age": 4.72,
+      "hp": 192
+    },
+    {
+      "real_ms": 4800,
+      "state": "tremor",
+      "age": 4.8,
+      "hp": 192
+    },
+    {
+      "real_ms": 4880,
+      "state": "tremor",
+      "age": 4.88,
+      "hp": 192
+    },
+    {
+      "real_ms": 4960,
+      "state": "tremor",
+      "age": 4.96,
+      "hp": 192
+    },
+    {
+      "real_ms": 5040,
+      "state": "roar",
+      "age": 0.0,
+      "hp": 192
+    },
+    {
+      "real_ms": 5120,
+      "state": "roar",
+      "age": 0.08,
+      "hp": 192
+    },
+    {
+      "real_ms": 5200,
+      "state": "roar",
+      "age": 0.16,
+      "hp": 192
+    },
+    {
+      "real_ms": 5280,
+      "state": "roar",
+      "age": 0.24,
+      "hp": 192
+    },
+    {
+      "real_ms": 5360,
+      "state": "roar",
+      "age": 0.32,
+      "hp": 192
+    },
+    {
+      "real_ms": 5440,
+      "state": "roar",
+      "age": 0.4,
+      "hp": 192
+    },
+    {
+      "real_ms": 5520,
+      "state": "roar",
+      "age": 0.48,
+      "hp": 192
+    }
+  ]
+}

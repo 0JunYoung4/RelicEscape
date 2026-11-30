@@ -2,7 +2,7 @@
 
 from bisect import bisect_right
 from itertools import accumulate
-from math import sin
+from math import cos, sin
 import json
 import os
 from pathlib import Path
@@ -22,10 +22,12 @@ from tools.b1_combat_tree import Attack, B1CombatTree, Status
 from tools.b1_combat_terrain import GATE_LEFT, LEDGES
 from tools.b1_defeat_sequence import B1DefeatSequence, DURATION as DEFEAT_DURATION, HITSTOP_SECONDS
 from tools.b1_puzzle_rails import B1PuzzleRails
+from tools.b1_opening import (ROCK_RELEASE, ROCK_IMPACT, OPENING_END,
+                              opening_particles, wake_pose)
 from tools.b1_roar_game_stage import B1RoarStage
 from tools.b1_room_art import ROOM_SIZE, WORLD_PER_ART_PIXEL, _draw_plate, _green_grade, rgba_texture
 from tools.preview_b1_intro import (APPROACH_LIMIT, ART, GROUND, INTERACT_DISTANCE, LAST_TREMOR,
-                                   SHELL_X, SIZE, Preview, camera_box, ceiling_particles,
+                                   SHELL_X, SIZE, Preview, camera_box,
                                    clamp, dust_tile, lerp, smoothstep)
 from tools.render_b1_roar_preview import rgba
 
@@ -33,7 +35,6 @@ from tools.render_b1_roar_preview import rgba
 SCALE = WORLD_PER_ART_PIXEL
 SPAWN = (2235 * SCALE, 0, 0)
 EXIT_X = 2350 * SCALE
-ROCK_RELEASE, ROCK_IMPACT = 2.15, 2.70
 GATE_DURATION = .44
 CLAW_HOLD = .64
 CLAW_GROUND_HOLD = .70
@@ -72,13 +73,19 @@ class _Pose:
         self.dy = (anchor[1] - (top + bottom) / 2) * scale
         self.scale = scale
 
-    def draw(self, camera, x, y=0, facing=1, *, flash=0):
-        center = camera.world_to_screen(x + facing * self.dx, y + self.dy)
+    def draw(self, camera, x, y=0, facing=1, *, flash=0, opacity=1, angle=0):
+        dx, dy = facing * self.dx, self.dy
+        center = camera.world_to_screen(x + dx * cos(angle) - dy * sin(angle),
+                                        y + dx * sin(angle) + dy * cos(angle))
         scale = self.scale * camera.zoom
-        args = (0, "h" if facing < 0 else "", *center,
+        args = (angle, "h" if facing < 0 else "", *center,
                 self.image.w * scale, self.image.h * scale)
-        self.image.composite_draw(*args)
-        draw_flash(self.image, "composite_draw", args, flash)
+        self.image.opacify(opacity)
+        try:
+            self.image.composite_draw(*args)
+            draw_flash(self.image, "composite_draw", args, flash * opacity)
+        finally:
+            self.image.opacify(1)
 
 
 class _Motion:
@@ -95,11 +102,11 @@ class _Motion:
         self.frames = frames
         self.ends = tuple(accumulate(durations))
 
-    def draw(self, camera, x, facing, elapsed, *, y=0, flash=0):
+    def draw(self, camera, x, facing, elapsed, *, y=0, flash=0, opacity=1, angle=0):
         index = min(bisect_right(self.ends, elapsed), len(self.frames) - 1)
         frame = self.frames[index]
         if frame is not None:
-            frame.draw(camera, x, y, facing=facing, flash=flash)
+            frame.draw(camera, x, y, facing=facing, flash=flash, opacity=opacity, angle=angle)
 
 
 class _Claw(_Motion):
@@ -192,16 +199,16 @@ class B1EncounterStage(B1RoarStage):
                                               (7, 17, 21), (150, 169, 151), .25))
         self.ledges = tuple((x * SCALE, (GROUND - bottom) * SCALE, (x + width) * SCALE,
                              (GROUND - top) * SCALE) for _, x, top, width, bottom in LEDGES)
-        shell = rgba(ART.parent / "assembled-retracted-v6.png")
-        self.shell = _Pose(shell, (shell.width / 2, shell.getbbox()[3]), .55 * SCALE)
         rock = rgba(ART.parent / "ceiling-rock-v2/debris-v1/shard-large-01.png")
         self.rock = rgba_texture(rock.crop(rock.getbbox()))
         self.dust = rgba_texture(dust_tile(17))
-        self.particles = ceiling_particles()
+        self.particles = opening_particles()
         self.claw = _Claw()
         self.jump = _Jump()
         # The next frame in the source starts revealing the old crystal weakpoint.
         self.retract = _Motion("shell-reveal-animation-v3.webp", (310, 505), limit=26)
+        closed = self.retract.frames[-1]
+        self.opening_contact_y = GROUND - (closed.dy + closed.image.h * closed.scale / 2) / SCALE + 7
         self.boulder = B1BoulderImpact(self.room_art.ceiling_boulder)
         self.rails = B1PuzzleRails()
         self.scuttle = _scuttle()
@@ -350,7 +357,7 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "tremor":
             self.age += dt
             self.gate_progress = clamp((self.age - ROCK_IMPACT) / GATE_DURATION, 0, 1)
-            if self.age >= LAST_TREMOR:
+            if self.age >= OPENING_END:
                 self.intro_camera.elapsed = LAST_TREMOR
                 self.combat_left = camera_box(self.intro_camera)[0]
                 self._enter("roar")
@@ -599,8 +606,14 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "waiting":
             return _approach_view(Preview(x=self.player.x / SCALE))
         if self.state == "tremor":
-            self.intro_camera.elapsed = self.age
-            return _approach_view(self.intro_camera)
+            self.intro_camera.elapsed = min(self.age, LAST_TREMOR)
+            view = _approach_view(self.intro_camera)
+            hit_age = self.age - ROCK_IMPACT
+            if 0 <= hit_age < .34:
+                shake = 9 * (1 - hit_age / .34)
+                dx, dy = sin(hit_age * 117) * shake, sin(hit_age * 91) * shake * .65
+                return view[0] + dx, view[1] + dy, view[2] + dx, view[3] + dy
+            return view
         if self.state == "roar":
             return camera_box(self.intro_camera)
         width, top = COMBAT_WIDTH, 35
@@ -634,6 +647,23 @@ class B1EncounterStage(B1RoarStage):
         self.gate.clip_draw(0, 0, self.gate.w, height, *self.camera.world_to_screen(x, y),
                             self.gate.w * scale, height * scale)
 
+    def _draw_opening_wake(self):
+        hit_age = self.age - ROCK_IMPACT
+        duration = self.retract.ends[-1]
+        elapsed, angle = wake_pose(self.age, duration)
+        flash = max(0, 1 - hit_age / .14)
+        # Use the same settled ground anchor as the existing shell/reveal motion.
+        settle = -7 * SCALE * smoothstep(elapsed / duration)
+        standing = smoothstep((self.age - (OPENING_END - .14)) / .14)
+        self.retract.draw(self.camera, self.boss_x, 1, elapsed, y=settle,
+                          angle=angle, opacity=1 - standing, flash=flash)
+        if standing > 0:
+            self.boss.image.opacify(standing)
+            try:
+                self.boss.draw(self.boss_x, 0, 1, 0, self.camera)
+            finally:
+                self.boss.image.opacify(1)
+
     def _draw_tremor(self):
         for particle in self.particles:
             age = self.age - particle.birth
@@ -653,11 +683,10 @@ class B1EncounterStage(B1RoarStage):
             pico.SDL_SetTextureAlphaMod(image.texture, 255)
         if ROCK_RELEASE <= self.age < ROCK_IMPACT:
             fall = (self.age - ROCK_RELEASE) / (ROCK_IMPACT - ROCK_RELEASE)
-            x = lerp(SHELL_X - 124, SHELL_X, fall)
-            y = lerp(87, 535, fall ** 2)
-            _draw_plate(self.camera, self.rock, x - 35, y - 31, size=(70, 62))
+            y = lerp(70, self.opening_contact_y - 24, fall ** 2)
+            _draw_plate(self.camera, self.rock, SHELL_X - 50, y - 44, size=(100, 88))
         elif ROCK_IMPACT <= self.age < ROCK_IMPACT + .26:
-            self._draw_dust(SHELL_X, 483, self.age - ROCK_IMPACT)
+            self._draw_dust(SHELL_X, self.opening_contact_y - 18, self.age - ROCK_IMPACT)
 
     def _draw_dust(self, center, top, age):
         pico.SDL_SetTextureAlphaMod(self.dust.texture, round(255 * (1 - age / .26)))
@@ -685,12 +714,12 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "dying":
             self.defeat.draw_lighting(self.camera, self.boss_x, self.boss_facing, self.age)
         if self.state == "waiting":
-            self.shell.draw(self.camera, self.boss_x)
+            self.retract.draw(self.camera, self.boss_x, 1, self.retract.ends[-1], y=-7 * SCALE)
         elif self.state == "tremor":
             if self.age < ROCK_IMPACT:
-                self.shell.draw(self.camera, self.boss_x)
+                self.retract.draw(self.camera, self.boss_x, 1, self.retract.ends[-1], y=-7 * SCALE)
             else:
-                self.boss.draw(self.boss_x, 0, 1, 0, self.camera)
+                self._draw_opening_wake()
             self._draw_tremor()
         elif self.state == "roar":
             self._draw_roar(self.age * 1000)
@@ -825,6 +854,6 @@ class B1EncounterStage(B1RoarStage):
     def close(self):
         self.rails.close()
         self.rails = self.boulder = self.retract = None
-        self.gate = self.shell = self.rock = self.dust = self.claw = self.jump = self.scuttle = None
+        self.gate = self.rock = self.dust = self.claw = self.jump = self.scuttle = None
         self.claw_marker = self.jump_marker = self.labels = None
         super().close()

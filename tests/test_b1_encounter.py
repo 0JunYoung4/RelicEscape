@@ -2,6 +2,7 @@
 
 import os
 import unittest
+from unittest.mock import patch
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 os.environ["SDL_AUDIODRIVER"] = "dummy"
@@ -12,9 +13,10 @@ from pico2d import pico2d as pico
 from health import MAX_HEALTH
 from tools.b1_combat_tree import Attack
 from tools.b1_combat_terrain import GATE_LEFT
-from tools.b1_encounter_stage import (B1EncounterStage, CLAW_DAMAGE, CLAW_HOLD, JUMP_DAMAGE,
+from tools.b1_encounter_stage import (B1EncounterStage, BOSS_MAX_HP, CLAW_DAMAGE, CLAW_HOLD, JUMP_DAMAGE,
                                      JUMP_RECOVERY, JUMP_TELL, JUMP_WAIT, JUMP_WALL_MARGIN, SCALE, SPAWN)
 from tools.preview_b1_intro import LAST_TREMOR, SIZE
+from tools.b1_opening import ROCK_IMPACT, RISE_START, OPENING_END, wake_pose
 
 
 DT = 1 / 60
@@ -32,7 +34,7 @@ class B1EncounterTests(unittest.TestCase):
         self.stage.reset()
 
     def advance_until(self, condition, **controls):
-        for _ in range(420):
+        for _ in range(600):  # Includes the longer impact/writhe/rise opening.
             if condition():
                 return
             self.stage.advance(DT, **controls)
@@ -78,6 +80,31 @@ class B1EncounterTests(unittest.TestCase):
         self.assertEqual(len(stage.player.terrain), len(stage.ledges) + 1)
         stage.advance(.10, direction=1)
         self.assertGreater(stage.player.x, position)
+
+    def test_opening_rocks_cover_ceiling_and_hit_reacts_before_continuous_rise(self):
+        self.start_intro()
+        stage = self.stage
+        self.assertGreater(max(p.x for p in stage.particles) - min(p.x for p in stage.particles), 2100)
+        self.assertGreater(sum(p.is_stone for p in stage.particles), 100)
+        position = stage.player.x, stage.player.y
+        stage.advance(ROCK_IMPACT + .10, direction=1, jump_pressed=True, attack_pressed=True)
+        self.assertEqual(stage.state, "tremor")
+        self.assertEqual(stage.boss_hp, BOSS_MAX_HP)
+        self.assertEqual((stage.player.x, stage.player.y), position)
+        with patch.object(stage.boss, "draw") as standing, patch.object(stage.retract, "draw") as tucked:
+            stage.draw(show_hud=False)
+            standing.assert_not_called()
+            tucked.assert_called_once()
+        duration = stage.retract.ends[-1]
+        closed, _ = wake_pose(ROCK_IMPACT + .1, duration)
+        self.assertEqual(closed, duration)
+        poses = [wake_pose(RISE_START + step * (OPENING_END - RISE_START), duration)[0]
+                 for step in (0, .25, .5, .75, 1)]
+        self.assertEqual(poses[0], duration)
+        self.assertAlmostEqual(poses[-1], 0)
+        self.assertTrue(all(a > b for a, b in zip(poses, poses[1:])))
+        self.advance_until(lambda: stage.state == "roar")
+        self.assertEqual(stage.boss_hp, BOSS_MAX_HP)
 
     def test_first_claw_warns_then_costs_health_exactly_once(self):
         self.start_claw()
