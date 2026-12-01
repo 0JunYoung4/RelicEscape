@@ -113,7 +113,7 @@ class LowerCaves:
         self.b1_cleared = False
         self.bridge = None
         self.approach_return_room = "route_a"
-        self.bridge_release_seen = False
+        self.bridge_release_seen = section_test is not None and not section_test[2]
         self.bridge_release_age = None
         self.bridge_contact_age = None
         self.bridge_contact_y = 0
@@ -190,6 +190,12 @@ class LowerCaves:
         return self.room in ("bridge_approach", "right_bridge")
 
     @property
+    def bridge_sealed(self):
+        """The field stays solid until its first release has completely finished."""
+        return ((self.room == "bridge_approach" or self.section_test is not None)
+                and not (self.b1_cleared and self.bridge_release_seen))
+
+    @property
     def restart_room(self):
         if self.room == "b1":
             return "route_c"
@@ -257,7 +263,7 @@ class LowerCaves:
                 right = right_bridge.APPROACH_END if approach else right_bridge.HALL_END
                 if not left + WORLD_MARGIN <= x <= right - WORLD_MARGIN:
                     return False
-            if (approach or self.section_test is not None) and not self.b1_cleared:
+            if self.bridge_sealed:
                 return x + STANDING_HITBOX_WIDTH / 2 <= right_bridge.BARRIER[0] + CONTACT_EPSILON
         return (destination is None or self.room != "combat" or not self.entrance_locked
                 or destination[0] >= COMBAT_ENTRANCE_BARRIER[2])
@@ -326,8 +332,7 @@ class LowerCaves:
                                  world_left)
             player.world_width = camera.world_width = world_right
             player.ground_y = ground
-            sealed = (approach or self.section_test is not None) and not self.b1_cleared
-            player.terrain = right_bridge.bridge_terrain(sealed, layout)
+            player.terrain = right_bridge.bridge_terrain(self.bridge_sealed, layout)
             if self.section_test is not None and not (world_left + WORLD_MARGIN <= spawn[0] <= world_right - WORLD_MARGIN
                                                        and ground <= spawn[1]):
                 raise ValueError("시작점이 다리와 입구의 플레이 범위 밖에 있습니다.")
@@ -493,7 +498,7 @@ class LowerCaves:
                   and player.x <= right_bridge.LEFT_EXIT):
                 self.room = "bridge_approach"
                 self.enter(player, camera, from_right=True)
-            elif (approach or self.section_test is not None) and not self.b1_cleared:
+            elif self.bridge_sealed and not self.b1_cleared:
                 _, bottom, right, top = player.get_hitbox()
                 if (direction > 0 and self.bridge_contact_age is None
                         and abs(right - right_bridge.BARRIER[0]) <= CONTACT_EPSILON
@@ -510,7 +515,7 @@ class LowerCaves:
     def draw(self, camera):
         if self.in_bridge_span:
             approach = self.room == "bridge_approach"
-            self.bridge.draw(camera, sealed=(approach or self.section_test is not None) and not self.b1_cleared,
+            self.bridge.draw(camera, sealed=self.bridge_sealed,
                              contact_age=self.bridge_contact_age, contact_y=self.bridge_contact_y,
                              release_age=self.bridge_release_age, approach=approach)
             return
@@ -669,15 +674,18 @@ class LowerCaves:
                 player.ground_y = COMBAT_SHAFT_FLOOR
 
     def update_effects(self, dt, player):
-        if self.bridge_release_age is not None:
+        if self.bridge_release_age is not None and self.in_bridge_span:
             self.bridge_release_age += dt
             if self.bridge_release_age >= right_bridge.RELEASE_DURATION:
                 self.bridge_release_age = None
+                self.bridge_release_seen = True
+                layout = self.section_test[0] if self.section_test is not None else None
+                player.terrain = right_bridge.bridge_terrain(self.bridge_sealed, layout)
         elif ((self.room == "bridge_approach" or self.section_test is not None and self.room == "right_bridge")
               and self.b1_cleared and not self.bridge_release_seen
               and player.x >= right_bridge.RELEASE_APPROACH_X):
             self.bridge_release_age = 0
-            self.bridge_release_seen = True
+            self.bridge_contact_age = None
         if self.in_bridge_span:
             self.bridge.time += dt
             if self.bridge_contact_age is not None:

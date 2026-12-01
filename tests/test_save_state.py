@@ -10,6 +10,7 @@ os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 
 from pico2d import pico2d as pico
 
+import right_bridge
 from health import Health, MAX_HEALTH
 from lower_caves import LowerCaves
 from lower_route_a import BUTTON_LEFT, BUTTON_RIGHT
@@ -134,7 +135,7 @@ class SaveStateTests(unittest.TestCase):
 
     def test_bridge_pose_and_source_restore_while_airborne_or_dead_uses_safe_pose(self):
         self.enter("bridge_approach")
-        self.rooms.b1_cleared = True
+        self.rooms.b1_cleared = self.rooms.bridge_release_seen = True
         self.rooms.approach_return_room = "route_a"
         self.rooms.enter(self.player, self.camera)
         self.player.recover_at(800, 0, 0)
@@ -148,6 +149,40 @@ class SaveStateTests(unittest.TestCase):
         self.restore(state)
         self.assertEqual(self.health.current, MAX_HEALTH)
         self.assertNotEqual(self.player.y, 200)
+
+    def test_interrupted_bridge_release_reloads_closed_and_only_completed_release_stays_open(self):
+        self.enter("bridge_approach")
+        rooms = self.rooms
+        rooms.b1_cleared = True
+        rooms.enter(self.player, self.camera)
+        self.assertTrue(self.player.recover_at(right_bridge.RELEASE_APPROACH_X, 0, 0))
+        rooms.update_effects(0, self.player)
+        rooms.update_effects(right_bridge.RELEASE_DURATION / 2, self.player)
+        self.assertFalse(rooms.bridge_release_seen)
+        state = capture_state(self.player, self.health, rooms, self.approach)
+        self.assertFalse(state["progress"]["bridge_release_seen"])
+        self.restore(state)
+        rooms = self.rooms
+        self.assertTrue(rooms.bridge_sealed)
+        self.assertIn(right_bridge.BARRIER, self.player.terrain)
+        self.assertIsNone(rooms.bridge_release_age)
+        destination = right_bridge.BARRIER[2] + 120, 0, 0
+        self.assertFalse(rooms.allows_relic_destination(destination))
+        rooms.update_effects(0, self.player)
+        self.assertEqual(rooms.bridge_release_age, 0)
+        rooms.update_effects(right_bridge.RELEASE_DURATION, self.player)
+        self.assertTrue(rooms.bridge_release_seen)
+        self.assertFalse(rooms.bridge_sealed)
+        self.assertNotIn(right_bridge.BARRIER, self.player.terrain)
+        self.assertTrue(self.player.recover_at(800, 0, 0))
+        state = capture_state(self.player, self.health, rooms, self.approach)
+        self.restore(state)
+        self.assertTrue(self.rooms.bridge_release_seen)
+        self.assertFalse(self.rooms.bridge_sealed)
+        self.assertEqual(self.player.x, 800)
+        self.assertTrue(self.rooms.allows_relic_destination(destination))
+        self.rooms.update_effects(0, self.player)
+        self.assertIsNone(self.rooms.bridge_release_age)
 
     def test_legacy_combat_shortcut_saves_return_to_the_lower_a_ledge(self):
         import right_bridge
@@ -174,6 +209,19 @@ class SaveStateTests(unittest.TestCase):
                 self.assertFalse(self.player._overlaps_terrain())
                 self.assertTrue(self.player.grounded)
 
+    def test_unfinished_legacy_bridge_positions_resume_in_front_of_the_field(self):
+        for room, x in (("bridge_approach", 800), ("right_bridge", right_bridge.ENTRY_SPAWN[0])):
+            with self.subTest(room=room):
+                state = new_state()
+                state["room"] = room
+                state["player"]["pose"] = [x, 0, 0]
+                state["progress"].update(has_relic=True, combat_cleared=True, b1_cleared=True)
+                self.restore(state)
+                self.assertEqual(self.rooms.room, "bridge_approach")
+                self.assertTrue(self.rooms.bridge_sealed)
+                self.assertFalse(self.rooms.bridge_release_seen)
+                self.assertLessEqual(self.player.get_hitbox()[2], right_bridge.BARRIER[0])
+                self.assertIsNone(self.rooms.bridge_release_age)
 
     def test_moving_b_rail_loads_the_last_safe_ledge_with_relic_reclaimed(self):
         from lower_route_b_layout import PILLBUG_LEDGE

@@ -131,6 +131,19 @@ def validate(document, *, base=None):
         if "camera" in section:
             camera = _vector(section["camera"], path + ".camera", 3)
             _check(0 < camera[2] <= 4, path + ".camera", "카메라 배율은 0 초과 4 이하여야 합니다.")
+        lights = section.get("exit_lights", [])
+        _check(isinstance(lights, list), path + ".exit_lights", "출구 조명 배열이 필요합니다.")
+        for light in lights:
+            label = path + ".exit_lights"
+            _check(isinstance(light, dict) and light.get("layer") in ("background", "play"),
+                   label, "background 또는 play 조명 정보가 필요합니다.")
+            _vector(light.get("center"), label + ".center")
+            _check(all(value > 0 for value in _vector(light.get("radius"), label + ".radius")),
+                   label + ".radius", "양수 반경이 필요합니다.")
+            color = _vector(light.get("color"), label + ".color", 3)
+            _check(all(type(value) is int and 0 <= value <= 255 for value in color), label + ".color", "RGB 0~255 정수가 필요합니다.")
+            opacity = light.get("opacity")
+            _check(type(opacity) is int and 0 <= opacity <= 255, label + ".opacity", "0~255 정수가 필요합니다.")
         if "roof" in section:
             roof = section["roof"]
             _check(isinstance(roof, list) and len(roof) >= 2, path + ".roof", "두 개 이상의 천장 경계점이 필요합니다.")

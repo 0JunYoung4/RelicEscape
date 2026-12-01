@@ -12,7 +12,7 @@ tags:
 # Session Summary
 2026-12-01 (Asia/Seoul)
 
-- 맵2: 전투방 중앙하강→A오른쪽→봉인통로. 직접우측출구제거·구형저장보정. docs/bridge-approach.md.
+- 맵2: 중앙하강→A오른쪽→밝은봉인통로. B1후1.8초해제완료후통과·미완료저장재생. docs/bridge-approach.md.
 - 공격 후딜.12초: docs/attack-timing.md.
 - 공격반동 지상36/공중108: docs/attack-recoil.md.
 - 피격 .075정지/.30경직/.8무적: docs/player-hit-feedback.md.

@@ -17,7 +17,7 @@ from lower_route_a import ENTRY_STEP
 from lower_route_b import SPIKES
 from lower_route_c import BOSS_RETURN
 from opening_cave import OpeningCave
-from player import Player, RUN_SPEED, WORLD_MARGIN
+from player import Player, RUN_SPEED, STANDING_HITBOX_WIDTH, WORLD_MARGIN
 
 
 DT = 1 / 60
@@ -107,14 +107,16 @@ class B1RightBridgeTests(unittest.TestCase):
             self.step(1, jump_pressed=ground_jump or wall_jump)
         self.assertEqual(rooms.room, "bridge_approach",
                          (player.x, player.y, player.wall_direction, player.grounded))
+        self.assertIn(right_bridge.BARRIER, player.terrain)
+        self.walk_until(lambda: rooms.bridge_release_seen, 1)
         self.assertNotIn(right_bridge.BARRIER, player.terrain)
         self.walk_until(lambda: player.get_hitbox()[0] > right_bridge.BARRIER[2], 1)
-        self.assertIsNotNone(rooms.bridge_release_age)
+        self.assertIsNone(rooms.bridge_release_age)
         self.walk_until(lambda: rooms.room == "right_bridge", 1)
         self.assertEqual((player.x, player.y), right_bridge.ENTRY_SPAWN[:2])
         self.assertEqual(player.world_left, right_bridge.BRIDGE_LEFT)
 
-    def test_b1_clear_opens_the_bridge_and_plays_one_residual_effect(self):
+    def test_b1_clear_keeps_the_bridge_sealed_until_one_release_finishes(self):
         rooms, player = self.rooms, self.player
         self.enter_from_a()
         self.assertLess(right_bridge.BARRIER[2], right_bridge.BRIDGE_START)
@@ -141,17 +143,30 @@ class B1RightBridgeTests(unittest.TestCase):
         self.walk_until(lambda: rooms.room == "route_a", -1)
         rooms.b1_cleared = True
         self.enter_from_a()
-        self.assertNotIn(right_bridge.BARRIER, player.terrain)
-        self.assertTrue(rooms.allows_relic_destination(right_destination))
+        self.assertIn(right_bridge.BARRIER, player.terrain)
+        self.assertFalse(rooms.allows_relic_destination(right_destination))
         self.assertFalse(rooms.allows_relic_destination(right_bridge.ENTRY_SPAWN))
         self.assertIsNone(rooms.bridge_release_age)
-        self.walk_until(lambda: rooms.bridge_release_seen, 1)
+        self.walk_until(lambda: rooms.bridge_release_age is not None, 1)
         self.assertGreaterEqual(player.x, right_bridge.RELEASE_APPROACH_X)
         self.assertEqual(rooms.bridge_release_age, 0)
+        self.assertFalse(rooms.bridge_release_seen)
         self.assertIsNone(rooms.bridge_contact_age)
         self.draw_bridge()
+        for _ in range(720):
+            if rooms.bridge_release_seen:
+                break
+            self.assertTrue(rooms.bridge_sealed)
+            self.assertIn(right_bridge.BARRIER, player.terrain)
+            self.assertFalse(rooms.allows_relic_destination(right_destination))
+            self.step(1)
+            self.assertLessEqual(player.get_hitbox()[2], right_bridge.BARRIER[0])
+        self.assertTrue(rooms.bridge_release_seen)
+        self.assertFalse(rooms.bridge_sealed)
+        self.assertNotIn(right_bridge.BARRIER, player.terrain)
+        self.assertTrue(rooms.allows_relic_destination(right_destination))
         self.walk_until(lambda: player.get_hitbox()[0] > right_bridge.BARRIER[2], 1)
-        self.assertIsNotNone(rooms.bridge_release_age)
+        self.assertIsNone(rooms.bridge_release_age)
         middle = (right_bridge.BRIDGE_START + right_bridge.WORLD_WIDTH) / 2
         self.walk_until(lambda: player.x >= middle, 1)
         self.assertGreater(self.camera.x, right_bridge.CAMERA_LEFT)
@@ -172,6 +187,52 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertTrue(rooms.b1_cleared and rooms.bridge_release_seen)
         self.assertIsNone(rooms.bridge_release_age)
         self.assertIsNone(rooms.bridge_contact_age)
+
+    def test_release_completion_updates_collision_and_relic_permission_in_the_same_update(self):
+        rooms, player = self.rooms, self.player
+        rooms.b1_cleared = True
+        self.enter_from_a()
+        front = right_bridge.BARRIER[0] - STANDING_HITBOX_WIDTH / 2
+        self.assertTrue(player.recover_at(front, 0, 0))
+        destination = right_bridge.BARRIER[2] + 120, 0, 0
+        rooms.update_effects(0, player)
+        self.assertEqual(rooms.bridge_release_age, 0)
+        rooms.update_effects(right_bridge.RELEASE_DURATION - .01, player)
+        self.assertTrue(rooms.bridge_sealed)
+        self.assertFalse(rooms.bridge_release_seen)
+        self.assertFalse(rooms.allows_relic_destination(destination))
+        player.update(1, True, .02)
+        self.assertEqual(player.x, front)
+        rooms.update_effects(.02, player)
+        self.assertTrue(rooms.bridge_release_seen)
+        self.assertIsNone(rooms.bridge_release_age)
+        self.assertFalse(rooms.bridge_sealed)
+        self.assertNotIn(right_bridge.BARRIER, player.terrain)
+        self.assertTrue(rooms.allows_relic_destination(destination))
+        player.update(1, True, .02)
+        self.assertGreater(player.x, front)
+
+    def test_release_pauses_in_another_room_and_resumes_after_return(self):
+        rooms, player = self.rooms, self.player
+        rooms.b1_cleared = True
+        self.enter_from_a()
+        self.assertTrue(player.recover_at(right_bridge.RELEASE_APPROACH_X, 0, 0))
+        rooms.update_effects(0, player)
+        rooms.update_effects(right_bridge.RELEASE_DURATION / 3, player)
+        paused_age = rooms.bridge_release_age
+        rooms.room = "route_a"
+        rooms.enter(player, self.camera, from_right=True, seal_open=True)
+        rooms.update_effects(right_bridge.RELEASE_DURATION * 2, player)
+        self.assertEqual(rooms.bridge_release_age, paused_age)
+        self.assertFalse(rooms.bridge_release_seen)
+        self.enter_from_a()
+        self.assertGreater(rooms.bridge_release_age, paused_age)
+        self.assertTrue(rooms.bridge_sealed)
+        self.assertIn(right_bridge.BARRIER, player.terrain)
+        rooms.update_effects(right_bridge.RELEASE_DURATION, player)
+        self.assertTrue(rooms.bridge_release_seen)
+        self.assertFalse(rooms.bridge_sealed)
+        self.assertNotIn(right_bridge.BARRIER, player.terrain)
 
     def test_bridge_walks_and_jumps_straight_through_the_hall_in_both_directions(self):
         rooms, player, camera = self.rooms, self.player, self.camera

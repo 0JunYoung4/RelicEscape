@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 bridge_approach.exit_lights는 background/play 타원광을 분리하고 roof는 출구로 상승, 복도 PNG 2개 제거. SDL소프트웨어는 흰1px텍스처로 얇은 조명삼각형 오류 회피·blend/clip보존. bridge_sealed는 B1+bridge_release_seen(완료)까지 True; 해제중장벽/teleport유지·draw는release우선. 방밖age정지, 완료때terrain갱신, 미완료저장은앞쪽복원/재생. 관련29검사·조명오류8종·SDL96프레임확인, 수동전체화면/성능미측정. [재현](../docs/bridge-approach.md)
+
 - 2026-12-01 player.attack_cooldown_remaining은공격시animation.duration+GAMEPLAY.player.attack_recovery_duration(.12)로시작해게임dt차감. attack_time은기존모션끝None,애니late50ms예약은후딜끝소비·후딜late50ms입력추가예약. crouch/wall취소·teleport는대기유지,recover/take_hit은0. 기본값/잘못된값4종·46+29검사·본편정지중counter고정/재개감소통과. 장시간수동미확인. [재현](../docs/attack-timing.md)
 
 - 2026-12-01 공격반동은 player.attack_recoil_speed900/duration.24/ground_friction3. recoil_remaining을속도비율로유지하고지상에서3배빨리소모해36/108월드. 착지다음갱신부터마찰·일반점프는유지·벽점프/막힘은취소·잔여dt입력복귀. 기존설정누락기본3·오류4종, 반동10·관련설정/피격/히트스톱과SDL17프레임확인. 장시간전체화면감각미확인. [재현](../docs/attack-recoil.md)

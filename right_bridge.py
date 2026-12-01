@@ -1,14 +1,14 @@
 """The separate sealed approach and the covered bridge into the second map."""
 
 from copy import copy
-from ctypes import byref
+from ctypes import byref, c_ubyte
 from math import ceil, cos, pi, sin
 
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from player import ASSET_ROOT
-from render_mesh import VERTEX_SIZE, grid_indices, index_buffer, pack_vertex, vertex_buffer
+from render_mesh import VERTEX_SIZE, grid_indices, index_buffer, pack_vertex, unit_circle, vertex_buffer
 from section_layout import (ASSETS, DEVICE, LAYERS, ORIGIN_CAMERA, RESOURCES, SEED, TEST_WORLD_RIGHT,
                             collision_bounds, image_bounds, load, placements, terrain)
 
@@ -86,6 +86,10 @@ _ROOF_EDGE = (
     (500, 608), (620, 733), (770, 939), (1010, 1136),
     (1280, 1265), (1550, 1305), (7400, 1320),
 )
+_EXIT_LIGHT_SEGMENTS = 32
+_EXIT_LIGHT_RING = unit_circle(_EXIT_LIGHT_SEGMENTS)
+_EXIT_LIGHT_INDICES = index_buffer(tuple(value for i in range(_EXIT_LIGHT_SEGMENTS)
+                                        for value in (0, i + 1, (i + 1) % _EXIT_LIGHT_SEGMENTS + 1)))
 
 
 def _crop(image, rectangle):
@@ -221,6 +225,18 @@ class RightBridge(_SectionArt):
             self.seal_stream = load_image(_SEAL_ART / "energy-stream-v9-mono-sheet.png")
         self.orb = load_image(ASSET_ROOT / "concepts/b1-hermit-crab/defeat-orb-v4/energy-orb-sheet.png")
         self.drape = load_image(ASSET_ROOT / "terrain/moss-grotto-floor-decor/ceiling-moss-drip.png")
+        self._geometry_image = None
+        info = pico.SDL_RendererInfo()
+        pico.SDL_GetRendererInfo(pico.renderer, byref(info))
+        if info.flags & pico.SDL_RENDERER_SOFTWARE:
+            # Match the existing combat-room workaround for thin clipped triangles.
+            texture = pico.SDL_CreateTexture(pico.renderer, pico.SDL_PIXELFORMAT_RGBA32,
+                                             pico.SDL_TEXTUREACCESS_STATIC, 1, 1)
+            if not texture:
+                raise RuntimeError(pico.SDL_GetError())
+            self._geometry_image = pico.Image(texture)
+            if pico.SDL_UpdateTexture(texture, None, (c_ubyte * 4)(255, 255, 255, 255), 4) != 0:
+                raise RuntimeError(pico.SDL_GetError())
 
     def _objects(self, layout, *, approach=False):
         layout = self.layout if layout is None else layout
@@ -243,34 +259,69 @@ class RightBridge(_SectionArt):
             if "play" in visible:
                 self._draw_blockout(camera, objects, sealed)
             return
-        windows = []
-        if "background" in visible:
-            for obj in objects:
-                if obj["layer"] == "background" and obj["resource"] in _WINDOW_ART:
-                    left, bottom, right, top = image_bounds(obj)
-                    view = placement_camera(camera, obj)
-                    windows.append((left + camera.x - view.x, bottom + camera.y - view.y,
-                                    right - left, top - bottom))
+        windows = self._window_bounds(camera, objects) if "background" in visible else []
         if "background" in visible:
             self._draw_materials(camera, objects, "background", windows)
             self._draw_window_fog(camera, objects)
             self._draw_window_rays(camera, windows, objects)
+            if approach:
+                self._draw_exit_lights(camera, "background")
         if "play" not in visible:
             return
         self._draw_roof(camera, approach=approach)
         self._draw_materials(camera, objects, "play", windows)
+        if approach:
+            self._draw_exit_lights(camera, "play")
         if "background" in visible:
             _draw_hall_light(camera, objects)
             self._draw_window_shadows(camera, windows, objects)
         if not approach and self.layout is None and layout is None:
             return
-        if sealed:
-            self._draw_seal(camera, extent=1.0, strength=1.0)
-        elif release_age is not None and 0 <= release_age < RELEASE_DURATION:
+        if release_age is not None and 0 <= release_age < RELEASE_DURATION:
             self._draw_release(camera, release_age)
+        elif sealed:
+            self._draw_seal(camera, extent=1.0, strength=1.0)
         self._draw_seal_mounts(camera)
-        if sealed and contact_age is not None and 0 <= contact_age < CONTACT_DURATION:
+        if sealed and release_age is None and contact_age is not None and 0 <= contact_age < CONTACT_DURATION:
             self._draw_impact(camera, contact_age / CONTACT_DURATION, contact_y)
+
+    def _window_bounds(self, camera, objects):
+        bays = []
+        for obj in objects:
+            if obj["layer"] == "background" and obj["resource"] in _WINDOW_ART:
+                left, bottom, right, top = image_bounds(obj)
+                view = placement_camera(camera, obj)
+                bays.append((left + camera.x - view.x, bottom + camera.y - view.y,
+                             right - left, top - bottom))
+        return bays
+
+    def _colored_geometry(self, geometry, indices, blend_mode):
+        texture = self._geometry_image.texture if self._geometry_image is not None else None
+        if texture is not None:
+            pico.SDL_SetTextureBlendMode(texture, blend_mode)
+        pico.SDL_RenderGeometry(pico.renderer, texture, geometry, len(geometry), indices, len(indices))
+
+    def _draw_exit_lights(self, camera, layer):
+        previous = pico.SDL_BlendMode()
+        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
+        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
+        try:
+            for light in _APPROACH.get("exit_lights", ()):
+                if light["layer"] != layer:
+                    continue
+                x, y = light["center"]
+                rx, ry = light["radius"]
+                geometry = vertex_buffer(_EXIT_LIGHT_SEGMENTS + 1)
+                sx, sy = camera.world_to_screen(x, y)
+                pack_vertex(geometry, 0, sx, self.screen_height - sy,
+                            *light["color"], light["opacity"], 0, 0)
+                for index, (cosine, sine) in enumerate(_EXIT_LIGHT_RING, 1):
+                    sx, sy = camera.world_to_screen(x + rx * cosine, y + ry * sine)
+                    pack_vertex(geometry, index * VERTEX_SIZE, sx, self.screen_height - sy,
+                                *light["color"], 0, 0, 0)
+                self._colored_geometry(geometry, _EXIT_LIGHT_INDICES, pico.SDL_BLENDMODE_BLEND)
+        finally:
+            pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
 
     def _draw_materials(self, camera, objects, layer, windows):
         outside = next((obj for obj in objects
@@ -380,7 +431,7 @@ class RightBridge(_SectionArt):
         pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
         pico.SDL_SetRenderDrawBlendMode(pico.renderer, blend_mode)
         try:
-            pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), indices, len(indices))
+            self._colored_geometry(geometry, indices, blend_mode)
         finally:
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
 
@@ -415,7 +466,7 @@ class RightBridge(_SectionArt):
         pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(previous))
         pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
         try:
-            pico.SDL_RenderGeometry(pico.renderer, None, geometry, len(geometry), triangles, len(triangles))
+            self._colored_geometry(geometry, triangles, pico.SDL_BLENDMODE_BLEND)
         finally:
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
 
