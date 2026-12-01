@@ -2,6 +2,13 @@
   "version": 1,
   "sample_rate": 44100,
   "effects": {
+    "relicescape-player-hurt": {
+      "seed": 193,
+      "layers": [
+        {"type": "noise", "smoothing": 0.82, "duration": 0.098, "gain": 0.63, "at": 0, "attack": 0.008},
+        {"type": "tone", "hz": 126, "end_hz": 76, "duration": 0.133, "gain": 0.24, "at": 0.005}
+      ]
+    },
     "relic-place": {
       "layers": [
         {

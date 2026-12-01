@@ -8,6 +8,7 @@ from pathlib import Path
 from pico2d import pico2d as pico
 
 from game_config import GAMEPLAY
+from game_sfx import SFX
 from player_hit_feedback import PlayerHitFeedback
 
 
@@ -172,6 +173,7 @@ class Health:
         return True
 
     def _start_feedback(self, position, now, *, source_x=None):
+        SFX.play("player_hurt")
         self.feedback = PlayerHitFeedback(*position, 1)
         self._feedback_at = now
         self._hit_source_x = position[0] if source_x is None else source_x

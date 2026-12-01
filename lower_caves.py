@@ -670,6 +670,7 @@ class LowerCaves:
                     else:
                         hit = enemy.check_strike(strike, facing, player.attack_power, player.swing_id)
                     if hit:
+                        player.play_confirmed_hit()
                         self.pending_hitstop = max(getattr(self, "pending_hitstop", 0.0), HITSTOP_DURATION)
                         self.hit_impacts.append(HitImpact.from_strike(
                             strike, body, facing, downward=downward, heavy=isinstance(enemy, CrystalGolem)))

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "sword_swing": 22,
+  "monster_hit": 34,
+  "player_hurt": 26,
+  "boss_rock_impact": 48,
+  "barrier_hum": 18,
+  "barrier_audible_distance": 670,
+  "map1_music": 48,
+  "music_fade_ms": 350
+}

@@ -12,6 +12,7 @@ from pico2d import pico2d as pico
 
 from game_config import GAMEPLAY
 from footsteps import StoneFootsteps, crossed_contact
+from game_sfx import SFX
 from enemy_hit_feedback import draw_flash, register_flash_source
 from slash_effect import SLASH_DURATION, draw_slash, forward_slash_bounds
 
@@ -129,6 +130,7 @@ class Player:
         self.attack_facing = self.facing
         self.attack_power = STARTING_ATTACK_POWER
         self.swing_id = 0
+        self._last_audible_hit = None
         self.recoil_swing = None
         self.recoil_remaining = 0.0
         self.recoil_direction = 0
@@ -226,6 +228,7 @@ class Player:
                 slash_age = self.attack_time - slash_start
                 if slash_age < SLASH_DURATION:
                     self.swing_id += 1
+                    SFX.play("sword_swing")
                     self.slash = (slash_age, self.attack_facing, self.attack_animation_key)
             if self.attack_time >= attack.duration:
                 self.attack_time = None
@@ -398,6 +401,11 @@ class Player:
             self.wall_direction = 0 if self.grounded else self._touching_wall()
             self.state = ("crouch" if self.crouch_time > 0 else "idle") if self.grounded else "jump"
             self.animation_time = 0.0 if self.grounded else TAKEOFF_FRAME_DURATION
+
+    def play_confirmed_hit(self):
+        if self._last_audible_hit != self.swing_id:
+            self._last_audible_hit = self.swing_id
+            SFX.play("monster_hit")
 
     def recoil_from_hit(self, facing, swing_id, *, strength=1.0):
         if self.hurt_remaining > 0:

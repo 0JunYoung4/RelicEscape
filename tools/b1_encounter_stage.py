@@ -12,6 +12,7 @@ from pico2d import pico2d as pico
 
 from game_config import GAMEPLAY
 from health import Health
+from game_sfx import SFX
 from guardian_audio import GuardianAudio, ROAR, BODY_SLAM, CLAW_SLAM
 from enemy_hit_feedback import (advance_hit_flash, draw_flash, flash_strength,
                                 register_flash_source, trigger_hit_flash)
@@ -527,6 +528,7 @@ class B1EncounterStage(B1RoarStage):
             self._enter("hidden")
         elif self.state == "boulder_fall" and self.age >= BOULDER_FALL:
             self.rock_hit_at = self.time
+            SFX.play("boss_rock_impact")
             self.rails.reset()
             self._enter("reveal")
         elif self.state == "reveal" and self.age >= self.retract.ends[-1]:
@@ -623,6 +625,7 @@ class B1EncounterStage(B1RoarStage):
             previous_hp = self.boss_hp
             self.boss_hp = max(floor, self.boss_hp - self.player.attack_power)
             if self.boss_hp < previous_hp:
+                self.player.play_confirmed_hit()
                 trigger_hit_flash(self)
                 self.pending_hitstop = max(self.pending_hitstop, HITSTOP_DURATION)
                 self.player.recoil_from_hit(self.player.attack_facing, self.player.swing_id)

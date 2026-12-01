@@ -10,6 +10,8 @@ from PIL import Image
 from pico2d import pico2d as pico
 
 from autosave import AutosaveSession
+from game_sfx import SFX
+import right_bridge
 import opening_cave
 from opening_cutscene import SigilApproach
 from health import Health, SpikeBed
@@ -914,6 +916,20 @@ def prepare_main_rooms(cave, *, progress):
     return lower, stage
 
 
+def sync_gameplay_audio(lower, player):
+    room = lower.room if lower is not None else None
+    in_map2 = room == "map2_ascent" or (
+        room == "right_bridge" and player.x >= right_bridge.WORLD_WIDTH
+    )
+    SFX.set_exploring(room != "b1" and not in_map2)
+    if not in_map2 and lower is not None and lower.in_bridge_span and lower.bridge_sealed:
+        distance = abs(player.x - right_bridge.BARRIER[0])
+        release = (lower.bridge_release_age or 0.0) / right_bridge.RELEASE_DURATION
+        SFX.update_barrier(distance, release=release)
+    else:
+        SFX.update_barrier()
+
+
 def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, start_in_map2=False, section_test=None,
                      preload=False, save_session=None, initial_state=None):
     preload = preload and section_test is None
@@ -988,6 +1004,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             save_session.flush(capture_state(player, health, lower, approach))
 
     def finish_game(result):
+        SFX.leave_gameplay()
         save_current()
         tutorial.close()
         if save_font is not None:
@@ -995,6 +1012,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
         return result
 
     save_current()
+    sync_gameplay_audio(lower, player)
     show_hitboxes = False
     previous_time = perf_counter()
     clock = HitStopClock(previous_time)
@@ -1210,6 +1228,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
                 crouch_held=crouching, attack_pressed=pico.SDLK_x in pressed_keys,
             )
         health.apply_hit_reaction(player)
+        sync_gameplay_audio(lower, player)
         if save_session is not None:
             save_session.update(active_delta if has_focus else 0,
                                 capture_state(player, health, lower, approach))
@@ -1319,6 +1338,7 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     menu_audio = None
     try:
+        SFX.preload()
         pico.SDL_SetWindowTitle(pico.window, b"RelicEscape")
         if map_editor is not None:
             from section_editor import run_editor
@@ -1380,6 +1400,7 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
                             print(notice)
                         break
     finally:
+        SFX.close()
         if menu_audio is not None:
             menu_audio.close()
         pico.close_canvas()
