@@ -11,6 +11,7 @@ tags:
 ---
 # Session Summary
 - 걷기 발소리: 실제 돌을 밟은 3종을 걷기 접지에 연결하고 시안보다 약 7 dB 낮춤. docs/quiet-stone-footsteps.md.
+- 타이틀: 36초 물방울·약한 바람 루프와 메뉴 확정음. docs/title-audio.md.
 2026-12-01 (Asia/Seoul)
 
 - HUD 10/1/2 health.py.

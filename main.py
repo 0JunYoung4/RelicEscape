@@ -27,6 +27,7 @@ from relic_tutorial import RelicTutorial
 from route_camera import RouteCamera
 from save_game import SaveError, SaveStore
 from save_menu import run_save_menu, ui_font_path
+from menu_audio import MenuAudio
 from save_state import capture_state, restore_state
 from title_card import forgotten_guardian_title, green_cavern_title
 
@@ -1316,6 +1317,7 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
          map2_blockout=False, map_editor=None, preload_regions=True):
     pico.SDL_SetHint(pico.SDL_HINT_RENDER_SCALE_QUALITY, b"0")
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+    menu_audio = None
     try:
         pico.SDL_SetWindowTitle(pico.window, b"RelicEscape")
         if map_editor is not None:
@@ -1333,9 +1335,15 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
             return
         store = SaveStore() if not (test_room or after_relic or opening or combat) else None
         notice = ""
+        menu_audio = MenuAudio()
         while fullscreen is not None:
-            fullscreen = run_title(fullscreen)
+            menu_audio.enter_title()
+            try:
+                fullscreen = run_title(fullscreen)
+            finally:
+                menu_audio.leave_title()
             if fullscreen is not None:
+                menu_audio.accept()
                 if test_room:
                     fullscreen = run_game(fullscreen)
                 elif store is None:
@@ -1359,6 +1367,7 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
                             except SaveError as error:
                                 notice = f"불러오지 못했습니다: {error}"
                                 continue
+                        menu_audio.accept()
                         session = AutosaveSession(store, choice.slot,
                                                   play_seconds=state.get("play_seconds", 0) if state else 0)
                         try:
@@ -1371,6 +1380,8 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
                             print(notice)
                         break
     finally:
+        if menu_audio is not None:
+            menu_audio.close()
         pico.close_canvas()
 
 
