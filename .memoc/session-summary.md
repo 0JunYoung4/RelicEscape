@@ -12,7 +12,7 @@ tags:
 # Session Summary
 2026-12-01 (Asia/Seoul)
 
-- 맵2 1단계/함정표식·몬스터없음: docs/map2-blockout-implementation.md.
+- 맵2 구조도·1단계/함정표식·몬스터없음: docs/map2-blockout-implementation.md.
 - 여백/전환로딩: docs/runtime-performance.md.
 - 하단A오른쪽→봉인통로/B1후해제: docs/bridge-approach.md.
 - 후딜.12초: docs/attack-timing.md.

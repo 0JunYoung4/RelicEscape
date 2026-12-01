@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
+- 2026-12-01 맵2 현재 구현 전체도를 실제 구간 JSON에서 생성했다. 상승로 지형20개·발판15개와 별도 A 홀 연결을 표시하고, 비작동 함정·미연결 보스문을 구분한다. 재생성: tools/draw_map2_implemented_overview.py. [전체도](../docs/map2-blockout-implementation.md#현재-구현된-전체-구조)
+
 - 2026-12-01 맵 2 성채 상승로 1단계 구현: A 홀 끝→입구 석궁→세로 단일 동선→레일→정상 체크포인트/왼쪽 문. `main.py --map2-blockout`으로 무저장 시험. H140/통로8H/첫착지+2.7H, data/sections/map2-ascent.json 분리. 사용자 요청으로 텍스처·몬스터 제외, 칼날/레이저는 비작동 표식. 실제 입력1091프레임·15발판·정상문 도달, SDL10장·실패발사/낙하복구 확인. 함정 비활성의 연속 벽점프 우회는 한계로 기록. [실행·검증](../docs/map2-blockout-implementation.md)
 
 - 2026-12-01 본편/타이틀/저장/로딩의 검정 여백 초기화를 `render_frame.clear_frame`으로 통일했다. 3비율·63상태의 실제 SDL 여백 검사7개 통과. 본편은 기본 사전 로딩7단계로 착지/유물 미술도 준비하고 저장 factory가 준비 객체를1회 사용하며 R뒤B1자산을 유지한다. 기존9구간 enter/첫draw/반복draw 이미지·텍스처 생성0회. 사전준비6·저장12+5·B1흐름1 검사 통과. 시작로딩 증가와 SDL소프트웨어 단발계측 한계는 [성능기록](../docs/runtime-performance.md#방-전환-로딩-개선-2026-12-01)에 있다.
