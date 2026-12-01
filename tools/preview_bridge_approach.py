@@ -1,4 +1,4 @@
-"""Capture the combat exit, separate sealed passage and bridge using normal updates."""
+"""Capture the closed combat wall, descent and lower passage to the bridge."""
 
 from argparse import ArgumentParser
 import os
@@ -17,7 +17,7 @@ import main
 from lower_caves import (COMBAT_CENTER_X, COMBAT_EXIT_DELAY, COMBAT_EXIT_DURATION,
                          COMBAT_GATE_DURATION, COMBAT_RIGHT_EXIT_BARRIER, LowerCaves)
 from opening_cave import OpeningCave
-from player import Player
+from player import CONTACT_EPSILON, Player
 from tools.preview_lower_route_a import read_render
 
 
@@ -67,7 +67,15 @@ def capture(output):
         rooms.update_enemies(player, COMBAT_EXIT_DELAY + COMBAT_EXIT_DURATION)
         player.recover_at(COMBAT_RIGHT_EXIT_BARRIER[0] - 80, 0, 0)
         rooms.follow_camera(player, camera)
-        render().save(output / "combat-right-exit.png")
+        render().save(output / "combat-right-wall.png")
+        for _ in range(100):
+            step()
+        assert rooms.room == "combat" and COMBAT_RIGHT_EXIT_BARRIER in player.terrain
+        assert player.get_hitbox()[2] <= COMBAT_RIGHT_EXIT_BARRIER[0] + CONTACT_EPSILON
+        player.recover_at(COMBAT_CENTER_X, 0, 0)
+        walk_until(lambda: rooms.room == "route_a", direction=0)
+        walk_until(lambda: player.grounded, direction=0)
+        render().save(output / "descent-landing.png")
 
         walk_until(lambda: rooms.room == "bridge_approach")
         walk_until(lambda: rooms.bridge_contact_age is not None)
@@ -86,9 +94,9 @@ def capture(output):
         frames[0].save(output / "bridge-approach-walk.webp", save_all=True,
                        append_images=frames[1:], duration=67, loop=0, quality=86, method=4)
         walk_until(lambda: rooms.room == "bridge_approach", direction=-1)
-        walk_until(lambda: rooms.room == "combat", direction=-1)
+        walk_until(lambda: rooms.room == "route_a", direction=-1)
         assert rooms.exit_open and not player._overlaps_terrain()
-        print(f"Captured combat → sealed passage → bridge and return; {len(frames)} frames.")
+        print(f"Captured closed combat wall → descent → sealed passage → bridge and A return; {len(frames)} frames.")
         del rooms, player
     finally:
         pico.close_canvas()

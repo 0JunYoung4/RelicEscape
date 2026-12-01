@@ -149,6 +149,32 @@ class SaveStateTests(unittest.TestCase):
         self.assertEqual(self.health.current, MAX_HEALTH)
         self.assertNotEqual(self.player.y, 200)
 
+    def test_legacy_combat_shortcut_saves_return_to_the_lower_a_ledge(self):
+        import right_bridge
+
+        for room, pose in (("bridge_approach", right_bridge.APPROACH_SPAWN),
+                           ("right_bridge", right_bridge.ENTRY_SPAWN)):
+            with self.subTest(room=room):
+                state = new_state()
+                state["room"] = room
+                state["player"]["pose"] = list(pose)
+                state["progress"].update(has_relic=True, combat_cleared=True,
+                                         b1_cleared=True, bridge_release_seen=True,
+                                         approach_return_room="combat")
+                self.restore(state)
+                self.assertEqual(self.rooms.approach_return_room, "route_a")
+                self.assertEqual(state["progress"]["approach_return_room"], "combat")
+                for _ in range(720):
+                    if self.rooms.room == "route_a":
+                        break
+                    self.rooms.update(self.player, self.camera, 1 / 60, interact=False,
+                                      direction=-1, running=True, jump_pressed=False,
+                                      jump_held=False, crouching=False, attack_pressed=False)
+                self.assertEqual(self.rooms.room, "route_a")
+                self.assertFalse(self.player._overlaps_terrain())
+                self.assertTrue(self.player.grounded)
+
+
     def test_moving_b_rail_loads_the_last_safe_ledge_with_relic_reclaimed(self):
         from lower_route_b_layout import PILLBUG_LEDGE
 

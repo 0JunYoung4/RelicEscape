@@ -13,7 +13,7 @@ ROOM_LABELS = {"opening": "시작 동굴", "landing": "동굴 아래 착지점",
 PROGRESS_DEFAULTS = {"has_relic": False, "combat_cleared": False, "a_powered": False,
                      "a_seal_open": False, "c_checkpoint": False, "b1_cleared": False,
                      "bridge_release_seen": False, "secret_revealed": False,
-                     "secret_relic_collected": False, "approach_return_room": "combat"}
+                     "secret_relic_collected": False, "approach_return_room": "route_a"}
 
 
 def new_state():
@@ -64,6 +64,9 @@ def validate_state(state):
     if type(state.get("resume_safe")) is not bool:
         raise ValueError("재개 위치 정보가 올바르지 않습니다.")
     result = deepcopy(state)
+    # Legacy saves used the removed combat-room shortcut. The approach now
+    # connects only to the lower A ledge, including when loading old slots.
+    result["progress"]["approach_return_room"] = PROGRESS_DEFAULTS["approach_return_room"]
     result["player"]["pose"] = list(pose)
     result["location"] = ROOM_LABELS[state["room"]]
     result["play_seconds"] = float(seconds)

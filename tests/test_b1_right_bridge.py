@@ -12,7 +12,7 @@ from pico2d import pico2d as pico
 import main
 import right_bridge
 from lower_caves import (COMBAT_CENTER_X, COMBAT_EXIT_DELAY, COMBAT_EXIT_DURATION, COMBAT_GATE_DURATION,
-                         COMBAT_RIGHT_EXIT_BARRIER, COMBAT_WIDTH, ENTRY_LEDGE, LowerCaves)
+                         COMBAT_RIGHT_EXIT_BARRIER, ENTRY_LEDGE, LowerCaves)
 from lower_route_a import ENTRY_STEP
 from lower_route_b import SPIKES
 from lower_route_c import BOSS_RETURN
@@ -225,7 +225,7 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertAlmostEqual(camera.x, right_bridge.HALL_END - camera.view_width)
         self.draw_bridge()
 
-    def test_combat_right_exit_opens_to_a_short_sealed_passage_and_returns_to_its_source(self):
+    def test_combat_right_wall_stays_closed_and_only_descent_reaches_the_bridge(self):
         rooms, player, camera = self.rooms, self.player, self.camera
         rooms.room = "combat"
         rooms.enter(player, camera)
@@ -245,10 +245,17 @@ class B1RightBridgeTests(unittest.TestCase):
             golem.hp = 0
         rooms.update_enemies(player, COMBAT_EXIT_DELAY + COMBAT_EXIT_DURATION)
         self.assertTrue(rooms.exit_open)
-        self.assertNotIn(COMBAT_RIGHT_EXIT_BARRIER, player.terrain)
+        self.assertIn(COMBAT_RIGHT_EXIT_BARRIER, player.terrain)
         self.assertTrue(player.recover_at(COMBAT_RIGHT_EXIT_BARRIER[0] - 80, 0, 0))
+        for _ in range(100):
+            self.step(1)
+        self.assertEqual(rooms.room, "combat")
+        self.assertLessEqual(player.get_hitbox()[2], COMBAT_RIGHT_EXIT_BARRIER[0])
+
+        self.assertTrue(player.recover_at(COMBAT_CENTER_X, 0, 0))
+        self.walk_until(lambda: rooms.room == "route_a" and player.grounded, 0)
         self.walk_until(lambda: rooms.room == "bridge_approach", 1)
-        self.assertEqual(rooms.approach_return_room, "combat")
+        self.assertEqual(rooms.approach_return_room, "route_a")
         self.assertEqual((player.x, player.y), right_bridge.APPROACH_SPAWN[:2])
         self.assertEqual((player.world_left, player.world_width), (0, right_bridge.APPROACH_END))
         self.assertEqual(camera.x, right_bridge.APPROACH_CAMERA_X)
@@ -259,10 +266,9 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertEqual(rooms.restart_room, "route_c")
         self.draw_bridge()
 
-        self.walk_until(lambda: rooms.room == "combat", -1)
+        self.walk_until(lambda: rooms.room == "route_a", -1)
         self.assertTrue(rooms.exit_open)
-        self.assertAlmostEqual(player.x, COMBAT_WIDTH - 130)
-        self.assertEqual(player.y, 0)
+        self.assertEqual(player.y, rooms.route_a.point(0, ENTRY_LEDGE[3])[1])
         self.assertFalse(player._overlaps_terrain())
         self.walk_until(lambda: rooms.room == "bridge_approach", 1)
 
@@ -276,7 +282,7 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertFalse(rooms.allows_relic_destination(right_bridge.APPROACH_SPAWN))
         self.walk_until(lambda: rooms.room == "bridge_approach", -1)
         self.assertEqual((player.x, player.y), right_bridge.APPROACH_RETURN[:2])
-        self.assertEqual(rooms.approach_return_room, "combat")
-        self.walk_until(lambda: rooms.room == "combat", -1)
+        self.assertEqual(rooms.approach_return_room, "route_a")
+        self.walk_until(lambda: rooms.room == "route_a", -1)
         self.assertTrue(rooms.exit_open)
         self.assertFalse(player._overlaps_terrain())

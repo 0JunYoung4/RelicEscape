@@ -1,4 +1,4 @@
-"""Keep the cleared side doorway readable without disturbing the room or SDL clip."""
+"""Keep the combat right wall solid when the central descent opens."""
 
 import gc
 import os
@@ -10,7 +10,8 @@ os.environ["SDL_AUDIODRIVER"] = "dummy"
 os.environ["SDL_RENDER_DRIVER"] = "software"
 
 from pico2d import pico2d as pico
-from combat_scenery import COMBAT_ART, CombatScenery
+from combat_scenery import CombatScenery
+from lower_caves import COMBAT_CEILING_Y, COMBAT_EXIT_LEFT, COMBAT_EXIT_RIGHT, COMBAT_PLATFORMS
 from main import Camera
 
 
@@ -19,8 +20,6 @@ class CombatRightExitArtTests(unittest.TestCase):
     def setUpClass(cls):
         pico.open_canvas(960, 540)
         cls.scenery = CombatScenery(960, 540)
-        cls.bounds = next(tuple(box) for box in COMBAT_ART["wall_colliders"]
-                          if box[0] > cls.scenery.room_width / 2 and box[1] == 0)
 
     @classmethod
     def tearDownClass(cls):
@@ -39,29 +38,28 @@ class CombatRightExitArtTests(unittest.TestCase):
                          pico.SDL_PIXELFORMAT_RGBA32, raw, 960 * 4), 0)
         return bytes(raw)
 
-    def test_open_doorway_reveals_the_passage_and_keeps_the_upper_wall(self):
+    def draw_terrain(self, broken):
+        self.scenery.draw_terrain(self.camera, COMBAT_PLATFORMS, COMBAT_EXIT_LEFT,
+                                  COMBAT_EXIT_RIGHT, COMBAT_CEILING_Y, broken=broken)
+
+    def test_opening_the_central_floor_keeps_the_solid_right_wall(self):
         def render(opened):
             pico.SDL_SetRenderDrawColor(pico.renderer, 25, 45, 55, 255)
             pico.SDL_RenderClear(pico.renderer)
-            if opened:
-                self.scenery.draw_right_exit(self.camera, self.bounds)
-            else:
-                self.scenery.draw_sprite("right-wall", self.camera,
-                                          *COMBAT_ART["terrain_origins"]["right-wall"])
+            self.draw_terrain(opened)
             return self.pixels()
 
         closed, opened = render(False), render(True)
-        def pixel(data, x, y):
-            offset = (y * 960 + x) * 4
-            return data[offset:offset + 3]
+        for y in range(310, 350):
+            start = (y * 960 + 880) * 4
+            self.assertEqual(closed[start:start + 60 * 4], opened[start:start + 60 * 4])
+        offset = (330 * 960 + 900) * 4
+        self.assertNotEqual(opened[offset:offset + 3], bytes((25, 45, 55)))
 
-        self.assertGreater(max(pixel(opened, 900, 330)), max(pixel(closed, 900, 330)) + 10)
-        self.assertEqual(pixel(opened, 900, 100), pixel(closed, 900, 100))
-
-    def test_side_doorway_restores_the_existing_renderer_clip(self):
+    def test_terrain_keeps_the_existing_renderer_clip(self):
         before = pico.SDL_Rect(60, 30, 860, 450)
         pico.SDL_RenderSetClipRect(pico.renderer, byref(before))
-        self.scenery.draw_right_exit(self.camera, self.bounds)
+        self.draw_terrain(True)
         after = pico.SDL_Rect()
         pico.SDL_RenderGetClipRect(pico.renderer, byref(after))
         self.assertTrue(pico.SDL_RenderIsClipEnabled(pico.renderer))

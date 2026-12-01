@@ -31,7 +31,7 @@ Last synced: 2026-11-05T03:23:05
 
 - 2026-12-01 main기본전투시작을폐지하고타이틀→save_menu→opening으로연결. save_game는LOCALAPPDATA/RelicEscape/saves의3슬롯원자저장/검증/백업,save_state는영구진행/안전재개,autosave는5초·milestone·최종flush. savedR는로드,사망은진행보존재시도. image_gen개별UI5PNG·원본alpha유지. latest89검사와메뉴3상태/시작SDL확인. 개발용--opening/--after-relic/--combat/editor는세이브우회. 전체화면장시간/강제전원차단미시험. [현재명세](../docs/save-system.md)
 
-- 2026-11-30 `bridge_approach`는 통로0..1100/고정카메라−590,−315,.42. combat 완료 우측문과 기존 A 우측이 진입하며 `approach_return_room`으로 왼쪽귀환을 고른다. bridge는1100..7180/장치없음. readonly DEVICE의bridge소속은구형editor호환용, 연결부4개ID는approach소속으로이동했다. 관련38검사·SDL왕복/50프레임확인. 전체화면수동감각미측정. [재현·개인초안주의](../docs/bridge-approach.md)
+- 2026-12-01 `bridge_approach` 진입·귀환은 하단 A 오른쪽만 사용한다. 전투방 직접 우측 전환과 출구 렌더링을 제거하고 오른쪽 벽 충돌을 유지했다. `save_state.validate_state`는 구형 combat 귀환을 route_a로 정규화한다. 통로0..1100/고정카메라−590,−315,.42와 다리1100..7180은 유지. 관련31개·저장/자동저장25개 및 SDL 하강/왕복96프레임 확인. 전체화면 수동·성능 미측정. [재현](../docs/bridge-approach.md)
 
 - 2026-11-30 `gallery_scenery.py`를 MossCaveArt.gallery_scenery로lazy연결했다. 원경.25/중경.60/전경1.10, 기준x4386·light_x5526, bounds(3126,-400,7926,1200). 뒤광막→중경→지형/봉인석→기능후광→배우→천장/전경. `RelicShrine.draw_light(backlit=True)`는gallery만위빔을없애고작은반사광을남긴다. sharedMoss tint기본255로다른방보존. 유물5346/100·픽업135/.32·기둥/발판판정유지. 관련16개 검사와SDL6뷰/단독4층/이동24프레임확인. [재현](../docs/relic-gallery-depth.md). 수동전체화면/장시간성능미측정.
 

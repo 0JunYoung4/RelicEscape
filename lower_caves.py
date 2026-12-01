@@ -112,7 +112,7 @@ class LowerCaves:
         self.has_relic = False
         self.b1_cleared = False
         self.bridge = None
-        self.approach_return_room = "combat"
+        self.approach_return_room = "route_a"
         self.bridge_release_seen = False
         self.bridge_release_age = None
         self.bridge_contact_age = None
@@ -246,8 +246,6 @@ class LowerCaves:
 
     def combat_terrain(self):
         terrain = COMBAT_OPEN_TERRAIN if self.exit_progress > 0 else COMBAT_TERRAIN
-        if self.exit_open:
-            terrain = tuple(box for box in terrain if box != COMBAT_RIGHT_EXIT_BARRIER)
         return (*terrain, COMBAT_ENTRANCE_BARRIER) if self.entrance_locked else terrain
 
     def allows_relic_destination(self, destination):
@@ -476,11 +474,6 @@ class LowerCaves:
               and direction < 0 and player.x <= ROOM_EDGE):
             self.room = "gallery"
             self.enter(player, camera, from_right=True)
-        elif (self.room == "combat" and self.exit_open and direction > 0 and player.grounded
-              and player.x >= COMBAT_WIDTH - WORLD_MARGIN and abs(player.y) <= CONTACT_EPSILON):
-            self.approach_return_room = "combat"
-            self.room = "bridge_approach"
-            self.enter(player, camera)
         elif (self.room == "route_a" and direction > 0 and player.grounded
               and player.x >= self.route_a.world_width - WORLD_MARGIN
               and abs(player.y - self.route_a.point(0, ENTRY_LEDGE[3])[1]) <= CONTACT_EPSILON):
@@ -536,8 +529,7 @@ class LowerCaves:
                                 left=COMBAT_LEFT_WALL, right=COMBAT_RIGHT_WALL,
                                 count=8, opacity_scale=.45)
             scenery.draw_terrain(camera, COMBAT_PLATFORMS, COMBAT_EXIT_LEFT, COMBAT_EXIT_RIGHT, COMBAT_CEILING_Y,
-                                 broken=self.exit_progress > 0,
-                                 right_exit=COMBAT_RIGHT_EXIT_BARRIER if self.exit_open else None)
+                                 broken=self.exit_progress > 0)
             scenery.draw_floor_plants(camera, COMBAT_LEFT_WALL, COMBAT_RIGHT_WALL, COMBAT_CEILING_Y)
             self.draw_combat_gate(camera)
             self.wall_effects.draw(camera)

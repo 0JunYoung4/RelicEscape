@@ -12,6 +12,7 @@ tags:
 # Session Summary
 2026-12-01 (Asia/Seoul)
 
+- 맵2: 전투방 중앙하강→A오른쪽→봉인통로. 직접우측출구제거·구형저장보정. docs/bridge-approach.md.
 - 공격 후딜.12초: docs/attack-timing.md.
 - 공격반동 지상36/공중108: docs/attack-recoil.md.
 - 피격 .075정지/.30경직/.8무적: docs/player-hit-feedback.md.
@@ -20,6 +21,3 @@ tags:
 - A버튼3개: docs/pressure-plates.md.
 - 저장3칸/5초: docs/save-system.md.
 - 착지방3층/안개: docs/landing-chamber-depth.md.
-- 봉인v4/v9: docs/bridge-approach.md.
-- B1포효/낙석: docs/b1-roar-rockfall-plan.md.
-- 설정/A3초/카메라.45: docs/data-driven-gameplay.md.
