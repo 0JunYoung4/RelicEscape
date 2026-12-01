@@ -16,6 +16,10 @@ WIDTH, HEIGHT = 5430, 1810
 WALL_PARALLAX = (.84, .93)
 RECESS_PARALLAX = (.42, .38)
 FOREGROUND_PARALLAX = 1.08
+# Source-bound repair: replace the obsolete painted button with adjacent floor.
+# These texel coordinates belong to terrain.png, not the gameplay trigger.
+BUTTON_GROUND_REPAIR = (1094, 597, 1184, 635)
+BUTTON_GROUND_DONOR = (1184, 597, 1274, 635)
 # Left, top, width, height, opacity, first receiving terrain surface (art pixels).
 LIGHTS = (
     (2, 100, 350, 300, 116, 369),
@@ -143,12 +147,29 @@ class LowerRouteAArt:
             x0, y0 = camera.world_to_screen(x + left, y + bottom)
             x1, y1 = camera.world_to_screen(x + right, y + top)
             pico.draw_rectangle(x0, y0, x1, y1, 0, 0, 0, filled=True)
-        self.draw_image(self.terrain, camera, (x, y, x + WIDTH, y + HEIGHT), shade=self.surface_tint)
+        self.draw_terrain_surface(camera)
         self.draw_contacts(camera)
         for name, px, py, width in FLOOR_GROUPS:
             self.draw_decor(camera, name, px, py, width)
         self.draw_rail_supports(camera)
         self.draw_landing_sign(camera)
+
+    def draw_terrain_surface(self, camera):
+        """Preserve original texels except the obsolete baked-in power button."""
+        width, height = self.terrain.w, self.terrain.h
+        left, top, right, bottom = BUTTON_GROUND_REPAIR
+        original = ((0, 0, width, top), (0, bottom, width, height),
+                    (0, top, left, bottom), (right, top, width, bottom))
+        for destination, source in (*((rect, rect) for rect in original),
+                                    (BUTTON_GROUND_REPAIR, BUTTON_GROUND_DONOR)):
+            dx0, dy0, dx1, dy1 = destination
+            sx0, sy0, sx1, sy1 = source
+            world_left, world_top = self.point(dx0, dy0)
+            world_right, world_bottom = self.point(dx1, dy1)
+            self.draw_image(self.terrain, camera,
+                            (world_left, world_bottom, world_right, world_top),
+                            crop=(sx0 / width, sy0 / height, sx1 / width, sy1 / height),
+                            shade=self.surface_tint)
 
     def draw_landing_sign(self, camera):
         layout = MAP1["route_a"]

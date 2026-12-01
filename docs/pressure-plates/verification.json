@@ -1,0 +1,202 @@
+{
+  "renderer": "SDL software / real LowerCaves draw order",
+  "resolution": [
+    960,
+    540
+  ],
+  "samples": [
+    {
+      "file": "01-power-waiting.png",
+      "camera": {
+        "x": 7895.833333333333,
+        "y": -707.5,
+        "zoom": 0.45
+      },
+      "player": {
+        "x": 8962.5,
+        "y": -457.5,
+        "grounded": true
+      },
+      "powered": false,
+      "seal_remaining": 0.0,
+      "seal_unlocked": false,
+      "plate_screen_centers": {
+        "power": [
+          381.00000000000017,
+          112.5
+        ],
+        "lower": [
+          153.75000000000014,
+          112.5
+        ],
+        "upper": [
+          -50.999999999999865,
+          399.375
+        ]
+      }
+    },
+    {
+      "file": "02-power-activated.png",
+      "camera": {
+        "x": 7675.833333333333,
+        "y": -707.5,
+        "zoom": 0.45
+      },
+      "player": {
+        "x": 8742.5,
+        "y": -457.5,
+        "grounded": true
+      },
+      "powered": true,
+      "seal_remaining": 0.0,
+      "seal_unlocked": false,
+      "plate_screen_centers": {
+        "power": [
+          480.00000000000017,
+          112.5
+        ],
+        "lower": [
+          252.75000000000014,
+          112.5
+        ],
+        "upper": [
+          48.000000000000135,
+          399.375
+        ]
+      }
+    },
+    {
+      "file": "03-seal-lower-waiting.png",
+      "camera": {
+        "x": 7350.833333333333,
+        "y": -707.5,
+        "zoom": 0.45
+      },
+      "player": {
+        "x": 8417.5,
+        "y": -457.5,
+        "grounded": true
+      },
+      "powered": true,
+      "seal_remaining": 0.0,
+      "seal_unlocked": false,
+      "plate_screen_centers": {
+        "power": [
+          626.2500000000001,
+          112.5
+        ],
+        "lower": [
+          399.00000000000017,
+          112.5
+        ],
+        "upper": [
+          194.25000000000014,
+          399.375
+        ]
+      }
+    },
+    {
+      "file": "04-seal-lower-pressed.png",
+      "camera": {
+        "x": 7170.833333333333,
+        "y": -707.5,
+        "zoom": 0.45
+      },
+      "player": {
+        "x": 8237.5,
+        "y": -457.5,
+        "grounded": true
+      },
+      "powered": true,
+      "seal_remaining": 3.0,
+      "seal_unlocked": false,
+      "plate_screen_centers": {
+        "power": [
+          707.2500000000001,
+          112.5
+        ],
+        "lower": [
+          480.00000000000017,
+          112.5
+        ],
+        "upper": [
+          275.25000000000017,
+          399.375
+        ]
+      }
+    },
+    {
+      "file": "05-seal-upper-target.png",
+      "camera": {
+        "x": 6875.833333333333,
+        "y": -97.5,
+        "zoom": 0.45
+      },
+      "player": {
+        "x": 7942.5,
+        "y": 180.0,
+        "grounded": true
+      },
+      "powered": true,
+      "seal_remaining": 2.0,
+      "seal_unlocked": false,
+      "plate_screen_centers": {
+        "power": [
+          840.0000000000001,
+          -162.0
+        ],
+        "lower": [
+          612.7500000000001,
+          -162.0
+        ],
+        "upper": [
+          408.00000000000017,
+          124.875
+        ]
+      }
+    },
+    {
+      "file": "06-seal-unlocked.png",
+      "camera": {
+        "x": 6715.833333333333,
+        "y": -97.5,
+        "zoom": 0.45
+      },
+      "player": {
+        "x": 7782.5,
+        "y": 180.0,
+        "grounded": true
+      },
+      "powered": true,
+      "seal_remaining": 0.0,
+      "seal_unlocked": true,
+      "plate_screen_centers": {
+        "power": [
+          912.0000000000001,
+          -162.0
+        ],
+        "lower": [
+          684.7500000000001,
+          -162.0
+        ],
+        "upper": [
+          480.00000000000017,
+          124.875
+        ]
+      }
+    }
+  ],
+  "verified": {
+    "grounded_press_powers_lift": true,
+    "power_press_spawns_two_pillbugs": true,
+    "lower_press_starts_existing_seal_window": true,
+    "upper_press_within_window_opens_gate": true,
+    "opened_gate_removed_from_shared_collision": true,
+    "terrain_geometry_preserved": true,
+    "sdl_draw_errors": 0
+  },
+  "not_verified": [
+    "장시간 전체화면 수동 조작",
+    "실기기 성능"
+  ]
+}

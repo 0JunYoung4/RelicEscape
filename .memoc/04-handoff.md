@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 `pressure_plate_art.py`/`data/pressure-plate-art.json`: A전원/봉인판2개공통PNG·height36/contact.4·1.8초후광·아래화살표. 하단→상단안내·완료점등,원본alpha/crop유지. `lower_route_a_art`는구형베이지버튼90×38px만인접바닥UV치환. 안내는레일다음그림. 관련17검사·SDL6상태/32프레임;전체화면수동/성능미측정. [재현](../docs/pressure-plates.md)
+
 - 2026-12-01 `LandingChamberArt`/`data/landing-chamber.json`: far.25→뒤fog/light→mid.60→midfog→play1/ceiling1→actor→near1.10. 새PNG3층·원본alpha유지. `OpeningCave.landing_scenery()`가캐시공유, draw_descent는oldshaftBLEND/alpha로1250~1390sourcepxcrossfade후255복원. `LowerCaves`landingenterzoom.37로save로드와일치. 원폭4096/floor0/door3952.64보존. 관련28검사·실제fall39/walk72/양끝뷰확인. [재현](../docs/landing-chamber-depth.md). 전체화면장시간/성능미측정.
 
 - 2026-12-01 main기본전투시작을폐지하고타이틀→save_menu→opening으로연결. save_game는LOCALAPPDATA/RelicEscape/saves의3슬롯원자저장/검증/백업,save_state는영구진행/안전재개,autosave는5초·milestone·최종flush. savedR는로드,사망은진행보존재시도. image_gen개별UI5PNG·원본alpha유지. latest89검사와메뉴3상태/시작SDL확인. 개발용--opening/--after-relic/--combat/editor는세이브우회. 전체화면장시간/강제전원차단미시험. [현재명세](../docs/save-system.md)

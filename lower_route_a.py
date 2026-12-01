@@ -9,6 +9,7 @@ from lower_route_a_art import LowerRouteAArt
 from map1_layout import MAP1, ROUTE_A_ART_ZOOM
 from pillbug import Pillbug
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, TAKEOFF_FRAME_DURATION
+from pressure_plate_art import PressurePlateArt
 from rail import (RAIL_ART_SCALE, RAIL_BEND_IMAGE, RAIL_CARRIAGE_IMAGE, RAIL_IMAGE,
                   RailCarriage, RailSegment, draw_rail)
 from route_camera import camera_y
@@ -85,6 +86,7 @@ class LowerRouteA:
         self.scenery = LowerRouteAArt(origin)
         self.shadow = pico.load_image(str(ASSET_ROOT / "terrain/lower-route-a-ceiling-shadow-v2.png"))
         self.seal_stone = pico.load_image(str(ASSET_ROOT / "terrain/moss-combat-door-blocker-v1.png"))
+        self.plate_art = PressurePlateArt()
         self.rail = pico.load_image(str(RAIL_IMAGE))
         self.bend = pico.load_image(str(RAIL_BEND_IMAGE))
         self.mount = pico.load_image(str(RAIL_CARRIAGE_IMAGE))
@@ -242,11 +244,6 @@ class LowerRouteA:
     def draw(self, camera):
         self.scenery.draw_background(camera)
         self.scenery.draw_terrain(camera)
-        self.draw_seal(camera)
-        self.scenery.draw_gate_collar(camera)
-        if self.powered:
-            x, y = camera.world_to_screen(*self.point(*BUTTON_CENTER))
-            pico.draw_line(x - 29 * camera.zoom, y, x + 29 * camera.zoom, y, 91, 215, 222)
         rail_tint = (214, 238, 241) if self.powered else (79, 91, 99)
         for piece in (self.rail, self.bend):
             pico.SDL_SetTextureColorMod(piece.texture, *rail_tint)
@@ -258,6 +255,12 @@ class LowerRouteA:
         scale = RAIL_ART_SCALE * camera.zoom
         self.mount.draw(*camera.world_to_screen(*self.carriage.position),
                         self.mount.w * scale, self.mount.h * scale)
+        # Keep the step-on cues visible over the rail's padded sprite bounds.
+        self.draw_seal(camera)
+        self.scenery.draw_gate_collar(camera)
+        self.plate_art.draw(camera, self.point((BUTTON_LEFT + BUTTON_RIGHT) / 2, GROUND_Y),
+                            BUTTON_RIGHT - BUTTON_LEFT, self.scenery.time,
+                            lit=self.powered, pressed=self.powered, guide=not self.powered)
 
     def draw_seal(self, camera):
         left, bottom, right, top = SEAL_GATE
@@ -282,14 +285,11 @@ class LowerRouteA:
             pico.draw_line(x, edge, x + width, edge, *color)
 
         for number, plate in enumerate((SEAL_LOWER_PLATE, SEAL_UPPER_PLATE), start=1):
-            x, y = camera.world_to_screen(*self.point(*plate))
-            half_width = SEAL_PLATE_HALF_WIDTH * zoom
-            pico.draw_rectangle(x - half_width, y - 2, x + half_width, y + 4, 25, 42, 45, filled=True)
-            pico.draw_rectangle(x - half_width + 4, y + 1, x + half_width - 4, y + 7, 43, 69, 71, filled=True)
-            pico.draw_line(x - half_width + 4, y + 7, x + half_width - 4, y + 7, *color)
-            for index in range(number):
-                lamp_x = x + (index - (number - 1) / 2) * 12
-                pico.draw_rectangle(lamp_x - 2, y + 2, lamp_x + 2, y + 5, *color, filled=True)
+            self.plate_art.draw(camera, self.point(*plate), 2 * SEAL_PLATE_HALF_WIDTH,
+                                self.scenery.time, number=number,
+                                lit=self.seal_unlocked or active and number == 1,
+                                pressed=self.seal_unlocked or number == 1 and self.seal_lower_pressed,
+                                guide=not self.seal_unlocked and active == (number == 2))
 
         if active:
             x, y = camera.world_to_screen(*self.point(*SEAL_LOWER_PLATE))

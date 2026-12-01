@@ -12,6 +12,7 @@
 | 유물 위치, 전투방 발판과 바닥문 | `map1-layout.json` → `gallery`, `combat` |
 | 하단 A 지형·리프트, B 지형·레일, C 석등·보스방 입구 | `map1-layout.json` → `route_a`, `route_b`, `route_c` |
 | 전투방 낙하 착지대의 오른쪽 표지판 | `map1-layout.json` → `route_a.landing_sign_position`, `route_a.landing_sign_width` (원화 좌표와 폭) |
+| A 연결부의 밟는 버튼 텍스처·눌림·후광·화살표 | `data/pressure-plate-art.json` → `crop`, `height`, `pressed_scale`, `pulse_period`, `marker_*` ([상태별 안내](pressure-plates.md)) |
 | 첫 동굴 추락 착지방의 레이어·시차·안개·카메라 | `data/landing-chamber.json` → `layers`, `back_fog`, `middle_fog`, `camera_zoom`, `descent_blend` |
 | 다리와 맵 2 입구 오브젝트 | 기존 `data/sections/bridge.json`과 [구간 맵 에디터](section-map-editor.md) |
 
