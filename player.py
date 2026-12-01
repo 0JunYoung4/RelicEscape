@@ -11,6 +11,7 @@ from pico2d import draw_rectangle, load_image
 from pico2d import pico2d as pico
 
 from game_config import GAMEPLAY
+from footsteps import StoneFootsteps, crossed_contact
 from enemy_hit_feedback import draw_flash, register_flash_source
 from slash_effect import SLASH_DURATION, draw_slash, forward_slash_bounds
 
@@ -133,6 +134,8 @@ class Player:
         self.recoil_direction = 0
         self.recoil_strength = 1.0
         self.slash_starts = {}
+        self.footsteps = StoneFootsteps()
+        self.walk_foot_contacts = ()
         self.slash = None
         self.crouch_time = 0.0
         self.look_down_held = False
@@ -173,6 +176,10 @@ class Player:
                 metadata["foot_anchor"], scale, metadata["fps"],
                 metadata.get("frame_durations_ms", ()),
             )
+            if state == "walk":
+                self.walk_foot_contacts = tuple(
+                    frame / metadata["fps"] for frame in metadata.get("footstep_frames", ())
+                )
             if "look_down_image" in metadata:
                 self.animations["jump_look_down"] = Animation(
                     metadata_path.parent / metadata["look_down_image"], metadata["frames"],
@@ -198,6 +205,8 @@ class Player:
         self.attack_cooldown_remaining = max(0.0, self.attack_cooldown_remaining - delta_time)
         next_state = "idle"
         previous_x = self.x
+        walking_before = self.animation_time if self.state == "walk" else None
+        recoiling = self.recoil_remaining > 0
         self.look_down_held = crouch_held
         attack_down = crouch_held
         self.grounded = self.vertical_speed <= 0 and self._has_support()
@@ -330,6 +339,12 @@ class Player:
             self.animation_time = 0.0
         else:
             self.animation_time += delta_time
+
+        if (self.state == "walk" and self.grounded and direction * (self.x - previous_x) > CONTACT_EPSILON
+                and not recoiling and self.attack_time is None
+                and crossed_contact(walking_before, self.animation_time,
+                                    self.animations["walk"].duration, self.walk_foot_contacts)):
+            self.footsteps.play()
 
         if self.state == "idle":
             idle_cycle = IDLE_FLOURISH_DELAY + self.animations["idle_sword_dust"].duration

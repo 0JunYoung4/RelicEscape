@@ -10,6 +10,7 @@
   "loop": true,
   "facing": "right",
   "pose": "walk",
+  "footstep_frames": [0, 4],
   "foot_anchor": [
     48,
     98
