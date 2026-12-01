@@ -12,7 +12,7 @@ tags:
 # Session Summary
 Last: 2026-12-01 (Asia/Seoul)
 
-- 유물안내: assets/ui/relic-tutorial-v1/ (미연결).
+- 유물안내: assets/ui/relic-tutorial-v2/ 검정·실루엣(미연결).
 - A버튼3개: 석재PNG/밟기화살표/상태빛. docs/pressure-plates.md.
 - 저장3칸·첫동굴시작·5초/종료저장. docs/save-system.md.
 - 첫추락방3층/안개. docs/landing-chamber-depth.md.

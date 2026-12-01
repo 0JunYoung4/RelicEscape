@@ -1,0 +1,24 @@
+Use case: style-transfer and infographic-diagram.
+EDIT TARGET: Image 1 is the existing RelicEscape tutorial plaque. Completely redesign its presentation into a minimal BLACK-SCREEN ability acquisition tutorial, with the quiet monochrome, silhouette-based instructional feeling of Hollow Knight's skill acquisition illustrations. The user's revision is specifically: pure black screen, dramatically less text, all example images rendered as silhouettes.
+SUPPORTING REFERENCE: Image 2 is the APPROVED original RelicEscape player source design. Preserve its human explorer outline: tousled spiky human hair, short jacket hem, trousers and large hiking boots. Translate into a SOLID IVORY SILHOUETTE with NO interior facial, hair, clothing or material details. No eyes, no face lines, no blue jacket rendering. Do not use Hollow Knight's horned knight, mask or insects. Image 3 is the original relic design: six-sided stone tablet with vertical symmetric magical rune. Reduce it to a clean tiny ivory hexagon with a subtle icy-cyan glyph.
+Output one final standalone 16:9 LANDSCAPE opaque PNG, approximately 1920x1080 or equivalent. Background must be PURE FLAT BLACK #000000 edge to edge. All four corners BLACK and OPAQUE. No transparency, no stone frame, no moss, no environment art, no floor textures, no panels/cards/column boxes, no numbered steps, no explanatory sentences, no colored full-detail characters. Use generous empty black space and graceful small elements, NOT a dense infographic.
+Visual language: elegant hand-drawn flat ivory/white SILHOUETTES, softly feathered magical traces, very restrained icy cyan on relic and teleport trace only. Silhouettes have pure flat fills: no face/eyes/hair/clothing interior lines, no cel shading, no glossy rendering, no pixel blocks. The solid filled outline of the human explorer must remain readable. Ghost copies are the same silhouette in very faint smoky gray, dissolving at the edges. Active character is solid ivory. This is a diagram of three game actions, not a decorative scene.
+Composition:
+Upper quarter: a SMALL glowing six-sided relic emblem at center, simple very thin symmetrical ivory flourishes to either side, modest centered Korean title "유물" below it. Large black breathing room.
+Middle band, around 45%-68% of screen height: THREE SMALL HORIZONTALLY SPACED silhouette action vignettes, each centered in its own third of the image, WITHOUT borders/dividers. Use consistent scale and 7% outside safe margins. Each has just a faint short ground baseline at the feet.
+Left vignette: human explorer in a slight crouch placing the small hexagonal relic at their feet to the RIGHT, a short downward placement arrow above the relic. Explorer flat ivory fill, relic slightly cyan/ivory. Clear placing gesture.
+Center vignette: faded ghost silhouette on LEFT and solid ivory human explorer on RIGHT, on the same short baseline. A slim rightward arrow between them. A small glowing departure sigil under the left ghost. No relic left on ground beneath the solid explorer, because teleport automatically collects it.
+Right vignette: solid ivory human explorer on LEFT standing on the glowing departure sigil and faded ghost silhouette on RIGHT. A slim curved LEFTWARD arrow between them. This clearly returns to the previous origin. Tiny restrained hourglass icon near the Q label if useful.
+Directly under each vignette, ONE compact key+action label: a fine simple key outline around the key letter, followed by the short Korean action. No giant glowing keycaps.
+Under right vignette's label, a single small short qualifier in muted ivory, but clearly readable: "소지 중 · 3초 이내".
+Bottom center, at roughly 85% height: one quiet small utility hint: "C 길게 · 유물 보기", with C in a thin outlined key square if convenient. The entire image should feel sparse, contemplative and premium.
+EXACT TEXT ONLY, do not add any other text:
+"유물"
+"E 설치"
+"E 순간이동"
+"Q 되돌아가기"
+"소지 중 · 3초 이내"
+"C 길게 · 유물 보기"
+Text hierarchy: modest elegant Korean serif title, simple clean readable Korean body labels. Ivory text, no long subtitle, no paragraphs, no footnotes, no continue button, no extra English. All Hangul must be accurate.
+Maintain actual mechanic directions from original: E placement, E teleport RIGHT toward the relic's former location and automatic collection, Q return LEFT toward the previous departure mark. Return within 3 seconds while carrying relic. C is held to view outside relic location.
+Reference art decisions: local project reference HK-RG-06 informed luminous pale silhouettes against deep darkness, fading ghost presence, and sparing magical glow. Only those contrast and apparition principles; DO NOT reproduce its architecture, large ghost face or scene. The image is a plain black ability instruction screen.

@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-12-01 사용자 요청: 첫 유물 사용법 안내는 할로우 나이트 기술 이미지처럼 검은 화면과 실루엣으로 구성하고 텍스트를 최소화한다. v2는 흰 실루엣·방향 화살표·E/E/Q/C와 짧은 조건만 사용한다. [현재 시안](../assets/ui/relic-tutorial-v2/README.md)
+
 - 2026-12-01 사용자 요청: 보스방으로 가는 A 연결부의 밟는 버튼을 텍스처와 강조로 알아보게 한다. 전원·봉인판2개를 공통 석재PNG/하향화살표/국소후광으로 통일하고, 봉인 하단→상단 순서를 상태별 안내한다. 실제 판정·3초·레일은 보존한다. [제작과 재현](../docs/pressure-plates.md)
 
 - 2026-12-01 사용자 요청에 따라 오른쪽 봉인 장치는 기존 시안의 석재 고정부 v4와 검푸른 단색 광선 v9를 사용한다. 천장과 바닥의 고정부를 같은 크기로 배치하고 그 뒤로 광선을 합성한다. [봉인 통로](../docs/bridge-approach.md)
