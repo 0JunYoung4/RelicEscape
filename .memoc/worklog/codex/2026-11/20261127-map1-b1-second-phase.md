@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 2페이즈 연속 낙하
 
 - 천장 바위로 은신을 풀고 전투 바닥에 복귀하면 기존 얼굴 노출을 거쳐 2페이즈에 들어간다.

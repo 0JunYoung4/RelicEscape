@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 경직 뒤 천장 전체 개별 낙하
 
 - 요청: 포효 때 화면 진동과 약간의 경직을 주고, 경직이 끝난 뒤 맵 천장 전체에서 돌이 각기 다른 시점에 떨어지게 한다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # A파트 가까운 석벽 컨셉
 
 - 사용자 설정에 따라 가까운 젖은 석벽의 긴 유적 지하 통로, 균열빛과 약한 반딧불이 빛으로 미술 방향을 정리했다.

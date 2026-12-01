@@ -4,8 +4,11 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
-
 # 오른쪽 봉인 통로 장치 시안 적용
 
 - 레일 부품과 절차형 광선을 기존 석재 고정부 v4 및 검푸른 광선 v9의 투명 스프라이트로 교체했다.

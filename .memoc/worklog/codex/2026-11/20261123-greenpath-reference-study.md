@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 녹색 거리 이미지 수집과 미술 분석
 
 2026년11월23일. 녹색 거리 이미지를20장 이상 조사해 프로젝트에 활용하도록 정리하고, 전경 그림자·배경층·조명도 구별해 달라는 요청을 처리했다.

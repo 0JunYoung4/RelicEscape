@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투방 발판 높이와 골렘 배치
 
 - 요청: 전체 발판을 낮추고 골렘을 맨 위 발판 양끝에 배치.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 B파트 본편 적용
 
 - A 왼쪽 출구를 B 오른쪽 입구에 연결하고 실제 발판·가시·곡선 레일·공벌레·방패병·수정 골렘을 배치했다.

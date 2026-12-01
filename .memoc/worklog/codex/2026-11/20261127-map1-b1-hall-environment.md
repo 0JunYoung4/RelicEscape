@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 수로 전당 환경 그래픽 개선
 
 - 기존 v4 방 레이어와 복원한 천장 균열 암석을 바탕으로 중앙 틈빛, 보스 아틀라스의 청록 윤곽광과 금빛 발광, 접지 그림자, 안개와 중원경 계단을 추가했다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투방 직접 오른쪽 출구 제거
 
 - 사용자 요청에 따라 전투 완료 후 오른쪽 벽이 열리는 그림·충돌 해제·다리 직접 전환을 제거했다. 중앙 바닥 하강로와 하단 A 착지대 오른쪽의 봉인 통로→다리→맵 2 연결은 유지한다.

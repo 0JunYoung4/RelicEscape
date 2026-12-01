@@ -1,13 +1,17 @@
 ---
 memoc: true
-type: knowledge
-scope: environment-art
+type: wiki
+scope: project-memory
 updated: 2026-11-23
 status: active
 tags:
   - memoc/wiki
   - environment-art
   - visual-research
+  - memoc
+  - memoc/knowledge-wiki
+created: 2026-12-01T07:45:49
+confidence: medium
 ---
 # 두 게임 맵 제작용 참고 데이터
 

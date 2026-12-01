@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 격파 빛줄기의 동굴 조명 적용
 
 - 기존 보스방의 천장 틈빛을 만드는 감쇠식과 청록색을 빛줄기 원본에 적용했다. 암석 접합부 여덟 곳에서 차례로 뻗고 한꺼번에 넓어지는 시간은 유지했다.

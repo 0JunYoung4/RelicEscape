@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 방패병 피격 넉백 감소
 
 - 방패병의 검 피격 넉백을 최대 187에서 45 월드 단위로 줄였다. 시간은 기존 0.20초를 사용한다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 녹색 동굴과 잊혀진 수호자 타이틀
 
 - 인트로에서 일어나 조작을 되찾을 때 녹색 동굴을 중앙에 3.35초 표시한다. B1 첫 포효 때 잊혀진 수호자를 하단에 2.55초 표시한다. 보스 이름은 재도전 시 다시 표시한다.

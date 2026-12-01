@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 A파트 천장과 레일 시안 수정
 
 - v1의 통로를 천장 암반 입구로 바꾸고 바위 다각형 가장자리를 그렸다. 투명 전경 그림자를 별도 제작했다.

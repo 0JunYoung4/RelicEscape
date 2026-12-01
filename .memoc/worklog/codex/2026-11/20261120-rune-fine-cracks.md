@@ -3,6 +3,13 @@ memoc: true
 type: worklog
 actor: codex
 date: 2026-11-20
+scope: project-memory
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 문양 내부 세부 균열
 

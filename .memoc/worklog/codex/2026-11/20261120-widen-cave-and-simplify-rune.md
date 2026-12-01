@@ -3,6 +3,13 @@ memoc: true
 type: worklog
 actor: codex
 date: 2026-11-20
+scope: project-memory
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 안쪽으로 넓어지는 동굴과 문양 벽 단순화
 

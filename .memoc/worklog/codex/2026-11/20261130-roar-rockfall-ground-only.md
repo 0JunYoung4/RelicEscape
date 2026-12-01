@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 돌 최하단 착지와 낙하 중 진동
 
 - 사용자 요청: 공중 발판 대신 가장 아래 바닥에만 떨어지고 돌이 떨어질 때 화면도 흔들리게 한다.

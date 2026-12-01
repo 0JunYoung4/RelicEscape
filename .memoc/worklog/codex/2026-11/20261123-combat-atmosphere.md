@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투방의 깊이와 조명 개선
 
 2026년11월23일. 녹색 거리 조사와 현재 맵 비교 이후 사용자가 전투방부터 개선하도록 요청했다.

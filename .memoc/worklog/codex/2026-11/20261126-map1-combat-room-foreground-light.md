@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 전투방의 천장빛과 전경 식생 연결
 
 - 바닥 아래 공기에서 둥글게 퍼지던 빛을 걷어내고, 천장 빛줄기의 바닥 도달 범위를 바닥 이끼와 전경 잎의 색 보정에 함께 사용한다. 밝은 부분이 잎 윗면에서 아래로 줄고 원래 외곽과 알파가 유지되도록 기존 식생을 활용한다. [맵 미술 지침](../../../../MAP_VISUAL_GUIDE.md#7-조명과-접지감)

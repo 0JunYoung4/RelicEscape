@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 낙석 착지 파편과 약한 진동
 
 - 사용자 요청: 돌덩이가 바닥에 닿으면 파편이 튀고 화면이 살짝 흔들리게 한다.

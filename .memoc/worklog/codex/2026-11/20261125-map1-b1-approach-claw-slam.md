@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 접근 후 집게 내려찍기 시안
 
 - 빠른 좌우 이동 시안의 왼쪽 접근을 이어 받아 소라게가 플레이어 바로 앞에서 멈춘 뒤 가까운 집게 하나를 등딱지보다 높게 들어 올린다.

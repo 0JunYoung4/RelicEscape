@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B 구간 가시벽 레일 개편
 
 - 첫 레일을 위아래 가시벽 사이로 올리고, 둘째 레일의 하강·상승 통로를 바닥 가시층에 열었다. 가시벽 스프라이트와 피해 판정은 같은 배치를 사용한다.

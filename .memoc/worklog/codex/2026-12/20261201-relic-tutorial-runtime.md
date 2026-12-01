@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 유물 획득 안내와 게임 일시정지 연결
 
 - 사용자 요청: 유물 획득 시 기존 안내 이미지를 표시하고 게임을 잠시 멈춘다. 일정 시간 뒤 X로 닫으며 페이드인·아웃을 적용한다.

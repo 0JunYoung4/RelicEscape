@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 천장 암석 파쇄 시안
 
 - `ceiling-rock-v2/ceiling-boulder.png`를 기존 균열에 따라 여덟 조각으로 나눴다. 큰 조각은 회전하며 흩어지고 작은 자갈과 먼지가 뒤따른다.

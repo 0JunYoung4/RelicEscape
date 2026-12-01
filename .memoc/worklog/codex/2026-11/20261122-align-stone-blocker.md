@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 돌벽과 기존 문틀 정렬
 
 - 사용자 요청: 올라오는 돌벽을 기존 맵 벽에 맞추거나 통로 중간으로 이동. 기존 문틀에 맞추는 안을 적용했다.

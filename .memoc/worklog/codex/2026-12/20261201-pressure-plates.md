@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 보스방 연결부의 밟는 버튼 제작
 
 - A의 전원 버튼과 봉인판 두 개에 내장 image_gen으로 만든 투명 석재 PNG와 밟기 화살표·국소 후광을 적용했다. 미술 설정은 기본값·검증을 갖춘 별도 JSON에서 관리한다.

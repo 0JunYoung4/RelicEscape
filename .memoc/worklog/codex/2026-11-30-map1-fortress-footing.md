@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 석교의 성채 쪽 교대와 뒤 성벽
 
 - 기존 아치 원화에서 마지막 받침의 오른쪽을 문턱 아래로 이어 그렸다. 뒤에는 아래로 넓어지는 돌 교대를 깔고, 마지막 아치 안쪽의 협곡이 보이도록 교대의 위치와 높이를 조정했다.

@@ -5,6 +5,10 @@ scope: project-memory
 actor: codex
 status: complete
 created: 2026-11-30
+updated: 2026-12-01T07:45:49
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 유물 이끼통로의 독립 레이어와 뒤 틈광
 

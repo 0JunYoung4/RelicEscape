@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 유지 구간의 실제 카메라 진동
 
 - 요청: 포효할 때 화면/카메라가 흔들리게 한다.

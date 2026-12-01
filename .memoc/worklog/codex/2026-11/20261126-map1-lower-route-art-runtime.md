@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 동선 미술 v2 적용
 
 - 전투방 하강로, A 착지와 리프트, A–B 절벽, B 레일 협곡, C 전실까지 미술을 본편에 연결했다.

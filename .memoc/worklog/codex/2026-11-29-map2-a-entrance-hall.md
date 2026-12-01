@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 맵 2 A 입구홀 본편 연결
 
 - 맵 1 석교 x=3,440과 새 A 입구홀을 같은 보행면과 추적 카메라로 연결했다. A 구간은 x=5,100까지다.

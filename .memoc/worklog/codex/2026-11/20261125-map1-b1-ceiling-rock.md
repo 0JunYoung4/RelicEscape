@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 상단 발판과 천장 낙하 암석
 
 - 사용자 스케치를 기준으로 바깥쪽 긴 발판 두 개, 중앙 쪽 짧은 발판 두 개와 중앙 천장 암석을 제작했다. `assets/concepts/b1-hermit-crab/ceiling-rock-v1/`에 각각 투명 PNG로 저장했다.

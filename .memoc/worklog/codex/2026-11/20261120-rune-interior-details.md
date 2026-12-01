@@ -3,6 +3,13 @@ memoc: true
 type: worklog
 actor: codex
 date: 2026-11-20
+scope: project-memory
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 문양 외곽 보존·내부 디테일 보완
 

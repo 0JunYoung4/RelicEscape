@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 주인공 공격 후딜레이
 
 - 지상·공중·아래 베기 뒤 0.12초 후딜을 추가했다. animation.duration+.12의 독립 준비 타이머로 가로베기 간격.31초/아래.285초를 보장하며, 원래 모션과 검기·이동·점프·반동을 유지한다.

@@ -4,8 +4,11 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
-
 # 전투방 낙하 착지대 표지판 배치
 
 - 사용자 요청: 제작한 오른쪽 표지판을 전투방에서 떨어진 아래에 배치.

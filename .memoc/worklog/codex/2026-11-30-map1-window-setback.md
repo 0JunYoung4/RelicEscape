@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 창문 벽의 거리와 유리를 통과하는 빛
 
 - 같은 창 7칸을 모두90% 크기로 줄여832.5×1,008로 배치하고, 중경 시차를.72로 낮췄다. 천장·판석·주인공은1, 유리 밖 동굴 원경은.3이다.

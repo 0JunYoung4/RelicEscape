@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 석교에서 성채 창 회랑으로 연속 이동
 
 - 사용자 요청에 따라 오른쪽 보행 공간을 가리던 건물 입구와 성벽을 배경의 큰 창·열주로 바꿨다. 다리 판석과 아래 아치는 A 홀까지 이어진다. [전체 화면](../../../docs/map1-right-bridge-overview.png)

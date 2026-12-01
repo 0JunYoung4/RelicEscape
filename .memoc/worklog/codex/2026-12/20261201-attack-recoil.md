@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 지상 마찰과 공중 공격 반동 조정
 
 - 몬스터 유효 명중 시 주인공의 반동을 지상36/공중108월드로 늘렸다. 최초속도900·공중0.24초, 지상은3배마찰로0.08초에멈춘다. JSON과 이전 파일 기본값·검증을 갖췄다.

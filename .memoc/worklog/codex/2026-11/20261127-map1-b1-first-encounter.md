@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 조사부터 첫 집게까지 조작 테스트
 
 - 최신 B1 수로 전당과 실제 플레이어·체력으로 오른쪽 입장, 바닥 조사, 진동·낙석, 닫히는 석문, 포효, 첫 집게를 연결했다.

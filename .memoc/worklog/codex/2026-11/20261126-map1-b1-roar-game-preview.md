@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 포효 게임 테스트 장면
 
 - 독립 장면에서 기존 둥지 원화의 원경·지형과 전경 사이에 v4 포효와 기존 파동·먼지 효과를 실제 SDL 텍스처로 그린다. `Player`, `Camera`, `Animation`을 사용하고 포효 정점에 주인공이 몸을 낮춘다.

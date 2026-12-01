@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 집게 추적과 은신 약점 노출 시안
 
 - 단일 동굴 바닥에서 집게를 올려 플레이어가 집게 아래를 통과하는 장면을 그렸다. 렌더 기준 걷는 캐릭터 높이 71px, 집게 아래 96px, 몸통 아래 31px다.

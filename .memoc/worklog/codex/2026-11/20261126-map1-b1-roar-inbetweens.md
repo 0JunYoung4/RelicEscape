@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 포효 중간 자세 추가
 
 - 기존 자세 9장을 유지하고 ImageGen으로 새로 그린 중간 자세 11장을 선별했다. 웅크림에서 고개를 들 때와 두 집게가 차례로 펼쳐질 때 자세를 촘촘하게 배치했다. 해제와 복귀에도 자세를 넣었다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 낙석 4단계: 실제 화면과 본편 통합 검증
 
 - 실제 `B1EncounterStage`를 조사 위치까지 걸어가 E로 시작했다. 같은 난수 시드2로 두 번 재생하며 실제 이동 입력만 달리해 피격/회피를 비교했다. 본편은 고정 시드를 사용하지 않는다.

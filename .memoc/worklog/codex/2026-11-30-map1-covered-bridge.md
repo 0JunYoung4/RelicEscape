@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 덮인 석교와 성채 쪽 아치 원화
 
 - 마지막 아치가 있는 구간을 문턱 판석과 돌 교대까지 한 원화로 다시 그렸다. 기존 석교 상단 줄눈에서 바뀌고, 마지막 아치의 오른쪽 돌이 넓어지는 성채 기초와 맞물린다.

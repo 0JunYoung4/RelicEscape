@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 보스 AI 상태표 기획
 
 - 사용자 확인에 따라 조사 대기부터 격파까지의 행동과 전환 조건을 한 표로 모았다.

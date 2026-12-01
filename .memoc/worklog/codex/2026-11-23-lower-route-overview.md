@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 연습길 전체 환경 시안
 
 - 전투방 하강 착지 → 왼쪽 하단 연습길 → B1 전체 환경 이미지를 내장 image_gen으로 제작했다.

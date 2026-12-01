@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 보스방 레이어와 카메라
 
 - 최신 맵 미술 지침에 따라 3개 원화를 각각 생성했다. 원경은 닳은 암굴, 중경은 무너진 수로, 전경은 독립 식생이다. 그림과 참고 ID, 에셋 기준과 배치는 [B1 방 미술](../../../../assets/concepts/b1-hermit-crab/room-art-v3/README.md)에 있다.

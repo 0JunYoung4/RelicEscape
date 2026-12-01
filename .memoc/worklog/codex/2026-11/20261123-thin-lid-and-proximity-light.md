@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 얇은 상판·고정 턱과 접근 조명
 
 - 사용자 수정: 바닥 전체가 움직이는 느낌 제거. 얇은 윗덮개만 이동하고 아래 폭을 좁혀 고정 부분과 자연스럽게 연결. 추가 수정: 덮개와 동시에 밝히지 말고 열린 구멍에 접근할 때 점차 밝힌다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 맵 2 기본 구조 기록
 
 - 사용자 제공 도면을 원본 PNG와 함께 [맵 2 기본 구조안](../../../docs/map2-layout-draft.md)에 보관했다.

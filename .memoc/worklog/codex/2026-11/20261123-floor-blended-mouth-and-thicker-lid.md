@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 두꺼워진 덮개와 바닥에 이어지는 통로 입구
 
 - 요청: 덮개 두께 소폭 증가, 통로와 기존 바닥 접합 자연스럽게 개선.

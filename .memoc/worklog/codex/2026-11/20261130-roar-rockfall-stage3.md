@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 낙석 3단계: 플레이어 피해와 회피
 
 - 낙하 중 돌에만15 피해를 적용했다. 프레임 사이 낙하 구간을 검사해 저프레임 관통을 막고 돌당 한 번만 인정한다. 그림자/파편·발판 아래는 무해하며 기존0.8초 피격 무적을 공유한다.

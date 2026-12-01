@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 보스방 천장 균열 암석 복원
 
 - 기존 `ceiling-rock-v2/ceiling-boulder.png`를 두 안쪽 발판 사이 보스 바로 위에 배치했다. 방 지형과 같은 좌표로 그리며 천장 앞쪽 뿌리가 암석 윗부분을 가린다.

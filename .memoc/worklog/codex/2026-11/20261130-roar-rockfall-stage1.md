@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 낙석 1단계: 시간 연장
 
 - 사용자 요청에 따라 시간 연장·무작위 낙석·피해·통합 검증을4단계와 별도 커밋으로 진행한다.

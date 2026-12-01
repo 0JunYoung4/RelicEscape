@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 통로 연결부 배경과 중경 통일
 
 - 같은 회랑을 방별로 다른 크기·원점에서 중첩하던 구조를 공통 석벽·회랑 한 패스로 바꿨다. A/B/C 부조·연결 비석을 모든 지형 뒤에 먼저 그리고, 연결부 환경색을 주변 석재와 맞췄다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 격파 연출과 다리 장벽 해제 계획
 
 - 막타의 0.15초 히트스톱과 폭발 직전의 0.15초 정적을 약 4초 타임라인에 배치했다. 방 조명과 파편, 쓰러진 자세, 푸른 도깨비불의 움직임과 소리, 조작 복귀 시점을 기록했다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 맵 천장 덩굴 고정과 캐릭터 카메라
 
 - 사용자 요청: 화면 위 덩굴 그림자를 맵 천장에 두고 화면은 캐릭터 위치를 따라가게 한다.

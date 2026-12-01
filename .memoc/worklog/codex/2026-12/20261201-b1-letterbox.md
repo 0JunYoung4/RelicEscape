@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 보스방 진입 후 밝은 화면 여백 수정
 
 - 원인: 본편 B1이 상속하는 `B1RoarStage._draw_room()`의 `pico.clear_canvas()`가 전체 출력을 RGB200/200/210으로 지웠다. 16:9 게임 영역 밖의 상하·좌우 여백에 밝은 회색이 남았다.

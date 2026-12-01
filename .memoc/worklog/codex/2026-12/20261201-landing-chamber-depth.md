@@ -4,6 +4,10 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
 # 첫 동굴 추락 착지방 레이어 분리
 

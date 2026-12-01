@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 분리 집게 수직 내려찍기 시안
 
 - 기존 v4 몸체와 집게 PNG로 왼쪽 집게의 분리 상승, 공중 대기, 수직 낙하, 충돌과 회수를 렌더했다. 오른쪽 집게는 조립 위치에 남는다.

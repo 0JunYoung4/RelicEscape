@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 단일 바닥과 점프 낙하 시안
 
 - 둥지 v2의 전경에 말린 고사리·종 모양 씨앗·이끼와 기존 유물 육각 문양의 부서진 돌을 배치했다. 내장 ImageGen을 사용해 단차를 뺀 바닥과 전경을 각각 투명 PNG로 제작하고, 바닥 없는 원경과 2,180 × 790으로 맞췄다.

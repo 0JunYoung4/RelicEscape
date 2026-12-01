@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 유물 제단 조명 시안 v2
 
 - 사용자 요청: 유물 쪽 빛을 강화하고, 천장 틈으로 빛이 새어 들어와 유물의 신비함을 강조한다.

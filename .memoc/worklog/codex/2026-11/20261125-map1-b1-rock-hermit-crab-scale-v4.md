@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 크기와 동굴 색감 조정
 
 - 등 바위와 집게, 발 디딤 폭을 키웠다. 푸른빛이 도는 암석, 낮은 채도의 이끼, 어두운 돌 틈을 사용해 기존 동굴과 어울리는 기본·은신 투명 PNG를 뽑았다.

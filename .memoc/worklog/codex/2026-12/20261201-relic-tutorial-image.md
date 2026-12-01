@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 유물 획득용 사용법 안내 이미지
 
 - 사용자 요청: 첫 유물 획득 시 보여 줄 사용법이 기록된 이미지를 제작한다.

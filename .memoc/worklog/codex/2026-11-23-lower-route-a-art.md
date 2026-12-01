@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 A파트 환경 시안
 
 - v3 배치의 오른쪽 하강 착지, 두 단차, 버튼실 상승 레일, 왼쪽 상단 출구를 한 장으로 제작했다.

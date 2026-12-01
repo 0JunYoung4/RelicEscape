@@ -4,8 +4,11 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
-
 # 게임 밸런스와 맵 배치 분리
 
 - 이동·전투·유물·레일·석궁 등 조정값은 `data/gameplay.json`에서 검증 후 읽는다.

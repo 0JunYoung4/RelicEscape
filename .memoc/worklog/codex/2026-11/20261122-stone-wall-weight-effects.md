@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 돌벽 먼지와 화면 진동
 
 - 요청: 올라오고 내려가는 돌벽에 먼지와 가벼운 화면 흔들림으로 무게감 추가.

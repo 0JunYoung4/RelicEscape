@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 낙석 2단계: 무작위 낙하와 예고
 
 - `RoarRockfall`이 포효 정점부터0.60초 간격3차례×3개의 위치를 고른다. 같은 차례는 구간별 분산으로 회피할 간격을 남기고 재시작 때 새 위치를 고른다.

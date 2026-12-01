@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투방 기준 하단 A·B·C 미술 시안
 
 - 공용 발판을 각 구간에 적용하던 미커밋 변경을 되돌렸다. 기존 B 비밀방이 있는 본편 상태에서 하단 경로 검증 18개가 통과했다.

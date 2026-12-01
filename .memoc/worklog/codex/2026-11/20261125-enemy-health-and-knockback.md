@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 일반 몬스터 체력과 넉백 조정
 
 - 수정 골렘 체력을 45, 방패병 체력을 65로 교환했다. 수정 골렘은 피격으로 몸이 밀리는 동안에도 충전·발사 타이머가 진행된다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 A파트 돌출부와 ㄷ자 레일
 
 - 사용자 스케치에 맞춰 출구 아래를 파고 실제 테스트룸 원본 레일을 오른쪽→위→왼쪽 경로로 배치했다.

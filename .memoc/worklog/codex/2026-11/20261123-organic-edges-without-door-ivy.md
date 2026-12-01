@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 문틀 장식 제외와 자연스러운 바닥·천장
 
 - 사용자 요청1: 문틀 끝에 따로 붙인 덩굴이 어색하니 제외. 해당 draw_corner 호출만 제거했고 나머지 모서리 장식 유지.

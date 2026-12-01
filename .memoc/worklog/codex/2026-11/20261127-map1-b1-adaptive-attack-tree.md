@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 기본 교전 행동트리 구현
 
 - 독립 B1 테스트에 우선순위 행동트리를 연결했다. 기본 교전은 집게→낙하를 먼저 보여 준 뒤 거리·높이와 공격 연속 횟수로 패턴을 고른다. 이미 시작한 공격은 회복까지 진행된다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 소라게 조립 외형 수정
 
 - [조립 비교 시안](../../../../assets/concepts/b1-hermit-crab/assembled-preview-v2.png)에 안쪽으로 향한 두꺼운 집게, 둥근 구멍이 없는 팔 연결부와 은신 등껍데기를 반영했다.

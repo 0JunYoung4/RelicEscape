@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 내일 수정할 항목 기록
 
 - 기록 요청: 2026-11-23, 작업 예정일: 2026-11-24(Asia/Seoul).

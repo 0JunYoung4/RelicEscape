@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 체형 수정 v5
 
 - 내장 ImageGen으로 네 다리의 바위 마디를 길게 하고, 집게를 가슴 높이로 끌어올렸다. 등 바위를 키우고 부푼 하부 몸통은 납작한 돌판으로 다듬었다.

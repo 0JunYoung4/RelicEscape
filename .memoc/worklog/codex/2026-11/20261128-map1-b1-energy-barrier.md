@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 에너지 구체와 다리 장벽 본편 연결
 
 - 구체 v2를 같은 표시 크기에서 비교하고, 세 갈래의 굵은 흐름과 작은 청백색 중심을 유지하며 외곽을 투명하게 감쇠했다. B1의 구체 본체와 다리 장벽 중앙의 응축에 같은 스프라이트를 사용한다. [구체 자산](../../../../assets/concepts/b1-hermit-crab/defeat-orb-v2/README.md)

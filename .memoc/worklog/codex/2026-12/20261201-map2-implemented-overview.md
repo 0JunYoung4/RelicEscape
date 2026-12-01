@@ -6,6 +6,9 @@ created: 2026-12-01
 status: complete
 tags:
   - memoc/worklog
+  - memoc
+scope: project-memory
+updated: 2026-12-01T07:45:49
 ---
 # 맵 2 현재 구현 구조 전체도
 

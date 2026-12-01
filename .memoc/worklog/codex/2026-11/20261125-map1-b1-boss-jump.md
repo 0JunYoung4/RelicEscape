@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 점프 시안
 
 - 조립 시안 v6를 기준으로 웅크림, 발구름, 공중에서 오므림, 착지 준비 네 포즈를 만들었다. 발구름과 착지 준비 포즈는 짧고 굵은 바위 다리 비율을 되살려 다시 그렸다.

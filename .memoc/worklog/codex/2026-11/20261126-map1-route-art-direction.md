@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 맵 1 공통 미술과 B1 접근 구간 시안
 
 - 첫 전투방의 바닥·발판·벽·천장, 둥근 이끼와 뿌리, 육각 비석과 아치를 맵 1 공통 미술로 기록했다. 노출된 석재와 잎 끝을 따라가는 빛, 원경과 중경의 대비, 장치와 지지대의 기준점을 정리했다. [공통 미술 기준](../../../../docs/map1-art-direction.md)

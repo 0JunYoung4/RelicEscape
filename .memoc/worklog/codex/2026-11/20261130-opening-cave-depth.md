@@ -5,6 +5,10 @@ scope: project-memory
 actor: codex
 status: complete
 created: 2026-11-30
+updated: 2026-12-01T07:45:49
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 시작 동굴의 좁은 암벽과 입구 공기층
 

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 봉인 통로의 밝은 출구와 해제 완료 후 통과
 
 - 사용자 요청에 따라 통로 오른쪽 복도 이미지를 제거하고, 기존 동굴 배경이 청백색 출구로 이어지도록 천장 경계와 배경광·바닥 반사광을 구간 JSON에서 조정했다. 빛은 지형·배우와 분리해 가까운 천장과 장치의 실루엣을 유지한다.

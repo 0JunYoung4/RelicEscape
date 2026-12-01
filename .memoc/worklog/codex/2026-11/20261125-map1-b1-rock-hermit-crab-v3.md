@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 외형 v3
 
 - 내장 ImageGen으로 기존 조립 자세를 수정 골렘과 같은 회청색 바위, 짙은 돌 틈, 올리브색 이끼의 픽셀 아트로 다시 그렸다. 기본 자세의 집게와 은신 시 드러나는 두 수정을 유지했다.

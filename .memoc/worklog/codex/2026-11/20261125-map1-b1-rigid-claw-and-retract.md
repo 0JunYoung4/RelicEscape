@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 집게 내려찍기와 등껍질 은신 수정
 
 - 집게 공격에서 몸통과 바닥을 짚은 다리를 고정하고 오른쪽 집게만 분리해 올렸다가 내렸다. 팔을 들었을 때 보이는 어깨와 뒤쪽 다리의 바위 마디를 다시 정리했다. `claw-approach-slam-animation-v2.webp`에 투명 모션을 저장했다.

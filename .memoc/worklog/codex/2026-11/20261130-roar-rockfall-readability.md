@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 포효 낙석 확대와 그림자 가독성
 
 - 사용자 요청: 돌덩이를 더 키우고 떨어지기 전 바닥 그림자를 명확하게 보이게 한다.

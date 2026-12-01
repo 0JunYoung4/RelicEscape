@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 B파트 환경 미술 시안
 
 - 내장 image_gen으로 A파트와 이어지는 청록 동굴 원경을 만들었다. 참고 ID와 생성 프롬프트는 원경 PNG 옆에 보관한다.

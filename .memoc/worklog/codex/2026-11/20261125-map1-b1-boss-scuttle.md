@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 좌우 이동 시안
 
 - `assembled-upright-v6.png`의 외형으로 짧은 네 다리를 번갈아 딛는 옆걸음을 제작했다. 이동하는 쪽 집게를 낮추고 체중이 실리는 박자에 등딱지를 조금 기울인다.

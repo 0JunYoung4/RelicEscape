@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 유물 획득 장소 조명 적용
 
 - 기존 v1 육각 봉인석 PNG를 실제 통로의 유물 뒤에 배치.

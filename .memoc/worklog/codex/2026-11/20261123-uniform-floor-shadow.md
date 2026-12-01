@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 덮개와 바닥의 그림자 통일
 
 - 요청: 열리는 바위 전체를 보여주지 말고 주변 바닥처럼 자연스럽게 가림.

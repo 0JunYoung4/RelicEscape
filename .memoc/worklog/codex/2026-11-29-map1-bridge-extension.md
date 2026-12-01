@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 맵 1 석교 연장과 성채 전실
 
 - 석교 구역을 2,080 늘려 x=5,520까지 이어 놓았다. 기존 돌 아치 크기와 균열을 살리고 협곡 중앙에서는 양쪽 끝이 화면 밖에 놓인다. [다리 전체](../../../docs/map1-right-bridge-overview.png)

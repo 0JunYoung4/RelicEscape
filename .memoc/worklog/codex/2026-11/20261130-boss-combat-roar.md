@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투 중 간헐적 포효 낙석
 
 - 요청: 전투 중에도 가끔 포효하며 돌을 떨어뜨린다.

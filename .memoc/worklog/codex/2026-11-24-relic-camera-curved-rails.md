@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 유물 확인 카메라와 B파트 곡선 레일
 
 - C를 누르는 동안 본편·시험룸에서 설치·장착·발사한 유물을 렌더 시점에 따라간다. 키를 놓거나 유물을 회수하면 기존 시점이다.

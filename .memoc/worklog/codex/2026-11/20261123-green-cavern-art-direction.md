@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 녹색 동굴 미술 방향 적용
 
 - 사용자 요청: 녹색 거리 참고7장의 지형 암전·작은 돌/잎 질감·겹친 원경/전경 표현을 게임 맵에 적용. 후속 명시: 첫 동굴은 바꾸지 않는다.

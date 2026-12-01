@@ -4,8 +4,11 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
-
 # 오른쪽 방향 표지판 이미지
 
 - 사용자 요청: 오른쪽을 가리키는 표지판 이미지 제작.

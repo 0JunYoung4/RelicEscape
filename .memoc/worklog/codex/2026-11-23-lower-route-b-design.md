@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 B파트 수평 레일과 방패병 회랑
 
 - A 왼쪽 출구에서 B 오른쪽으로 연결한다. 수평 레일, 아래 계단 구제, 방패병 회랑과 공벌레를 거쳐 왼쪽 C 진입부에 닿는 배치다.

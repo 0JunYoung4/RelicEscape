@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 포효의 무게와 박자 보정
 
 - 할로우 나이트의 Dung Defender 실제 도입 영상에서 발을 디딘 상태로 앞다리가 다른 박자로 움직이는 점을 확인했다. 시작을 알리는 올려 든 자세와 그 자세를 유지하는 시간을 B1의 무게에 맞췄다. 비교 자료는 [v4 자산 문서](../../../../assets/concepts/b1-hermit-crab/roar-v4/README.md)에 링크했다.

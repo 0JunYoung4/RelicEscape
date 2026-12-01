@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # C 전실 원화 적용과 수정 골렘 넉백 조정
 
 - C 진입로의 하부를 암반으로 채운 원화를 본편에 연결했다. 보행면·봉인문·석등 기준점을 기존 위치에 맞췄고, 암반은 보행면 아래 실제 충돌을 갖는다. C 원화는 B 연결부에서 점차 섞인다.

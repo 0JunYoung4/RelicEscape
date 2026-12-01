@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 앞쪽 집게 내려찍기 시안
 
 - 기존 v4 몸체를 뒤쪽 바위턱에, 커진 좌우 집게와 플레이어를 앞쪽 바닥에 배치했다. 예고 전 실제 걷기 스프라이트가 왼쪽 집게 밑을 가로지른다. 시안에서 집게 밑과 바닥 사이 94px, 걸을 때 캐릭터 높이 71px였다.

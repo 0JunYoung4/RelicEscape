@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 보스방 가로 확장 시안
 
 - [확장 이미지](../../../../assets/concepts/b1-hermit-crab/rear-terrace-wide-room-preview-v2.png)는 높이 1,400을 유지하며 방 너비를 2,400에서 3,200으로 늘렸다.

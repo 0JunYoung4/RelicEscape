@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 방패 방어 시 주인공 반동 강화
 
 - 사용자 요청에 따라 방패 골렘의 정면 방어에도 주인공 반동을 주고 일반 명중보다25% 더 멀게 했다. shield.block_recoil_multiplier=1.25로 지상45/공중135, 기존마찰3과 정지시간.08/.24초를 유지한다. 이전 설정에 기본값을 보충하며 1미만·타입·유한성 오류를 검증한다.

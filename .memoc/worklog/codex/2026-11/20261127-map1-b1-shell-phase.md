@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 보스 체력과 50% 은신 기믹
 
 - 기본 베기가 회복 중의 보스에 한 번만 명중하고 절반에서 멈춘다. 행동트리는 현재 공격 완료 뒤 중앙 집게 한 번과 등딱지 은신을 이어간다.

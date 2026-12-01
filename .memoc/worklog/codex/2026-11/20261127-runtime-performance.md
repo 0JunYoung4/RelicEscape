@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 입력 중복 대기와 렌더 메시 비용 개선
 
 - 기존 pico 입력 폴링이 넣던 SDL_Delay/FPS 제목 갱신을 앱 이벤트 변환으로 대체했다. 창 제목은 초기화1회, 기존 main60fps 제한 유지. 미사용 이미지5개 로딩 제거.

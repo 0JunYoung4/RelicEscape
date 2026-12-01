@@ -6,6 +6,8 @@ status: active
 tags:
   - memoc
   - memoc/worklog
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
 ---
 # Python 3.10 실행 환경 복구
 

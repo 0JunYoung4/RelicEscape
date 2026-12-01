@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 전투 설계
 
 - 집게와 단발 낙하 학습, 중앙 은신과 유물 레일, 해제 후 2연속 낙하 순서의 첫 플레이테스트 가안을 작성했다. 공격별 전조, 피해 범위, 반격 시간, 레일 실패 복구, C 석등 재도전을 기록했다. [B1 전투 설계](../../../../docs/b1-hermit-crab-combat-design.md)

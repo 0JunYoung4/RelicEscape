@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 B파트 가시 협곡 콘셉트 수정
 
 - 하단 전체를 가시로 채우고 수평 레일 두 번과 벽점프 상승으로 연결했다. 공벌레·방패병·수정 골렘은 각각 넓은 공중 발판에 뒀다.

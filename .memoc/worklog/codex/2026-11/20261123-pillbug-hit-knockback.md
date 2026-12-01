@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 공벌레 피격 넉백과 연속 공격 거리
 
 - 사용자 요청: 공벌레를 공격하면 몬스터가 살짝 뒤로 밀리고, 넉백 가능한 작은 몬스터는 연속 공격 중 간격을 확보할 수 있도록 한다.

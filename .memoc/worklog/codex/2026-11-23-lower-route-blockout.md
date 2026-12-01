@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 동선 사각형 레벨디자인
 
 - 사용자가 상세 미술 대신 사각형 구조도, 유물 사용, 기존 공벌레·수정 골렘과 방패병 배치를 요청했다.

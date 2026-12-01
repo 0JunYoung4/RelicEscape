@@ -1,12 +1,17 @@
 ---
 memoc: true
-type: project
-scope: environment-art
+type: wiki
+scope: project-memory
 updated: 2026-11-30
 status: active
 tags:
   - memoc/wiki
   - environment-art
+  - memoc
+  - memoc/project-wiki
+  - memoc/project-doc
+created: 2026-12-01T07:45:49
+confidence: medium
 ---
 # 전투방 중경 전경과 조명
 

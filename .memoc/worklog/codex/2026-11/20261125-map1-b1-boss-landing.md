@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 바위 소라게 착지 시안
 
 - `boss-jump-preview-v4.gif`와 `boss-jump-animation-v4.webp`를 만들었다. v3 점프의 발구름, 화면 이탈, 시야 밖 1.4초 대기와 플레이어 위치 낙하를 이어 썼다.

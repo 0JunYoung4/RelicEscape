@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전체 방의 밝은 여백 수정과 방 전환 로딩 개선
 
 - `render_frame.clear_frame()`으로 타이틀·저장·로딩·오프닝·추락·하단 방·보스의 물리 여백을 검정으로 초기화한다. 화면 비율3종, HUD·암전·유물 안내를 포함한63상태에서 검정 픽셀을 확인했다.

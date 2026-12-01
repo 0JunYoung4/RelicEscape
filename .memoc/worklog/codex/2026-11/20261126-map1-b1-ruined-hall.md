@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 보스방의 청록 수로 유적과 전투 지형
 
 - 첫 전투방의 어두운 청록색을 기준으로 거대한 수로 기둥, 무너진 아치, 먼 회랑을 원경 원화로 제작했다. 같은 육각 홈과 쐐기돌을 쓰는 수문, 물받이, 회랑, 나선 비석과 잔해를 중경에 배치했다. [분리 자산과 참고 ID](../../../../assets/concepts/b1-hermit-crab/room-art-v4/README.md)

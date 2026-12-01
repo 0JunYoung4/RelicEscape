@@ -3,6 +3,14 @@ memoc: true
 type: wiki
 scope: project-memory
 status: active
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+confidence: medium
+tags:
+  - memoc
+  - memoc/wiki
+  - memoc/project-wiki
+  - memoc/project-doc
 ---
 # 초기 동굴
 

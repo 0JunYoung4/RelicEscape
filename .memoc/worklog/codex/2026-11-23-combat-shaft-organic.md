@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투방 하강 입구 경계 개선
 
 - 입구와 벽을 두 조각으로 자르던 방식을 한 장의 내장 image_gen 통로 아트로 바꿨다. 가장자리와 깊이 페이드를 SDL 메시로 적용하고, 열린 부분 위의 잔디 띠를 제거했다.

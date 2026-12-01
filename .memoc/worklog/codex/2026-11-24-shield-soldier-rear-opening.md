@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 방패병 후면 공격 기회 조정
 
 - 체력 45와 방패 쪽 상시 방어를 적용했다. 공격자 위치로 앞뒤를 판정한다.

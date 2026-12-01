@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 두꺼운 유적 발판과 B파트 연결부
 
 - 내장 image_gen으로 습한 유적 발판 10종을 만들었다. 스케치의 오른쪽 돌출암과 가시밭에서 솟는 석조 받침을 포함한다.

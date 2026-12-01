@@ -1,9 +1,14 @@
 ---
 memoc: true
 type: worklog
-scope: opening-cutscene
+scope: project-memory
 actor: codex
 status: complete
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 문양 조사 후 맨손 접근과 손 뻗기
 

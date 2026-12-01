@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 등딱지 조사와 천장 낙진 시안
 
 - `python -m tools.preview_b1_intro`에서 오른쪽 통로로 들어가 중앙 등딱지 옆의 `E 조사`로 연출을 시작한다. `R`로 재시작한다. 본편과 분리한 시안이다.

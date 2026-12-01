@@ -4,8 +4,11 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
-
 # 전투방 오른쪽 봉인 통로 분리
 
 - 사용자 요청대로 다리 왼쪽 연결부를 별도 짧은 통로로 분리하고 전투 완료 후 우측 출구를 추가했다.

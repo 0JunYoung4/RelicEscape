@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 기존 벽 이미지 배율 확대와 착지방 보존
 
 - 사용자 요청: 기존 이미지가 작고 반복 접합이 어색함. 후속 명시: 이미지는 괜찮으니 교체하지 말고 크기만 조절, 발판은 유지. 처음 추락 공간도 기존 그대로.

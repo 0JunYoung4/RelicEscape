@@ -4,8 +4,11 @@ type: worklog
 scope: project-memory
 tags:
   - memoc/worklog
+  - memoc
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+status: active
 ---
-
 # 착지방 전체 안개
 
 - 현재착지맵전체에안개를추가해달라는후속요청. 기존원경/중경안개의반경·색·농도를확대해양끝에서도끊기지않게했다.

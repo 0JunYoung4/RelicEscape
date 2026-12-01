@@ -1,12 +1,17 @@
 ---
 memoc: true
-type: project
-scope: save-system
+type: wiki
+scope: project-memory
 updated: 2026-12-01
 status: active
 tags:
   - memoc/wiki
   - save-system
+  - memoc
+  - memoc/project-wiki
+  - memoc/project-doc
+created: 2026-12-01T07:45:49
+confidence: medium
 ---
 # 세이브 선택과 자동 저장
 

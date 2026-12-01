@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # A파트 독립 레이어와 회랑 깊이 적용
 
 - 승인 시안으로 배경·중경·전경·지형을 각각 새 원화로 제작했다. 후속 지시에 따라 두 아치 개구부, 회랑, 레일 고정구를 더했다.

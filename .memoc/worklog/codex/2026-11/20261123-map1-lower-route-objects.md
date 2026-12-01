@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 맵 하단 연습길 오브젝트 이미지
 
 - 요청 범위: 첫 맵 전투방 이후 아래로 내려온 뒤 하단 연습길을 지나 왼쪽 첫 보스 B1에 도달하는 구간. 최초 넓게 해석한 맵2·최종 보스 방향은 사용자 정정으로 제외했다.

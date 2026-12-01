@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 A파트 본편 연결
 
 - 전투방에서 천장 틈으로 낙하한 뒤 공벌레, 바닥 버튼, ㄷ자 레일, 왼쪽 출구를 플레이할 수 있다. 기존 레일·파츠와 유물 순간이동을 재사용한다.

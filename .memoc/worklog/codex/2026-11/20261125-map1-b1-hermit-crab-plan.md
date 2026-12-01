@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 맵 B1 소라게 보스방 기획
 
 - [배치도 v2](../../../../docs/map1-b1-boss-room-blockout-v2.png)에 좌우 집게·등껍데기 수정 위치, 양쪽 레일과 상단 발판, 두 차례 은신 흐름을 표시했다.

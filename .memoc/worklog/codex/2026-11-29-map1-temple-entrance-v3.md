@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 오른쪽 성채 입구 v3
 
 - 사용자 요청 범위를 성채 입구로 바로잡고 석교의 협곡 연출을 이전 배치로 복구했다. 길어진 석교, 유물 장벽의 좌표와 판정은 이어 간다.

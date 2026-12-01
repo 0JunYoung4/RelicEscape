@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 새 이끼 동굴 전투방 적용
 
 - 기본 전투방에 청록 원경, 이끼 암벽, 높은 천장, 얇은 발판, 둥근 차단벽과 덩굴을 적용했다. 암벽 충돌은 월드 좌표의 여러 높이에서 윤곽을 따라간다.

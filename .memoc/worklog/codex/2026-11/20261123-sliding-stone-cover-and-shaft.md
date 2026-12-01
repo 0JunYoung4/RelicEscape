@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하강 통로 이미지와 우측 슬라이드 덮개
 
 - 요청: 어색한 통로 그림 재제작, 바닥과 같은 바위 덮개가 오른쪽으로 이동. 닫히면 지하 숨김, 개방된 통로만 노출, 좌우 벽 내부 암전.

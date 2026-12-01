@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # C파트 석벽 전실과 B 연결 적용
 
 - 내장 ImageGen으로 A·B 재질의 배경·중경·전경을 각각 제작했다. 문·석등·기존 지형 원화와 공벌레 배치·기능을 유지했다.

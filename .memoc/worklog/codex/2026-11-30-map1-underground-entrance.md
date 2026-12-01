@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 성채의 지하 진입 원경
 
 - 사용자가 성채의 첫 진입은 지하라고 명시해 창밖 원경을 암반 천장·종유석·암주와 매몰된 석조 유적으로 다시 그렸다. [원화와 제작 프롬프트](../../../assets/concepts/map2-fortress-bridge-v1/README.md)

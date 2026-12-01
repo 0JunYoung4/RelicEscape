@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 전투방 전멸 후 하강 통로 확인
 
 - 사용자 요청: 몬스터를 다 잡으면 아래 통로 개방.

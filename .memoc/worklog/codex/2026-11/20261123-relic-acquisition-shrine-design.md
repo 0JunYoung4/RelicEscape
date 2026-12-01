@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 유물 획득 구조물 디자인 v1
 
 - 사용자 요청: 유물을 획득하는 부분에 있을 구조물 디자인.

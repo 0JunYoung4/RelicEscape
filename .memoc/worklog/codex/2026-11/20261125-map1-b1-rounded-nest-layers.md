@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 둥지와 세 가지 맵 레이어
 
 - 내장 ImageGen으로 둥근 비대칭 동굴 천장, 안으로 감기는 뿌리와 굴처럼 파인 원경을 생성했다. 원경에서 모든 바닥을 걷어내고 발판·전경을 알파 PNG로 나눴다.

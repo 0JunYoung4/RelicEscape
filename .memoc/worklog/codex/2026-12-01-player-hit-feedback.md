@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 주인공 피격 모션과 이펙트 강화
 
 - 요청: 할로우 나이트를 참고해 피격 반응을 분명하게 한다.

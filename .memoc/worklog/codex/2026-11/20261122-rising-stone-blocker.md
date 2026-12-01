@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 바닥에서 오르내리는 전투방 돌벽
 
 - 요청: 철창 표현이 부자연스러워 돌벽이 올라왔다 내려가도록 변경, 막을 벽 이미지 제작.

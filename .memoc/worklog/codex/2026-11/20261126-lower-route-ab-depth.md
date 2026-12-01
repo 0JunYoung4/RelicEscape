@@ -3,6 +3,11 @@ memoc: true
 type: worklog
 scope: project-memory
 status: complete
+updated: 2026-12-01T07:45:49
+created: 2026-12-01T07:45:49
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 하단 A–B 비석의 공간 깊이
 

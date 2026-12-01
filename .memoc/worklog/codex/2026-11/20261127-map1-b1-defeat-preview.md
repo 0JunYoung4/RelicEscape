@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 격파 점멸 전후 애니메이션
 
 - 원본 바위 소라게에 낮은 버팀 자세와 안광이 꺼진 격파 자세를 각각 제작했다.

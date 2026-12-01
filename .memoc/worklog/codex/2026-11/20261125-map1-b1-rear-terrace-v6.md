@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 뒤쪽 암반과 자연스러운 소라게 외형
 
 - 내장 ImageGen으로 불규칙한 암석 다리와 비스듬히 늘어지는 집게를 다시 그렸다. 기본 자세와 몸을 감춘 은신 자세의 투명 PNG 및 연속된 뒤쪽 암반 이미지를 저장했다.

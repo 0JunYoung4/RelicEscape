@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 유물 통로의 할로우 나이트풍 지면 기둥
 
 - 사용자 요청: 땅에서 솟은 직사각형 기둥을 이끼·덩굴로 둘러싸고 맵과 조화시킨다. 후속으로 어제 참고한 할로우 나이트 느낌을 명시했다.

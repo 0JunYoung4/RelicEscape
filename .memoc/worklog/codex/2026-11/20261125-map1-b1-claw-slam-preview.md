@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 왼쪽 집게 내려찍기 시안
 
 - v4 조립 자세를 내장 ImageGen으로 몸체와 좌우 집게의 세 투명 PNG로 다시 분리했다. `parts-v4.json`의 좌표는 PNG 왼쪽 위 기준이며 집게 상대 배율을 함께 저장했다.

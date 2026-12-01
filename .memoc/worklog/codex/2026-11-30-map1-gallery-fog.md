@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 창과 보행로 사이의 안개와 빛 산란
 
 - 창 벽 앞에 시차 .86의 옅은 청회색 안개를 그렸다. 위아래와 양 끝을 부드럽게 낮추고, 기존 시간으로 천천히 흐르게 했다.

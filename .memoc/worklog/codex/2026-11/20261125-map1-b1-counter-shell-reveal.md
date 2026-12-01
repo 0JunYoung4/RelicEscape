@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 집게 반격과 첫 수정 노출 시안
 
 - 집게 내려찍기 시안에 플레이어가 회피 후 돌아와 집게를 두 차례 타격하는 장면을 붙였다. 두 타격은 시안에서 은신 진입을 보여주기 위한 연출이다.

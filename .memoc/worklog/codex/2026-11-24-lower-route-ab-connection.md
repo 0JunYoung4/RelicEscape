@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # A·B 하단 동굴 연결
 
 - A를 B 오른쪽에 배치해 출구와 입구 높이를 맞췄다. 이동과 유물 좌표가 이어지고 카메라 세로 기준이 돌길을 따라 바뀐다.

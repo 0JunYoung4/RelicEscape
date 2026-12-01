@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 유물 안내를 검은 화면과 실루엣으로 수정
 
 - 사용자 요청: 검은 화면에 글자를 최소화하고 할로우 나이트 기술 이미지처럼 실루엣으로 표현한다.

@@ -6,7 +6,9 @@ created: 2026-11-27
 updated: 2026-11-27
 status: completed
 actor: codex
-tags: [memoc, memoc/worklog]
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # B 발판·석등과 통로 카메라
 

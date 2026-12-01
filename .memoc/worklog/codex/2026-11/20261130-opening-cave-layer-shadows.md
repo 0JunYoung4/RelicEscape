@@ -5,6 +5,10 @@ scope: project-memory
 actor: codex
 status: complete
 created: 2026-11-30
+updated: 2026-12-01T07:45:49
+tags:
+  - memoc
+  - memoc/worklog
 ---
 # 시작 동굴의 광원과 차폐에 따른 레이어 그림자
 

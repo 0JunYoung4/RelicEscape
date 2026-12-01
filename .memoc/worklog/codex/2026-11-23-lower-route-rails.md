@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 하단 설계 v2와 레일 도입
 
 - 전투방 하강부터 왼쪽 B1까지 사각형 배치도를 세 줄로 그렸다. 유물 실수 구제, 계단, 레일 두 구간, 방패병과 수정 골렘 배치를 기록했다.

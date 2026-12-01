@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 벽 모서리를 덮는 덩굴
 
 - 요청: 각진 벽 모서리를 덩굴 등으로 자연스럽게 가림.

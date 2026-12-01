@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 소라게 보스전 본편 연결
 
 - C 석등을 켜면 왼쪽 아치가 열리고, 바닥에서 문 쪽으로 걸으면 B1 방으로 넘어간다. `E` 조사 뒤 진동과 포효가 재생되고 기존 보스 행동트리가 시작된다.

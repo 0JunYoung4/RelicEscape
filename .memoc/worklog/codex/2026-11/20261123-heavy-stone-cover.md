@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 입구 봉쇄 바위만큼 두꺼운 덮개
 
 - 사용자 요청: 덮개를 전투방 입구를 막는 바위 두께 정도로 확대.

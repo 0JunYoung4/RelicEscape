@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 할로우 나이트·실크송 참고 자료의 프로젝트 데이터화
 
 2026년11월23일. 두 게임의 여러 맵 이미지를100장 이상 누적하고 우리 프로젝트에서 사용할 데이터로 정리하라는 요청을 처리했다.

@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # 첫 맵 B1 보스방 사각형 배치안
 
 - [배치도](../../../../docs/map1-b1-boss-room-blockout-v1.png)에 C 왼쪽의 통로 360, 방 내부 2,200 × 1,400, 대칭 레일과 높이 +680의 타격 발판을 초안으로 표시했다.

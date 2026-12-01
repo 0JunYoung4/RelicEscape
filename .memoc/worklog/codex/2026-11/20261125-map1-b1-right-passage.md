@@ -1,3 +1,14 @@
+---
+memoc: true
+type: worklog
+scope: project-memory
+created: 2026-12-01T07:45:49
+updated: 2026-12-01T07:45:49
+status: active
+tags:
+  - memoc
+  - memoc/worklog
+---
 # B1 오른쪽 진입 통로와 전경 그림자
 
 - 초기 배치도의 C→B1 진입은 방 오른쪽이다. 둥지 v2의 원경·지형·전경을 각각 확인한 결과, 해당 위치는 덩굴에 가려 보였고 별도 통로 지형도 빠져 있었다. C의 실행 코드에는 봉인문이 있다.
