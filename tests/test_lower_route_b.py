@@ -23,6 +23,7 @@ from lower_route_b_layout import (C_APPROACH_LEDGE, C_PASSAGE, PILLBUG_LEDGE, RA
 from player import Player, STANDING_HITBOX_HEIGHT
 from rail import RAIL_TRAVEL_SPEED
 from shield_soldier import DEATH_DISSOLVE_DURATION, KNOCKBACK_DISTANCE, REAR_OPENING
+from shield_block_effect import ShieldBlockImpact
 
 
 def keydown(key):
@@ -253,7 +254,8 @@ class LowerRouteBTests(unittest.TestCase):
         room.update_enemies(player, 1 / 60)
         self.assertEqual(shield.hp, 53)
         self.assertIsNotNone(shield.block_time)
-        self.assertEqual(len(room.hit_impacts), 1)
+        self.assertEqual(len(room.hit_impacts), 2)
+        self.assertIsInstance(room.hit_impacts[-1], ShieldBlockImpact)
         shield.update(KNOCKBACK_DURATION, None, PLAY_TERRAIN, WIDTH)
         self.assertAlmostEqual(shield.x, start + KNOCKBACK_DISTANCE)
 

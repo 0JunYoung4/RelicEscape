@@ -106,7 +106,8 @@
     "knockback_distance": 45.0,
     "rear_opening": 1.5,
     "turn_cooldown": 0.55,
-    "block_recoil_multiplier": 1.25
+    "block_recoil_multiplier": 1.25,
+    "block_spark_scale": 2.0
   },
   "boss": {
     "boss_max_hp": 192,

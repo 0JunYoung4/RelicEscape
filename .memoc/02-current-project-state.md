@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
+- 2026-12-01 방패 정면 방어 접점에 pixelfx 흰섬광/금빛불꽃을 추가했다. 투명96×72×13·pivot18,36·총221ms, shield.block_spark_scale2.0. 같은베기1회·좌우반전·월드접점고정, 기존반동45/135·피해0유지. 관련61검사·pixelfx1검사·SDL좌우22프레임확인. [자산·재현](../docs/shield-block-sparks.md)
+
 - 2026-12-01 방패 정면 방어에도 주인공 반동을 연결했다. shield.block_recoil_multiplier=1.25로 일반 명중36/108보다25% 긴 지상45/공중135, 기존마찰3·시간.08/.24 유지. 같은베기반복은재시작하지않고 진행중세기만승격, 아래베기도방패에서멀어짐. 관련61검사·SDL4상태17프레임확인. [설정·검증](../docs/attack-recoil.md)
 
 - 2026-12-01 맵2 현재 구현 전체도를 실제 구간 JSON에서 생성했다. 상승로 지형20개·발판15개와 별도 A 홀 연결을 표시하고, 비작동 함정·미연결 보스문을 구분한다. 재생성: tools/draw_map2_implemented_overview.py. [전체도](../docs/map2-blockout-implementation.md#현재-구현된-전체-구조)

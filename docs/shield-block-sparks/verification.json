@@ -1,0 +1,534 @@
+{
+  "duration": 0.221,
+  "sheet_frames": 13,
+  "step": 0.017,
+  "sdl_frames": 22,
+  "sdl_errors": 0,
+  "visible_spark_pixels_by_panel": [
+    173,
+    173,
+    1086,
+    1086
+  ],
+  "verified": {
+    "both_shield_directions": true,
+    "game_scale_and_detail": true,
+    "single_accepted_block_burst": true,
+    "no_duplicate_or_restart": true,
+    "zero_enemy_damage": true,
+    "zero_hitstop": true,
+    "expired_after_metadata_duration": true
+  },
+  "expiry_times": [
+    0.22100000000000003,
+    0.22100000000000003
+  ],
+  "traces": [
+    {
+      "time": 0.0,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 600,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.0,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 800,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.0,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.017,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 582.90703125,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.017,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 817.09296875,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.017,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.034,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 569.8781250000001,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.034,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 830.1218749999999,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.034,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.051000000000000004,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 560.9132812500001,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.051000000000000004,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 839.0867187499999,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.051000000000000004,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.068,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 556.0125,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.068,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 843.9875,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.068,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.085,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.085,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.085,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.10200000000000001,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.10200000000000001,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.10200000000000001,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.11900000000000001,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.11900000000000001,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.11900000000000001,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.136,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.136,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.136,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.15300000000000002,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.15300000000000002,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.15300000000000002,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.17,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.17000000000000004,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.17000000000000004,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.187,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.18700000000000006,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.18700000000000006,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.20400000000000001,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.20400000000000007,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.20400000000000007,
+          "active_impacts": 1,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.22100000000000003,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.23800000000000002,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.255,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.272,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.28900000000000003,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.30600000000000005,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.323,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.34,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    },
+    {
+      "time": 0.35700000000000004,
+      "cases": [
+        {
+          "shield_direction": -1,
+          "player_x": 555.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        },
+        {
+          "shield_direction": 1,
+          "player_x": 845.0,
+          "player_y": 0,
+          "enemy_hp": 65,
+          "impact_age": 0.22100000000000009,
+          "active_impacts": 0,
+          "hitstop": 0.0
+        }
+      ]
+    }
+  ]
+}

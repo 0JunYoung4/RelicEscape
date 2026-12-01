@@ -21,6 +21,7 @@ from lower_caves import LowerCaves
 from player import (ATTACK_RECOIL_DURATION, ATTACK_RECOIL_GROUND_FRICTION,
                     ATTACK_RECOIL_SPEED, Player)
 from shield_soldier import BLOCK_RECOIL_MULTIPLIER, ShieldSoldier
+from shield_block_effect import ShieldBlockImpact
 from tools.preview_lower_route_a import read_render
 
 
@@ -61,8 +62,11 @@ def main(output):
             room.room, room.route_a, room.route_c = "route_b", None, None
             room.route_b = SimpleNamespace(shield=shield, enemies=(shield,),
                                            activate_enemies=lambda _player: None,
-                                           enemy_target=lambda _enemy, target: target.get_hitbox())
+                                           enemy_target=lambda _enemy, target: target.get_hitbox(),
+                                           art=SimpleNamespace(scenery=SimpleNamespace(time=0.0)))
             room.hit_impacts, room.projectiles = [], []
+            room.bridge_release_age, room.section_test, room.shaft_visibility = None, None, 0.0
+            room.wall_effects = SimpleNamespace(clear=lambda: None)
             player.attack_animation_key = "air_attack" if height else "attack"
             player.attack_facing, player.swing_id = 1, 1
             player.attack_time = player.slash_starts[player.attack_animation_key]
@@ -72,14 +76,21 @@ def main(output):
             assert player.recoil_remaining == ATTACK_RECOIL_DURATION
             assert isclose(player.recoil_strength, BLOCK_RECOIL_MULTIPLIER if blocked else 1)
             assert shield.hp == initial_hp if blocked else shield.hp < initial_hp
+            assert len(room.hit_impacts) == 1
+            original_impact = room.hit_impacts[0]
+            assert isinstance(original_impact, ShieldBlockImpact) == blocked
+            if blocked:
+                assert getattr(room, "pending_hitstop", 0) == 0
             initial_remaining = player.recoil_remaining
             room.update_enemies(player, 0)
             assert player.recoil_remaining == initial_remaining, "Same swing refreshed recoil"
+            assert room.hit_impacts == [original_impact], "Same swing duplicated the impact"
             cases.append({"key": ("air" if height else "ground") + ("_block" if blocked else "_normal"),
                           "player": player, "shield": shield, "room": room,
                           "camera": PanelCamera(index, height), "height": height,
                           "blocked": blocked, "initial_hp": initial_hp,
                           "normal_distance": air_distance if height else ground_distance,
+                          "impact": original_impact,
                           "stop_time": None, "no_timer_refresh": True})
 
         font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 20)
@@ -98,8 +109,7 @@ def main(output):
                     assert player.recoil_remaining == before, (case["key"], "Same swing refreshed timer")
                     if case["stop_time"] is None and player.recoil_remaining <= 1e-9:
                         case["stop_time"] = frame * STEP
-                    for impact in room.hit_impacts:
-                        impact.age += STEP
+                    room.update_effects(STEP, player)
                 if case["blocked"]:
                     assert shield.hp == case["initial_hp"], "A frontal block damaged the shield soldier"
                 clip = pico.SDL_Rect(camera.left, SIZE[1] - camera.bottom - PANEL_HEIGHT,
@@ -122,14 +132,14 @@ def main(output):
                 pico.draw_line(current_x, foot_y - 13, start_x, foot_y - 13, 133, 233, 212)
                 shield.draw(camera)
                 player.draw(camera)
-                for impact in room.hit_impacts:
-                    impact.draw(camera)
+                room.draw_hit_impacts(camera)
                 pico.SDL_RenderSetClipRect(pico.renderer, None)
                 values[case["key"]] = {"x": player.x, "y": player.y,
                                         "vertical_speed": player.vertical_speed,
                                         "distance": START_X - player.x,
                                         "remaining": player.recoil_remaining,
                                         "strength": player.recoil_strength,
+                                        "active_impacts": len(room.hit_impacts),
                                         "enemy_hp": shield.hp, "enemy_last_swing": shield.last_swing}
             error = pico.SDL_GetError()
             assert not error, error
@@ -158,8 +168,11 @@ def main(output):
             expected_time = ATTACK_RECOIL_DURATION / (1 if case["height"] else ATTACK_RECOIL_GROUND_FRICTION)
             assert isclose(actual, expected, abs_tol=1e-6), (case["key"], actual, expected)
             assert isclose(case["stop_time"], expected_time, abs_tol=1e-6)
+            assert not case["room"].hit_impacts, "Expired impact was retained"
             results[case["key"]] = {"expected_distance": expected, "actual_distance": actual,
                                      "stop_time": case["stop_time"], "no_timer_refresh": True,
+                                     "impact_duration": case["impact"].duration,
+                                     "impact_expired": not case["room"].hit_impacts,
                                      "enemy_damage": case["initial_hp"] - case["shield"].hp}
         for surface in ("ground", "air"):
             assert results[surface + "_block"]["actual_distance"] > results[surface + "_normal"]["actual_distance"]

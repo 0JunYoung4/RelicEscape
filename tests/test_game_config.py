@@ -69,6 +69,17 @@ class GameplayConfigTests(unittest.TestCase):
                 with self.assertRaisesRegex(ConfigError, "shield.block_recoil_multiplier"):
                     self.load()
 
+    def test_shield_spark_scale_defaults_and_rejects_invalid_values(self):
+        del self.raw["shield"]["block_spark_scale"]
+        self.assertEqual(self.load().shield.block_spark_scale, 2.0)
+        self.raw["shield"]["block_spark_scale"] = 1.5
+        self.assertEqual(self.load().shield.block_spark_scale, 1.5)
+        for value in (0, -1, True, "2", float("nan"), float("inf")):
+            with self.subTest(value=value):
+                self.raw["shield"]["block_spark_scale"] = value
+                with self.assertRaisesRegex(ConfigError, "shield.block_spark_scale"):
+                    self.load()
+
     def test_player_hit_addition_has_defaults_and_validates_recovery_and_render_limits(self):
         del self.raw["player_hit"]
         self.assertEqual(self.load().player_hit, GAMEPLAY.player_hit)

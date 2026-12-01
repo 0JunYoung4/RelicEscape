@@ -7,6 +7,7 @@
 | 이동·점프·벽타기·히트박스 | `gameplay.json` → `player` |
 | 공격 명중 시 주인공 반동·지상 마찰 | `gameplay.json` → `player.attack_recoil_speed`, `attack_recoil_duration`, `attack_recoil_ground_friction` ([지상·공중 비교](attack-recoil.md)) |
 | 방패 정면 방어 시 주인공 추가 반동 | `gameplay.json` → `shield.block_recoil_multiplier` (기본1.25, 일반 명중보다25% 긴 거리·지상 마찰 유지, [동작](attack-recoil.md)) |
+| 방패 방어 불꽃의 크기 | `gameplay.json` → `shield.block_spark_scale` (기본2.0). 재생 시간·접점은 시트 JSON의 프레임 시간·pivot을 사용한다. [제작·연결](shield-block-sparks.md) |
 | 주인공 공격 후딜레이 | `gameplay.json` → `player.attack_recovery_duration` (기본0.12초, [입력 예약과 공격 간격](attack-timing.md)) |
 | 플레이어 체력, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration` |
 | 주인공 피격 경직·넉백·히트스톱·섬광·무적 점멸·진동 | `gameplay.json` → `player_hit` ([동작과 검증](player-hit-feedback.md)) |

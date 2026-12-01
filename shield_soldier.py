@@ -7,6 +7,7 @@ from death_pixels import draw_blue_pixels
 from enemy_knockback import KNOCKBACK_DURATION, advance_knockback
 from enemy_hit_feedback import advance_hit_flash, flash_strength, trigger_hit_flash
 from player import ASSET_ROOT, Animation
+from shield_block_effect import load_block_sparks
 
 
 BODY_WIDTH, BODY_HEIGHT = 96, 120
@@ -50,6 +51,7 @@ class ShieldSoldier:
         self.rear_time = 0.0
         self.walk, _ = load_pose("walk-right-v2")
         self.block, _ = load_pose("block-right-v1")
+        self.block_sparks = load_block_sparks()
         self.bash, data = load_pose("bash-right-v1")
         self.bash_start = data["contact_start_ms"] / 1000
         self.bash_end = data["contact_end_ms"] / 1000

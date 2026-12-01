@@ -11,7 +11,7 @@ from render_frame import clear_frame
 from combat_scenery import COMBAT_ART
 from crystal_golem import CrystalGolem
 from crystal_projectile import DAMAGE as CRYSTAL_DAMAGE
-from hit_impact import IMPACT_DURATION, HitImpact
+from hit_impact import HitImpact
 from hit_stop import HITSTOP_DURATION
 from lower_route_a import ENTRY_LEDGE, LowerRouteA
 from lower_route_b import LowerRouteB
@@ -25,6 +25,7 @@ from opening_cave import SHAFT_SCALE
 from pillbug import Pillbug
 from slash_effect import downward_slash_bounds, forward_slash_bounds
 from shield_soldier import BLOCK_RECOIL_MULTIPLIER
+from shield_block_effect import ShieldBlockImpact
 from stone_wall_effects import StoneWallEffects
 from moss_art import MossCaveArt
 from relic_shrine import RelicShrine
@@ -657,6 +658,8 @@ class LowerCaves:
                         hit = enemy.check_strike(strike, player.x, player.attack_power, player.swing_id)
                         if not hit and enemy.last_swing != previous_swing:
                             # A new frontal block also consumes the enemy's swing guard.
+                            self.hit_impacts.append(ShieldBlockImpact.from_strike(
+                                strike, body, enemy.direction, enemy.block_sparks))
                             player.recoil_from_hit(-enemy.direction, player.swing_id,
                                                    strength=BLOCK_RECOIL_MULTIPLIER)
                     else:
@@ -720,7 +723,7 @@ class LowerCaves:
                     self.bridge_contact_age = None
         for impact in self.hit_impacts:
             impact.age += dt
-        self.hit_impacts[:] = [impact for impact in self.hit_impacts if impact.age < IMPACT_DURATION]
+        self.hit_impacts[:] = [impact for impact in self.hit_impacts if impact.age < impact.duration]
         if self.in_lower_route and self.route_a is not None:
             self.route_a.update_shadow(player, dt)
         if self.in_lower_route and self.route_b is not None:

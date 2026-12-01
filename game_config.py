@@ -135,6 +135,7 @@ class ShieldTuning:
     rear_opening: float
     turn_cooldown: float
     block_recoil_multiplier: float = 1.25
+    block_spark_scale: float = 2.0
 
 
 @dataclass(frozen=True)

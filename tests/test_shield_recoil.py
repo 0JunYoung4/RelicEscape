@@ -11,10 +11,12 @@ os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 from pico2d import pico2d as pico
 
 from lower_caves import LowerCaves
+from hit_impact import HitImpact
 from pillbug import Pillbug
 from player import (ATTACK_RECOIL_DURATION, ATTACK_RECOIL_GROUND_FRICTION,
                     ATTACK_RECOIL_SPEED, STANDING_HITBOX_WIDTH, Player)
 from shield_soldier import BLOCK_RECOIL_MULTIPLIER, ShieldSoldier
+from shield_block_effect import ShieldBlockImpact
 
 
 class ShieldRecoilTests(unittest.TestCase):
@@ -58,7 +60,8 @@ class ShieldRecoilTests(unittest.TestCase):
                         room.update_enemies(player, 0)
                         self.assertEqual(shield.hp, hp)
                         self.assertEqual(room.take_hitstop(), 0)
-                        self.assertEqual(room.hit_impacts, [])
+                        self.assertEqual(len(room.hit_impacts), 1)
+                        self.assertIsInstance(room.hit_impacts[0], ShieldBlockImpact)
                         rate = 1 if airborne else ATTACK_RECOIL_GROUND_FRICTION
                         stop_time = ATTACK_RECOIL_DURATION / rate
                         elapsed = 0.0
@@ -128,7 +131,9 @@ class ShieldRecoilTests(unittest.TestCase):
                 self.assertEqual(player.recoil_strength, BLOCK_RECOIL_MULTIPLIER)
                 self.assertEqual(player.recoil_direction, shield.direction)
                 self.assertEqual(player.recoil_remaining, ATTACK_RECOIL_DURATION)
-                self.assertEqual(len(room.hit_impacts), 1)
+                self.assertEqual(len(room.hit_impacts), 2)
+                self.assertEqual(sum(isinstance(effect, ShieldBlockImpact) for effect in room.hit_impacts), 1)
+                self.assertEqual(sum(isinstance(effect, HitImpact) for effect in room.hit_impacts), 1)
                 self.assertGreater(room.take_hitstop(), 0)
 
     def test_later_block_upgrades_an_active_recoil_without_restarting_its_timer(self):

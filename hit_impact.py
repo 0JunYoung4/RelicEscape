@@ -12,6 +12,8 @@ IMPACT_DURATION = .23
 
 @dataclass
 class HitImpact:
+    duration = IMPACT_DURATION
+
     x: float
     y: float
     angle: float

@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 방패불꽃은 shield_block_effect.ShieldBlockImpact를기존hit_impacts에추가. ShieldSoldier생성때시트미리읽음, frames.duration/pivot으로221ms·좌우정렬, scale은GAMEPLAY.shield.block_spark_scale2.0. 새정면block분기에서body정면x/겹침중간y로1회생성, 좌표/방향고정. HitImpact.duration=.23추가·공통목록은각duration으로소멸. enter는기존clear, 주인공다음/전경이전에그림. 관련61검사·SDL좌우22프레임/반동4상태17프레임확인, 전체화면장시간/성능미측정. [재현·자산](../docs/shield-block-sparks.md)
+
 - 2026-12-01 방패추가반동: shield.block_recoil_multiplier 기본1.25/1이상검증. LowerCaves는방패check_strike전후last_swing변경+피해False로새정면방어만판별하고 -shield.direction으로반동. Player.recoil_strength는기존이동적분에만곱해지상45/공중135·시간.08/.24유지. 같은swing의active더강한세기만승격/타이머유지, 새swing일반명중은1로복귀. hurt/충돌/벽점프우선정책유지. 관련61검사·SDL4상태17프레임확인. 장시간수동·성능미측정. [설정·재현](../docs/attack-recoil.md)
 
 - 2026-12-01 맵2 1단계는 map2_layout.py(구간 JSON 검증) / map2_ascent.py(기존 석궁·RailCarriage·Player 재사용) / data/sections/map2-ascent.json. main --map2-blockout 즉시 실행, 본편 A 홀 끝 진입/입구 왼쪽 홀 복귀. 저장 map2_ascent·map2_checkpoint 추가, 구형 저장 False 기본·활성 체크포인트 선복원. 함정은 판정 없는 표식이고 몬스터/보스방/엔딩 없음. SDL1091프레임 연속입력과10장 검증. 같은 왼벽18회로 레일없이 feet1970 도달했으나 다음발판/정상 우회는 확인못함. 수동전체화면·성능 미측정. 2단계 후경 이후는 별도 요청까지 진행하지 않는다. [기준·한계](../docs/map2-blockout-implementation.md)
