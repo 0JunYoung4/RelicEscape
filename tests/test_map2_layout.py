@@ -12,7 +12,8 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertEqual(section["corridor"][1] - section["corridor"][0], 8 * H)
         self.assertTrue(all(obj["type"] == "solid" and obj["resource"] is None
                             for obj in section["objects"]))
-        self.assertTrue(all(not marker["implemented"] for marker in section["markers"]))
+        self.assertEqual([marker["id"] for marker in section["markers"] if marker["implemented"]],
+                         ["upper-laser"])
         first = next(obj for obj in section["objects"] if obj["id"] == "first-landing")
         self.assertAlmostEqual(first["position"][1] + first["collision"]["size"][1], 2.7 * H)
 
@@ -55,7 +56,7 @@ class Map2LayoutTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_ascent(section)
 
-    def test_stage_one_rejects_active_traps_and_monster_markers(self):
+    def test_blockout_rejects_additional_active_traps_and_monster_markers(self):
         for change in (
             lambda section: section["markers"][0].update(implemented=True),
             lambda section: section["markers"][0].update(kind="flying-enemy"),
@@ -74,6 +75,10 @@ class Map2LayoutTests(unittest.TestCase):
             lambda section: section["markers"][1].update(id=section["markers"][0]["id"]),
             lambda section: section["platform_supports"][0].update(bounds=[2, 3, 1, 4]),
             lambda section: section["render_palette"].pop("wall_core"),
+            lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(beam_height=150),
+            lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(damage=0),
+            lambda section: section["relic_gate"].update(recovery_spawn=[1, 2, 0]),
+            lambda section: section["relic_gate"].update(anchor_bounds=[700, 2000, 790, 2010]),
         ):
             section = deepcopy(SECTION)
             change(section)

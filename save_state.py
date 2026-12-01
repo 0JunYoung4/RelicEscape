@@ -14,7 +14,7 @@ PROGRESS_DEFAULTS = {"has_relic": False, "combat_cleared": False, "a_powered": F
                      "a_seal_open": False, "c_checkpoint": False, "b1_cleared": False,
                      "bridge_release_seen": False, "secret_revealed": False,
                      "secret_relic_collected": False, "approach_return_room": "route_a",
-                     "map2_checkpoint": False}
+                     "map2_checkpoint": False, "map2_gate_completed": False}
 
 
 def new_state():
@@ -43,6 +43,7 @@ def validate_state(state):
     # Version 1 saves from before the ascent remain valid.
     progress = dict(progress)
     progress.setdefault("map2_checkpoint", PROGRESS_DEFAULTS["map2_checkpoint"])
+    progress.setdefault("map2_gate_completed", progress["map2_checkpoint"])
     pose = player.get("pose")
     if not isinstance(pose, (list, tuple)) or len(pose) != 3 or not all(map(_number, pose)) or pose[2] < 0:
         raise ValueError("플레이어 위치가 올바르지 않습니다.")
@@ -69,6 +70,8 @@ def validate_state(state):
         raise ValueError("재개 위치 정보가 올바르지 않습니다.")
     result = deepcopy(state)
     result["progress"] = deepcopy(progress)
+    if progress["map2_checkpoint"]:
+        result["progress"]["map2_gate_completed"] = True
     # Legacy saves used the removed combat-room shortcut. The approach now
     # connects only to the lower A ledge, including when loading old slots.
     result["progress"]["approach_return_room"] = PROGRESS_DEFAULTS["approach_return_room"]
@@ -108,9 +111,12 @@ def capture_state(player, health, lower, approach):
         if lower.route is not None and lower.route.mounted_carriage is not None:
             state["resume_safe"] = False
         ascent = getattr(lower, "ascent", None)
-        if room == "map2_ascent" and ascent is not None and (
-                ascent.carriage.relic_mounted or ascent.crossbow.flight is not None):
-            state["resume_safe"] = False
+        if room == "map2_ascent" and ascent is not None:
+            if ascent.in_chamber and health.current > 0:
+                state["player"]["pose"] = list(ascent.spawn_pose)
+                state["resume_safe"] = True
+            elif ascent.carriage.relic_mounted or ascent.crossbow.flight is not None:
+                state["resume_safe"] = False
         state["progress"].update(
             has_relic=bool(lower.has_relic),
             combat_cleared=bool(lower.combat_phase == "cleared"
@@ -122,7 +128,8 @@ def capture_state(player, health, lower, approach):
             secret_revealed=bool(b is not None and b.secret_revealed),
             secret_relic_collected=bool(b is not None and b.secret_relic_collected),
             approach_return_room=lower.approach_return_room,
-            map2_checkpoint=bool(ascent is not None and ascent.checkpoint_reached))
+            map2_checkpoint=bool(ascent is not None and ascent.checkpoint_reached),
+            map2_gate_completed=bool(ascent is not None and ascent.gate_completed))
         state["defeated"] = {"gallery": _dead(lower.pillbugs), "a": _dead(a.enemies) if a else [],
                              "b": _dead((b.pillbug, b.shield)) if b else [], "c": _dead(c.enemies) if c else []}
         # Mid-fight snapshots resume at the entrance with a fresh attempt.
@@ -150,8 +157,10 @@ def _restore_progress(lower, player, state):
     lower.b1_cleared = progress["b1_cleared"]
     lower.bridge_release_seen = progress["bridge_release_seen"]
     lower.approach_return_room = progress["approach_return_room"]
-    if lower.room == "map2_ascent" or progress["map2_checkpoint"]:
-        lower.prepare_ascent().checkpoint_reached = progress["map2_checkpoint"]
+    if lower.room == "map2_ascent" or progress["map2_gate_completed"]:
+        ascent = lower.prepare_ascent()
+        ascent.checkpoint_reached = progress["map2_checkpoint"]
+        ascent.gate_completed = progress["map2_gate_completed"]
     if progress["combat_cleared"]:
         lower.combat_phase = "cleared"
         lower.exit_cue_time, lower.exit_progress, lower.entrance_progress = COMBAT_EXIT_DELAY, 1.0, 0.0
@@ -209,6 +218,9 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
     pose = actor["pose"]
     # A moving rail is intentionally reset. B keeps its last safe ledge instead.
     use_pose = state["resume_safe"] or room == "route_b"
+    if room == "map2_ascent" and not progress["map2_gate_completed"]:
+        # Old upper-step coordinates cannot resume beyond the new locked gate.
+        use_pose = use_pose and pose[1] < lower.ascent.gate["bounds"][3]
     if lower is not None and lower.in_bridge_span and lower.bridge_sealed:
         # An interrupted release restarts at the front, never beyond the sealed field.
         use_pose = use_pose and lower.allows_relic_destination(pose)

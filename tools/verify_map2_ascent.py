@@ -2,10 +2,12 @@
 
 from argparse import ArgumentParser
 from copy import copy
+from itertools import chain, repeat
 import json
 import os
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 for _device in ("VIDEODRIVER", "AUDIODRIVER"):
     os.environ.setdefault("SDL_" + _device, "dummy")
@@ -15,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from pico2d import pico2d as pico
 
+import main
 from health import Health
 from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
 from map2_ascent import Map2Ascent
@@ -31,7 +34,7 @@ def on_platform(player, bounds):
             and player.x - STANDING_HITBOX_WIDTH / 2 < right)
 
 
-def plan_jump(player, source, target):
+def plan_jump(player, source, target, *, running):
     """Find a short input replay; copied probes never alter the live player."""
     half = STANDING_HITBOX_WIDTH / 2
     left, _, right, top = source
@@ -51,7 +54,7 @@ def plan_jump(player, source, target):
                     if abs(probe.x - launch) <= 3:
                         break
                     direction = 1 if launch > probe.x else -1
-                    inputs.append((direction, False, False))
+                    inputs.append((direction, False, False, False))
                     probe.update(direction, False, DT, jump_held=False)
                     if not on_platform(probe, source):
                         break
@@ -60,8 +63,8 @@ def plan_jump(player, source, target):
                 for frame in range(120):
                     direction = (0 if frame < delay or abs(probe.x - goal) <= 5
                                  else 1 if goal > probe.x else -1)
-                    inputs.append((direction, True, frame == 0))
-                    probe.update(direction, True, DT, jump_pressed=frame == 0, jump_held=True)
+                    inputs.append((direction, running, frame == 0, True))
+                    probe.update(direction, running, DT, jump_pressed=frame == 0, jump_held=True)
                     if on_platform(probe, target):
                         return inputs
                     if probe.grounded and frame > 1:
@@ -130,41 +133,112 @@ class AscentDriver:
         assert on_platform(self.player, self.platforms["first-landing"]), (landed, self.pose)
         return landed
 
-    def jump_to(self, name):
+    def jump_to(self, name, *, running=True):
         target = self.platforms[name]
         source = next((bounds for bounds in self.platforms.values() if on_platform(self.player, bounds)), None)
         assert source is not None, ("Player is not on a platform", self.pose)
-        path = plan_jump(self.player, source, target)
+        path = plan_jump(self.player, source, target, running=running)
         if path is None:
             raise AssertionError(("No ordinary jump replay found", self.pose, source, name, target))
-        for direction, running, jump in path:
-            self.step(direction, running=running, jump=running,
-                      keys=(pico.SDLK_SPACE,) if jump else ())
+        for direction, sprint, press, hold in path:
+            self.step(direction, running=sprint, jump=hold, keys=(pico.SDLK_SPACE,) if press else ())
         assert on_platform(self.player, target), ("Replay diverged", name, self.pose)
 
-    def ride_rail(self):
-        self.walk_to(self.stage.carriage.position[0] - 50)
+    def ride_rail(self, direction=1):
+        config = self.stage.section["rail"]
+        start, end, platform = (("start", "end", "end_platform") if direction == 1
+                                else ("end", "start", "start_platform"))
+        self.walk_to(config[start][0] - 50 * direction)
         self.step(keys=(pico.SDLK_e,))
         assert self.stage.carriage.relic_mounted, ("Cannot mount rail", self.pose)
-        self.step(1, keys=(pico.SDLK_x,))
+        self.step(direction, keys=(pico.SDLK_x,))
         for _ in range(360):
             self.step()
-            if self.stage.carriage.distance == self.stage.carriage.length:
+            if self.stage.carriage.position == tuple(config[end]):
                 break
-        assert self.stage.carriage.distance == self.stage.carriage.length, "Rail did not reach its endpoint"
+        assert self.stage.carriage.position == tuple(config[end]), "Rail did not reach its endpoint"
         self.step(keys=(pico.SDLK_e,))
         assert not self.stage.carriage.relic_mounted
+        assert on_platform(self.player, self.platforms[config[platform]]), self.pose
+
+    def reach_dock(self):
+        landing = self.fire_first_shot()
+        for name in self.stage.section["route"][2:]:
+            if name == self.stage.section["rail"]["end_platform"]:
+                break
+            self.jump_to(name)
+        return landing
+
+    def place_relic(self):
+        self.walk_to(self.stage.gate["recovery_spawn"][0])
+        self.step(keys=(pico.SDLK_e,))
+        assert self.travel.anchor is not None and self.travel.anchor is self.stage.marked_anchor, self.pose
+
+    def drop_to_device(self):
+        left, _, right, _ = self.stage.gate["device_bounds"]
+        self.walk_to((left + right) / 2)
+        for _ in range(60):
+            if on_platform(self.player, self.platforms["device-room-floor"]):
+                assert self.stage.in_chamber
+                return
+            self.step()
+        raise AssertionError(("Device room drop missed", self.pose))
+
+    def open_gate(self):
+        self.step(keys=(pico.SDLK_e,))
+        assert self.stage.gate_open and not self.stage.gate_completed, self.pose
+
+    def return_to_relic(self):
+        self.step()
+        self.step(keys=(pico.SDLK_e,))
+        assert self.stage.gate_completed and self.travel.anchor is None, self.pose
         assert on_platform(self.player, self.platforms["rail-arrival"]), self.pose
+
+    def recover_from_chamber(self):
+        left, _, right, _ = self.stage.gate["recovery_bounds"]
+        self.walk_to((left + right) / 2)
+        self.step(keys=(pico.SDLK_e,))
+        assert self.pose == list(self.stage.gate["recovery_spawn"][:2]), self.pose
+        assert self.travel.anchor is None and not self.stage.gate_pending
+
+    def approach_cover(self):
+        self.jump_to("cover-approach", running=False)
+        self.walk_to(self.stage.section["corridor"][0] + STANDING_HITBOX_WIDTH / 2)
+
+    def climb_cover(self, *, stop_after=None):
+        wall = self.platforms[self.stage.laser["cover"]]
+        # A full floor jump into the left wall sets up the first wall kick.
+        for frame in range(17):
+            self.step(-1, jump=True, keys=(pico.SDLK_SPACE,) if frame == 0 else ())
+        direction = -1
+        kicks = []
+        for _ in range(600):
+            contact = self.player.wall_direction
+            kick = contact == direction and self.player.wall_jump_remaining <= 0
+            if kick:
+                kicks.append(contact)
+                # The final kick off the stone gives enough height to turn above its top.
+                direction = 1 if contact == 1 and self.player.y >= wall[3] - 70 else -contact
+            self.step(direction, jump=True, keys=(pico.SDLK_SPACE,) if kick else ())
+            if stop_after == len(kicks) or on_platform(self.player, wall):
+                assert len(kicks) >= 2 and all(a != b for a, b in zip(kicks, kicks[1:])), kicks
+                return kicks
+        raise AssertionError(("Wall jump passage missed", self.pose, kicks))
+
+    def finish_upper(self):
+        self.jump_to("cover-exit", running=False)
+        self.jump_to("summit-platform", running=False)
+        self.walk_to(self.stage.section["checkpoint"]["spawn"][0])
+        assert self.stage.checkpoint_reached
+        door = self.stage.section["boss_door"]["bounds"]
+        self.walk_to(door[2] + STANDING_HITBOX_WIDTH / 4)
+        assert self.stage.door_reached
 
 
 def diagnose_wall_repeat_and_fall():
     """Probe a known same-wall pattern and a natural drop, using no pose setup."""
     driver = AscentDriver()
-    driver.fire_first_shot()
-    for name in driver.stage.section["route"][2:]:
-        if name == driver.stage.section["rail"]["end_platform"]:
-            break
-        driver.jump_to(name)
+    driver.reach_dock()
     dock_height = driver.player.y
     # Walk off the right edge and stop over the broad platform below it.
     dock = driver.platforms[driver.stage.section["rail"]["start_platform"]]
@@ -185,6 +259,7 @@ def diagnose_wall_repeat_and_fall():
         driver.step(-1, running=True, jump=True, keys=keys)
         impulses += int(wall)
         peak = max(peak, driver.player.y)
+    assert not driver.stage.arrival_reached and not driver.stage.gate_open
     return {"natural_drop": {"from_height": dock_height, "landed_pose": fall_pose,
                               "landed_platform": "lower-landing"},
             "same_wall_repeat": {"frames": 360, "wall_jump_impulses": impulses,
@@ -193,65 +268,200 @@ def diagnose_wall_repeat_and_fall():
                                  "scope": "One repeated-left-wall input pattern; not an exhaustive shortcut search"}}
 
 
+def diagnose_gate_and_retry():
+    driver = AscentDriver()
+    driver.reach_dock()
+    driver.ride_rail()
+    driver.ride_rail(-1)
+    lower_dock = driver.pose
+    driver.ride_rail()
+
+    driver.drop_to_device()
+    driver.open_gate()
+    for _ in range(420):
+        driver.step()
+    driver.step(keys=(pico.SDLK_e,))
+    assert driver.stage.gate_pending and driver.stage.in_chamber
+    assert not driver.stage.gate_completed and driver.health.contact_hit_at is None
+    driver.recover_from_chamber()
+    assert not driver.stage.gate_open
+
+    driver.step(jump=True, keys=(pico.SDLK_SPACE,))
+    driver.step(jump=True, keys=(pico.SDLK_e,))
+    assert driver.travel.anchor is not None and driver.stage.marked_anchor is None
+    for _ in range(90):
+        driver.step()
+        if driver.player.grounded:
+            break
+    driver.drop_to_device()
+    driver.open_gate()
+    driver.step(keys=(pico.SDLK_q,))
+    driver.step(keys=(pico.SDLK_e,))
+    assert driver.stage.in_chamber and not driver.stage.gate_completed
+    driver.recover_from_chamber()
+    assert not driver.stage.gate_open
+
+    driver.place_relic()
+    driver.drop_to_device()
+    driver.open_gate()
+    # Try to leave the room under movement input instead of recalling the marked relic.
+    falls = driver.stage.fall_recoveries
+    for frame in range(180):
+        wall = driver.player.wall_direction and driver.player.wall_jump_remaining <= 0
+        driver.step(1, running=True, jump=True, keys=(pico.SDLK_SPACE,) if frame == 0 or wall else ())
+        if driver.stage.fall_recoveries > falls:
+            break
+    assert driver.stage.fall_recoveries > falls and not driver.stage.gate_open
+    assert driver.pose == list(driver.stage.gate["recovery_spawn"][:2])
+
+    driver.approach_cover()
+    peak = driver.player.y
+    for frame in range(360):
+        wall = driver.player.wall_direction == -1 and driver.player.wall_jump_remaining <= 0
+        driver.step(-1, running=True, jump=True,
+                    keys=(pico.SDLK_SPACE,) if frame == 0 or wall else ())
+        peak = max(peak, driver.player.y)
+    assert peak < driver.stage.gate["bounds"][1] and not driver.stage.gate_open
+
+    # A second intact run isolates the fall in the open shaft from the sealed-wall probes.
+    driver = AscentDriver()
+    driver.reach_dock()
+    driver.ride_rail()
+    driver.place_relic()
+    driver.drop_to_device()
+    driver.open_gate()
+    driver.return_to_relic()
+    driver.approach_cover()
+    driver.climb_cover(stop_after=3)
+    assert driver.stage.upper_attempt
+    for _ in range(180):
+        driver.step()
+        if driver.stage.fall_recoveries:
+            break
+    assert driver.stage.fall_recoveries == 1 and driver.stage.gate_completed
+    assert driver.pose == list(driver.stage.gate["recovery_spawn"][:2])
+    return {"rail_return_pose": lower_dock, "no_relic_recovery": True,
+            "unmarked_air_anchor_rejected": True, "chamber_escape_relocked_gate": True,
+            "sealed_left_wall_peak_y": round(peak, 3),
+            "upper_fall_retry_pose": driver.pose, "gate_open_after_fall": driver.stage.gate_open}
+
+
+def replay_blockout(inputs):
+    """Feed SDL key-downs and held keys into the game's --map2-blockout entry point."""
+    stream = chain.from_iterable(repeat(record["input"], record["frames"]) for record in inputs)
+    result = {}
+    keyboard = [0] * 512
+    keys = ((pico.SDL_SCANCODE_A, lambda item: item["direction"] < 0),
+            (pico.SDL_SCANCODE_D, lambda item: item["direction"] > 0),
+            (pico.SDL_SCANCODE_LSHIFT, lambda item: item["running"]),
+            (pico.SDL_SCANCODE_SPACE, lambda item: item["jump"]),
+            (pico.SDL_SCANCODE_UP, lambda item: item["aim_elevation"] > 0))
+    frame = 0
+    ticks = chain((0.0,), (i * DT for i in range(1, sum(row["frames"] for row in inputs) + 2)
+                           for _ in range(2)))
+    draw = Map2Ascent.draw
+
+    def poll():
+        nonlocal frame
+        item = next(stream, None)
+        if item is None:
+            return [pico.Event(pico.SDL_QUIT)]
+        frame += 1
+        for code, is_down in keys:
+            keyboard[code] = is_down(item)
+        events = []
+        for key in item["keys"]:
+            event = pico.Event(pico.SDL_KEYDOWN)
+            event.key = key
+            events.append(event)
+        return events
+
+    def observe(stage, player, camera, health, travel, relic_image, now, **kwargs):
+        if stage.door_reached and "door_frame" not in result:
+            result.update(door_frame=frame, door_pose=[round(player.x, 3), round(player.y, 3)],
+                          health=health.current)
+        result.update(gate_after_restart=stage.gate_open, at_checkpoint_after_restart=(
+            stage.checkpoint_reached and abs(player.x - stage.spawn_pose[0]) < .001
+            and player.y == stage.spawn_pose[1]))
+        return draw(stage, player, camera, health, travel, relic_image, now, **kwargs)
+
+    with (patch.object(main, "poll_events", poll), patch.object(main, "perf_counter", lambda: next(ticks)),
+          patch.object(main, "sleep"), patch.object(pico, "SDL_GetKeyboardFocus", return_value=True),
+          patch.object(pico, "SDL_GetKeyboardState", lambda _: keyboard), patch.object(Map2Ascent, "draw", observe)):
+        main.main(map2_blockout=True)
+    assert result.get("door_frame") and result["gate_after_restart"] and result["at_checkpoint_after_restart"], result
+    return result
+
+
 def capture(output):
     output.mkdir(parents=True, exist_ok=True)
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
-    driver = None
     try:
         driver = AscentDriver()
         relic = pico.load_image(str(RELIC_IMAGE))
         captures = []
 
-        def still(name):
-            for _ in range(30):
-                driver.step()
+        def still(name, *, at=None):
+            now = driver.now if at is None else at
             pico.SDL_ClearError()
             driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel,
-                              relic, driver.now, show_hitboxes=True)
-            driver.health.draw_hud(SCREEN_HEIGHT, driver.now)
+                              relic, now, show_hitboxes=True)
+            driver.health.draw_hud(SCREEN_HEIGHT, now)
             error = pico.SDL_GetError()
             if error:
                 raise RuntimeError(error)
             read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).save(output / f"{name}.png")
-            captures.append({"name": name, "pose": driver.pose, "elapsed": driver.now})
+            captures.append({"name": name, "pose": driver.pose, "elapsed": driver.now,
+                             "laser_sample_time": now})
 
         still("entry")
-        landing = driver.fire_first_shot()
-        still("first-landing")
-        for name in driver.stage.section["route"][2:]:
-            if name == "rail-arrival":
-                driver.ride_rail()
-            else:
-                driver.jump_to(name)
-            if name in ("lower-cover-platform", "lower-landing", "rail-dock", "rail-arrival",
-                        "upper-cover-platform", "summit-platform"):
-                still(name)
-        checkpoint = driver.stage.section["checkpoint"]
-        driver.walk_to(checkpoint["spawn"][0])
-        assert driver.stage.checkpoint_reached
-        still("checkpoint")
-        door = driver.stage.section["boss_door"]["bounds"]
-        driver.walk_to(door[2] + STANDING_HITBOX_WIDTH / 4)
-        assert driver.stage.door_reached
+        landing = driver.reach_dock()
+        driver.ride_rail()
+        post_rail_input = len(driver.inputs)
+        driver.place_relic()
+        still("relic-placement")
+        driver.drop_to_device()
+        driver.open_gate()
+        still("device-room")
+        driver.return_to_relic()
+        driver.approach_cover()
+        timing = driver.stage.laser["timing"]
+        while driver.stage.laser_frame(driver.now)[0] != "off":
+            driver.step()
+        kicks = driver.climb_cover()
+        still("cover-top")
+        # Capture an active mid-wall beam from the same camera without advancing the run.
+        still("cover-beam", at=timing["off"] + timing["warning"] + timing["active"] / 2)
+        driver.finish_upper()
         still("boss-door")
-        diagnostics = diagnose_wall_repeat_and_fall()
+        assert list(dict.fromkeys(driver.visits)) == driver.stage.section["route"], driver.visits
+        assert not any(row["input"]["running"] or pico.SDLK_q in row["input"]["keys"]
+                       for row in driver.inputs[post_rail_input:])
+        assert driver.health.contact_hit_at is None
+        diagnostics = diagnose_gate_and_retry()
+        diagnostics.update(diagnose_wall_repeat_and_fall())
         report = {"dt": DT, "resolution": [SCREEN_WIDTH, SCREEN_HEIGHT], "frames": driver.frames,
                   "first_shot_landing": landing, "visits": driver.visits, "captures": captures,
-                  "inputs": driver.inputs, "checkpoint_reached": driver.stage.checkpoint_reached,
-                  "door_reached": driver.stage.door_reached,
-                  "diagnostics": diagnostics,
-                  "method": "Real Player and Map2Ascent updates with scripted inputs; no route teleport setup",
-                  "not_verified": ["Manual fullscreen play", "Performance", "Inactive trap damage/timing"]}
-        (output / "verification.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                                                   encoding="utf-8")
-        print(json.dumps({"frames": driver.frames, "visits": driver.visits,
-                          "captures": len(captures)}, ensure_ascii=False))
-        del driver
+                  "inputs": driver.inputs, "wall_kicks": kicks, "crest": driver.platforms[driver.stage.laser["cover"]][3],
+                  "checkpoint_reached": driver.stage.checkpoint_reached, "door_reached": driver.stage.door_reached,
+                  "diagnostics": diagnostics, "method": "Scripted keyboard inputs, no route pose injection",
+                  "not_verified": ["Physical keyboard/fullscreen play", "Hardware performance"]}
+        del driver, relic
     finally:
         pico.close_canvas()
+
+    report["blockout_entry_replay"] = replay_blockout([
+        *report["inputs"],
+        {"frames": 1, "input": {"direction": 0, "running": False, "jump": False,
+                               "keys": [pico.SDLK_r], "aim_elevation": 0}},
+    ])
+    (output / "verification.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                                               encoding="utf-8")
+    print(json.dumps({key: report[key] for key in ("frames", "visits", "wall_kicks", "diagnostics",
+                                                   "blockout_entry_replay")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/map2-blockout-verification")
+    parser.add_argument("--output", type=Path, default=ROOT / ".cache/map2-upper-verification")
     capture(parser.parse_args().output)

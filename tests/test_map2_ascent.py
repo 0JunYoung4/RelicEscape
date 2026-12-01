@@ -32,12 +32,12 @@ class AscentTests(unittest.TestCase):
     def tearDown(self):
         del self.driver
 
-    def test_stage_one_has_no_textures_monsters_or_active_traps(self):
+    def test_blockout_has_no_textures_and_only_the_upper_laser_is_active(self):
         stage = self.driver.stage
         self.assertTrue(all(obj["type"] == "solid" and obj["resource"] is None
                             for obj in stage.section["objects"]))
-        self.assertTrue(all(marker["kind"] in ("blade", "laser") and not marker["implemented"]
-                            for marker in stage.section["markers"]))
+        self.assertEqual([marker["id"] for marker in stage.section["markers"] if marker["implemented"]],
+                         ["upper-laser"])
         self.assertEqual(sum(marker["kind"] == "laser" for marker in stage.section["markers"]), 2)
         self.assertFalse(stage.section["boss_door"]["implemented"])
         self.assertFalse(self.driver.player._overlaps_terrain())
@@ -47,7 +47,7 @@ class AscentTests(unittest.TestCase):
         stage = self.driver.stage
         objects = {obj["id"]: obj for obj in stage.section["objects"]}
         for marker in stage.section["markers"]:
-            if marker["kind"] != "laser":
+            if marker["kind"] != "laser" or marker["implemented"]:
                 continue
             beam = marker["bounds"]
             cover = collision_bounds(objects[marker["cover"]])
@@ -61,6 +61,8 @@ class AscentTests(unittest.TestCase):
     def test_trap_markers_have_no_damage_or_collision(self):
         driver = self.driver
         for marker in driver.stage.section["markers"]:
+            if marker["implemented"]:
+                continue
             left, bottom, right, top = marker["bounds"]
             placed = False
             for x in ((left + right) / 2, left + 21, right - 21):
@@ -75,6 +77,49 @@ class AscentTests(unittest.TestCase):
             health = driver.health.current
             driver.step()
             self.assertEqual(driver.health.current, health, marker["id"])
+
+    def test_upper_beam_damage_matches_clipped_segments_in_all_phases(self):
+        stage = self.driver.stage
+        _, bottom, right, top = stage.laser["bounds"]
+        _, cover_bottom, cover_right, cover_top = stage.laser_cover
+        timing = stage.laser["timing"]
+        beam_height = stage.laser["beam_height"]
+        active_start = timing["off"] + timing["warning"]
+        sweep = top - bottom - beam_height
+        shadow_y = (cover_bottom + cover_top) / 2
+        for beam_bottom, x, expect_hit in (
+                (bottom + 4, 140, True), (shadow_y, 140, False), (shadow_y, 550, True),
+                (cover_top + 10, 140, True), (cover_bottom - beam_height / 2, 140, True)):
+            with self.subTest(beam_bottom=beam_bottom, x=x):
+                driver = AscentDriver()
+                driver.stage.gate_completed = True
+                driver.stage.enter(driver.player, driver.camera)
+                now = active_start + (beam_bottom - bottom) * timing["active"] / sweep
+                driver.now = now - DT
+                feet = beam_bottom - STANDING_HITBOX_HEIGHT / 2
+                self.assertTrue(driver.player.recover_at(x, feet, 0))
+                health_before = driver.health.current
+                driver.step()
+                self.assertEqual(health_before - driver.health.current, stage.laser["damage"] if expect_hit else 0)
+        phase, pieces = stage.laser_frame(active_start + (shadow_y - bottom) * timing["active"] / sweep)
+        self.assertEqual(phase, "active")
+        self.assertEqual(len(pieces), 1)
+        self.assertEqual((pieces[0][0], pieces[0][2]), (cover_right, right))
+        _, split = stage.laser_frame(active_start + (cover_bottom - beam_height / 2 - bottom)
+                                    * timing["active"] / sweep)
+        self.assertEqual(len(split), 2)
+        self.assertAlmostEqual(split[0][3], split[1][1])
+        for now, phase in ((0, "off"), (timing["off"] + timing["warning"] / 2, "warning")):
+            driver = AscentDriver()
+            driver.stage.gate_completed = True
+            driver.stage.enter(driver.player, driver.camera)
+            driver.now = now - DT
+            self.assertTrue(driver.player.recover_at(140, bottom - 50, 0))
+            self.assertEqual(stage.laser_frame(now)[0], phase)
+            self.assertEqual(len(stage.laser_frame(now)[1]), 2 if phase == "warning" else 0)
+            health_before = driver.health.current
+            driver.step()
+            self.assertEqual(driver.health.current, health_before)
 
     def test_default_shot_lands_and_teleports_with_standing_headroom(self):
         driver = self.driver
@@ -171,6 +216,8 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(driver.stage.checkpoint_reached)
         self.assertFalse(driver.stage.door_reached)
         checkpoint = driver.stage.section["checkpoint"]
+        driver.stage.gate_completed = True
+        driver.stage.enter(driver.player, driver.camera)
         # Explicit placement is a local trigger test, not the route replay.
         self.assertTrue(driver.player.recover_at(*checkpoint["spawn"]))
         driver.step()

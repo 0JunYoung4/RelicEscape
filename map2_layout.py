@@ -6,7 +6,7 @@ from pathlib import Path
 
 from launcher import MAX_ELEVATION
 from player import STANDING_HITBOX_HEIGHT
-from section_layout import load, terrain
+from section_layout import collision_bounds, load, terrain
 
 
 PATH = Path(__file__).resolve().parent / "data/sections/map2-ascent.json"
@@ -103,6 +103,17 @@ def validate_ascent(section):
              "checkpoint.platform", "존재하는 발판 ID가 필요합니다.")
     _require(section["boss_door"].get("implemented") is False,
              "boss_door.implemented", "보스방은 1단계 범위에 포함하지 않습니다.")
+    gate = section.get("relic_gate")
+    _require(isinstance(gate, dict), "relic_gate", "객체가 필요합니다.")
+    for key in ("bounds", "anchor_bounds", "chamber_bounds", "device_bounds", "recovery_bounds"):
+        _bounds(gate.get(key), "relic_gate." + key)
+    x, y, crouch = _vector(gate.get("recovery_spawn"), "relic_gate.recovery_spawn", 3)
+    dock = collision_bounds(objects[rail["end_platform"]])
+    _require(dock[0] < x < dock[2] and y == dock[3] and crouch == 0,
+             "relic_gate.recovery_spawn", "레일 하차대 위의 안전한 위치가 필요합니다.")
+    anchor = gate["anchor_bounds"]
+    _require(dock[0] <= anchor[0] <= x < anchor[2] <= dock[2] and anchor[1] <= y < anchor[3],
+             "relic_gate.anchor_bounds", "하차대의 유물 설치 범위에 복구 위치가 필요합니다.")
     markers = section.get("markers", [])
     _require(isinstance(markers, list), "markers", "배열이 필요합니다.")
     marker_ids = set()
@@ -115,8 +126,10 @@ def validate_ascent(section):
         _require(marker.get("kind") in ("blade", "laser"),
                  label + ".kind", "blade 또는 laser가 필요합니다.")
         _bounds(marker.get("bounds"), label + ".bounds")
-        _require(marker.get("implemented") is False, label + ".implemented",
-                 "1단계에서 함정은 실행하지 않고 표식으로 둡니다.")
+        implemented = marker.get("implemented")
+        upper_laser = marker["id"] == "upper-laser" and marker["kind"] == "laser"
+        _require(type(implemented) is bool and (not implemented or upper_laser),
+                 label + ".implemented", "상단 레이저만 작동할 수 있습니다.")
         if marker["kind"] == "laser":
             _require(marker.get("cover") in objects, label + ".cover", "엄폐벽 ID가 필요합니다.")
             _require(marker.get("facing") in (-1, 1), label + ".facing", "방향은 -1 또는 1입니다.")
@@ -125,6 +138,18 @@ def validate_ascent(section):
                      and all(_number(timing.get(key)) and timing[key] > 0
                              for key in ("warning", "active", "off")),
                      label + ".timing", "예고·활성·휴지 시간은 양수여야 합니다.")
+            if upper_laser:
+                left, bottom, right, top = marker["bounds"]
+                x1, y1, x2, y2 = collision_bounds(objects[marker["cover"]])
+                beam_height = marker.setdefault("beam_height", 12)
+                _require(marker["facing"] == -1 and left < x1 < x2 < right
+                         and _number(beam_height) and 0 < beam_height <= min(y1 - bottom, top - y2),
+                         label, "오른쪽 발사대와 엄폐벽 위아래에 빔이 통과할 틈이 필요합니다.")
+                damage = marker.setdefault("damage", 25)
+                _require(type(damage) is int and damage > 0,
+                         label + ".damage", "피해량은 양의 정수여야 합니다.")
+    _require(any(marker["id"] == "upper-laser" and marker["kind"] == "laser" for marker in markers),
+             "markers", "상단 레이저 설정이 필요합니다.")
     supports = section.get("platform_supports", [])
     _require(isinstance(supports, list), "platform_supports", "배열이 필요합니다.")
     for support in supports:

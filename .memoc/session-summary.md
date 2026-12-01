@@ -14,7 +14,7 @@ tags:
 
 - HUD 10/1/2 health.py.
 - 녹색 동굴·잊혀진 수호자 타이틀: title_card.py.
-- 맵2 구조도·1단계: docs/map2-blockout-implementation.md.
+- 맵2 유물·벽점프: docs/map2-blockout-implementation.md.
 - 여백/전환로딩: docs/runtime-performance.md.
 - 하단A오른쪽→봉인통로/B1후해제: docs/bridge-approach.md.
 - 후딜.12초: docs/attack-timing.md.

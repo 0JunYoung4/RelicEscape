@@ -3,6 +3,7 @@
 from contextlib import ExitStack
 from itertools import count
 import os
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -12,10 +13,14 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 
 from health import Health
+from autosave import AutosaveSession
 from pico2d import pico2d as pico
 import main
 from main import Camera
+from map2_ascent import Map2Ascent
+from save_game import SaveStore
 from save_state import capture_state, new_state, restore_state, validate_state
+from tools.verify_map2_ascent import AscentDriver, DT
 
 
 class PositionPlayer:
@@ -73,15 +78,23 @@ class AscentIntegrationTests(unittest.TestCase):
     def test_legacy_save_defaults_checkpoint_and_rejects_invalid_new_flag(self):
         state = new_state()
         del state["progress"]["map2_checkpoint"]
+        del state["progress"]["map2_gate_completed"]
         self.assertFalse(validate_state(state)["progress"]["map2_checkpoint"])
+        self.assertFalse(validate_state(state)["progress"]["map2_gate_completed"])
         self.assertNotIn("map2_checkpoint", state["progress"])
+        state["progress"]["map2_checkpoint"] = True
+        self.assertTrue(validate_state(state)["progress"]["map2_gate_completed"])
+        state["progress"]["map2_gate_completed"] = "yes"
+        with self.assertRaises(ValueError):
+            validate_state(state)
+        del state["progress"]["map2_gate_completed"]
         state["progress"]["map2_checkpoint"] = "yes"
         with self.assertRaises(ValueError):
             validate_state(state)
 
     def test_moving_device_resumes_at_checkpoint_before_restoring_pose(self):
         player, camera = PositionPlayer(), Camera(960, 1120)
-        ascent = SimpleNamespace(checkpoint_reached=True,
+        ascent = SimpleNamespace(checkpoint_reached=True, gate_completed=True, in_chamber=False,
                                  carriage=SimpleNamespace(relic_mounted=True),
                                  crossbow=SimpleNamespace(flight=None))
         lower = SimpleNamespace(ascent=ascent, route=None, route_a=None, route_b=None, route_c=None,
@@ -107,3 +120,67 @@ class AscentIntegrationTests(unittest.TestCase):
         self.assertIs(restored, lower)
         self.assertEqual(health.spawn_pose, (560, 2800, 0))
         self.assertEqual((player.x, player.y), health.spawn_pose[:2])
+
+    def test_only_relic_return_survives_save_and_restart_before_summit(self):
+        pico.open_canvas(960, 540)
+        self.addCleanup(pico.close_canvas)
+        driver = AscentDriver()
+        driver.reach_dock()
+        driver.ride_rail()
+        driver.place_relic()
+        driver.drop_to_device()
+        driver.open_gate()
+        cave = main.opening_cave.OpeningCave(960, 540)
+        lower = main.LowerCaves(cave)
+        lower.room, lower.has_relic, lower.ascent = "map2_ascent", True, driver.stage
+        approach = main.SigilApproach()
+
+        with TemporaryDirectory() as directory:
+            store = SaveStore(directory)
+            pending = capture_state(driver.player, driver.health, lower, approach)
+            self.assertFalse(pending["progress"]["map2_gate_completed"])
+            self.assertEqual(pending["player"]["pose"], list(driver.stage.gate["recovery_spawn"]))
+            actor = main.Player(0, -420, 1120)
+            view = Camera(960, 1120)
+            resumed, _ = restore_state(pending, actor, view, cave, main.SigilApproach())
+            self.assertFalse(resumed.ascent.gate_open)
+            self.assertEqual((actor.x, actor.y), tuple(driver.stage.gate["recovery_spawn"][:2]))
+
+            driver.return_to_relic()
+            completed = capture_state(driver.player, driver.health, lower, approach)
+            self.assertTrue(completed["progress"]["map2_gate_completed"])
+            self.assertFalse(completed["progress"]["map2_checkpoint"])
+            store.write(1, completed)
+            restart = pico.Event(pico.SDL_KEYDOWN)
+            restart.key = pico.SDLK_r
+            ticks = count(0, DT)
+            states = []
+
+            def observe(stage, player, *_args, **_kwargs):
+                states.append((stage.gate_open, player.x, player.y))
+
+            with (patch.object(main, "poll_events", side_effect=([], [restart], [pico.Event(pico.SDL_QUIT)])),
+                  patch.object(main, "perf_counter", side_effect=lambda: next(ticks)),
+                  patch.object(main, "present_cave_frame"), patch.object(Map2Ascent, "draw", observe)):
+                main.run_opening_cave(False, initial_state=store.read(1), save_session=AutosaveSession(store, 1))
+            self.assertEqual(states, [(True, *driver.pose), (True, *driver.stage.gate["recovery_spawn"][:2])])
+            self.assertTrue(store.read(1)["progress"]["map2_gate_completed"])
+
+            # Start an exposed save at one hit of health and let the normal loop retry on death.
+            left, _, right, top = driver.stage.laser_cover
+            completed["player"].update(pose=[(left + right) / 2, top, 0], health=driver.stage.laser["damage"])
+            store.write(1, completed)
+            ticks = count(0, DT)
+            states = []
+
+            def observe_death(stage, player, camera, health, *_args, **_kwargs):
+                states.append((stage.gate_open, player.x, player.y, health.current))
+
+            events = (*([[]] * 540), [pico.Event(pico.SDL_QUIT)])
+            with (patch.object(main, "poll_events", side_effect=events),
+                  patch.object(main, "perf_counter", side_effect=lambda: next(ticks)),
+                  patch.object(main, "present_cave_frame"), patch.object(Map2Ascent, "draw", observe_death)):
+                main.run_opening_cave(False, initial_state=store.read(1), save_session=AutosaveSession(store, 1))
+            self.assertTrue(any(health == 0 for _, _, _, health in states))
+            self.assertEqual(states[-1][:3], (True, *driver.stage.gate["recovery_spawn"][:2]))
+            self.assertGreater(states[-1][3], 0)

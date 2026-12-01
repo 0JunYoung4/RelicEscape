@@ -306,222 +306,6 @@
           }
         },
         {
-          "id": "upper-step-a",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            420,
-            1930
-          ],
-          "size": [
-            420,
-            28
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              420,
-              28
-            ]
-          }
-        },
-        {
-          "id": "upper-cover-platform",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            0,
-            2110
-          ],
-          "size": [
-            630,
-            28
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              630,
-              28
-            ]
-          }
-        },
-        {
-          "id": "upper-step-b",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            0,
-            2290
-          ],
-          "size": [
-            420,
-            28
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              420,
-              28
-            ]
-          }
-        },
-        {
-          "id": "upper-step-c",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            322,
-            2470
-          ],
-          "size": [
-            420,
-            28
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              420,
-              28
-            ]
-          }
-        },
-        {
-          "id": "upper-step-d",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            0,
-            2650
-          ],
-          "size": [
-            364,
-            28
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              364,
-              28
-            ]
-          }
-        },
-        {
-          "id": "upper-step-e",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            322,
-            2830
-          ],
-          "size": [
-            420,
-            28
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              420,
-              28
-            ]
-          }
-        },
-        {
           "id": "summit-platform",
           "type": "solid",
           "resource": null,
@@ -702,16 +486,52 @@
           }
         },
         {
-          "id": "upper-cover",
+          "id": "device-room-floor",
           "type": "solid",
           "resource": null,
           "position": [
-            490,
-            2138
+            275,
+            1470
           ],
           "size": [
-            42,
-            140
+            255,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "floor",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              255,
+              28
+            ]
+          }
+        },
+        {
+          "id": "device-room-left",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            275,
+            1498
+          ],
+          "size": [
+            30,
+            82
           ],
           "anchor": [
             0,
@@ -732,8 +552,224 @@
               0
             ],
             "size": [
-              42,
-              140
+              30,
+              82
+            ]
+          }
+        },
+        {
+          "id": "device-room-right",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            505,
+            1498
+          ],
+          "size": [
+            25,
+            82
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              25,
+              82
+            ]
+          }
+        },
+        {
+          "id": "cover-approach",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            0,
+            1720
+          ],
+          "size": [
+            505,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              505,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-entry-ceiling",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            280,
+            2055
+          ],
+          "size": [
+            840,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "ceiling",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              840,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-outer-seal",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            -360,
+            2055
+          ],
+          "size": [
+            108,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "ceiling",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              108,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-cover",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            280,
+            2134
+          ],
+          "size": [
+            68,
+            646
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              68,
+              646
+            ]
+          }
+        },
+        {
+          "id": "cover-exit",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            365,
+            2818
+          ],
+          "size": [
+            465,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              465,
+              28
             ]
           }
         }
@@ -849,19 +885,21 @@
           "id": "upper-laser",
           "kind": "laser",
           "bounds": [
-            532,
-            2240,
+            0,
+            2084,
             1120,
-            2252
+            2816
           ],
           "cover": "upper-cover",
           "facing": -1,
           "timing": {
-            "warning": 0.7,
-            "active": 1.8,
-            "off": 2.2
+            "warning": 0.8,
+            "active": 1.2,
+            "off": 3.0
           },
-          "implemented": false
+          "implemented": true,
+          "beam_height": 12,
+          "damage": 25
         },
         {
           "id": "upper-right-blades",
@@ -1012,96 +1050,6 @@
           ]
         },
         {
-          "platform": "upper-step-a",
-          "bounds": [
-            478.8,
-            1897,
-            781.2,
-            1930
-          ]
-        },
-        {
-          "platform": "upper-step-a",
-          "bounds": [
-            533.4,
-            1870,
-            697.2,
-            1897
-          ]
-        },
-        {
-          "platform": "upper-cover-platform",
-          "bounds": [
-            88.2,
-            2077,
-            541.8,
-            2110
-          ]
-        },
-        {
-          "platform": "upper-cover-platform",
-          "bounds": [
-            170.10000000000002,
-            2050,
-            415.8,
-            2077
-          ]
-        },
-        {
-          "platform": "upper-step-b",
-          "bounds": [
-            58.800000000000004,
-            2257,
-            361.20000000000005,
-            2290
-          ]
-        },
-        {
-          "platform": "upper-step-c",
-          "bounds": [
-            380.8,
-            2437,
-            683.2,
-            2470
-          ]
-        },
-        {
-          "platform": "upper-step-c",
-          "bounds": [
-            435.4,
-            2410,
-            599.2,
-            2437
-          ]
-        },
-        {
-          "platform": "upper-step-d",
-          "bounds": [
-            50.96000000000001,
-            2617,
-            313.04,
-            2650
-          ]
-        },
-        {
-          "platform": "upper-step-e",
-          "bounds": [
-            380.8,
-            2797,
-            683.2,
-            2830
-          ]
-        },
-        {
-          "platform": "upper-step-e",
-          "bounds": [
-            435.4,
-            2770,
-            599.2,
-            2797
-          ]
-        },
-        {
           "platform": "summit-platform",
           "bounds": [
             -32.19999999999999,
@@ -1181,26 +1129,60 @@
         "lower-landing",
         "rail-dock",
         "rail-arrival",
-        "upper-step-a",
-        "upper-cover-platform",
-        "upper-step-b",
-        "upper-step-c",
-        "upper-step-d",
-        "upper-step-e",
+        "device-room-floor",
+        "cover-approach",
+        "cover-exit",
         "summit-platform"
       ],
       "notes": [
         "충돌 높이 H=140. 최초 착지 +2.7H, 통로 유효 폭8H.",
         "발판 상판만 충돌. 받침은 표시용. 엄폐벽은 몸체 전체 충돌.",
-        "현재 몬스터 없음. 칼날과 레이저는 미작동 위치 표식만 사용.",
-        "연속 벽의 벽점프 우회는 함정 미작동 블록아웃에서 허용. 레일은 별도 검증.",
+        "상단 레이저만 실행. 하단 레이저와 칼날은 위치 표식.",
+        "레일 이후 유물 복귀로 입구 개방. 엄폐 안쪽 벽 간격 280, 중간 발판 없음.",
         "보스방 전환과 엔딩은 미구현. 정상 문과 전환 영역만 지정."
       ],
       "wall_face_width": 70,
       "corridor": [
         0,
         1120
-      ]
+      ],
+      "relic_gate": {
+        "bounds": [
+          0,
+          2055,
+          280,
+          2083
+        ],
+        "anchor_bounds": [
+          715,
+          1777,
+          795,
+          1779
+        ],
+        "chamber_bounds": [
+          270,
+          1469,
+          550,
+          1650
+        ],
+        "device_bounds": [
+          385,
+          1498,
+          425,
+          1532
+        ],
+        "recovery_bounds": [
+          309,
+          1498,
+          337,
+          1532
+        ],
+        "recovery_spawn": [
+          755,
+          1778,
+          0
+        ]
+      }
     }
   ]
 }

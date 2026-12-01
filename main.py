@@ -1049,7 +1049,10 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
         if save_session is not None and (pico.SDLK_r in pressed_keys or restart_ready):
             # Retrying a saved game keeps milestones; a fresh adventure is a menu action.
             state = capture_state(player, health, lower, approach)
-            if pico.SDLK_r in pressed_keys:
+            if state["room"] == "map2_ascent":
+                state["player"]["pose"] = list(lower.ascent.spawn_pose)
+                state["resume_safe"] = True
+            elif pico.SDLK_r in pressed_keys:
                 try:
                     state = save_session.store.read(save_session.slot)
                 except SaveError:
