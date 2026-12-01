@@ -28,6 +28,7 @@ from route_camera import RouteCamera
 from save_game import SaveError, SaveStore
 from save_menu import run_save_menu, ui_font_path
 from save_state import capture_state, restore_state
+from title_card import forgotten_guardian_title, green_cavern_title
 
 
 SCREEN_WIDTH = 960
@@ -848,8 +849,10 @@ def draw_b1(stage, travel, relic_image, now, *, show_hitboxes, relic_view_held):
 
 
 def present_cave_frame(health, relic_center, frame_start, *, now=None, save_session=None, save_font=None,
-                       overlay=None):
+                       overlay=None, title_card=None):
     now = frame_start if now is None else now
+    if title_card is not None:
+        title_card.draw(SCREEN_WIDTH, SCREEN_HEIGHT, now)
     health.draw_hud(SCREEN_HEIGHT, now)
     draw_relic_indicator(relic_center)
     if save_session is not None and save_font is not None:
@@ -923,6 +926,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
     relic_image = pico.load_image(str(RELIC_IMAGE))
     player = Player(*opening_cave.SPAWN[:2], opening_cave.WORLD_WIDTH, terrain=opening_cave.TERRAIN)
     tutorial = RelicTutorial()
+    area_title = green_cavern_title()
+    boss_title = forgotten_guardian_title()
     # Keep the floor low in the frame when zooming in, rather than magnifying the underground rock.
     camera = Camera(
         SCREEN_WIDTH, opening_cave.WORLD_WIDTH,
@@ -1038,6 +1043,9 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
         simulation_paused = delta_time <= 0
         pressed_keys = (clock.take_keys() if not simulation_paused else set()) | (pressed_keys & {pico.SDLK_r})
         restart_ready = not tutorial_paused and health.ready_to_restart(now)
+        if pico.SDLK_r in pressed_keys or restart_ready:
+            area_title.reset()
+            boss_title.reset()
         if save_session is not None and (pico.SDLK_r in pressed_keys or restart_ready):
             # Retrying a saved game keeps milestones; a fresh adventure is a menu action.
             state = capture_state(player, health, lower, approach)
@@ -1115,8 +1123,11 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
                     lower.enter(player, camera, from_right=True)
                     travel.reset()
         elif lower is not None and lower.room == "b1":
+            previous_state = b1_stage.state
             update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,
                       direction=direction, running=running, crouching=crouching, jump_held=jump_held)
+            if previous_state == "tremor" and b1_stage.state == "roar":
+                boss_title.start(now)
             if b1_stage.state == "victory" and not lower.b1_cleared:
                 lower.b1_cleared = True
             if direction > 0 and b1_stage.can_leave:
@@ -1187,6 +1198,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             if approach.stood_up:
                 lower = make_lower()
                 lower.enter(player, camera)
+                area_title.start(now)
         elif lower is None:
             player.update(
                 direction, running, delta_time,
@@ -1213,7 +1225,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             relic_center = draw_b1(b1_stage, travel, relic_image, now,
                                    show_hitboxes=show_hitboxes, relic_view_held=relic_view_held)
             present_cave_frame(health, relic_center, frame_start, now=now,
-                               save_session=save_session, save_font=save_font)
+                               save_session=save_session, save_font=save_font, title_card=boss_title)
             continue
         shaft_cut = approach.phase in ("descent", "impact")
         relic_center = None
@@ -1293,7 +1305,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             # Shake only the world render; keep tracking, collision and HUD stable.
             camera.x, camera.y = render_origin
         present_cave_frame(health, relic_center, frame_start, now=now,
-                           save_session=save_session, save_font=save_font, overlay=tutorial)
+                           save_session=save_session, save_font=save_font, overlay=tutorial, title_card=area_title)
 
 
 def main(*, test_room=False, after_relic=False, opening=False, combat=False,

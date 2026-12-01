@@ -12,6 +12,7 @@
 | 플레이어 체력, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration` |
 | 주인공 피격 경직·넉백·히트스톱·섬광·무적 점멸·진동 | `gameplay.json` → `player_hit` ([동작과 검증](player-hit-feedback.md)) |
 | 첫 유물 안내의 페이드와 읽기 대기 | `gameplay.json` → `relic_tutorial.fade_in_seconds` (0.65), `minimum_read_seconds` (1.2), `fade_out_seconds` (0.45). [동작과 검수](relic-tutorial.md) |
+| 지역명·보스명 표시 시간 | `gameplay.json` → `title_cards`의 `area_*`와 `boss_*`. 각각 페이드인·유지·페이드아웃 시간을 초 단위로 지정합니다. 글자와 장식 PNG는 [제작 스크립트](../tools/bake_title_cards.py)로 다시 만들 수 있습니다. |
 | 자동 저장·실패 재시도 간격 | `gameplay.json` → `save.autosave_interval`, `save.write_retry_interval` (기본 각5초) |
 | 적 체력·피해·공격 간격, B1 점프·집게 회복 | `gameplay.json` → `golem`, `pillbug`, `shield`, `boss`, `rockfall` |
 | 하단 카메라, 레일 속도, 석궁, A구간 봉인 제한 시간 | `gameplay.json` → `route_camera`, `rail`, `launcher`, `seal` |

@@ -86,6 +86,16 @@ class RelicTutorialTuning:
 
 
 @dataclass(frozen=True)
+class TitleCardTuning:
+    area_fade_in: float = 0.8
+    area_hold: float = 1.65
+    area_fade_out: float = 0.9
+    boss_fade_in: float = 0.4
+    boss_hold: float = 1.5
+    boss_fade_out: float = 0.65
+
+
+@dataclass(frozen=True)
 class HitStopTuning:
     hitstop_duration: float
 
@@ -197,6 +207,7 @@ class GameplayConfig:
     player_hit: PlayerHitTuning
     relic: RelicTuning
     relic_tutorial: RelicTutorialTuning
+    title_cards: TitleCardTuning
     hit_stop: HitStopTuning
     route_camera: CameraTuning
     golem: GolemTuning
@@ -265,6 +276,7 @@ def load_gameplay(path=GAMEPLAY_PATH):
     # Later additions to version 1 retain defaults in older configurations.
     if isinstance(data, dict):
         for name, defaults in (("save", SaveTuning()), ("relic_tutorial", RelicTutorialTuning()),
+                               ("title_cards", TitleCardTuning()),
                                ("player_hit", PlayerHitTuning())):
             section = data.get(name, {})
             if isinstance(section, dict):

@@ -37,7 +37,18 @@ class B1MainFlowTests(unittest.TestCase):
         frames = count()
         travel = main.RelicTravel()
         draw_boss = B1EncounterStage.draw
+        present = main.present_cave_frame
         rendered = set()
+        title_starts = []
+        previous_title_start = None
+
+        def record_present(*args, **kwargs):
+            nonlocal previous_title_start
+            title = kwargs.get("title_card")
+            if title is not None and title.started_at is not None and title.started_at != previous_title_start:
+                title_starts.append(state.stage.state)
+                previous_title_start = title.started_at
+            present(*args, **kwargs)
 
         def start_at_lantern(room, player, camera):
             state.room, state.player = room, player
@@ -223,6 +234,7 @@ class B1MainFlowTests(unittest.TestCase):
         with patch.object(LowerCaves, "start_after_relic", new=start_at_lantern), \
                 patch.object(LowerCaves, "draw"), \
                 patch.object(B1EncounterStage, "draw", new=render_boss), \
+                patch.object(main, "present_cave_frame", new=record_present), \
                 patch.object(main, "Health", side_effect=create_health), \
                 patch.object(main, "RelicTravel", return_value=travel), \
                 patch.object(main, "show_loading_progress", return_value=True) as progress, \
@@ -236,3 +248,4 @@ class B1MainFlowTests(unittest.TestCase):
         self.assertEqual([step.args for step in progress.call_args_list],
                          [(n, main.REGION_LOAD_STEPS) for n in range(main.REGION_LOAD_STEPS + 1)])
         self.assertEqual(state.step, "done")
+        self.assertEqual(title_starts, ["roar", "roar"])

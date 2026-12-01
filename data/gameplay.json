@@ -66,6 +66,14 @@
     "minimum_read_seconds": 1.2,
     "fade_out_seconds": 0.45
   },
+  "title_cards": {
+    "area_fade_in": 0.8,
+    "area_hold": 1.65,
+    "area_fade_out": 0.9,
+    "boss_fade_in": 0.4,
+    "boss_hold": 1.5,
+    "boss_fade_out": 0.65
+  },
   "hit_stop": {
     "hitstop_duration": 0.04
   },
