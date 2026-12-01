@@ -7,6 +7,7 @@
 | 이동·점프·벽타기·히트박스 | `gameplay.json` → `player` |
 | 공격 명중 시 주인공 반동·지상 마찰 | `gameplay.json` → `player.attack_recoil_speed`, `attack_recoil_duration`, `attack_recoil_ground_friction` ([지상·공중 비교](attack-recoil.md)) |
 | 플레이어 체력, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration` |
+| 주인공 피격 경직·넉백·히트스톱·섬광·무적 점멸·진동 | `gameplay.json` → `player_hit` ([동작과 검증](player-hit-feedback.md)) |
 | 첫 유물 안내의 페이드와 읽기 대기 | `gameplay.json` → `relic_tutorial.fade_in_seconds` (0.65), `minimum_read_seconds` (1.2), `fade_out_seconds` (0.45). [동작과 검수](relic-tutorial.md) |
 | 자동 저장·실패 재시도 간격 | `gameplay.json` → `save.autosave_interval`, `save.write_retry_interval` (기본 각5초) |
 | 적 체력·피해·공격 간격, B1 점프·집게 회복 | `gameplay.json` → `golem`, `pillbug`, `shield`, `boss`, `rockfall` |

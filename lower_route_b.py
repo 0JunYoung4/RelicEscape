@@ -206,7 +206,7 @@ class LowerRouteB:
         if self.shield in self.awake and target:
             hit = self.shield.bash_contact(target)
             if hit is not None:
-                health.take_enemy_hit(hit, now, BASH_DAMAGE)
+                health.take_enemy_hit(hit, now, BASH_DAMAGE, source_x=self.shield.x)
 
     def draw(self, camera, screen_height, *, passage_left=C_PASSAGE[0], backdrop_right=WIDTH, draw_entry=True,
              draw_depth=True):

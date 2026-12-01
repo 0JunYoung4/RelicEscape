@@ -270,6 +270,8 @@ class B1ShellPhaseTests(unittest.TestCase):
             self.assertEqual(stage.health.current, starting_health - 2 * JUMP_DAMAGE)
             second_impact = stage.time
 
+            # Taking the slam now locks attacks briefly; counter after hurt recovery.
+            self.wait_for(lambda: stage.player.hurt_remaining == 0)
             self.swing()
             self.assertEqual(stage.boss_hp, BOSS_HALF_HP - stage.player.attack_power)
             self.wait_for(lambda: stage.combat.completed == 1)

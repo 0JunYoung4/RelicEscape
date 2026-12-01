@@ -54,6 +54,25 @@ class HealthTuning:
 
 
 @dataclass(frozen=True)
+class PlayerHitTuning:
+    hurt_duration: float = 0.30
+    knockback_speed: float = 580.0
+    knockback_duration: float = 0.22
+    lift_speed: float = 260.0
+    tilt_radians: float = 0.38
+    hitstop_duration: float = 0.075
+    body_flash_duration: float = 0.065
+    blink_period: float = 0.12
+    blink_opacity: float = 0.38
+    shake_duration: float = 0.22
+    shake_pixels: float = 5.0
+    effect_duration: float = 0.38
+    burst_radius: float = 100.0
+    spark_count: int = 11
+    particle_gravity: float = 360.0
+
+
+@dataclass(frozen=True)
 class RelicTuning:
     return_mark_duration: float
 
@@ -172,6 +191,7 @@ class SaveTuning:
 class GameplayConfig:
     player: PlayerTuning
     health: HealthTuning
+    player_hit: PlayerHitTuning
     relic: RelicTuning
     relic_tutorial: RelicTutorialTuning
     hit_stop: HitStopTuning
@@ -241,7 +261,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
     data = read_config(path)
     # Later additions to version 1 retain defaults in older configurations.
     if isinstance(data, dict):
-        for name, defaults in (("save", SaveTuning()), ("relic_tutorial", RelicTutorialTuning())):
+        for name, defaults in (("save", SaveTuning()), ("relic_tutorial", RelicTutorialTuning()),
+                               ("player_hit", PlayerHitTuning())):
             section = data.get(name, {})
             if isinstance(section, dict):
                 data = {**data, name: {**asdict(defaults), **section}}
@@ -264,6 +285,13 @@ def load_gameplay(path=GAMEPLAY_PATH):
         (c.fall_line < c.foot_line < c.rise_line < 1, "route_camera: expected 0 < fall < foot < rise < 1"),
         (g.attack_release < g.attack_duration, "golem.attack_release must precede the end of the attack"),
         (cfg.boss.boss_max_hp >= 2, "boss.boss_max_hp must be at least 2"),
+        (cfg.player_hit.knockback_duration <= cfg.player_hit.hurt_duration < cfg.health.contact_invulnerability,
+         "player_hit: expected knockback ≤ hurt duration < contact invulnerability"),
+        (cfg.player_hit.body_flash_duration < cfg.player_hit.hurt_duration,
+         "player_hit.body_flash_duration must precede recovery"),
+        (cfg.player_hit.blink_opacity <= 1, "player_hit.blink_opacity must not exceed 1"),
+        (cfg.player_hit.tilt_radians <= 1, "player_hit.tilt_radians must not exceed 1"),
+        (cfg.player_hit.spark_count <= 32, "player_hit.spark_count must not exceed 32"),
     )
     for valid, message in rules:
         if not valid:

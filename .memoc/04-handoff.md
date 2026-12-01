@@ -17,6 +17,8 @@ Last synced: 2026-11-05T03:23:05
 
 - 2026-12-01 공격반동은 player.attack_recoil_speed900/duration.24/ground_friction3. recoil_remaining을속도비율로유지하고지상에서3배빨리소모해36/108월드. 착지다음갱신부터마찰·일반점프는유지·벽점프/막힘은취소·잔여dt입력복귀. 기존설정누락기본3·오류4종, 반동10·관련설정/피격/히트스톱과SDL17프레임확인. 장시간전체화면감각미확인. [재현](../docs/attack-recoil.md)
 
+- 2026-12-01 피격: Health의 유효피해 이벤트를 apply_hit_reaction으로 한 번 소비, take_hitstop으로 본편/B1 시계에 연결. Player.hurt는 공격/예약/벽점프 취소·충돌 기반 감쇠넉백/상향반동, 발 앵커 회전과 flash/opacity·알파 복원. 렌더 shake는 HUD/실좌표와 분리. 새 Player/Health/VFX 검사와 실제 본편 좌우접촉/공중수정탄 캡처 확인, 전체화면 수동/장시간 성능 미측정. [설정·도구·검증](../docs/player-hit-feedback.md)
+
 - 2026-12-01 `lower_route_backdrop.py`/`data/lower-route-depth.json`: A/B/C공통회랑1회·반전접합석벽·공통벽/부조pivot. lower_caves는전체배경/중경뒤전체지형으로정리, connection RGB환경색만변경·alpha유지. AB660/BC360폭바닥은A원화crop+양옆/하단fade·23종돌/이끼로연결, C기존690fade를BC폭/2로좁힘. 도형판정/카메라/버튼유지. 하단28/최종미술7·SDL6뷰/58프레임확인, 장시간수동/성능미측정. [재현](../docs/lower-route-continuity.md)
 
 - 2026-12-01 `relic_tutorial.py`/main: 실제획득False→True에v2열기·전체정지, .65/1.2/새X/.45. firstdraw의실제viewport캡처(scale1로읽고복원)로정지배경,닫힘프레임1회복원후해제. 게임clock/저장playtime0·입력clear·진행저장계속, 보유load미표시. config기본값/검증·관련35검사·SDL99프레임/정지89·물리/논리해상도와resize확인. 전체화면장시간수동은미측정. [재현·화면](../docs/relic-tutorial.md)

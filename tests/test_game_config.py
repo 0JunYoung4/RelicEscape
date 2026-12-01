@@ -57,3 +57,18 @@ class GameplayConfigTests(unittest.TestCase):
         self.path.write_text('{"version":1,"version":1}', encoding="utf-8")
         with self.assertRaisesRegex(ConfigError, "duplicate key"):
             load_gameplay(self.path)
+
+    def test_player_hit_addition_has_defaults_and_validates_recovery_and_render_limits(self):
+        del self.raw["player_hit"]
+        self.assertEqual(self.load().player_hit, GAMEPLAY.player_hit)
+        self.raw["player_hit"] = {"hurt_duration": .4}
+        self.assertEqual(self.load().player_hit.hurt_duration, .4)
+        for changes, message in (({"hurt_duration": .1}, "knockback"),
+                                 ({"hurt_duration": .8}, "invulnerability"),
+                                 ({"blink_opacity": 1.1}, "blink_opacity"),
+                                 ({"spark_count": 33}, "spark_count"),
+                                 ({"spark_count": 4.5}, "spark_count")):
+            with self.subTest(changes=changes):
+                self.raw["player_hit"] = changes
+                with self.assertRaisesRegex(ConfigError, message):
+                    self.load()

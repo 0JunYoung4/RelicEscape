@@ -2,8 +2,9 @@
 
 import json
 from bisect import bisect_right
+from ctypes import byref, c_ubyte
 from itertools import accumulate
-from math import sqrt
+from math import cos, sin, sqrt
 from pathlib import Path
 
 from pico2d import draw_rectangle, load_image
@@ -44,6 +45,7 @@ WALL_JUMP_SPEED_X = GAMEPLAY.player.wall_jump_speed_x
 WALL_JUMP_SPEED_Y = GAMEPLAY.player.wall_jump_speed_y
 WALL_JUMP_PUSH_TIME = GAMEPLAY.player.wall_jump_push_time
 CONTACT_EPSILON = 0.000001
+HURT = GAMEPLAY.player_hit
 
 
 class Animation:
@@ -64,34 +66,47 @@ class Animation:
             return min(bisect_right(self.frame_ends_ms, elapsed * 1000), len(self.frames) - 1)
         return int(elapsed * self.fps) % len(self.frames)
 
-    def draw(self, x, y, facing, elapsed, camera, frame_index=None, *, tint=None, flash=0):
+    def draw(
+        self, x, y, facing, elapsed, camera, frame_index=None, *, tint=None, flash=0,
+        opacity=1, rotation=0,
+    ):
         if frame_index is None:
             frame_index = self.frame_at(elapsed)
         frame = self.frames[frame_index]
         width, height = frame["width"], frame["height"]
         anchor_x, anchor_y = frame.get("foot_anchor", self.foot_anchor)
         # Anchor ground contact or the projected foot position of an airborne pose.
-        center_x = x + facing * (width / 2 - anchor_x) * self.scale
-        center_y = y + (anchor_y - height / 2) * self.scale
+        offset_x = facing * (width / 2 - anchor_x) * self.scale
+        offset_y = (anchor_y - height / 2) * self.scale
+        center_x = x + offset_x * cos(rotation) - offset_y * sin(rotation)
+        center_y = y + offset_x * sin(rotation) + offset_y * cos(rotation)
         screen_x, screen_y = camera.world_to_screen(center_x, center_y)
         display_scale = self.scale * camera.zoom
         # Asset metadata uses top-left coordinates; pico2D clips from bottom-left.
         if tint is not None:
             pico.SDL_SetTextureColorMod(self.image.texture, *tint)
+        opacity = min(1.0, max(0.0, opacity))
+        original_alpha = c_ubyte(255)
+        if opacity != 1 or flash > 0:
+            pico.SDL_GetTextureAlphaMod(self.image.texture, byref(original_alpha))
+        if opacity != 1:
+            pico.SDL_SetTextureAlphaMod(self.image.texture, round(original_alpha.value * opacity))
         try:
             self.image.clip_composite_draw(
                 frame["x"], self.image.h - frame["y"] - height,
-                width, height, 0, "h" if facing < 0 else "",
+                width, height, rotation, "h" if facing < 0 else "",
                 screen_x, screen_y, width * display_scale, height * display_scale,
             )
         finally:
             if tint is not None:
                 pico.SDL_SetTextureColorMod(self.image.texture, 255, 255, 255)
+            if opacity != 1:
+                pico.SDL_SetTextureAlphaMod(self.image.texture, original_alpha.value)
         draw_flash(self.image, "clip_composite_draw", (
             frame["x"], self.image.h - frame["y"] - height,
-            width, height, 0, "h" if facing < 0 else "",
+            width, height, rotation, "h" if facing < 0 else "",
             screen_x, screen_y, width * display_scale, height * display_scale,
-        ), flash)
+        ), flash * opacity * original_alpha.value / 255)
 
 
 class Player:
@@ -125,6 +140,8 @@ class Player:
         self.jump_origin_y = None
         self.wall_jump_remaining = 0.0
         self.wall_jump_speed = 0.0
+        self.hurt_remaining = 0.0
+        self.hurt_direction = 0
 
         # Use the approved source directly, rather than the old 64x64 export.
         idle_frame = {"x": 472, "y": 202, "width": 355, "height": 1011}
@@ -166,6 +183,15 @@ class Player:
         self, direction, running, delta_time, jump_pressed=False, crouch_held=False,
         *, attack_pressed=False, jump_held=True,
     ):
+        if self.hurt_remaining > 0:
+            hurt_dt = min(max(0.0, delta_time), self.hurt_remaining)
+            self._advance_hurt(hurt_dt)
+            if delta_time > hurt_dt:
+                self.update(
+                    direction, running, delta_time - hurt_dt, crouch_held=crouch_held,
+                    jump_held=jump_held,
+                )
+            return
         next_state = "idle"
         previous_x = self.x
         self.look_down_held = crouch_held
@@ -297,7 +323,56 @@ class Player:
             if self.animation_time >= idle_cycle:
                 self.animation_time = 0.0
 
+    def take_hit(self, direction):
+        """Interrupt combat and give the body a brief collision-aware damage recoil."""
+        self.hurt_direction = 1 if direction > 0 else -1
+        self.facing = -self.hurt_direction
+        self.attack_time = None
+        self.buffered_attack_down = None
+        self.slash = None
+        self.recoil_remaining = 0.0
+        self.recoil_direction = 0
+        self.wall_jump_remaining = 0.0
+        self.wall_jump_speed = 0.0
+        self.wall_direction = 0
+        self.jump_buffer_remaining = 0.0
+        self.jump_origin_y = None
+        self.look_down_held = False
+        self._try_stand()
+        self.vertical_speed = HURT.lift_speed
+        self.grounded = False
+        self.state = "hurt"
+        self.animation_time = 0.0
+        self.hurt_remaining = HURT.hurt_duration
+
+    def _advance_hurt(self, delta_time):
+        elapsed = HURT.hurt_duration - self.hurt_remaining
+        push_time = min(delta_time, max(0.0, HURT.knockback_duration - elapsed))
+        distance = HURT.knockback_speed * push_time * (
+            1 - (elapsed + push_time / 2) / HURT.knockback_duration
+        )
+        self._move_horizontal(self.hurt_direction * distance)
+        self._try_stand()
+        # Split the trajectory at its apex, so a long frame still sees a low ceiling.
+        ascending_time = min(delta_time, max(0.0, self.vertical_speed / GRAVITY))
+        for step in (ascending_time, delta_time - ascending_time):
+            if step <= 0:
+                continue
+            distance = self.vertical_speed * step - GRAVITY * step ** 2 / 2
+            self.vertical_speed -= GRAVITY * step
+            self._move_vertical(distance)
+        self.animation_time += delta_time
+        self.hurt_remaining = max(0.0, self.hurt_remaining - delta_time)
+        if self.hurt_remaining <= CONTACT_EPSILON:
+            self.hurt_remaining = 0.0
+            self.grounded = self.vertical_speed <= 0 and self._has_support()
+            self.wall_direction = 0 if self.grounded else self._touching_wall()
+            self.state = ("crouch" if self.crouch_time > 0 else "idle") if self.grounded else "jump"
+            self.animation_time = 0.0 if self.grounded else TAKEOFF_FRAME_DURATION
+
     def recoil_from_hit(self, facing, swing_id):
+        if self.hurt_remaining > 0:
+            return
         if self.recoil_swing == swing_id:
             return
         self.recoil_swing = swing_id
@@ -316,6 +391,8 @@ class Player:
         self.wall_jump_remaining = 0.0
         self.recoil_remaining = 0.0
         self.recoil_direction = 0
+        self.hurt_remaining = 0.0
+        self.hurt_direction = 0
         self.jump_buffer_remaining = 0.0
         self.jump_origin_y = None
         self.grounded = self._has_support()
@@ -537,7 +614,7 @@ class Player:
                 90, 210, 255,
             )
 
-    def draw(self, camera, *, show_body=True, tint=None):
+    def draw(self, camera, *, show_body=True, tint=None, flash=0, opacity=1):
         if self.slash is not None:
             age, facing, attack_key = self.slash
             draw_slash(
@@ -545,10 +622,27 @@ class Player:
                 downward=attack_key == "air_down_attack",
             )
         if show_body:
-            self.draw_body(camera, tint=tint)
+            self.draw_body(camera, tint=tint, flash=flash, opacity=opacity)
 
-    def draw_body(self, camera, *, tint=None):
+    def draw_body(self, camera, *, tint=None, flash=0, opacity=1):
         draw_options = {} if tint is None else {"tint": tint}
+        if flash:
+            draw_options["flash"] = flash
+        if opacity != 1:
+            draw_options["opacity"] = opacity
+        if self.hurt_remaining > 0:
+            remaining_ratio = self.hurt_remaining / HURT.hurt_duration
+            if self.crouch_time > 0:
+                animation, frame_index = self.animations["crouch"], self.get_crouch_frame()
+            else:
+                # The tucked limbs read as a recoil pose; rotate around the virtual foot.
+                animation, frame_index = self.animations["jump"], 3 if remaining_ratio > .45 else 5
+            animation.draw(
+                self.x, self.y, self.facing, self.animation_time, camera, frame_index,
+                rotation=-self.hurt_direction * HURT.tilt_radians * remaining_ratio ** 2,
+                **draw_options,
+            )
+            return
         if self.attack_time is not None:
             attack = self.animations[self.attack_animation_key]
             frame_index = attack.frame_at(self.attack_time)

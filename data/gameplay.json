@@ -40,6 +40,23 @@
     "spike_damage": 25,
     "contact_damage": 10
   },
+  "player_hit": {
+    "hurt_duration": 0.3,
+    "knockback_speed": 580.0,
+    "knockback_duration": 0.22,
+    "lift_speed": 260.0,
+    "tilt_radians": 0.38,
+    "hitstop_duration": 0.075,
+    "body_flash_duration": 0.065,
+    "blink_period": 0.12,
+    "blink_opacity": 0.38,
+    "shake_duration": 0.22,
+    "shake_pixels": 5.0,
+    "effect_duration": 0.38,
+    "burst_radius": 100.0,
+    "spark_count": 11,
+    "particle_gravity": 360.0
+  },
   "relic": {
     "return_mark_duration": 3.0
   },

@@ -11,14 +11,14 @@ os.environ["SDL_AUDIODRIVER"] = "dummy"
 os.environ["SDL_RENDER_DRIVER"] = "software"
 
 import main
-from health import HIT_FLASH_DURATION, SPIKE_HEIGHT, Health, SpikeBed
+from health import HIT_FLASH_DURATION, PLAYER_HIT, SPIKE_HEIGHT, Health, SpikeBed
 from launcher import FLIGHT_RADIUS, RelicFlight
 from pico2d import pico2d as pico
 from player import Player
 
 
 class HealthTests(unittest.TestCase):
-    def test_spike_feedback_uses_the_overlap_and_ends_before_the_return(self):
+    def test_spike_feedback_uses_the_overlap_and_fades_independently_of_recovery(self):
         pico.open_canvas(main.SCREEN_WIDTH, main.SCREEN_HEIGHT)
         self.addCleanup(pico.close_canvas)
         spike = SpikeBed(100, 260, main.GROUND_Y)
@@ -32,12 +32,12 @@ class HealthTests(unittest.TestCase):
                 self.assertTrue(health.check_spikes(player, (spike,), 0))
                 self.assertEqual(health.hit_position, (contact_x, spike.y + SPIKE_HEIGHT))
 
-                with patch.object(pico, "draw_rectangle") as draw:
+                with patch.object(pico, "SDL_RenderGeometry") as draw:
                     health.draw_hit(camera, HIT_FLASH_DURATION / 2)
-                    self.assertEqual(draw.call_count, 6)
+                    draw.assert_called_once()
                     self.assertIsNotNone(health.hit_tint(HIT_FLASH_DURATION / 2))
                     draw.reset_mock()
-                    health.draw_hit(camera, HIT_FLASH_DURATION)
+                    health.draw_hit(camera, PLAYER_HIT.effect_duration)
                     draw.assert_not_called()
                     self.assertIsNone(health.hit_tint(HIT_FLASH_DURATION))
 
@@ -115,6 +115,7 @@ class HealthTests(unittest.TestCase):
             visible[frame] = pixels
 
         with patch.object(main, "Player", side_effect=create_player), \
+                patch.object(Health, "take_hitstop", return_value=0), \
                 patch.object(main, "configure_display", return_value=False), \
                 patch.object(main, "run_title", return_value=False), \
                 patch.object(main, "poll_events", side_effect=read_events), \

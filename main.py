@@ -460,7 +460,7 @@ def draw_scene(
         if crossbow_relic_image is not None:
             draw_relic(crossbow_relic_image, camera, *crossbow.relic_position, None)
     if return_effect is None or not return_effect.draw(player, camera, frame_start, lighting):
-        player.draw(camera, tint=health.hit_tint(frame_start) if health is not None else None)
+        player.draw(camera, **health.player_draw_options(frame_start) if health is not None else {})
     if health is not None:
         health.draw_hit(camera, frame_start)
     if show_hitboxes:
@@ -627,11 +627,15 @@ def run_game(fullscreen):
     camera.follow(player.x)
     show_hitboxes = False
     previous_time = perf_counter()
+    clock = HitStopClock(previous_time)
 
     while True:
         frame_start = perf_counter()
-        delta_time = min(frame_start - previous_time, 0.05)
+        real_delta = max(0.0, frame_start - previous_time)
         previous_time = frame_start
+        clock.request(health.take_hitstop())
+        delta_time = min(clock.advance(real_delta), 0.05)
+        now = clock.now
         events = poll_events()
         if quit_requested(events):
             return None
@@ -644,10 +648,11 @@ def run_game(fullscreen):
         show_hitboxes = update_hitbox_visibility(events, show_hitboxes)
         direction, running, crouching = read_movement()
         manual_restart = pico.SDLK_r in pressed_keys
-        if manual_restart or health.ready_to_restart(frame_start):
+        if manual_restart or health.ready_to_restart(now):
+            clock.reset()
             player.recover_at(*TEST_SPAWN)
             player.facing = 1
-            health = Health(TEST_SPAWN, returned_at=None if manual_restart else frame_start)
+            health = Health(TEST_SPAWN, returned_at=None if manual_restart else now)
             carriage = copy(initial_carriage)
             crossbow = copy(initial_crossbow)
             travel.reset()
@@ -662,12 +667,15 @@ def run_game(fullscreen):
             keys = pico.SDL_GetKeyboardState(None)
             jump_held = bool(keys[pico.SDL_SCANCODE_SPACE])
             relic_view_held = bool(keys[pico.SDL_SCANCODE_C])
-        if not has_focus or health.recovering(frame_start):
+        if not has_focus or health.recovering(now):
             pressed_keys.clear()
+            clock.clear_keys()
+        clock.buffer_keys(pressed_keys - {pico.SDLK_r, pico.SDLK_F11})
+        pressed_keys = clock.take_keys() if delta_time > 0 else set()
         was_aiming = crossbow.aiming
         relic_elsewhere = travel.anchor is not None or crossbow.flight is not None
         carrying_relic = not relic_elsewhere and not carriage.relic_mounted
-        use_relic = pico.SDLK_e in pressed_keys
+        use_relic = pico.SDLK_e in pressed_keys and player.hurt_remaining <= 0
         destination = None
         if crossbow.aiming:
             if use_relic:
@@ -694,10 +702,10 @@ def run_game(fullscreen):
                 )
                 destination = crossbow.flight.return_pose(floor_y)
             else:
-                destination = travel.place_or_recall(player, frame_start)
-        elif pico.SDLK_q in pressed_keys and carrying_relic:
-            destination = travel.return_pose(frame_start)
-        teleported = travel.teleport(player, camera, destination, frame_start, reclaim=use_relic)
+                destination = travel.place_or_recall(player, now)
+        elif pico.SDLK_q in pressed_keys and carrying_relic and player.hurt_remaining <= 0:
+            destination = travel.return_pose(now)
+        teleported = travel.teleport(player, camera, destination, now, reclaim=use_relic)
         if teleported and use_relic:
             carriage.relic_mounted = False
             crossbow.flight = None
@@ -705,7 +713,7 @@ def run_game(fullscreen):
             direction, running, crouching = 0, False, False
             jump_held = False
             pressed_keys.clear()
-        if not teleported and not health.recovering(frame_start):
+        if delta_time > 0 and not teleported and not health.recovering(now):
             player.update(
                 direction, running, delta_time,
                 jump_pressed=pico.SDLK_SPACE in pressed_keys,
@@ -713,19 +721,19 @@ def run_game(fullscreen):
                 crouch_held=crouching,
                 attack_pressed=pico.SDLK_x in pressed_keys,
             )
-        if health.check_spikes(player, TEST_SPIKES, frame_start):
+        if health.check_spikes(player, TEST_SPIKES, now):
             crossbow.aiming = False
             travel.effect = ReturnEffect()
-        elif not teleported and not health.recovering(frame_start):
+        elif not teleported and not health.recovering(now):
             carriage.check_attack(player)
-        if health.return_to_safety(player, frame_start):
+        if health.return_to_safety(player, now):
             camera.zoom = camera.normal_zoom
             camera.transitioning = False
         carriage.move(delta_time)
         flight = crossbow.flight
         if flight is not None:
             flight.update(delta_time, player.terrain, player.ground_y, WORLD_WIDTH)
-        if health.recovering(frame_start):
+        if health.recovering(now):
             camera.update(player.x, delta_time)
         elif crossbow.aiming:
             focus = crossbow.x + crossbow.facing * AIM_CAMERA_LOOKAHEAD
@@ -739,7 +747,7 @@ def run_game(fullscreen):
         crossbow_relic_position = crossbow.relic_position
         relic_anchor = travel.anchor
         relic_elsewhere = relic_anchor is not None or crossbow_relic_position is not None
-        can_interact = has_focus and not health.recovering(frame_start)
+        can_interact = has_focus and not health.recovering(now)
         show_crossbow_prompt = (
             can_interact and not relic_elsewhere and not carriage.relic_mounted and crossbow.can_aim(player)
         )
@@ -748,6 +756,9 @@ def run_game(fullscreen):
             target = carriage_position if carriage.relic_mounted else crossbow_relic_position or travel.anchor_position
             if target is not None:
                 camera.focus_relic(target, bottom=0)
+        hit_x, hit_y = health.shake_offset(now)
+        camera.x -= hit_x / camera.zoom
+        camera.y -= hit_y / camera.zoom
         relic_center = None
         if carriage.relic_mounted:
             relic_center = camera.world_to_screen(*carriage_position)
@@ -755,7 +766,7 @@ def run_game(fullscreen):
             relic_center = camera.world_to_screen(*crossbow_relic_position)
         elif relic_anchor is not None:
             relic_position = travel.anchor_position
-            relic_elapsed = frame_start - relic_anchor.placed_at
+            relic_elapsed = now - relic_anchor.placed_at
             relic_center = relic_screen_center(camera, *relic_position, relic_elapsed)
         draw_scene(
             player, camera, show_hitboxes, ground_image=ground_image, spike_image=spike_image,
@@ -770,15 +781,15 @@ def run_game(fullscreen):
             crossbow=crossbow, crossbow_relic_image=relic_image if crossbow_relic_position is not None else None,
             show_crossbow_prompt=show_crossbow_prompt,
             lighting=lighting, relic_center=relic_center,
-            return_effect=travel.effect, frame_start=frame_start, health=health,
+            return_effect=travel.effect, frame_start=now, health=health,
         )
-        travel.draw_marks(player, camera, relic_center, frame_start)
+        travel.draw_marks(player, camera, relic_center, now)
         if relic_anchor is not None:
             draw_relic(relic_image, camera, *relic_position, relic_elapsed)
         camera.x, camera.y = render_origin
-        health.draw_hud(SCREEN_HEIGHT, frame_start)
+        health.draw_hud(SCREEN_HEIGHT, now)
         draw_relic_indicator(relic_center)
-        health.draw_blackout(SCREEN_WIDTH, SCREEN_HEIGHT, frame_start)
+        health.draw_blackout(SCREEN_WIDTH, SCREEN_HEIGHT, now)
         pico.update_canvas()
         sleep(max(0, 1 / 60 - (perf_counter() - frame_start)))
 
@@ -786,7 +797,8 @@ def run_game(fullscreen):
 def update_b1(stage, travel, dt, now, *, pressed_keys, direction, running, crouching, jump_held):
     use = pico.SDLK_e in pressed_keys
     inspect = teleported = False
-    if stage.accepts_player_input and not stage.health.recovering(now):
+    if (stage.accepts_player_input and not stage.health.recovering(now)
+            and stage.player.hurt_remaining <= 0):
         if use and stage.can_inspect:
             travel.reset()
             inspect = True
@@ -1004,6 +1016,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             delta_time = active_delta = 0.0
             direction, running, crouching, jump_held, relic_view_held = 0, False, False, False, False
         if lower is not None and not tutorial_paused:
+            clock.request(health.take_hitstop())
             clock.request(lower.take_hitstop())
             if lower.room == "b1":
                 clock.request(b1_stage.take_hitstop())
@@ -1080,7 +1093,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 lower.leave_b1(player, camera)
                 travel.reset()
         elif lower is not None and not health.recovering(now):
-            use = pico.SDLK_e in pressed_keys
+            use = pico.SDLK_e in pressed_keys and player.hurt_remaining <= 0
             destination = None
             route = lower.route
             if lower.has_relic:
@@ -1090,7 +1103,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                         handled, destination = route.use_relic(player, relic_placed=travel.anchor is not None)
                     if not handled:
                         destination = travel.place_or_recall(player, now)
-                elif pico.SDLK_q in pressed_keys and (route is None or route.mounted_carriage is None):
+                elif (pico.SDLK_q in pressed_keys and player.hurt_remaining <= 0
+                      and (route is None or route.mounted_carriage is None)):
                     destination = travel.return_pose(now)
             if not lower.allows_relic_destination(destination):
                 destination = None
@@ -1149,6 +1163,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                 jump_pressed=pico.SDLK_SPACE in pressed_keys, jump_held=jump_held,
                 crouch_held=crouching, attack_pressed=pico.SDLK_x in pressed_keys,
             )
+        health.apply_hit_reaction(player)
         if save_session is not None:
             save_session.update(active_delta if has_focus else 0,
                                 capture_state(player, health, lower, approach))
@@ -1182,6 +1197,9 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             if not tutorial.active:
                 lower.update_effects(delta_time, player)
             shake_x, shake_y = lower.wall_effects.shake()
+            hit_x, hit_y = health.shake_offset(now)
+            shake_x += hit_x
+            shake_y += hit_y
             camera.x -= shake_x / camera.zoom
             camera.y -= shake_y / camera.zoom
             lower.draw(camera)
@@ -1207,7 +1225,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             )
         if lower is not None:
             if not travel.effect.draw(player, camera, now, None):
-                player.draw(camera, tint=health.hit_tint(now))
+                player.draw(camera, **health.player_draw_options(now))
             lower.draw_hit_impacts(camera)
             health.draw_hit(camera, now)
             if travel.anchor is not None:

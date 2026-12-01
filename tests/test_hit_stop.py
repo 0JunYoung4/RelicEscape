@@ -16,6 +16,7 @@ import main
 from crystal_golem import ATTACK_RELEASE, CrystalGolem
 from crystal_projectile import CrystalProjectile
 from hit_stop import HITSTOP_DURATION, HitStopClock
+from health import Health
 from lower_caves import GALLERY_WIDTH, LowerCaves
 from pillbug import Pillbug
 from player import Player
@@ -109,6 +110,7 @@ class HitStopDamageTests(unittest.TestCase):
 
     def test_boss_body_invulnerability_and_phase_floor_do_not_trigger_damage_pause(self):
         stage = B1EncounterStage.__new__(B1EncounterStage)
+        stage.health = Health((0, 0, 0))
         stage.player = Player(600, 0, GALLERY_WIDTH)
         stage.boss_x, stage.boss_hp = 750, BOSS_MAX_HP
         stage.phase, stage.state = "first", "ready"

@@ -413,6 +413,7 @@ class B1EncounterStage(B1RoarStage):
             self.age += dt
             self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
                                       self.health, self.health_time)
+            self.health.apply_hit_reaction(self.player)
             if self.health.current == 0:
                 self.roar_rocks.clear()
                 return
@@ -454,6 +455,7 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "combat_roar":
             self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
                                       self.health, self.health_time)
+            self.health.apply_hit_reaction(self.player)
             if self.health.current == 0:
                 self.roar_rocks.clear()
             elif self.age * 1000 >= self.duration_ms:
@@ -574,7 +576,7 @@ class B1EncounterStage(B1RoarStage):
         return None
 
     def take_hitstop(self):
-        duration = self.pending_hitstop
+        duration = max(self.pending_hitstop, self.health.take_hitstop())
         self.pending_hitstop = 0.0
         return duration
 
@@ -652,7 +654,8 @@ class B1EncounterStage(B1RoarStage):
         self.hit_landed = False
         if left < strike_right and right > strike_left and bottom < height and top > 0:
             self.hit_landed = self.health.take_enemy_hit((self.player.x, (bottom + top) / 2),
-                                                        self.health_time, damage)
+                                                        self.health_time, damage, source_x=self.boss_x)
+            self.health.apply_hit_reaction(self.player)
 
     def _view(self):
         if self.state == "dying":
@@ -809,6 +812,9 @@ class B1EncounterStage(B1RoarStage):
             dx, dy = self.roar_rocks.shake_offset(self.age)
             self.camera.x = self.camera._clamp_x(self.camera.x + dx * SCALE)
             self.camera.y -= dy * SCALE
+        hit_x, hit_y = self.health.shake_offset(now)
+        self.camera.x -= hit_x / self.camera.zoom
+        self.camera.y -= hit_y / self.camera.zoom
         show_boulder = self.state != "boulder_fall" and self.rock_hit_at is None
         self._draw_room(self.time * 1000, airborne=self.airborne, show_boulder=show_boulder)
         self._draw_gate()
@@ -849,7 +855,7 @@ class B1EncounterStage(B1RoarStage):
                            flash=flash_strength(self))
         self._draw_boulder()
         if draw_player is None or not draw_player(self.camera):
-            self.player.draw(self.camera, tint=self.health.hit_tint(now))
+            self.player.draw(self.camera, **self.health.player_draw_options(now))
         if self.sword_impact is not None:
             self.sword_impact.draw(self.camera)
         self.health.draw_hit(self.camera, now)

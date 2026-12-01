@@ -300,7 +300,9 @@ class LowerRouteATests(unittest.TestCase):
             travel = relic_travel
             return place_or_recall(relic_travel, player, now)
 
-        with patch.object(LowerCaves, "start_after_relic", new=start), \
+        # This camera/puzzle replay teleports onto enemy routes; damage is tested separately.
+        with patch.object(Health, "check_contact", return_value=False), \
+                patch.object(LowerCaves, "start_after_relic", new=start), \
                 patch.object(LowerCaves, "draw", new=record), \
                 patch.object(main.RelicTravel, "place_or_recall", new=remember_anchor), \
                 patch.object(main, "poll_events", side_effect=events), \

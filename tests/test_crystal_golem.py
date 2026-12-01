@@ -202,7 +202,8 @@ class CrystalGolemRoomTests(unittest.TestCase):
             return health
 
         def read_events():
-            return [pico.Event(pico.SDL_QUIT)] if next(event_frames) == 100 else []
+            # Include the new damage pause as well as the existing restart delay.
+            return [pico.Event(pico.SDL_QUIT)] if next(event_frames) == 110 else []
 
         def record_hud(health, height, now):
             frames.append(health.current)

@@ -2,11 +2,12 @@
 
 from ctypes import byref
 from dataclasses import dataclass
-from math import ceil
+from math import ceil, cos, sin, tau
 
 from pico2d import pico2d as pico
 
 from game_config import GAMEPLAY
+from player_hit_feedback import PlayerHitFeedback
 
 
 MAX_HEALTH = GAMEPLAY.health.max_health
@@ -22,22 +23,15 @@ FADE_OUT = GAMEPLAY.health.fade_out
 BLACKOUT_HOLD = GAMEPLAY.health.blackout_hold
 FADE_IN = GAMEPLAY.health.fade_in
 RESTART_DELAY = GAMEPLAY.health.restart_delay
+PLAYER_HIT = GAMEPLAY.player_hit
+SHAKE_X_PERIOD = .055
+SHAKE_Y_PERIOD = .071
+SHAKE_VERTICAL_RATIO = .55
 
 STONE = (62, 79, 92)
 STONE_EDGE = (107, 130, 144)
 RECESS = (22, 33, 45)
 HEALTH_BLUE = (60, 161, 185)
-HIT_CORAL = (214, 117, 88)
-HIT_OLIVE = (154, 159, 83)
-# Horizontal travel, rise, release time (fraction of the burst), size, and color.
-HIT_PARTICLES = (
-    (-12, 5, 0.15, 2, HIT_OLIVE),
-    (-7, 10, 0.00, 2, HIT_CORAL),
-    (-3, 6, 0.26, 1, HIT_CORAL),
-    (4, 12, 0.06, 2, HIT_CORAL),
-    (8, 7, 0.18, 2, HIT_OLIVE),
-    (13, 4, 0.28, 1, HIT_OLIVE),
-)
 
 
 @dataclass(frozen=True)
@@ -89,6 +83,10 @@ class Health:
         self.contact_hit_at = None
         self.hit_position = None
         self.returned_at = returned_at
+        self.feedback = None
+        self._pending_reaction = False
+        self._pending_hitstop = 0.0
+        self._hit_source_x = None
 
     def recovering(self, now):
         if self.returned_at is not None:
@@ -122,6 +120,8 @@ class Health:
             self.hit_at = now
             self.returned_at = None
             self.current = max(0, self.current - SPIKE_DAMAGE)
+            self._start_feedback(self.hit_position, now)
+            self.apply_hit_reaction(player)
             return True
         if player.grounded and not any(spikes.overlaps(hitbox, SAFE_CLEARANCE) for spikes in spike_beds):
             self.safe_pose = (player.x, player.y, player.crouch_time)
@@ -142,10 +142,12 @@ class Health:
                 continue
             position = ((max(left, x - width / 2) + min(right, x + width / 2)) / 2,
                         (max(bottom, y) + min(top, y + height)) / 2)
-            return self.take_enemy_hit(position, now, CONTACT_DAMAGE)
+            landed = self.take_enemy_hit(position, now, CONTACT_DAMAGE, source_x=x)
+            self.apply_hit_reaction(player)
+            return landed
         return False
 
-    def take_enemy_hit(self, position, now, damage):
+    def take_enemy_hit(self, position, now, damage, *, source_x=None):
         if self.current == 0 or self.recovering(now):
             return False
         if self.contact_hit_at is not None and now - self.contact_hit_at < CONTACT_INVULNERABILITY:
@@ -153,10 +155,62 @@ class Health:
         self.hit_position = position
         self.contact_hit_at = now
         self.current = max(0, self.current - damage)
+        self._start_feedback(position, now, source_x=source_x)
         if self.current == 0:
             self.hit_at = now
             self.returned_at = None
         return True
+
+    def _start_feedback(self, position, now, *, source_x=None):
+        self.feedback = PlayerHitFeedback(*position, 1)
+        self._feedback_at = now
+        self._hit_source_x = position[0] if source_x is None else source_x
+        self._pending_reaction = True
+        self._pending_hitstop = max(self._pending_hitstop, PLAYER_HIT.hitstop_duration)
+
+    def apply_hit_reaction(self, player):
+        """Consume one accepted damage event, including projectiles and boss attacks."""
+        if not self._pending_reaction:
+            return False
+        left, _, right, _ = player.get_hitbox()
+        center = (left + right) / 2
+        direction = (1 if center > self._hit_source_x else -1 if center < self._hit_source_x
+                     else -1 if getattr(player, "facing", 1) == 1 else 1)
+        self.feedback.direction = direction
+        player.take_hit(direction)
+        self._pending_reaction = False
+        return True
+
+    def take_hitstop(self):
+        duration, self._pending_hitstop = self._pending_hitstop, 0.0
+        return duration
+
+    def body_flash(self, now):
+        if self.feedback is None:
+            return 0.0
+        age = now - self._feedback_at
+        return max(0.0, min(1.0, 1 - age / PLAYER_HIT.body_flash_duration))
+
+    def player_opacity(self, now):
+        if self.current == 0 or self.contact_hit_at is None:
+            return 1.0
+        age = now - self.contact_hit_at
+        if not PLAYER_HIT.body_flash_duration <= age < CONTACT_INVULNERABILITY:
+            return 1.0
+        return PLAYER_HIT.blink_opacity if int(age / (PLAYER_HIT.blink_period / 2)) % 2 else 1.0
+
+    def player_draw_options(self, now):
+        return dict(tint=self.hit_tint(now), flash=self.body_flash(now), opacity=self.player_opacity(now))
+
+    def shake_offset(self, now):
+        if self.feedback is None:
+            return 0.0, 0.0
+        age = max(0.0, now - self._feedback_at)
+        strength = max(0.0, 1 - age / PLAYER_HIT.shake_duration) ** 2
+        # Screen-pixel displacement, independent of zoom; world coordinates stay fixed.
+        amplitude = PLAYER_HIT.shake_pixels * strength
+        return (self.feedback.direction * amplitude * cos(tau * age / SHAKE_X_PERIOD),
+                amplitude * SHAKE_VERTICAL_RATIO * sin(tau * age / SHAKE_Y_PERIOD))
 
     def hit_strength(self, now):
         hits = [hit for hit in (self.hit_at, self.contact_hit_at) if hit is not None]
@@ -171,25 +225,9 @@ class Health:
         return None
 
     def draw_hit(self, camera, now):
-        strength = self.hit_strength(now)
-        if strength == 0:
-            return
-        x, y = camera.world_to_screen(*self.hit_position)
-        progress = 1 - strength
-        blend_mode = pico.SDL_BlendMode()
-        pico.SDL_GetRenderDrawBlendMode(pico.renderer, byref(blend_mode))
-        pico.SDL_SetRenderDrawBlendMode(pico.renderer, pico.SDL_BLENDMODE_BLEND)
-        try:
-            for travel, rise, delay, size, color in HIT_PARTICLES:
-                flight = (progress - delay) / (1 - delay)
-                if flight < 0:
-                    continue
-                px = round(x + travel * (0.12 + 0.88 * flight))
-                py = round(y + rise * flight * (2.7 - 2 * flight))
-                alpha = round(255 * min(1, (1 - flight) * 1.7))
-                pico.draw_rectangle(px, py, px + size - 1, py + size - 1, *color, alpha, filled=True)
-        finally:
-            pico.SDL_SetRenderDrawBlendMode(pico.renderer, blend_mode)
+        if self.feedback is not None:
+            self.feedback.age = now - self._feedback_at
+            self.feedback.draw(camera)
 
     def draw_hud(self, screen_height, now):
         x, y = 31, screen_height - 29

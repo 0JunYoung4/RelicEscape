@@ -226,6 +226,10 @@ class ReturnEffect:
     def draw(self, player, camera, now, lighting):
         if self.started_at is None:
             return False
+        if player.hurt_remaining > 0:
+            # A newly damaged body must remain visible even during relic arrival.
+            self.started_at = None
+            return False
         age = now - self.started_at
         if age >= RETURN_DURATION:
             self.started_at = None
