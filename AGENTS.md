@@ -40,6 +40,8 @@
 
 ## Map art and rendering
 
+- 맵 2 성채 상승로 제작은 [최신 블록아웃 및 미술 제작 가이드](docs/map2-blockout-guide.md)를 우선한다. 이전 중간 우회실 기획은 참고용이다.
+
 - Lead level design and environment art from the user's room purpose, mood, core mechanics, and progression conditions. Plan the room shape, routes, platforms, passages, landmarks, layer placement, and asset specifications. Make routine placement and art decisions autonomously. When multiple directions fit, recommend one and build a reviewable draft. See [the map design workflow](.memoc/06-project-rules.md#맵-레벨-디자인과-환경-아트).
 - Finish and review one room at a time. Verify depth, visual cohesion, and gameplay readability in the running game and iterate. If game views are inaccessible, request the specific camera views and gameplay states needed for review.
 - Reuse suitable sprites from the [23-piece map decoration set](assets/terrain/moss-grotto-floor-decor/README.md) when building or revising map areas. Match new map art to its crisp dark contours, deep teal shadows, rounded shapes, and restrained moss-green highlights. Vary cluster size, spacing, and silhouette across each area.
