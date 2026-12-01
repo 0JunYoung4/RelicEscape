@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "roar": {"sample": "relicescape-guardian-roar.wav", "volume": 58},
+  "body_slam": {"sample": "relicescape-guardian-body-slam-ground-shock.wav", "volume": 60},
+  "claw_slam": {"sample": "relicescape-guardian-claw-slam-ground-shock.wav", "volume": 55}
+}

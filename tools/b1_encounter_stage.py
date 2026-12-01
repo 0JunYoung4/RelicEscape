@@ -12,6 +12,7 @@ from pico2d import pico2d as pico
 
 from game_config import GAMEPLAY
 from health import Health
+from guardian_audio import GuardianAudio, ROAR, BODY_SLAM, CLAW_SLAM
 from enemy_hit_feedback import (advance_hit_flash, draw_flash, flash_strength,
                                 register_flash_source, trigger_hit_flash)
 from hit_impact import HitImpact, IMPACT_DURATION
@@ -224,6 +225,7 @@ class B1EncounterStage(B1RoarStage):
         self.rails = B1PuzzleRails()
         self.scuttle = _scuttle()
         self.roar_rocks = RoarRockfall()
+        self.guardian_audio = GuardianAudio()
         self.claw_hitbox_art = json.loads(
             (ART.parent / "boss-claw-hitboxes-v1.json").read_text(encoding="utf-8"))["animations"]
         self.claw_marker = _attack_marker(CLAW_HALF_WIDTH, 19)
@@ -411,6 +413,8 @@ class B1EncounterStage(B1RoarStage):
         elif self.state == "roar":
             before = self.age
             self.age += dt
+            if before < self.apex_ms / 1000 <= self.age:
+                self.guardian_audio.play(ROAR)
             self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
                                       self.health, self.health_time)
             self.health.apply_hit_reaction(self.player)
@@ -453,6 +457,8 @@ class B1EncounterStage(B1RoarStage):
         before = self.age
         self.age += dt
         if self.state == "combat_roar":
+            if before < self.apex_ms / 1000 <= self.age:
+                self.guardian_audio.play(ROAR)
             self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
                                       self.health, self.health_time)
             self.health.apply_hit_reaction(self.player)
@@ -470,6 +476,7 @@ class B1EncounterStage(B1RoarStage):
                 self._enter("claw")
         elif self.state == "claw":
             if before < self.claw.impact <= self.age:
+                self.guardian_audio.play(CLAW_SLAM)
                 self._strike(self.claw_center - CLAW_HALF_WIDTH, self.claw_center + CLAW_HALF_WIDTH,
                              CLAW_HEIGHT, CLAW_DAMAGE)
             if self.age >= self.claw.impact + CLAW_RECOVERY:
@@ -481,6 +488,7 @@ class B1EncounterStage(B1RoarStage):
             if self.age >= self.jump.drop:
                 self.boss_x = self.jump_target
             if before < self.jump.impact <= self.age:
+                self.guardian_audio.play(BODY_SLAM)
                 self._strike(*self._jump_bounds(), JUMP_HEIGHT, JUMP_DAMAGE)
             if self.jump_relaunch and self.age >= self.jump.impact + JUMP_RELAUNCH_DELAY:
                 self.jump_relaunch = False
@@ -510,6 +518,7 @@ class B1EncounterStage(B1RoarStage):
                 self._enter("center_claw")
         elif self.state == "center_claw":
             if before < self.claw.impact <= self.age:
+                self.guardian_audio.play(CLAW_SLAM)
                 self._strike(self.claw_center - CLAW_HALF_WIDTH, self.claw_center + CLAW_HALF_WIDTH,
                              CLAW_HEIGHT, CLAW_DAMAGE)
             if self.age >= self.claw.impact + CENTER_IMPACT_HOLD:
