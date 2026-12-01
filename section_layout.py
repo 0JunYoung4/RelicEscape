@@ -140,6 +140,8 @@ def validate(document, *, base=None):
             _vector(light.get("center"), label + ".center")
             _check(all(value > 0 for value in _vector(light.get("radius"), label + ".radius")),
                    label + ".radius", "양수 반경이 필요합니다.")
+            angle = light.get("angle", 0)
+            _check(_number(angle) and -180 <= angle <= 180, label + ".angle", "-180~180도 사이 각도가 필요합니다.")
             color = _vector(light.get("color"), label + ".color", 3)
             _check(all(type(value) is int and 0 <= value <= 255 for value in color), label + ".color", "RGB 0~255 정수가 필요합니다.")
             opacity = light.get("opacity")

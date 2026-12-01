@@ -20,7 +20,7 @@
 | 하단 A/B/C의 공통 배경·중경색·연결 바닥 | `data/lower-route-depth.json` → `pivot`, `recess_*`, `wall_*`, `midground_tint`, `*_seam_width`, `seam_depth` ([연결부 미술](lower-route-continuity.md)) |
 | 첫 동굴 추락 착지방의 레이어·시차·안개·카메라 | `data/landing-chamber.json` → `layers`, `back_fog`, `middle_fog`, `camera_zoom`, `descent_blend` |
 | 다리와 맵 2 입구 오브젝트 | 기존 `data/sections/bridge.json`과 [구간 맵 에디터](section-map-editor.md) |
-| 봉인 통로의 밝은 출구·천장 | `data/sections/bridge.json` → `bridge-approach.exit_lights`, `roof` ([장벽 해제 순서와 화면](bridge-approach.md)) |
+| 봉인 통로의 사선광·천장 | `data/sections/bridge.json` → `bridge-approach.exit_lights` (`angle`은 각도), `roof` ([장벽 해제 순서와 화면](bridge-approach.md)) |
 
 예를 들어 유물 흔적을 3초에서 4초로 조정하려면 `gameplay.json`의 `relic.return_mark_duration`만 바꾼다. A구간 압력판은 별도 제한 시간(`seal.seal_window`)을 쓴다. 전투방 중앙 발판 높이는 `combat.center_platform_heights`의 바닥과 윗면 값으로 조절한다. 렌더링과 충돌이 같은 발판 좌표를 읽지만, 점프가 닿는지는 플레이해서 확인한다.
 

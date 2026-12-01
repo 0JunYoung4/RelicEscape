@@ -2,7 +2,7 @@
 
 from copy import copy
 from ctypes import byref, c_ubyte
-from math import ceil, cos, pi, sin
+from math import ceil, cos, pi, radians, sin
 
 from pico2d import pico2d as pico
 
@@ -311,12 +311,16 @@ class RightBridge(_SectionArt):
                     continue
                 x, y = light["center"]
                 rx, ry = light["radius"]
+                angle = radians(light.get("angle", 0))
+                axis_x, axis_y = cos(angle), sin(angle)
                 geometry = vertex_buffer(_EXIT_LIGHT_SEGMENTS + 1)
                 sx, sy = camera.world_to_screen(x, y)
                 pack_vertex(geometry, 0, sx, self.screen_height - sy,
                             *light["color"], light["opacity"], 0, 0)
                 for index, (cosine, sine) in enumerate(_EXIT_LIGHT_RING, 1):
-                    sx, sy = camera.world_to_screen(x + rx * cosine, y + ry * sine)
+                    dx, dy = rx * cosine, ry * sine
+                    sx, sy = camera.world_to_screen(x + dx * axis_x - dy * axis_y,
+                                                    y + dx * axis_y + dy * axis_x)
                     pack_vertex(geometry, index * VERTEX_SIZE, sx, self.screen_height - sy,
                                 *light["color"], 0, 0, 0)
                 self._colored_geometry(geometry, _EXIT_LIGHT_INDICES, pico.SDL_BLENDMODE_BLEND)
