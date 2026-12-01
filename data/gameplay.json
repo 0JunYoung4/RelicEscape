@@ -42,6 +42,11 @@
   "relic": {
     "return_mark_duration": 3.0
   },
+  "relic_tutorial": {
+    "fade_in_seconds": 0.65,
+    "minimum_read_seconds": 1.2,
+    "fade_out_seconds": 0.45
+  },
   "hit_stop": {
     "hitstop_duration": 0.04
   },

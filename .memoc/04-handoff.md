@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 `relic_tutorial.py`/main: 실제획득False→True에v2열기·전체정지, .65/1.2/새X/.45. firstdraw의실제viewport캡처(scale1로읽고복원)로정지배경,닫힘프레임1회복원후해제. 게임clock/저장playtime0·입력clear·진행저장계속, 보유load미표시. config기본값/검증·관련35검사·SDL99프레임/정지89·물리/논리해상도와resize확인. 전체화면장시간수동은미측정. [재현·화면](../docs/relic-tutorial.md)
+
 - 2026-12-01 `pressure_plate_art.py`/`data/pressure-plate-art.json`: A전원/봉인판2개공통PNG·height36/contact.4·1.8초후광·아래화살표. 하단→상단안내·완료점등,원본alpha/crop유지. `lower_route_a_art`는구형베이지버튼90×38px만인접바닥UV치환. 안내는레일다음그림. 관련17검사·SDL6상태/32프레임;전체화면수동/성능미측정. [재현](../docs/pressure-plates.md)
 
 - 2026-12-01 `LandingChamberArt`/`data/landing-chamber.json`: far.25→뒤fog/light→mid.60→midfog→play1/ceiling1→actor→near1.10. 새PNG3층·원본alpha유지. `OpeningCave.landing_scenery()`가캐시공유, draw_descent는oldshaftBLEND/alpha로1250~1390sourcepxcrossfade후255복원. `LowerCaves`landingenterzoom.37로save로드와일치. 원폭4096/floor0/door3952.64보존. 관련28검사·실제fall39/walk72/양끝뷰확인. [재현](../docs/landing-chamber-depth.md). 전체화면장시간/성능미측정.

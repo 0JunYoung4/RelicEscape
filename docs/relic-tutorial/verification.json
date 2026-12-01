@@ -1,0 +1,1096 @@
+{
+  "fps": 30,
+  "frames": [
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.0,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.0,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.033333333333333,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.033333333333333215,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.066666666666666,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.06666666666666643,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.1,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.09999999999999964,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.133333333333333,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.13333333333333286,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.166666666666666,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.16666666666666607,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.2,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.1999999999999993,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.233333333333333,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.2333333333333325,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.266666666666666,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.2666666666666657,
+      "has_relic": false
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.299999999999999,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.29999999999999893,
+      "has_relic": false
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.00762,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.0294,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.063723,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.10897,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.163523,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.225762,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.294071,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.36683,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.442421,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.519227,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.595627,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.670005,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.740741,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.806217,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.864816,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.914918,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.954905,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.983159,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_in",
+      "alpha": 0.998061,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "reading",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "ready",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 1.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.984352,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.940659,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.8738,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.78865,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.690088,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.58299,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.472235,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.362699,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.259259,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.166794,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.090179,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.034294,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "fade_out",
+      "alpha": 0.004014,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    },
+    {
+      "phase": "hidden",
+      "alpha": 0.0,
+      "game_time": 10.333333333333332,
+      "pose": [
+        5346.0,
+        0
+      ],
+      "animation": 0.33333333333333215,
+      "has_relic": true
+    }
+  ],
+  "paused_frames": 89,
+  "frozen_underlay_restored": true
+}

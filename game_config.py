@@ -58,6 +58,13 @@ class RelicTuning:
 
 
 @dataclass(frozen=True)
+class RelicTutorialTuning:
+    fade_in_seconds: float = 0.65
+    minimum_read_seconds: float = 1.2
+    fade_out_seconds: float = 0.45
+
+
+@dataclass(frozen=True)
 class HitStopTuning:
     hitstop_duration: float
 
@@ -165,6 +172,7 @@ class GameplayConfig:
     player: PlayerTuning
     health: HealthTuning
     relic: RelicTuning
+    relic_tutorial: RelicTutorialTuning
     hit_stop: HitStopTuning
     route_camera: CameraTuning
     golem: GolemTuning
@@ -227,11 +235,12 @@ def _read_section(kind, raw, path):
 
 def load_gameplay(path=GAMEPLAY_PATH):
     data = read_config(path)
-    # Save settings were added after version 1; old configurations retain defaults.
+    # Later additions to version 1 retain defaults in older configurations.
     if isinstance(data, dict):
-        save = data.get("save", {})
-        if isinstance(save, dict):
-            data = {**data, "save": {**asdict(SaveTuning()), **save}}
+        for name, defaults in (("save", SaveTuning()), ("relic_tutorial", RelicTutorialTuning())):
+            section = data.get(name, {})
+            if isinstance(section, dict):
+                data = {**data, name: {**asdict(defaults), **section}}
     schema = fields(GameplayConfig)
     validate_version(data, [field.name for field in schema], path)
     cfg = GameplayConfig(**{

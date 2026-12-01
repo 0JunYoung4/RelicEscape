@@ -22,6 +22,7 @@ from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, Player
 from rail import (RAIL_ART_SCALE, RAIL_BEND_IMAGE, RAIL_CARRIAGE_IMAGE, RAIL_IMAGE,
                   RailCarriage, RailSegment, draw_rail)
 from return_effect import ReturnEffect, ReturnMark, ReturnMarkArt
+from relic_tutorial import RelicTutorial
 from route_camera import RouteCamera
 from save_game import SaveError, SaveStore
 from save_menu import run_save_menu, ui_font_path
@@ -833,7 +834,8 @@ def draw_b1(stage, travel, relic_image, now, *, show_hitboxes, relic_view_held):
     return relic_center
 
 
-def present_cave_frame(health, relic_center, frame_start, *, now=None, save_session=None, save_font=None):
+def present_cave_frame(health, relic_center, frame_start, *, now=None, save_session=None, save_font=None,
+                       overlay=None):
     now = frame_start if now is None else now
     health.draw_hud(SCREEN_HEIGHT, now)
     draw_relic_indicator(relic_center)
@@ -844,6 +846,8 @@ def present_cave_frame(health, relic_center, frame_start, *, now=None, save_sess
               and save_session.play_seconds - save_session.last_saved_at < 2):
             save_font.draw(SCREEN_WIDTH - 110, 18, "자동 저장됨", (174, 212, 211))
     health.draw_blackout(SCREEN_WIDTH, SCREEN_HEIGHT, now)
+    if overlay is not None:
+        overlay.draw(SCREEN_WIDTH, SCREEN_HEIGHT)
     pico.update_canvas()
     sleep(max(0, 1 / 60 - (perf_counter() - frame_start)))
 
@@ -899,6 +903,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
     travel = RelicTravel()
     relic_image = pico.load_image(str(RELIC_IMAGE))
     player = Player(*opening_cave.SPAWN[:2], opening_cave.WORLD_WIDTH, terrain=opening_cave.TERRAIN)
+    tutorial = RelicTutorial()
     # Keep the floor low in the frame when zooming in, rather than magnifying the underground rock.
     camera = Camera(
         SCREEN_WIDTH, opening_cave.WORLD_WIDTH,
@@ -954,6 +959,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
 
     def finish_game(result):
         save_current()
+        tutorial.close()
         if save_font is not None:
             pico.TTF_CloseFont(save_font.font)
         return result
@@ -964,7 +970,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
     clock = HitStopClock(previous_time)
     while True:
         frame_start = perf_counter()
-        delta_time = min(frame_start - previous_time, 0.05)
+        real_delta = max(0.0, frame_start - previous_time)
+        delta_time = min(real_delta, 0.05)
         active_delta = delta_time
         previous_time = frame_start
         events = poll_events()
@@ -987,7 +994,16 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         else:
             pressed_keys.clear()
             clock.clear_keys()
-        if lower is not None:
+        # The closing frame remains paused too: its X must never reach attack input.
+        tutorial_paused = tutorial.active
+        if tutorial_paused:
+            tutorial.update(real_delta if has_focus else 0,
+                            dismiss_pressed=has_focus and pico.SDLK_x in pressed_keys)
+            pressed_keys.clear()
+            clock.clear_keys()
+            delta_time = active_delta = 0.0
+            direction, running, crouching, jump_held, relic_view_held = 0, False, False, False, False
+        if lower is not None and not tutorial_paused:
             clock.request(lower.take_hitstop())
             if lower.room == "b1":
                 clock.request(b1_stage.take_hitstop())
@@ -996,7 +1012,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         now = clock.now
         simulation_paused = delta_time <= 0
         pressed_keys = (clock.take_keys() if not simulation_paused else set()) | (pressed_keys & {pico.SDLK_r})
-        if save_session is not None and (pico.SDLK_r in pressed_keys or health.ready_to_restart(now)):
+        restart_ready = not tutorial_paused and health.ready_to_restart(now)
+        if save_session is not None and (pico.SDLK_r in pressed_keys or restart_ready):
             # Retrying a saved game keeps milestones; a fresh adventure is a menu action.
             state = capture_state(player, health, lower, approach)
             if pico.SDLK_r in pressed_keys:
@@ -1011,7 +1028,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             save_current()
             pressed_keys.clear()
             direction, running, crouching, jump_held = 0, False, False, False
-        elif pico.SDLK_r in pressed_keys or (section_test is not None and health.ready_to_restart(now)):
+        elif pico.SDLK_r in pressed_keys or (section_test is not None and restart_ready):
             clock.reset()
             lower = None
             travel.reset()
@@ -1027,7 +1044,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             pressed_keys.clear()
             direction, running, crouching = 0, False, False
             jump_held = False
-        elif lower is not None and health.ready_to_restart(now):
+        elif lower is not None and restart_ready:
             clock.reset()
             if lower.room == "b1":
                 lower.leave_b1(player, camera, retry=True)
@@ -1084,13 +1101,21 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             else:
                 previous_room = lower.room
                 was_on_lower_route = lower.in_lower_route
+                had_relic = lower.has_relic
                 lower.update(player, camera, delta_time, interact=use and not lower.has_relic,
                              direction=direction, running=running, jump_pressed=pico.SDLK_SPACE in pressed_keys,
                              jump_held=jump_held, crouching=crouching, attack_pressed=pico.SDLK_x in pressed_keys)
                 if lower.room != previous_room and not (was_on_lower_route and lower.in_lower_route):
                     travel.reset()
-            lower.update_relic_seal(player, now)
-            if direction < 0 and lower.can_enter_b1(player):
+                if not had_relic and lower.has_relic:
+                    tutorial.start()
+                    clock.clear_keys()
+                    delta_time = active_delta = 0.0
+            if not tutorial.active:
+                lower.update_relic_seal(player, now)
+            if tutorial.active:
+                pass
+            elif direction < 0 and lower.can_enter_b1(player):
                 if route is not None and route.mounted_carriage is not None:
                     route.mounted_carriage.relic_mounted = False
                 travel.reset()
@@ -1127,6 +1152,11 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         if save_session is not None:
             save_session.update(active_delta if has_focus else 0,
                                 capture_state(player, health, lower, approach))
+        if tutorial_paused:
+            # Reuse the frozen pickup frame underneath both fades, including particles.
+            present_cave_frame(health, None, frame_start, now=now,
+                               save_session=save_session, save_font=save_font, overlay=tutorial)
+            continue
         if lower is not None and lower.room == "b1":
             relic_center = draw_b1(b1_stage, travel, relic_image, now,
                                    show_hitboxes=show_hitboxes, relic_view_held=relic_view_held)
@@ -1149,7 +1179,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                     else:
                         bottom = min(0, target[1]) - SCREEN_HEIGHT * .20 / camera.zoom
                         camera.focus_relic(target, bottom=bottom)
-            lower.update_effects(delta_time, player)
+            if not tutorial.active:
+                lower.update_effects(delta_time, player)
             shake_x, shake_y = lower.wall_effects.shake()
             camera.x -= shake_x / camera.zoom
             camera.y -= shake_y / camera.zoom
@@ -1207,7 +1238,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             # Shake only the world render; keep tracking, collision and HUD stable.
             camera.x, camera.y = render_origin
         present_cave_frame(health, relic_center, frame_start, now=now,
-                           save_session=save_session, save_font=save_font)
+                           save_session=save_session, save_font=save_font, overlay=tutorial)
 
 
 def main(*, test_room=False, after_relic=False, opening=False, combat=False,
