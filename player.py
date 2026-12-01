@@ -36,6 +36,7 @@ STANDING_HITBOX_HEIGHT = GAMEPLAY.player.standing_hitbox_height
 STARTING_ATTACK_POWER = GAMEPLAY.player.starting_attack_power
 ATTACK_RECOIL_SPEED = GAMEPLAY.player.attack_recoil_speed
 ATTACK_RECOIL_DURATION = GAMEPLAY.player.attack_recoil_duration
+ATTACK_RECOIL_GROUND_FRICTION = GAMEPLAY.player.attack_recoil_ground_friction
 CROUCH_HITBOX_WIDTH = GAMEPLAY.player.crouch_hitbox_width
 CROUCH_HITBOX_HEIGHT = GAMEPLAY.player.crouch_hitbox_height
 WALL_SLIDE_SPEED = GAMEPLAY.player.wall_slide_speed
@@ -223,12 +224,17 @@ class Player:
             self.wall_jump_remaining = max(0.0, self.wall_jump_remaining - delta_time)
             self.facing = 1 if self.wall_jump_speed > 0 else -1
         if self.recoil_remaining > 0:
-            # Briefly yield horizontal movement to the impact, then restore held input.
-            push_time = min(delta_time, self.recoil_remaining)
-            distance = ATTACK_RECOIL_SPEED * push_time * (self.recoil_remaining - push_time / 2) / ATTACK_RECOIL_DURATION
+            # One impact velocity, with stronger deceleration while touching the ground.
+            # Keeping the same remaining velocity avoids a fresh impulse on landing.
+            friction = ATTACK_RECOIL_GROUND_FRICTION if self.grounded else 1.0
+            push_time = min(delta_time, self.recoil_remaining / friction)
+            distance = ATTACK_RECOIL_SPEED * push_time * (self.recoil_remaining - friction * push_time / 2) / ATTACK_RECOIL_DURATION
             horizontal_delta = self.recoil_direction * distance + direction * speed * (delta_time - push_time)
-            self.recoil_remaining = max(0.0, self.recoil_remaining - delta_time)
+            self.recoil_remaining = max(0.0, self.recoil_remaining - friction * delta_time)
+        recoil_x = self.x
         self._move_horizontal(horizontal_delta)
+        if self.recoil_remaining > 0 and abs(self.x - recoil_x - horizontal_delta) > CONTACT_EPSILON:
+            self.recoil_remaining = 0.0
         self.grounded = self.vertical_speed <= 0 and self._has_support()
         self.wall_direction = 0 if self.grounded else self._touching_wall()
         if (
@@ -413,6 +419,9 @@ class Player:
         return landed
 
     def _start_jump(self, *, from_wall=False):
+        if from_wall:
+            self.recoil_remaining = 0.0
+            self.recoil_direction = 0
         if self.crouch_time > 0:
             self._try_stand()
         self.state = "jump"

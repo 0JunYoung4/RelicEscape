@@ -1,7 +1,7 @@
 """Versioned gameplay tuning. Load once at launch, without SDL or extra packages."""
 
 import json
-from dataclasses import asdict, dataclass, fields
+from dataclasses import MISSING, asdict, dataclass, fields
 from math import isfinite
 from pathlib import Path
 
@@ -37,6 +37,7 @@ class PlayerTuning:
     wall_jump_speed_y: float
     wall_jump_push_time: float
     starting_attack_power: int
+    attack_recoil_ground_friction: float = 3.0
 
 
 @dataclass(frozen=True)
@@ -221,6 +222,9 @@ def validate_version(value, expected, path):
 
 
 def _read_section(kind, raw, path):
+    if isinstance(raw, dict):
+        defaults = {field.name: field.default for field in fields(kind) if field.default is not MISSING}
+        raw = {**defaults, **raw}
     require_fields(raw, [field.name for field in fields(kind)], path)
     values = {}
     for field in fields(kind):
@@ -249,6 +253,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
     })
     p, c, g = cfg.player, cfg.route_camera, cfg.golem
     rules = (
+        (p.attack_recoil_ground_friction >= 1,
+         "player.attack_recoil_ground_friction must be at least 1"),
         (p.crouch_speed <= p.walk_speed <= p.run_speed, "player: expected crouch ≤ walk ≤ run speed"),
         (p.medium_jump_hold <= p.long_jump_hold, "player: medium hold must not exceed long hold"),
         (p.short_jump_height <= p.medium_jump_height <= p.jump_speed ** 2 / (2 * p.gravity),

@@ -1,0 +1,257 @@
+[
+  {
+    "time": 0.0,
+    "ground": {
+      "x": 600,
+      "y": 0,
+      "remaining": 0.24,
+      "distance": 0
+    },
+    "air": {
+      "x": 600,
+      "y": 220,
+      "remaining": 0.24,
+      "distance": 0
+    }
+  },
+  {
+    "time": 0.02,
+    "ground": {
+      "x": 584.25,
+      "y": 0,
+      "remaining": 0.18,
+      "distance": 15.75
+    },
+    "air": {
+      "x": 582.75,
+      "y": 219.6,
+      "remaining": 0.22,
+      "distance": 17.25
+    }
+  },
+  {
+    "time": 0.04,
+    "ground": {
+      "x": 573.0,
+      "y": 0,
+      "remaining": 0.12,
+      "distance": 27.0
+    },
+    "air": {
+      "x": 567.0,
+      "y": 218.4,
+      "remaining": 0.2,
+      "distance": 33.0
+    }
+  },
+  {
+    "time": 0.06,
+    "ground": {
+      "x": 566.25,
+      "y": 0,
+      "remaining": 0.06,
+      "distance": 33.75
+    },
+    "air": {
+      "x": 552.75,
+      "y": 216.4,
+      "remaining": 0.18000000000000002,
+      "distance": 47.25
+    }
+  },
+  {
+    "time": 0.08,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 540.0,
+      "y": 213.6,
+      "remaining": 0.16000000000000003,
+      "distance": 60.0
+    }
+  },
+  {
+    "time": 0.1,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 528.75,
+      "y": 210.0,
+      "remaining": 0.14000000000000004,
+      "distance": 71.25
+    }
+  },
+  {
+    "time": 0.12,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 519.0,
+      "y": 205.6,
+      "remaining": 0.12000000000000004,
+      "distance": 81.0
+    }
+  },
+  {
+    "time": 0.14,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 510.75,
+      "y": 200.4,
+      "remaining": 0.10000000000000003,
+      "distance": 89.25
+    }
+  },
+  {
+    "time": 0.16,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 504.0,
+      "y": 194.4,
+      "remaining": 0.08000000000000003,
+      "distance": 96.0
+    }
+  },
+  {
+    "time": 0.18,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 498.75,
+      "y": 187.6,
+      "remaining": 0.060000000000000026,
+      "distance": 101.25
+    }
+  },
+  {
+    "time": 0.2,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 495.0,
+      "y": 180.0,
+      "remaining": 0.04000000000000002,
+      "distance": 105.0
+    }
+  },
+  {
+    "time": 0.22,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 492.75,
+      "y": 171.6,
+      "remaining": 0.02000000000000002,
+      "distance": 107.25
+    }
+  },
+  {
+    "time": 0.24,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 492.0,
+      "y": 162.4,
+      "remaining": 2.0816681711721685e-17,
+      "distance": 108.0
+    }
+  },
+  {
+    "time": 0.26,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 492.0,
+      "y": 152.4,
+      "remaining": 0.0,
+      "distance": 108.0
+    }
+  },
+  {
+    "time": 0.28,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 492.0,
+      "y": 141.6,
+      "remaining": 0.0,
+      "distance": 108.0
+    }
+  },
+  {
+    "time": 0.3,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 492.0,
+      "y": 130.0,
+      "remaining": 0.0,
+      "distance": 108.0
+    }
+  },
+  {
+    "time": 0.32,
+    "ground": {
+      "x": 564.0,
+      "y": 0,
+      "remaining": 0.0,
+      "distance": 36.0
+    },
+    "air": {
+      "x": 492.0,
+      "y": 117.6,
+      "remaining": 0.0,
+      "distance": 108.0
+    }
+  }
+]

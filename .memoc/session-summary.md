@@ -12,6 +12,7 @@ tags:
 # Session Summary
 Last: 2026-12-01 (Asia/Seoul)
 
+- 공격반동 지상36/공중108: docs/attack-recoil.md.
 - 통로 A/B/C 공통벽·중경·접합: docs/lower-route-continuity.md.
 - 유물안내: 획득정지·.65/1.2/새X/.45. docs/relic-tutorial.md.
 - A버튼3개: 석재PNG/밟기화살표/상태빛. docs/pressure-plates.md.
