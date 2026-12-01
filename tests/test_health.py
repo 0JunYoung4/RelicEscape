@@ -11,13 +11,37 @@ os.environ["SDL_AUDIODRIVER"] = "dummy"
 os.environ["SDL_RENDER_DRIVER"] = "software"
 
 import main
-from health import HIT_FLASH_DURATION, PLAYER_HIT, SPIKE_HEIGHT, Health, SpikeBed
+from crystal_projectile import DAMAGE as CRYSTAL_DAMAGE
+from game_config import GAMEPLAY
+from health import CONTACT_DAMAGE, HIT_FLASH_DURATION, PLAYER_HIT, SPIKE_HEIGHT, Health, SpikeBed
 from launcher import FLIGHT_RADIUS, RelicFlight
 from pico2d import pico2d as pico
 from player import Player
 
 
 class HealthTests(unittest.TestCase):
+    def test_hud_keeps_ten_slots_and_empties_them_from_the_right(self):
+        for damage, lost_cells in (
+            (0, 0),
+            (CONTACT_DAMAGE, 1),
+            (CRYSTAL_DAMAGE, 1),
+            (GAMEPLAY.shield.bash_damage, 1),
+            (GAMEPLAY.boss.claw_damage, 2),
+            (GAMEPLAY.boss.jump_damage, 2),
+            (GAMEPLAY.rockfall.rock_damage, 2),
+        ):
+            with self.subTest(damage=damage, lost_cells=lost_cells):
+                health = Health(main.TEST_SPAWN, relic_fragments=1)
+                if damage:
+                    self.assertTrue(health.take_enemy_hit((0, 0), 0, damage))
+                with patch.object(pico, "load_image") as load_image:
+                    health.draw_hud(main.SCREEN_HEIGHT, 0)
+                vessel, *cells = load_image.return_value.clip_draw.call_args_list
+                self.assertGreater(vessel.args[0], 0)
+                self.assertEqual(len(cells), 10)
+                self.assertEqual([cell.args[0] != 0 for cell in cells],
+                                 [False] * (10 - lost_cells) + [True] * lost_cells)
+
     def test_spike_feedback_uses_the_overlap_and_fades_independently_of_recovery(self):
         pico.open_canvas(main.SCREEN_WIDTH, main.SCREEN_HEIGHT)
         self.addCleanup(pico.close_canvas)

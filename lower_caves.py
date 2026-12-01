@@ -186,6 +186,11 @@ class LowerCaves:
                                       death["frame_durations_ms"])
 
     @property
+    def relic_fragments(self):
+        secret_found = self.route_b is not None and self.route_b.secret_relic_collected
+        return int(self.has_relic) + int(secret_found)
+
+    @property
     def in_lower_route(self):
         return self.room in ("route_a", "route_b", "route_c")
 

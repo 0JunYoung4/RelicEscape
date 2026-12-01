@@ -52,6 +52,7 @@ class HealthTuning:
     max_health: int
     spike_damage: int
     contact_damage: int
+    hud_cells: int = 10
 
 
 @dataclass(frozen=True)
@@ -289,6 +290,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
     })
     p, c, g = cfg.player, cfg.route_camera, cfg.golem
     rules = (
+        (cfg.health.hud_cells <= cfg.health.max_health,
+         "health.hud_cells must not exceed max_health"),
         (p.attack_recoil_ground_friction >= 1,
          "player.attack_recoil_ground_friction must be at least 1"),
         (cfg.shield.block_recoil_multiplier >= 1,

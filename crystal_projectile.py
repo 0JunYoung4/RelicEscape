@@ -3,13 +3,15 @@
 from dataclasses import dataclass
 from math import atan2, ceil, sqrt
 
+from game_config import GAMEPLAY
+
 
 GRAVITY = 1000.0
 ARC_RISE = 160.0
 RADIUS = 8.0
 DISPLAY_LENGTH = 76.0
 MAX_AGE = 5.0
-DAMAGE = 10
+DAMAGE = GAMEPLAY.health.contact_damage
 
 
 def segment_box_hit(start, end, box):

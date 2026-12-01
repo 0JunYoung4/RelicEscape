@@ -624,7 +624,7 @@ def run_game(fullscreen):
     player = Player(
         TEST_SPAWN[0], TEST_SPIKE_FLOOR_Y, WORLD_WIDTH, terrain=TEST_TERRAIN, spawn_y=TEST_SPAWN[1],
     )
-    health = Health(TEST_SPAWN)
+    health = Health(TEST_SPAWN, relic_fragments=1)
     camera = Camera(SCREEN_WIDTH, WORLD_WIDTH, CAMERA_ZOOM)
     camera.follow(player.x)
     show_hitboxes = False
@@ -654,7 +654,7 @@ def run_game(fullscreen):
             clock.reset()
             player.recover_at(*TEST_SPAWN)
             player.facing = 1
-            health = Health(TEST_SPAWN, returned_at=None if manual_restart else now)
+            health = Health(TEST_SPAWN, returned_at=None if manual_restart else now, relic_fragments=1)
             carriage = copy(initial_carriage)
             crossbow = copy(initial_crossbow)
             travel.reset()
@@ -1209,6 +1209,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
         if save_session is not None:
             save_session.update(active_delta if has_focus else 0,
                                 capture_state(player, health, lower, approach))
+        health.relic_fragments = lower.relic_fragments if lower is not None else 0
         if tutorial_paused:
             # Reuse the frozen pickup frame underneath both fades, including particles.
             present_cave_frame(health, None, frame_start, now=now,

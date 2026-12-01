@@ -38,6 +38,7 @@
     "fade_in": 0.22,
     "restart_delay": 0.95,
     "max_health": 100,
+    "hud_cells": 10,
     "spike_damage": 25,
     "contact_damage": 10
   },
@@ -108,7 +109,7 @@
   },
   "shield": {
     "max_hp": 65,
-    "bash_damage": 15,
+    "bash_damage": 10,
     "bash_reach": 126,
     "walk_speed": 54,
     "knockback_distance": 45.0,
@@ -119,8 +120,8 @@
   },
   "boss": {
     "boss_max_hp": 192,
-    "claw_damage": 25,
-    "jump_damage": 25,
+    "claw_damage": 20,
+    "jump_damage": 20,
     "approach_speed": 840,
     "gate_duration": 0.44,
     "claw_hold": 0.64,
@@ -137,7 +138,7 @@
   },
   "rockfall": {
     "roar_shake_time": 2.7,
-    "rock_damage": 15
+    "rock_damage": 20
   },
   "seal": {
     "seal_window": 3.0,

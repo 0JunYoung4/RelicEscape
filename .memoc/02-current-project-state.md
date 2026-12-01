@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
+- 2026-12-01 좌측 상단에 청회색 유물 구와 체력 10칸을 연결했다. 일반 접촉·수정탄·방패 강타는 1칸, B1 집게·점프·포효 낙석은 2칸을 줄인다. 왼쪽 구에는 첫 유물과 B 비밀 유물이 반영된다. [체력 HUD 자산](../assets/ui/health-orb-v1/README.md) · [설정](../docs/data-driven-gameplay.md)
+
 - 2026-12-01 인트로 착지 후 조작 복귀에 **녹색 동굴** 3.35초, B1 첫 포효에 **잊혀진 수호자** 2.55초를 명조체 타이틀로 표시한다. B1 재도전 때 다시 표시한다. [타이틀 시간·제작](../docs/data-driven-gameplay.md)
 
 - 2026-12-01 방패 정면 방어 접점에 pixelfx 흰섬광/금빛불꽃을 추가했다. 투명96×72×13·pivot18,36·총221ms, shield.block_spark_scale2.0. 같은베기1회·좌우반전·월드접점고정, 기존반동45/135·피해0유지. 관련61검사·pixelfx1검사·SDL좌우22프레임확인. [자산·재현](../docs/shield-block-sparks.md)

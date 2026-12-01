@@ -9,7 +9,7 @@
 | 방패 정면 방어 시 주인공 추가 반동 | `gameplay.json` → `shield.block_recoil_multiplier` (기본1.25, 일반 명중보다25% 긴 거리·지상 마찰 유지, [동작](attack-recoil.md)) |
 | 방패 방어 불꽃의 크기 | `gameplay.json` → `shield.block_spark_scale` (기본2.0). 재생 시간·접점은 시트 JSON의 프레임 시간·pivot을 사용한다. [제작·연결](shield-block-sparks.md) |
 | 주인공 공격 후딜레이 | `gameplay.json` → `player.attack_recovery_duration` (기본0.12초, [입력 예약과 공격 간격](attack-timing.md)) |
-| 플레이어 체력, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration` |
+| 플레이어 체력, HUD 칸 수, 가시·접촉 피해, 유물 귀환 제한 | `gameplay.json` → `health`, `relic.return_mark_duration`. 기본 `max_health` 100점과 `hud_cells` 10칸을 사용한다. 공벌레 접촉과 골렘 수정탄은 `health.contact_damage` 10점을 공유한다. |
 | 주인공 피격 경직·넉백·히트스톱·섬광·무적 점멸·진동 | `gameplay.json` → `player_hit` ([동작과 검증](player-hit-feedback.md)) |
 | 첫 유물 안내의 페이드와 읽기 대기 | `gameplay.json` → `relic_tutorial.fade_in_seconds` (0.65), `minimum_read_seconds` (1.2), `fade_out_seconds` (0.45). [동작과 검수](relic-tutorial.md) |
 | 지역명·보스명 표시 시간 | `gameplay.json` → `title_cards`의 `area_*`와 `boss_*`. 각각 페이드인·유지·페이드아웃 시간을 초 단위로 지정합니다. 글자와 장식 PNG는 [제작 스크립트](../tools/bake_title_cards.py)로 다시 만들 수 있습니다. |

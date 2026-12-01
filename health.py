@@ -3,6 +3,7 @@
 from ctypes import byref
 from dataclasses import dataclass
 from math import ceil, cos, sin, tau
+from pathlib import Path
 
 from pico2d import pico2d as pico
 
@@ -11,6 +12,7 @@ from player_hit_feedback import PlayerHitFeedback
 
 
 MAX_HEALTH = GAMEPLAY.health.max_health
+HUD_CELLS = GAMEPLAY.health.hud_cells
 SPIKE_DAMAGE = GAMEPLAY.health.spike_damage
 CONTACT_DAMAGE = GAMEPLAY.health.contact_damage
 CONTACT_INVULNERABILITY = GAMEPLAY.health.contact_invulnerability
@@ -28,9 +30,15 @@ SHAKE_X_PERIOD = .055
 SHAKE_Y_PERIOD = .071
 SHAKE_VERTICAL_RATIO = .55
 
-STONE = (62, 79, 92)
+HUD_ATLAS = Path(__file__).resolve().parent / "assets/ui/health-orb-v1/hud-atlas.png"
+HUD_CENTER_FROM_TOP = 34
+HUD_VESSEL_CENTER_X = 35
+HUD_VESSEL_SIZE = 46
+HUD_FIRST_CELL_X = 75
+HUD_CELL_SIZE = 20
+HUD_CELL_PITCH = 22
+
 STONE_EDGE = (107, 130, 144)
-RECESS = (22, 33, 45)
 HEALTH_BLUE = (60, 161, 185)
 
 
@@ -75,10 +83,12 @@ class SpikeBed:
 
 
 class Health:
-    def __init__(self, spawn_pose, *, returned_at=None):
+    def __init__(self, spawn_pose, *, returned_at=None, relic_fragments=0):
         self.spawn_pose = spawn_pose
         self.safe_pose = spawn_pose
         self.current = MAX_HEALTH
+        self.relic_fragments = relic_fragments
+        self._hud_atlas = None
         self.hit_at = None
         self.contact_hit_at = None
         self.hit_position = None
@@ -230,32 +240,21 @@ class Health:
             self.feedback.draw(camera)
 
     def draw_hud(self, screen_height, now):
-        x, y = 31, screen_height - 29
-        if self.current == 0:
-            self.draw_fragments(x, y, now - self.hit_at)
-            return
-
-        width = 134
-        edge = (172, 140, 128) if self.hit_at is not None and self.recovering(now) else STONE_EDGE
-        pico.draw_rectangle(x, y - 8, x + width, y + 8, *STONE, filled=True)
-        pico.draw_line(x, y + 8, x + width, y + 8, *edge)
-        pico.draw_line(x + width, y - 8, x + width, y + 8, *edge)
-        pico.draw_rectangle(x + 12, y - 5, x + width - 4, y + 5, *RECESS, filled=True)
-        start, end = x + 12, x + width - 4
-        fill_end = start + round((end - start) * self.current / MAX_HEALTH)
-        pico.draw_rectangle(start, y - 4, fill_end, y + 4, *HEALTH_BLUE, filled=True)
-        pico.draw_line(start, y + 4, fill_end, y + 4, 125, 209, 222)
-        for index, offset in enumerate((103, 76, 47), 1):
-            crack = x + offset
-            if self.current <= MAX_HEALTH - index * SPIKE_DAMAGE:
-                pico.draw_line(crack + 5, y + 8, crack + 1, y + 3, *RECESS)
-                pico.draw_line(crack + 1, y + 3, crack + 3, y - 1, *RECESS)
-                pico.draw_line(crack + 3, y - 1, crack - 3, y - 8, *RECESS)
-
-        pico.draw_circle(x, y, 12, *edge, filled=True)
-        pico.draw_circle(x, y, 10, *RECESS, filled=True)
-        for dx, dy in ((0, 9), (-8, -5), (8, -5)):
-            pico.draw_line(x, y, x + dx, y + dy, *STONE)
+        if self._hud_atlas is None:
+            self._hud_atlas = pico.load_image(str(HUD_ATLAS))
+        atlas = self._hud_atlas
+        y = screen_height - HUD_CENTER_FROM_TOP
+        atlas.clip_draw(self.relic_fragments * HUD_VESSEL_SIZE, HUD_CELL_SIZE,
+                        HUD_VESSEL_SIZE, HUD_VESSEL_SIZE, HUD_VESSEL_CENTER_X, y,
+                        HUD_VESSEL_SIZE, HUD_VESSEL_SIZE)
+        filled = ceil(self.current * HUD_CELLS / MAX_HEALTH)
+        for index in range(HUD_CELLS):
+            source_x = 0 if index < filled else HUD_CELL_SIZE
+            x = HUD_FIRST_CELL_X + index * HUD_CELL_PITCH
+            atlas.clip_draw(source_x, 0, HUD_CELL_SIZE, HUD_CELL_SIZE, x, y,
+                            HUD_CELL_SIZE, HUD_CELL_SIZE)
+        if self.current == 0 and self.hit_at is not None:
+            self.draw_fragments(HUD_FIRST_CELL_X, y, now - self.hit_at)
 
     def draw_blackout(self, screen_width, screen_height, now):
         if self.returned_at is not None:
@@ -279,10 +278,12 @@ class Health:
 
     @staticmethod
     def draw_fragments(x, y, age):
-        for index in range(31):
-            # Stagger the release across the bar and shrink the trailing pixels.
-            offset = index * 5 - 11
-            flight = max(0.0, age - (30 - index) * 0.006)
+        fragment_count = 31
+        row_span = (HUD_CELLS - 1) * HUD_CELL_PITCH
+        for index in range(fragment_count):
+            # Stagger the release across the cells and shrink the trailing pixels.
+            offset = index * row_span / (fragment_count - 1)
+            flight = max(0.0, age - (fragment_count - 1 - index) * 0.006)
             if flight >= 0.68:
                 continue
             px = round(x + offset + flight * (30 + index % 5 * 25))
