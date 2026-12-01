@@ -24,6 +24,7 @@ from landing_chamber_art import LANDING_ZOOM, LandingChamberArt
 from opening_cave import SHAFT_SCALE
 from pillbug import Pillbug
 from slash_effect import downward_slash_bounds, forward_slash_bounds
+from shield_soldier import BLOCK_RECOIL_MULTIPLIER
 from stone_wall_effects import StoneWallEffects
 from moss_art import MossCaveArt
 from relic_shrine import RelicShrine
@@ -652,7 +653,12 @@ class LowerCaves:
                 if strike is not None:
                     body = enemy.body_bounds()
                     if route_b is not None and enemy is route_b.shield:
+                        previous_swing = enemy.last_swing
                         hit = enemy.check_strike(strike, player.x, player.attack_power, player.swing_id)
+                        if not hit and enemy.last_swing != previous_swing:
+                            # A new frontal block also consumes the enemy's swing guard.
+                            player.recoil_from_hit(-enemy.direction, player.swing_id,
+                                                   strength=BLOCK_RECOIL_MULTIPLIER)
                     else:
                         hit = enemy.check_strike(strike, facing, player.attack_power, player.swing_id)
                     if hit:

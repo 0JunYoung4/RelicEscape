@@ -58,6 +58,17 @@ class GameplayConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigError, "duplicate key"):
             load_gameplay(self.path)
 
+    def test_shield_recoil_multiplier_defaults_and_rejects_weaker_or_invalid_values(self):
+        del self.raw["shield"]["block_recoil_multiplier"]
+        self.assertEqual(self.load().shield.block_recoil_multiplier, 1.25)
+        self.raw["shield"]["block_recoil_multiplier"] = 1.5
+        self.assertEqual(self.load().shield.block_recoil_multiplier, 1.5)
+        for value in (0, -1, .9, True, "1.25", float("nan"), float("inf")):
+            with self.subTest(value=value):
+                self.raw["shield"]["block_recoil_multiplier"] = value
+                with self.assertRaisesRegex(ConfigError, "shield.block_recoil_multiplier"):
+                    self.load()
+
     def test_player_hit_addition_has_defaults_and_validates_recovery_and_render_limits(self):
         del self.raw["player_hit"]
         self.assertEqual(self.load().player_hit, GAMEPLAY.player_hit)

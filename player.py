@@ -131,6 +131,7 @@ class Player:
         self.recoil_swing = None
         self.recoil_remaining = 0.0
         self.recoil_direction = 0
+        self.recoil_strength = 1.0
         self.slash_starts = {}
         self.slash = None
         self.crouch_time = 0.0
@@ -264,7 +265,8 @@ class Player:
             # Keeping the same remaining velocity avoids a fresh impulse on landing.
             friction = ATTACK_RECOIL_GROUND_FRICTION if self.grounded else 1.0
             push_time = min(delta_time, self.recoil_remaining / friction)
-            distance = ATTACK_RECOIL_SPEED * push_time * (self.recoil_remaining - friction * push_time / 2) / ATTACK_RECOIL_DURATION
+            distance = (ATTACK_RECOIL_SPEED * self.recoil_strength * push_time
+                        * (self.recoil_remaining - friction * push_time / 2) / ATTACK_RECOIL_DURATION)
             horizontal_delta = self.recoil_direction * distance + direction * speed * (delta_time - push_time)
             self.recoil_remaining = max(0.0, self.recoil_remaining - friction * delta_time)
         recoil_x = self.x
@@ -382,14 +384,19 @@ class Player:
             self.state = ("crouch" if self.crouch_time > 0 else "idle") if self.grounded else "jump"
             self.animation_time = 0.0 if self.grounded else TAKEOFF_FRAME_DURATION
 
-    def recoil_from_hit(self, facing, swing_id):
+    def recoil_from_hit(self, facing, swing_id, *, strength=1.0):
         if self.hurt_remaining > 0:
             return
         if self.recoil_swing == swing_id:
+            # A shield can strengthen this swing's active impact without restarting it.
+            if self.recoil_remaining > 0 and strength > self.recoil_strength:
+                self.recoil_strength = strength
+                self.recoil_direction = -facing
             return
         self.recoil_swing = swing_id
         self.recoil_direction = -facing
         self.recoil_remaining = ATTACK_RECOIL_DURATION
+        self.recoil_strength = strength
 
     def teleport_to(self, x, y, crouch_time):
         previous_pose = self.x, self.y, self.crouch_time

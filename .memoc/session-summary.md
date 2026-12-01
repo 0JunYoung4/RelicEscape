@@ -16,7 +16,7 @@ tags:
 - 여백/전환로딩: docs/runtime-performance.md.
 - 하단A오른쪽→봉인통로/B1후해제: docs/bridge-approach.md.
 - 후딜.12초: docs/attack-timing.md.
-- 반동36/108: docs/attack-recoil.md.
+- 명중반동36/108·방패45/135: docs/attack-recoil.md.
 - 피격: docs/player-hit-feedback.md.
 - A/B/C: docs/lower-route-continuity.md.
 - 유물안내: docs/relic-tutorial.md.

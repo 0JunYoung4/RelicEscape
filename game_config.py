@@ -134,6 +134,7 @@ class ShieldTuning:
     knockback_distance: float
     rear_opening: float
     turn_cooldown: float
+    block_recoil_multiplier: float = 1.25
 
 
 @dataclass(frozen=True)
@@ -277,6 +278,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
     rules = (
         (p.attack_recoil_ground_friction >= 1,
          "player.attack_recoil_ground_friction must be at least 1"),
+        (cfg.shield.block_recoil_multiplier >= 1,
+         "shield.block_recoil_multiplier must be at least 1"),
         (p.crouch_speed <= p.walk_speed <= p.run_speed, "player: expected crouch ≤ walk ≤ run speed"),
         (p.medium_jump_hold <= p.long_jump_hold, "player: medium hold must not exceed long hold"),
         (p.short_jump_height <= p.medium_jump_height <= p.jump_speed ** 2 / (2 * p.gravity),

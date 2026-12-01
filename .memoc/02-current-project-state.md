@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## Current Status
 
+- 2026-12-01 방패 정면 방어에도 주인공 반동을 연결했다. shield.block_recoil_multiplier=1.25로 일반 명중36/108보다25% 긴 지상45/공중135, 기존마찰3·시간.08/.24 유지. 같은베기반복은재시작하지않고 진행중세기만승격, 아래베기도방패에서멀어짐. 관련61검사·SDL4상태17프레임확인. [설정·검증](../docs/attack-recoil.md)
+
 - 2026-12-01 맵2 현재 구현 전체도를 실제 구간 JSON에서 생성했다. 상승로 지형20개·발판15개와 별도 A 홀 연결을 표시하고, 비작동 함정·미연결 보스문을 구분한다. 재생성: tools/draw_map2_implemented_overview.py. [전체도](../docs/map2-blockout-implementation.md#현재-구현된-전체-구조)
 
 - 2026-12-01 맵 2 성채 상승로 1단계 구현: A 홀 끝→입구 석궁→세로 단일 동선→레일→정상 체크포인트/왼쪽 문. `main.py --map2-blockout`으로 무저장 시험. H140/통로8H/첫착지+2.7H, data/sections/map2-ascent.json 분리. 사용자 요청으로 텍스처·몬스터 제외, 칼날/레이저는 비작동 표식. 실제 입력1091프레임·15발판·정상문 도달, SDL10장·실패발사/낙하복구 확인. 함정 비활성의 연속 벽점프 우회는 한계로 기록. [실행·검증](../docs/map2-blockout-implementation.md)

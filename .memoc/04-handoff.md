@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 방패추가반동: shield.block_recoil_multiplier 기본1.25/1이상검증. LowerCaves는방패check_strike전후last_swing변경+피해False로새정면방어만판별하고 -shield.direction으로반동. Player.recoil_strength는기존이동적분에만곱해지상45/공중135·시간.08/.24유지. 같은swing의active더강한세기만승격/타이머유지, 새swing일반명중은1로복귀. hurt/충돌/벽점프우선정책유지. 관련61검사·SDL4상태17프레임확인. 장시간수동·성능미측정. [설정·재현](../docs/attack-recoil.md)
+
 - 2026-12-01 맵2 1단계는 map2_layout.py(구간 JSON 검증) / map2_ascent.py(기존 석궁·RailCarriage·Player 재사용) / data/sections/map2-ascent.json. main --map2-blockout 즉시 실행, 본편 A 홀 끝 진입/입구 왼쪽 홀 복귀. 저장 map2_ascent·map2_checkpoint 추가, 구형 저장 False 기본·활성 체크포인트 선복원. 함정은 판정 없는 표식이고 몬스터/보스방/엔딩 없음. SDL1091프레임 연속입력과10장 검증. 같은 왼벽18회로 레일없이 feet1970 도달했으나 다음발판/정상 우회는 확인못함. 수동전체화면·성능 미측정. 2단계 후경 이후는 별도 요청까지 진행하지 않는다. [기준·한계](../docs/map2-blockout-implementation.md)
 
 - 2026-12-01 `render_frame.clear_frame`은 physical letterbox까지 검정 초기화, main/title/loading/save/opening/descent/lower/B1에서 호출한다. `test_frame_clear`7개/63상태, preload6·save_state12·save_main5·B1본편1 통과. main/CLI기본 preload=True, 직접run/편집기False유지·7단계에landing/gallery포함. `restore_state(lower_factory=make_lower)`는 미사용 prepared_lower만1회소비, 미리만든A는seal_height=0명시복원. savedR에서B1을버리지않고enter가새health바인딩. 기존9구간 추가IMG/texture0·시작준비21.2초는 dummy/software단발이며실기기FPS아님. 일반사망freshLower 비용은남음. [도구/측정/재현](../docs/runtime-performance.md#방-전환-로딩-개선-2026-12-01)
