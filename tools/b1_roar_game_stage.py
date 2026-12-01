@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageFilter
 from pico2d import pico2d as pico
 
 from player import Animation, CROUCH_DURATION, Player
+from render_frame import clear_frame
 from enemy_hit_feedback import register_flash_source
 from tools.b1_body_scale import ROAR_BODY_SCALE
 from tools.b1_roar_rockfall import roar_camera_shake
@@ -133,9 +134,7 @@ class B1RoarStage:
         self.camera.y = (GROUND - bottom) * scale
 
     def _draw_room(self, ambient_ms, *, airborne=False, show_boulder=True):
-        # Clear physical letterboxes too; pico.clear_canvas() uses pale gray.
-        pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
-        pico.SDL_RenderClear(pico.renderer)
+        clear_frame()
         self.room_art.draw_behind_actors(self.camera, show_boulder=show_boulder)
         self.motes.draw(self.camera, ambient_ms)
         boss_x = None if airborne else self.boss_x / WORLD_PER_ART_PIXEL

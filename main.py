@@ -16,12 +16,13 @@ from health import Health, SpikeBed
 from hit_stop import HitStopClock
 from input_events import poll_events
 from launcher import FLIGHT_RADIUS, Crossbow
-from lower_caves import LowerCaves
+from lower_caves import GALLERY_CEILING_Y, GALLERY_WIDTH, RELIC_X, LowerCaves
 from lighting import Lighting
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, Player
 from rail import (RAIL_ART_SCALE, RAIL_BEND_IMAGE, RAIL_CARRIAGE_IMAGE, RAIL_IMAGE,
                   RailCarriage, RailSegment, draw_rail)
 from return_effect import ReturnEffect, ReturnMark, ReturnMarkArt
+from render_frame import clear_frame
 from relic_tutorial import RelicTutorial
 from route_camera import RouteCamera
 from save_game import SaveError, SaveStore
@@ -33,6 +34,7 @@ SCREEN_WIDTH = 960
 SCREEN_HEIGHT = 540
 WINDOW_WIDTH = 1280
 WINDOW_HEIGHT = 720
+REGION_LOAD_STEPS = 7
 TITLE_ANIMATION = ASSET_ROOT / "concepts/opening-cave-rune-loop-v4.png"
 TITLE_PROMPT = ASSET_ROOT / "ui/title-enter-prompt.png"
 TITLE_PROMPT_Y = 52
@@ -391,9 +393,7 @@ def draw_scene(
     show_crossbow_prompt=False, lighting=None, relic_center=None, return_effect=None, frame_start=0.0,
     health=None,
 ):
-    # Clear the full output, including letterbox bars on non-16:9 monitors.
-    pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
-    pico.SDL_RenderClear(pico.renderer)
+    clear_frame()
     ground_screen_y = round(camera.world_to_screen(0, GROUND_Y)[1])
     pico.draw_rectangle(
         0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 22, 26, 34, filled=True,
@@ -584,6 +584,7 @@ def run_title(fullscreen):
                         raise RuntimeError(pico.SDL_GetError())
                     previous_frame = frame
 
+                clear_frame()
                 pico.SDL_RenderCopy(pico.renderer, texture, None, None)
                 pulse = cos(tau * elapsed / TITLE_BLINK_PERIOD)
                 alpha = round(255 * max(0, (pulse + 0.55) / 1.55))
@@ -869,7 +870,7 @@ def show_loading_progress(completed, total):
     if quit_requested(poll_events()):
         return False
     pico.SDL_SetWindowTitle(pico.window, f"RelicEscape - Loading ({completed}/{total})".encode())
-    pico.clear_canvas()
+    clear_frame()
     left, bottom, width = SCREEN_WIDTH // 2 - 144, SCREEN_HEIGHT // 2 - 5, 288
     pico.draw_rectangle(left, bottom, left + width, bottom + 10, 41, 56, 68, filled=True)
     if completed:
@@ -880,24 +881,30 @@ def show_loading_progress(completed, total):
 
 
 def prepare_main_rooms(cave, *, progress):
-    if not progress(1, 5):
+    if not progress(1, REGION_LOAD_STEPS):
         return None
     lower = LowerCaves(cave)
-    if not progress(2, 5):
+    if not progress(2, REGION_LOAD_STEPS):
+        return None
+    lower.landing_scenery()
+    if not progress(3, REGION_LOAD_STEPS):
+        return None
+    lower.art.gallery_scenery(GALLERY_WIDTH, GALLERY_CEILING_Y, RELIC_X)
+    if not progress(4, REGION_LOAD_STEPS):
         return None
     lower.art.combat_scenery()
     lower.prepare_routes()
-    if not progress(3, 5):
+    if not progress(5, REGION_LOAD_STEPS):
         return None
     lower.prepare_bridge().prepare_placement_art()
-    if not progress(4, 5):
+    if not progress(6, REGION_LOAD_STEPS):
         return None
     from tools.b1_encounter_stage import B1EncounterStage
 
     # Build with a private preview player. Only enter() may bind the live player
     # and move it to the actual boss spawn.
     stage = B1EncounterStage()
-    if not progress(5, 5):
+    if not progress(7, REGION_LOAD_STEPS):
         stage.close()
         return None
     return lower, stage
@@ -906,7 +913,7 @@ def prepare_main_rooms(cave, *, progress):
 def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, section_test=None,
                      preload=False, save_session=None, initial_state=None):
     preload = preload and section_test is None
-    if preload and not show_loading_progress(0, 5):
+    if preload and not show_loading_progress(0, REGION_LOAD_STEPS):
         return None
     cave = opening_cave.OpeningCave(SCREEN_WIDTH, SCREEN_HEIGHT)
     approach = SigilApproach()
@@ -953,7 +960,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
         return room, Health((player.x, player.y, player.crouch_time))
 
     def restore_progress(state):
-        room, restored_health = restore_state(state, player, camera, cave, approach)
+        room, restored_health = restore_state(state, player, camera, cave, approach,
+                                              lower_factory=make_lower)
         if room is None:
             camera.y = opening_cave.GROUND_Y - CAVE_FLOOR_SCREEN_Y / camera.zoom
         return room, restored_health
@@ -1036,7 +1044,6 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
                     pass
             clock.reset()
             lower, health = restore_progress(state)
-            b1_stage = None
             travel.reset()
             save_current()
             pressed_keys.clear()
@@ -1260,7 +1267,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
 
 
 def main(*, test_room=False, after_relic=False, opening=False, combat=False,
-         map_editor=None, preload_regions=False):
+         map_editor=None, preload_regions=True):
     pico.SDL_SetHint(pico.SDL_HINT_RENDER_SCALE_QUALITY, b"0")
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     try:
@@ -1319,7 +1326,7 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
 
 
 if __name__ == "__main__":
-    from argparse import ArgumentParser
+    from argparse import ArgumentParser, BooleanOptionalAction
 
     parser = ArgumentParser(description="RelicEscape")
     starts = parser.add_mutually_exclusive_group()
@@ -1329,8 +1336,8 @@ if __name__ == "__main__":
     starts.add_argument("--combat", action="store_true", help="Start the first combat room without a save slot (debug)")
     starts.add_argument("--map-editor", nargs="?", const="", metavar="WORKSPACE",
                         help="Open the section map editor, optionally with a saved workspace")
-    parser.add_argument("--preload-regions", action="store_true",
-                        help="Load main-game rooms before play to avoid first-entry loading pauses")
+    parser.add_argument("--preload-regions", action=BooleanOptionalAction, default=True,
+                        help="Load main-game rooms before play (default); disable for quick debug startup")
     args = parser.parse_args()
     main(test_room=args.test_room, after_relic=args.after_relic, opening=args.opening, combat=args.combat,
          map_editor=args.map_editor, preload_regions=args.preload_regions)

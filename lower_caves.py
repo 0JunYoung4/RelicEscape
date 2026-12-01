@@ -6,6 +6,7 @@ from math import hypot
 from pico2d import pico2d as pico
 import right_bridge
 from section_layout import TEST_GROUND
+from render_frame import clear_frame
 
 from combat_scenery import COMBAT_ART
 from crystal_golem import CrystalGolem
@@ -513,6 +514,7 @@ class LowerCaves:
         self.follow_camera(player, camera, dt)
 
     def draw(self, camera):
+        clear_frame()
         if self.in_bridge_span:
             approach = self.room == "bridge_approach"
             self.bridge.draw(camera, sealed=self.bridge_sealed,

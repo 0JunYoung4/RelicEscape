@@ -9,6 +9,7 @@ from pico2d import pico2d as pico
 from lower_route_atmosphere import draw_layer
 from opening_cave_art import OpeningCaveArt
 from player import ASSET_ROOT
+from render_frame import clear_frame
 
 
 WORLD_WIDTH = 6000
@@ -92,6 +93,7 @@ class OpeningCave:
     def draw_descent(self, camera, player):
         from landing_chamber_art import CONFIG
 
+        clear_frame()
         bottom = SHAFT_TOP - self.shaft.h * SHAFT_SCALE
         # In the painting the shaft opens at row 1005; finish pulling back above the floor.
         depth = (SHAFT_TOP - player.y) / SHAFT_SCALE
@@ -199,8 +201,7 @@ class OpeningCave:
         self.depth_art.draw_near(camera)
 
     def draw(self, camera, *, show_hitboxes=False, sigil_light=0.0, collapse_time=None, elapsed=0):
-        pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
-        pico.SDL_RenderClear(pico.renderer)
+        clear_frame()
         self.depth_art.draw_far(camera)
         self.depth_art.draw_fog(camera, elapsed)
         self._draw_entrance_light(camera)

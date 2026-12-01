@@ -52,11 +52,14 @@ class SaveMainTests(unittest.TestCase):
                 patch.object(main, "configure_display", return_value=False), \
                 patch.object(main, "run_title", side_effect=title), \
                 patch.object(main, "run_save_menu", side_effect=menu), \
+                patch.object(main, "show_loading_progress", return_value=True), \
+                patch.object(main, "prepare_main_rooms", return_value=(None, None)) as prepare, \
                 patch.object(main, "poll_events", return_value=[pico.Event(pico.SDL_QUIT)]), \
                 patch.object(main, "LowerCaves", side_effect=AssertionError("Must begin before the lower rooms")):
             main.main()
         state = self.store.read(2)
         self.assertEqual(calls, ["title", "slots"])
+        prepare.assert_called_once()
         self.assertEqual(state["room"], "opening")
         self.assertEqual(state["player"]["pose"], list(opening_cave.SPAWN))
         self.assertFalse(state["progress"]["has_relic"])

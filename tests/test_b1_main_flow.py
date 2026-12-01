@@ -233,5 +233,6 @@ class B1MainFlowTests(unittest.TestCase):
                 patch.object(pico, "SDL_GetKeyboardFocus", return_value=True), \
                 patch.object(pico, "update_canvas"):
             main.run_opening_cave(False, after_relic=True, preload=True)
-        self.assertEqual([step.args for step in progress.call_args_list], [(n, 5) for n in range(6)])
+        self.assertEqual([step.args for step in progress.call_args_list],
+                         [(n, main.REGION_LOAD_STEPS) for n in range(main.REGION_LOAD_STEPS + 1)])
         self.assertEqual(state.step, "done")

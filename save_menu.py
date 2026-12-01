@@ -14,6 +14,7 @@ from pico2d import pico2d as pico
 
 from input_events import poll_events
 from player import ASSET_ROOT
+from render_frame import clear_frame
 
 
 ROOT = Path(__file__).resolve().parent
@@ -238,6 +239,7 @@ class SaveMenuArt:
         font.draw(x, y, value, color)
 
     def draw(self, controller):
+        clear_frame()
         pico.SDL_RenderCopy(pico.renderer, self.background, None, None)
         self.text("세이브 파일 선택", *self.layout["header"], size=28, centered=True)
         for index, (slot, center) in enumerate(zip(controller.slots, self.layout["slot_centers"])):

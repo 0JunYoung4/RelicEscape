@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 `render_frame.clear_frame`은 physical letterbox까지 검정 초기화, main/title/loading/save/opening/descent/lower/B1에서 호출한다. `test_frame_clear`7개/63상태, preload6·save_state12·save_main5·B1본편1 통과. main/CLI기본 preload=True, 직접run/편집기False유지·7단계에landing/gallery포함. `restore_state(lower_factory=make_lower)`는 미사용 prepared_lower만1회소비, 미리만든A는seal_height=0명시복원. savedR에서B1을버리지않고enter가새health바인딩. 기존9구간 추가IMG/texture0·시작준비21.2초는 dummy/software단발이며실기기FPS아님. 일반사망freshLower 비용은남음. [도구/측정/재현](../docs/runtime-performance.md#방-전환-로딩-개선-2026-12-01)
+
 - 2026-12-01 bridge_approach.exit_lights는 background/play 타원광을 분리하고 roof는 출구로 상승, 복도 PNG 2개 제거. 후속 사선광은 angle(기본0/−180..180)로 회전, 주광28도·중심화면밖·opacity90/55·바닥50으로 광량축소. 렌더/편집기11검사·각도오류7종·SDL확인. SDL소프트웨어는 흰1px텍스처로 얇은 조명삼각형 오류 회피·blend/clip보존. bridge_sealed는 B1+bridge_release_seen(완료)까지 True; 해제중장벽/teleport유지·draw는release우선. 방밖age정지, 완료때terrain갱신, 미완료저장은앞쪽복원/재생. 관련29검사·SDL96프레임확인, 수동전체화면/성능미측정. [재현](../docs/bridge-approach.md)
 
 - 2026-12-01 player.attack_cooldown_remaining은공격시animation.duration+GAMEPLAY.player.attack_recovery_duration(.12)로시작해게임dt차감. attack_time은기존모션끝None,애니late50ms예약은후딜끝소비·후딜late50ms입력추가예약. crouch/wall취소·teleport는대기유지,recover/take_hit은0. 기본값/잘못된값4종·46+29검사·본편정지중counter고정/재개감소통과. 장시간수동미확인. [재현](../docs/attack-timing.md)

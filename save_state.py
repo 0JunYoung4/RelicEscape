@@ -151,6 +151,9 @@ def _restore_progress(lower, player, state):
             or any(any(state["defeated"][key]) for key in ("a", "b", "c"))):
         lower.prepare_routes(seal_open=progress["a_seal_open"])
         a, b, c = lower.route_a, lower.route_b, lower.route_c
+        if progress["a_seal_open"]:
+            # A preloaded route was built before its saved progress was known.
+            a.seal_height = 0
         if progress["a_powered"]:
             # Use the actual button activation path to create its two enemies.
             left, right = a.origin[0] + BUTTON_LEFT, a.origin[0] + BUTTON_RIGHT
@@ -165,7 +168,7 @@ def _restore_progress(lower, player, state):
         _restore_enemies(c.enemies, state["defeated"]["c"])
 
 
-def restore_state(state, player, camera, cave, approach, *, now=0):
+def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory=None):
     from health import Health, MAX_HEALTH
     from lower_caves import LowerCaves
     import opening_cave
@@ -186,7 +189,7 @@ def restore_state(state, player, camera, cave, approach, *, now=0):
         player.recover_at(*opening_cave.SPAWN)
         camera.y = opening_cave.GROUND_Y - cave.height * .20 / camera.zoom
     else:
-        lower = LowerCaves(cave)
+        lower = LowerCaves(cave) if lower_factory is None else lower_factory()
         lower.room = room
         _restore_progress(lower, player, state)
         lower.enter(player, camera, seal_open=progress["a_seal_open"])

@@ -12,6 +12,7 @@ tags:
 # Session Summary
 2026-12-01 (Asia/Seoul)
 
+- 여백/전환사전로딩: docs/runtime-performance.md.
 - 맵2: 중앙하강→A오른쪽→사선광봉인통로. B1후1.8초해제완료후통과·미완료저장재생. docs/bridge-approach.md.
 - 공격 후딜.12초: docs/attack-timing.md.
 - 공격반동 지상36/공중108: docs/attack-recoil.md.
@@ -20,4 +21,3 @@ tags:
 - 유물안내: docs/relic-tutorial.md.
 - A버튼3개: docs/pressure-plates.md.
 - 저장3칸/5초: docs/save-system.md.
-- 착지방3층/안개: docs/landing-chamber-depth.md.

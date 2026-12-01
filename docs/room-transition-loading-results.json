@@ -1,0 +1,653 @@
+{
+  "note": "2026-12-01: independent single-run SDL dummy/software measurements; no FPS guarantee.",
+  "before": {
+    "python": "3.10.11",
+    "video_driver": "dummy",
+    "render_driver": "software",
+    "modes": {
+      "lazy": [
+        {
+          "phase": "opening.prepare",
+          "seconds": 0.7809959000442177,
+          "image_loads": 10,
+          "texture_creations": 0,
+          "image_load_seconds": 0.7788596000755206
+        },
+        {
+          "phase": "player.prepare",
+          "seconds": 0.8710694999899715,
+          "image_loads": 12,
+          "texture_creations": 0,
+          "image_load_seconds": 0.8541607998777181
+        },
+        {
+          "phase": "lower.prepare",
+          "seconds": 1.144408700056374,
+          "image_loads": 21,
+          "texture_creations": 0,
+          "image_load_seconds": 1.1247023997129872
+        },
+        {
+          "phase": "landing.enter",
+          "seconds": 9.560002945363522e-05,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "landing.draw_first",
+          "seconds": 0.6698766999179497,
+          "image_loads": 5,
+          "texture_creations": 0,
+          "image_load_seconds": 0.4321168001042679
+        },
+        {
+          "phase": "landing.draw_repeat",
+          "seconds": 0.22575280000455678,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.enter",
+          "seconds": 0.0001495999749749899,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.draw_first",
+          "seconds": 0.4559430000372231,
+          "image_loads": 6,
+          "texture_creations": 0,
+          "image_load_seconds": 0.3165077001322061
+        },
+        {
+          "phase": "gallery.draw_repeat",
+          "seconds": 0.13506410003174096,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.enter",
+          "seconds": 0.0001183999702334404,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.draw_first",
+          "seconds": 1.6602804999565706,
+          "image_loads": 35,
+          "texture_creations": 2,
+          "image_load_seconds": 1.3729528998956084
+        },
+        {
+          "phase": "combat.draw_repeat",
+          "seconds": 0.09414890001062304,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.enter",
+          "seconds": 3.6154366999398917,
+          "image_loads": 65,
+          "texture_creations": 0,
+          "image_load_seconds": 3.5880397998262197
+        },
+        {
+          "phase": "route_a.draw_first",
+          "seconds": 0.3082558000460267,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.draw_repeat",
+          "seconds": 0.23276449996046722,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.enter",
+          "seconds": 0.00020180002320557833,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.draw_first",
+          "seconds": 0.13500499993097037,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.draw_repeat",
+          "seconds": 0.13817420008126646,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.enter",
+          "seconds": 0.00027329998556524515,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.draw_first",
+          "seconds": 0.16690670000389218,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.draw_repeat",
+          "seconds": 0.18873880000319332,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.enter",
+          "seconds": 0.26727650000248104,
+          "image_loads": 5,
+          "texture_creations": 1,
+          "image_load_seconds": 0.2661661000456661
+        },
+        {
+          "phase": "bridge_approach.draw_first",
+          "seconds": 0.4940952999750152,
+          "image_loads": 5,
+          "texture_creations": 0,
+          "image_load_seconds": 0.37070550001226366
+        },
+        {
+          "phase": "bridge_approach.draw_repeat",
+          "seconds": 0.1311948000220582,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.enter",
+          "seconds": 0.00011849997099488974,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.draw_first",
+          "seconds": 0.3938200999982655,
+          "image_loads": 3,
+          "texture_creations": 0,
+          "image_load_seconds": 0.25889300007838756
+        },
+        {
+          "phase": "right_bridge.draw_repeat",
+          "seconds": 0.14118819998111576,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.enter",
+          "seconds": 11.184823299990967,
+          "image_loads": 6,
+          "texture_creations": 301,
+          "image_load_seconds": 0.7176240003900602
+        },
+        {
+          "phase": "b1.draw_first",
+          "seconds": 0.01999439997598529,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.draw_repeat",
+          "seconds": 0.021077899960801005,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        }
+      ],
+      "preload": [
+        {
+          "phase": "opening.prepare",
+          "seconds": 0.6820595000172034,
+          "image_loads": 10,
+          "texture_creations": 0,
+          "image_load_seconds": 0.6808154000900686
+        },
+        {
+          "phase": "player.prepare",
+          "seconds": 0.8785550000611693,
+          "image_loads": 12,
+          "texture_creations": 0,
+          "image_load_seconds": 0.8616197000956163
+        },
+        {
+          "phase": "regions.prepare",
+          "seconds": 19.148218999966048,
+          "image_loads": 152,
+          "texture_creations": 304,
+          "image_load_seconds": 8.331683498923667
+        },
+        {
+          "phase": "landing.enter",
+          "seconds": 0.00017600005958229303,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "landing.draw_first",
+          "seconds": 0.8010651000076905,
+          "image_loads": 5,
+          "texture_creations": 0,
+          "image_load_seconds": 0.4966270999284461
+        },
+        {
+          "phase": "landing.draw_repeat",
+          "seconds": 0.19417140004225075,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.enter",
+          "seconds": 0.00019749999046325684,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.draw_first",
+          "seconds": 0.3777095000259578,
+          "image_loads": 6,
+          "texture_creations": 0,
+          "image_load_seconds": 0.27408939972519875
+        },
+        {
+          "phase": "gallery.draw_repeat",
+          "seconds": 0.1266869999235496,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.enter",
+          "seconds": 0.0001083998940885067,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.draw_first",
+          "seconds": 0.0742485000519082,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.draw_repeat",
+          "seconds": 0.06400700006633997,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.enter",
+          "seconds": 0.00011959997937083244,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.draw_first",
+          "seconds": 0.1488855000352487,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.draw_repeat",
+          "seconds": 0.1489450999069959,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.enter",
+          "seconds": 0.00023230002261698246,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.draw_first",
+          "seconds": 0.19048840005416423,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.draw_repeat",
+          "seconds": 0.13463999994564801,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.enter",
+          "seconds": 0.0004203000571578741,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.draw_first",
+          "seconds": 0.17326569999568164,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.draw_repeat",
+          "seconds": 0.19048540003132075,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.enter",
+          "seconds": 0.00023419992066919804,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.draw_first",
+          "seconds": 0.16005069995298982,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.draw_repeat",
+          "seconds": 0.15775209991261363,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.enter",
+          "seconds": 0.00010800000745803118,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.draw_first",
+          "seconds": 0.18687109998427331,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.draw_repeat",
+          "seconds": 0.18319670006167144,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.enter",
+          "seconds": 0.0129196000052616,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.draw_first",
+          "seconds": 0.014034899999387562,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.draw_repeat",
+          "seconds": 0.018475899938493967,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        }
+      ]
+    }
+  },
+  "after": {
+    "python": "3.10.11",
+    "video_driver": "dummy",
+    "render_driver": "software",
+    "modes": {
+      "preload": [
+        {
+          "phase": "opening.prepare",
+          "seconds": 0.7380450000055134,
+          "image_loads": 10,
+          "texture_creations": 0,
+          "image_load_seconds": 0.7365383997093886
+        },
+        {
+          "phase": "player.prepare",
+          "seconds": 0.8923360999906436,
+          "image_loads": 12,
+          "texture_creations": 0,
+          "image_load_seconds": 0.8760930000571534
+        },
+        {
+          "phase": "regions.prepare",
+          "seconds": 21.212054000003263,
+          "image_loads": 163,
+          "texture_creations": 304,
+          "image_load_seconds": 9.357823900529183
+        },
+        {
+          "phase": "landing.enter",
+          "seconds": 7.730000652372837e-05,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "landing.draw_first",
+          "seconds": 0.268441200023517,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "landing.draw_repeat",
+          "seconds": 0.23948280001059175,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.enter",
+          "seconds": 7.120007649064064e-05,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.draw_first",
+          "seconds": 0.10692199994809926,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "gallery.draw_repeat",
+          "seconds": 0.14083879999816418,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.enter",
+          "seconds": 0.0010870000114664435,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.draw_first",
+          "seconds": 0.08749220008030534,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "combat.draw_repeat",
+          "seconds": 0.07346860005054623,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.enter",
+          "seconds": 0.0001580000389367342,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.draw_first",
+          "seconds": 0.18266249995213002,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_a.draw_repeat",
+          "seconds": 0.19552710000425577,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.enter",
+          "seconds": 0.00016639998648315668,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.draw_first",
+          "seconds": 0.13159560004714876,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_b.draw_repeat",
+          "seconds": 0.1441124000120908,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.enter",
+          "seconds": 0.00013830000534653664,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.draw_first",
+          "seconds": 0.19222239998634905,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "route_c.draw_repeat",
+          "seconds": 0.19632509991060942,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.enter",
+          "seconds": 8.450006134808064e-05,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.draw_first",
+          "seconds": 0.16842619993258268,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "bridge_approach.draw_repeat",
+          "seconds": 0.14525840000715107,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.enter",
+          "seconds": 7.050007116049528e-05,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.draw_first",
+          "seconds": 0.20020999992266297,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "right_bridge.draw_repeat",
+          "seconds": 0.12319780001416802,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.enter",
+          "seconds": 0.010352200013585389,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.draw_first",
+          "seconds": 0.013816900085657835,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        },
+        {
+          "phase": "b1.draw_repeat",
+          "seconds": 0.013957499992102385,
+          "image_loads": 0,
+          "texture_creations": 0,
+          "image_load_seconds": 0.0
+        }
+      ]
+    }
+  }
+}
