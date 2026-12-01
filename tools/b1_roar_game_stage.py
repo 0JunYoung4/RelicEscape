@@ -133,7 +133,9 @@ class B1RoarStage:
         self.camera.y = (GROUND - bottom) * scale
 
     def _draw_room(self, ambient_ms, *, airborne=False, show_boulder=True):
-        pico.clear_canvas()
+        # Clear physical letterboxes too; pico.clear_canvas() uses pale gray.
+        pico.SDL_SetRenderDrawColor(pico.renderer, 0, 0, 0, 255)
+        pico.SDL_RenderClear(pico.renderer)
         self.room_art.draw_behind_actors(self.camera, show_boulder=show_boulder)
         self.motes.draw(self.camera, ambient_ms)
         boss_x = None if airborne else self.boss_x / WORLD_PER_ART_PIXEL
