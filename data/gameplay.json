@@ -1,5 +1,8 @@
 {
   "version": 1,
+  "presentation": {
+    "block_map2_entry": true
+  },
   "player": {
     "idle_flourish_delay": 5.0,
     "walk_speed": 300.0,

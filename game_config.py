@@ -202,6 +202,11 @@ class SaveTuning:
 
 
 @dataclass(frozen=True)
+class PresentationTuning:
+    block_map2_entry: bool = False
+
+
+@dataclass(frozen=True)
 class GameplayConfig:
     player: PlayerTuning
     health: HealthTuning
@@ -220,6 +225,7 @@ class GameplayConfig:
     rail: RailTuning
     launcher: LauncherTuning
     save: SaveTuning
+    presentation: PresentationTuning
 
 class ConfigError(ValueError):
     """A shipped configuration is missing or invalid."""
@@ -264,6 +270,11 @@ def _read_section(kind, raw, path):
     values = {}
     for field in fields(kind):
         key, value = field.name, raw[field.name]
+        if field.type is bool:
+            if type(value) is not bool:
+                raise ConfigError(f"{path}.{key}: expected a boolean")
+            values[key] = value
+            continue
         types = (int,) if field.type is int else (int, float)
         if type(value) not in types or not (0 < value <= 100_000) or not isfinite(value):
             expected = "integer" if field.type is int else "number"
@@ -278,7 +289,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
     if isinstance(data, dict):
         for name, defaults in (("save", SaveTuning()), ("relic_tutorial", RelicTutorialTuning()),
                                ("title_cards", TitleCardTuning()),
-                               ("player_hit", PlayerHitTuning())):
+                               ("player_hit", PlayerHitTuning()),
+                               ("presentation", PresentationTuning())):
             section = data.get(name, {})
             if isinstance(section, dict):
                 data = {**data, name: {**asdict(defaults), **section}}

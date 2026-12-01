@@ -10,19 +10,15 @@ tags:
   - memoc/state
 ---
 # Session Summary
+- 발표용 맵2 잠금: gameplay.json의 presentation.block_map2_entry.
 - 1맵 탐험곡·전투·봉인 장벽·B1 낙석음: docs/demo-sfx-mix.md.
 - 돌 발소리·타이틀·메뉴음 유지. 보스곡·유물음 미적용.
 2026-12-01 (Asia/Seoul)
 
 - HUD 10/1/2 health.py.
 - 녹색 동굴·잊혀진 수호자 타이틀: title_card.py.
-- 맵2 유물·벽점프: docs/map2-blockout-implementation.md.
 - 여백/전환로딩: docs/runtime-performance.md.
 - 하단A오른쪽→봉인통로/B1후해제: docs/bridge-approach.md.
-- 후딜.12초: docs/attack-timing.md.
-- 명중반동36/108·방패45/135+불꽃: docs/attack-recoil.md.
-- 피격: docs/player-hit-feedback.md.
 - A/B/C: docs/lower-route-continuity.md.
 - 유물안내: docs/relic-tutorial.md.
-- 버튼3개: docs/pressure-plates.md.
 - 저장3칸/5초: docs/save-system.md.

@@ -118,6 +118,7 @@ class B1RightBridgeTests(unittest.TestCase):
 
     def test_b1_clear_keeps_the_bridge_sealed_until_one_release_finishes(self):
         rooms, player = self.rooms, self.player
+        rooms.block_map2_entry = False
         self.enter_from_a()
         self.assertLess(right_bridge.BARRIER[2], right_bridge.BRIDGE_START)
         self.assertLess(right_bridge.APPROACH_SPAWN[0], right_bridge.RELEASE_APPROACH_X)
@@ -236,6 +237,7 @@ class B1RightBridgeTests(unittest.TestCase):
 
     def test_bridge_walks_and_jumps_straight_through_the_hall_in_both_directions(self):
         rooms, player, camera = self.rooms, self.player, self.camera
+        rooms.block_map2_entry = False
         rooms.b1_cleared = True
         self.enter_from_a()
         self.walk_until(lambda: rooms.room == "right_bridge", 1)
@@ -290,6 +292,28 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertEqual((player.x, player.y), rooms.ascent.spawn_pose[:2])
         self.assertFalse(player._overlaps_terrain())
 
+    def test_presentation_stops_at_bridge_end_after_boss_seal_opens(self):
+        rooms, player, camera = self.rooms, self.player, self.camera
+        rooms.b1_cleared = True
+        self.enter_from_a()
+        self.walk_until(lambda: rooms.room == "right_bridge", 1)
+        self.assertTrue(rooms.bridge_release_seen)
+        self.assertNotIn(right_bridge.BARRIER, player.terrain)
+        self.assertEqual(player.world_width, right_bridge.WORLD_WIDTH)
+        edge = right_bridge.WORLD_WIDTH - WORLD_MARGIN
+        self.walk_until(lambda: player.x == edge, 1)
+        self.step(1, jump_pressed=True)
+        self.assertFalse(player.grounded)
+        for _ in range(45):
+            self.step(1)
+            self.assertLessEqual(player.get_hitbox()[2], right_bridge.WORLD_WIDTH)
+        self.assertFalse(rooms.allows_relic_destination((right_bridge.WORLD_WIDTH + 150, 0, 0)))
+        self.assertEqual(rooms.room, "right_bridge")
+        self.assertIsNone(rooms.ascent)
+        self.assertAlmostEqual(camera.x, right_bridge.WORLD_WIDTH - camera.view_width)
+        self.draw_bridge()
+        self.walk_until(lambda: rooms.room == "bridge_approach", -1)
+
     def test_combat_right_wall_stays_closed_and_only_descent_reaches_the_bridge(self):
         rooms, player, camera = self.rooms, self.player, self.camera
         rooms.room = "combat"
@@ -343,7 +367,7 @@ class B1RightBridgeTests(unittest.TestCase):
         self.assertFalse(rooms.allows_relic_destination(right_bridge.ENTRY_SPAWN))
         self.walk_until(lambda: rooms.room == "right_bridge", 1)
         self.assertNotIn(right_bridge.BARRIER, player.terrain)
-        self.assertEqual((player.world_left, player.world_width), (right_bridge.BRIDGE_LEFT, right_bridge.HALL_END))
+        self.assertEqual((player.world_left, player.world_width), (right_bridge.BRIDGE_LEFT, right_bridge.WORLD_WIDTH))
         self.assertFalse(rooms.allows_relic_destination(right_bridge.APPROACH_SPAWN))
         self.walk_until(lambda: rooms.room == "bridge_approach", -1)
         self.assertEqual((player.x, player.y), right_bridge.APPROACH_RETURN[:2])

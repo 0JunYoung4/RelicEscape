@@ -11,6 +11,7 @@ from render_frame import clear_frame
 from combat_scenery import COMBAT_ART
 from crystal_golem import CrystalGolem
 from crystal_projectile import DAMAGE as CRYSTAL_DAMAGE
+from game_config import GAMEPLAY
 from hit_impact import HitImpact
 from hit_stop import HITSTOP_DURATION
 from lower_route_a import ENTRY_LEDGE, LowerRouteA
@@ -95,8 +96,10 @@ ROOM_EDGE = _GALLERY["door_transition_margin"]
 
 
 class LowerCaves:
-    def __init__(self, cave, *, section_test=None):
+    def __init__(self, cave, *, section_test=None, block_map2_entry=None):
         self.section_test = section_test
+        self.block_map2_entry = (GAMEPLAY.presentation.block_map2_entry
+                                 if block_map2_entry is None else block_map2_entry)
         self.cave = cave
         self.art = MossCaveArt(cave.width, cave.height)
         self.shrine = RelicShrine(cave.height)
@@ -205,6 +208,10 @@ class LowerCaves:
                 and not (self.b1_cleared and self.bridge_release_seen))
 
     @property
+    def bridge_right_edge(self):
+        return right_bridge.WORLD_WIDTH if self.block_map2_entry else right_bridge.HALL_END
+
+    @property
     def restart_room(self):
         if self.room == "b1":
             return "route_c"
@@ -269,7 +276,7 @@ class LowerCaves:
             approach = self.room == "bridge_approach"
             if self.section_test is None:
                 left = 0 if approach else right_bridge.BRIDGE_LEFT
-                right = right_bridge.APPROACH_END if approach else right_bridge.HALL_END
+                right = right_bridge.APPROACH_END if approach else self.bridge_right_edge
                 if not left + WORLD_MARGIN <= x <= right - WORLD_MARGIN:
                     return False
             if self.bridge_sealed:
@@ -336,8 +343,8 @@ class LowerCaves:
                     spawn = (right_bridge.APPROACH_RETURN if from_right else right_bridge.APPROACH_SPAWN)[:2]
                     world_left, world_right = 0, right_bridge.APPROACH_END
                 else:
-                    spawn = (right_bridge.HALL_END - 140, 0) if from_right else right_bridge.ENTRY_SPAWN[:2]
-                    world_left, world_right = right_bridge.BRIDGE_LEFT, right_bridge.HALL_END
+                    world_left, world_right = right_bridge.BRIDGE_LEFT, self.bridge_right_edge
+                    spawn = (world_right - 140, 0) if from_right else right_bridge.ENTRY_SPAWN[:2]
                 ground = 0
             else:
                 layout, spawn, _ = self.section_test
@@ -520,7 +527,7 @@ class LowerCaves:
                   and player.x <= right_bridge.LEFT_EXIT):
                 self.room = "bridge_approach"
                 self.enter(player, camera, from_right=True)
-            elif (not approach and self.section_test is None and direction > 0
+            elif (not approach and self.section_test is None and not self.block_map2_entry and direction > 0
                   and player.x >= right_bridge.HALL_END - WORLD_MARGIN):
                 self.room = "map2_ascent"
                 self.enter(player, camera)

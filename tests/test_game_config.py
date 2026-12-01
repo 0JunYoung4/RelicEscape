@@ -58,6 +58,16 @@ class GameplayConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigError, "duplicate key"):
             load_gameplay(self.path)
 
+    def test_presentation_toggle_is_optional_and_requires_a_boolean(self):
+        self.assertTrue(self.load().presentation.block_map2_entry)
+        del self.raw["presentation"]
+        self.assertFalse(self.load().presentation.block_map2_entry)
+        for value in (1, "true", None):
+            with self.subTest(value=value):
+                self.raw["presentation"] = {"block_map2_entry": value}
+                with self.assertRaisesRegex(ConfigError, "presentation.block_map2_entry"):
+                    self.load()
+
     def test_shield_recoil_multiplier_defaults_and_rejects_weaker_or_invalid_values(self):
         del self.raw["shield"]["block_recoil_multiplier"]
         self.assertEqual(self.load().shield.block_recoil_multiplier, 1.25)
