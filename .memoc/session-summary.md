@@ -12,6 +12,7 @@ tags:
 # Session Summary
 2026-12-01 (Asia/Seoul)
 
+- 공격 후딜.12초: docs/attack-timing.md.
 - 공격반동 지상36/공중108: docs/attack-recoil.md.
 - 피격 .075정지/.30경직/.8무적: docs/player-hit-feedback.md.
 - A/B/C연결: docs/lower-route-continuity.md.

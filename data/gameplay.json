@@ -16,6 +16,7 @@
     "land_duration": 0.12,
     "jump_buffer_duration": 0.1,
     "attack_buffer_window": 0.05,
+    "attack_recovery_duration": 0.12,
     "standing_hitbox_width": 40.0,
     "standing_hitbox_height": 140.0,
     "attack_recoil_speed": 900.0,

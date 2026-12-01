@@ -38,6 +38,7 @@ class PlayerTuning:
     wall_jump_push_time: float
     starting_attack_power: int
     attack_recoil_ground_friction: float = 3.0
+    attack_recovery_duration: float = 0.12
 
 
 @dataclass(frozen=True)

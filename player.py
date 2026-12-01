@@ -32,6 +32,7 @@ TAKEOFF_FRAME_DURATION = GAMEPLAY.player.takeoff_frame_duration
 LAND_DURATION = GAMEPLAY.player.land_duration
 JUMP_BUFFER_DURATION = GAMEPLAY.player.jump_buffer_duration
 ATTACK_BUFFER_WINDOW = GAMEPLAY.player.attack_buffer_window
+ATTACK_RECOVERY_DURATION = GAMEPLAY.player.attack_recovery_duration
 STANDING_HITBOX_WIDTH = GAMEPLAY.player.standing_hitbox_width
 STANDING_HITBOX_HEIGHT = GAMEPLAY.player.standing_hitbox_height
 STARTING_ATTACK_POWER = GAMEPLAY.player.starting_attack_power
@@ -121,6 +122,7 @@ class Player:
         self.state = "idle"
         self.animation_time = 0.0
         self.attack_time = None
+        self.attack_cooldown_remaining = 0.0
         self.buffered_attack_down = None
         self.attack_animation_key = "attack"
         self.attack_facing = self.facing
@@ -192,6 +194,7 @@ class Player:
                     jump_held=jump_held,
                 )
             return
+        self.attack_cooldown_remaining = max(0.0, self.attack_cooldown_remaining - delta_time)
         next_state = "idle"
         previous_x = self.x
         self.look_down_held = crouch_held
@@ -216,14 +219,21 @@ class Player:
                     self.slash = (slash_age, self.attack_facing, self.attack_animation_key)
             if self.attack_time >= attack.duration:
                 self.attack_time = None
-                if not attack_pressed and self.buffered_attack_down is not None:
-                    attack_pressed = True
-                    attack_down = self.buffered_attack_down
-                self.buffered_attack_down = None
             else:
                 if attack_pressed and attack.duration - self.attack_time <= ATTACK_BUFFER_WINDOW:
                     self.buffered_attack_down = attack_down
                 attack_pressed = False
+
+        if self.attack_time is None:
+            if self.attack_cooldown_remaining > CONTACT_EPSILON:
+                if attack_pressed and self.attack_cooldown_remaining <= ATTACK_BUFFER_WINDOW:
+                    self.buffered_attack_down = attack_down
+                attack_pressed = False
+            else:
+                if not attack_pressed and self.buffered_attack_down is not None:
+                    attack_pressed = True
+                    attack_down = self.buffered_attack_down
+                self.buffered_attack_down = None
 
         if jump_pressed:
             self.jump_buffer_remaining = JUMP_BUFFER_DURATION
@@ -273,6 +283,7 @@ class Player:
                 self.attack_animation_key = "attack"
             else:
                 self.attack_animation_key = "air_down_attack" if attack_down else "air_attack"
+            self.attack_cooldown_remaining = self.animations[self.attack_animation_key].duration + ATTACK_RECOVERY_DURATION
             self.attack_facing = self.facing
 
         if not self.grounded and self.state not in ("jump", "wall_slide"):
@@ -328,6 +339,7 @@ class Player:
         self.hurt_direction = 1 if direction > 0 else -1
         self.facing = -self.hurt_direction
         self.attack_time = None
+        self.attack_cooldown_remaining = 0.0
         self.buffered_attack_down = None
         self.slash = None
         self.recoil_remaining = 0.0
@@ -409,6 +421,7 @@ class Player:
         if not self.teleport_to(x, y, crouch_time):
             return False
         self.attack_time = None
+        self.attack_cooldown_remaining = 0.0
         self.buffered_attack_down = None
         self.slash = None
         self.look_down_held = False

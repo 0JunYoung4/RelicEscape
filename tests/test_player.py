@@ -11,7 +11,8 @@ os.environ["SDL_RENDER_DRIVER"] = "software"
 from pico2d import pico2d as pico
 
 from main import CAMERA_ZOOM, GROUND_Y, SCREEN_WIDTH, WORLD_WIDTH, Camera, draw_scene, read_movement, update_hitbox_visibility
-from player import CROUCH_DURATION, CROUCH_SPEED, GRAVITY, IDLE_FLOURISH_DELAY, JUMP_SPEED, RUN_SPEED, WALK_SPEED, Player
+from player import (ATTACK_RECOVERY_DURATION, CROUCH_DURATION, CROUCH_SPEED, GRAVITY,
+                    IDLE_FLOURISH_DELAY, JUMP_SPEED, RUN_SPEED, WALK_SPEED, Player)
 
 
 class PlayerTests(unittest.TestCase):
@@ -275,6 +276,9 @@ class PlayerTests(unittest.TestCase):
         self.assertEqual(self.player.attack_animation_key, "air_attack")
         self.assertAlmostEqual(self.player.attack_time, 0.15)
         self.player.update(0, False, 0.041)
+        self.assertIsNone(self.player.attack_time)
+        self.assertGreater(self.player.attack_cooldown_remaining, 0)
+        self.player.update(0, False, ATTACK_RECOVERY_DURATION)
         self.assertEqual(self.player.attack_animation_key, "air_down_attack")
         self.assertEqual(self.player.attack_time, 0)
         self.player.update(0, False, 0.17)

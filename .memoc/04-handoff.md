@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 player.attack_cooldown_remaining은공격시animation.duration+GAMEPLAY.player.attack_recovery_duration(.12)로시작해게임dt차감. attack_time은기존모션끝None,애니late50ms예약은후딜끝소비·후딜late50ms입력추가예약. crouch/wall취소·teleport는대기유지,recover/take_hit은0. 기본값/잘못된값4종·46+29검사·본편정지중counter고정/재개감소통과. 장시간수동미확인. [재현](../docs/attack-timing.md)
+
 - 2026-12-01 공격반동은 player.attack_recoil_speed900/duration.24/ground_friction3. recoil_remaining을속도비율로유지하고지상에서3배빨리소모해36/108월드. 착지다음갱신부터마찰·일반점프는유지·벽점프/막힘은취소·잔여dt입력복귀. 기존설정누락기본3·오류4종, 반동10·관련설정/피격/히트스톱과SDL17프레임확인. 장시간전체화면감각미확인. [재현](../docs/attack-recoil.md)
 
 - 2026-12-01 피격: Health의 유효피해 이벤트를 apply_hit_reaction으로 한 번 소비, take_hitstop으로 본편/B1 시계에 연결. Player.hurt는 공격/예약/벽점프 취소·충돌 기반 감쇠넉백/상향반동, 발 앵커 회전과 flash/opacity·알파 복원. 렌더 shake는 HUD/실좌표와 분리. 새 Player/Health/VFX 검사와 실제 본편 좌우접촉/공중수정탄 캡처 확인, 전체화면 수동/장시간 성능 미측정. [설정·도구·검증](../docs/player-hit-feedback.md)

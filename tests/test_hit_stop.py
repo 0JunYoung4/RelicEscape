@@ -169,6 +169,7 @@ class HitStopDamageTests(unittest.TestCase):
             room.enter(player, camera)
             golem.attack_time, golem.attack_target = .30, (1300, 70)
             player.recover_at(580, 0, 0)
+            player.attack_cooldown_remaining = .2
             player.slash, player.swing_id = (0, 1, "attack"), 1
             room.projectiles.append(CrystalProjectile.aimed((1300, 300), (1500, 0)))
             state.room, state.player, state.golem = room, player, golem
@@ -178,7 +179,7 @@ class HitStopDamageTests(unittest.TestCase):
             shot = room.projectiles[0]
             return (player.x, player.y, player.animation_time, player.recoil_remaining,
                     golem.x, golem.attack_time, golem.attack_target, golem.hit_flash_remaining,
-                    shot.x, shot.y, room.hit_impacts[0].age)
+                    shot.x, shot.y, room.hit_impacts[0].age, player.attack_cooldown_remaining)
 
         def events():
             state.frame += 1
@@ -194,6 +195,7 @@ class HitStopDamageTests(unittest.TestCase):
             if state.frame == 7:
                 self.assertGreater(state.player.y, 0)
                 self.assertGreater(state.golem.attack_time, state.snapshot[5])
+                self.assertLess(state.player.attack_cooldown_remaining, state.snapshot[-1])
                 self.assertNotEqual(world_state()[8:10], state.snapshot[8:10])
                 return [pico.Event(pico.SDL_QUIT)]
             return []
