@@ -1,0 +1,22 @@
+Use case: infographic-diagram.
+Asset type: final Korean first-acquisition tutorial image for the original 2D action game RelicEscape, to be displayed centered over gameplay. Make one polished landscape 16:9 image, approximately 1920x1080 or higher equivalent. All instructional content must be inside one cohesive ancient stone tutorial plaque, with an opaque very dark teal interior, and REAL TRANSPARENT ALPHA outside the plaque's exterior silhouette. Plaque nearly fills canvas, 4% outside margin. No mockup, no surrounding room, no additional window or screen.
+Primary request: a beautiful legible illustrated Korean instruction card explaining the actual relic controls in three steps. Professional shipped-game tutorial UI, restrained ornament, excellent hierarchy, short readable Korean typesetting. Modern clean Korean Gothic font for body text, slightly weightier elegant Korean title. Warm ivory text; keycap letters large white, cyan outline. All body text large enough to read at 1280x720; avoid tiny print.
+Art direction: crisp dark contours, rounded chipped blue-grey ancient stone rim, deep teal shadow, sparse muted moss-green tufts on corners, thin aged ivory inlay, cool mint/cyan magical accents. Small central top crest is a cracked SIX-SIDED stone relic with a cyan hexagonal outline and a vertical symmetric rune formed by two horizontal loops, a diamond in the center and pointed tips. Relic is a stone hexagon, NEVER a ball, flask, sword or scroll. Reference principles from SS-UW-01: dark enclosing edges, spacious quiet center, small focused pools of light; use only composition/lighting principles, no original-game objects or characters.
+Character design for all illustrated examples: the same original RelicEscape young chibi human explorer throughout, tousled dark brown hair, cobalt-blue short explorer jacket with white cuffs, off-white shirt, diagonal brown chest strap, dark navy trousers, brown hiking boots; face in right-facing profile. Preserve that design. Compact pixel-influenced painted game illustration with crisp contours, not a horned or masked knight. No weapon use, no throwing, no crossbow, no mouse cursor.
+Composition: top 20% title area with small glowing hex relic crest above the title. Next 60%: three spacious columns separated by subtle vertical hairlines, evenly aligned. Each column has a small sequential number, heading, a generous dark vignette containing an explanatory side-view illustration, a large keycap, and its short body lines. Three illustration vignettes have ample empty dark teal space around the player and object, mossy stone floor ledges. Final 20% is a clean two-line tips strip separated by a thin cyan/ivory rule. Strong consistent baseline grid and ample padding.
+Illustrations must explain these exact actions: COLUMN 1 the blue-jacket explorer gently leaves a small cyan hexagon relic fixed at their feet on a stone floor, short downward placement indication. COLUMN 2 distant player origin on left indicated as a faint cyan silhouette/sigil; clear rightward cyan motion arrow towards the same blue-jacket explorer now standing at the former relic location on the right, empty feet because the relic is automatically collected. COLUMN 3 player on right, clear curved LEFTWARD return arrow toward glowing departure sigil on left with returning blue-jacket explorer; a small hourglass/circular timer motif accompanies the Q keycap. No walking arrows confused with teleport arrows.
+Exact Korean text, reproduce verbatim. Do not add any other words, fictional runes presented as text, English titles, input bindings or continue/confirm buttons:
+TITLE: "유물 사용법"
+SUBTITLE: "설치한 유물의 위치로 순간이동할 수 있습니다."
+COLUMN 1 number: "01" heading: "설치" keycap: "E"
+body line: "현재 위치에"
+body line: "유물을 놓습니다."
+COLUMN 2 number: "02" heading: "순간이동" keycap: "E"
+body line: "다른 곳에서 다시 누르면"
+body line: "유물 위치로 이동하고 회수합니다."
+COLUMN 3 number: "03" heading: "되돌아가기" keycap: "Q"
+body line: "이동 후 3초 안에 누르면"
+body line: "출발점으로 한 번 돌아갑니다."
+TIP 1 keycap: "C" text: "길게 누르기 · 밖에 둔 유물 위치 보기"
+TIP 2 text: "되돌아가기는 유물을 소지한 상태에서만 사용할 수 있습니다."
+Constraints: accurate complete Hangul, clear readable body text, precise E/E/Q/C bindings. No invented cooldown, no charges, no mana cost, no generic fantasy paragraph, no 3D perspective on the overall plaque. Keep all text and illustrations inside the solid dark panel. Outside its chipped rectangular silhouette is truly transparent. Deliver only the final standalone game UI image.
