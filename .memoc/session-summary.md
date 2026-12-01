@@ -12,12 +12,13 @@ tags:
 # Session Summary
 2026-12-01 (Asia/Seoul)
 
-- 여백/전환사전로딩: docs/runtime-performance.md.
-- 맵2: 중앙하강→A오른쪽→사선광봉인통로. B1후1.8초해제완료후통과·미완료저장재생. docs/bridge-approach.md.
-- 공격 후딜.12초: docs/attack-timing.md.
-- 공격반동 지상36/공중108: docs/attack-recoil.md.
-- 피격 .075정지/.30경직/.8무적: docs/player-hit-feedback.md.
-- A/B/C연결: docs/lower-route-continuity.md.
+- 맵2 1단계/함정표식·몬스터없음: docs/map2-blockout-implementation.md.
+- 여백/전환로딩: docs/runtime-performance.md.
+- 하단A오른쪽→봉인통로/B1후해제: docs/bridge-approach.md.
+- 후딜.12초: docs/attack-timing.md.
+- 반동36/108: docs/attack-recoil.md.
+- 피격: docs/player-hit-feedback.md.
+- A/B/C: docs/lower-route-continuity.md.
 - 유물안내: docs/relic-tutorial.md.
-- A버튼3개: docs/pressure-plates.md.
+- 버튼3개: docs/pressure-plates.md.
 - 저장3칸/5초: docs/save-system.md.

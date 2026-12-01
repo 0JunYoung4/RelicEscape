@@ -1,0 +1,675 @@
+{
+  "dt": 0.016666666666666666,
+  "resolution": [
+    960,
+    540
+  ],
+  "frames": 1091,
+  "first_shot_landing": [
+    1100.0,
+    398.0
+  ],
+  "visits": [
+    "entry-floor",
+    "first-landing",
+    "lower-step-a",
+    "lower-step-b",
+    "lower-cover-platform",
+    "lower-landing",
+    "rail-dock",
+    "rail-arrival",
+    "upper-step-a",
+    "upper-cover-platform",
+    "upper-step-b",
+    "upper-step-c",
+    "upper-step-d",
+    "upper-step-e",
+    "summit-platform"
+  ],
+  "captures": [
+    {
+      "name": "entry",
+      "pose": [
+        250.0,
+        0
+      ],
+      "elapsed": 0.49999999999999994
+    },
+    {
+      "name": "first-landing",
+      "pose": [
+        1100.0,
+        378.0
+      ],
+      "elapsed": 1.949999999999998
+    },
+    {
+      "name": "lower-cover-platform",
+      "pose": [
+        869.5,
+        918.0
+      ],
+      "elapsed": 5.116666666666654
+    },
+    {
+      "name": "lower-landing",
+      "pose": [
+        532.833,
+        1098.0
+      ],
+      "elapsed": 6.21666666666665
+    },
+    {
+      "name": "rail-dock",
+      "pose": [
+        379.5,
+        1278.0
+      ],
+      "elapsed": 7.583333333333312
+    },
+    {
+      "name": "rail-arrival",
+      "pose": [
+        900.0,
+        1778.0
+      ],
+      "elapsed": 9.283333333333374
+    },
+    {
+      "name": "upper-cover-platform",
+      "pose": [
+        552.0,
+        2138.0
+      ],
+      "elapsed": 10.983333333333459
+    },
+    {
+      "name": "summit-platform",
+      "pose": [
+        477.5,
+        3038.0
+      ],
+      "elapsed": 15.63333333333369
+    },
+    {
+      "name": "checkpoint",
+      "pose": [
+        222.5,
+        3038.0
+      ],
+      "elapsed": 16.98333333333365
+    },
+    {
+      "name": "boss-door",
+      "pose": [
+        12.5,
+        3038.0
+      ],
+      "elapsed": 18.183333333333582
+    }
+  ],
+  "inputs": [
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [
+          101
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [
+          120
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 54,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [
+          101
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": -1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": 1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 41,
+      "input": {
+        "direction": 1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 35,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 35,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 16,
+      "input": {
+        "direction": 1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 35,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 4,
+      "input": {
+        "direction": 1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [
+          101
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 1,
+        "running": false,
+        "jump": false,
+        "keys": [
+          120
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 65,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [
+          101
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 35,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 35,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 38,
+      "input": {
+        "direction": -1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": 1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": 1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 27,
+      "input": {
+        "direction": 1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 63,
+      "input": {
+        "direction": 1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 1,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [
+          32
+        ],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 35,
+      "input": {
+        "direction": -1,
+        "running": true,
+        "jump": true,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 51,
+      "input": {
+        "direction": -1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 42,
+      "input": {
+        "direction": -1,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    },
+    {
+      "frames": 30,
+      "input": {
+        "direction": 0,
+        "running": false,
+        "jump": false,
+        "keys": [],
+        "aim_elevation": 0
+      }
+    }
+  ],
+  "checkpoint_reached": true,
+  "door_reached": true,
+  "diagnostics": {
+    "natural_drop": {
+      "from_height": 1278.0,
+      "landed_pose": [
+        584.5,
+        1098
+      ],
+      "landed_platform": "lower-landing"
+    },
+    "same_wall_repeat": {
+      "frames": 360,
+      "wall_jump_impulses": 18,
+      "peak_feet_y": 1970.0,
+      "rail_used": false,
+      "next_platform_reached": false,
+      "scope": "One repeated-left-wall input pattern; not an exhaustive shortcut search"
+    }
+  },
+  "method": "Real Player and Map2Ascent updates with scripted inputs; no route teleport setup",
+  "not_verified": [
+    "Manual fullscreen play",
+    "Performance",
+    "Inactive trap damage/timing"
+  ]
+}

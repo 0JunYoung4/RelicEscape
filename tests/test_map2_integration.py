@@ -1,0 +1,109 @@
+"""Exercise durable ascent checkpoint compatibility."""
+
+from contextlib import ExitStack
+from itertools import count
+import os
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+os.environ.setdefault("SDL_RENDER_DRIVER", "software")
+
+from health import Health
+from pico2d import pico2d as pico
+import main
+from main import Camera
+from save_state import capture_state, new_state, restore_state, validate_state
+
+
+class PositionPlayer:
+    def __init__(self):
+        self.world_left, self.world_width = 0, 1120
+        self.facing, self.attack_power, self.hurt_remaining = 1, 12, 0
+        self.recover_at(140, 0)
+
+    def recover_at(self, x, y, crouch_time=0):
+        self.x, self.y, self.crouch_time = x, y, crouch_time
+        self.grounded = True
+        return True
+
+
+class AscentIntegrationTests(unittest.TestCase):
+    def test_debug_start_delegates_input_and_retry_without_replacing_stage(self):
+        player, cave = PositionPlayer(), SimpleNamespace(width=960, height=540)
+        stage = Mock()
+        stage.update.return_value = None
+        lower = Mock(ascent=stage)
+        lower.take_hitstop.return_value = 0
+        lower.enter.side_effect = lambda actor, view: actor.recover_at(140, 0)
+        tutorial = SimpleNamespace(active=False, close=Mock())
+        travel = Mock(anchor=None)
+        restart = pico.Event(pico.SDL_KEYDOWN)
+        restart.key = pico.SDLK_r
+        ticks = count(10, .02)
+        replacements = (
+            patch.object(main.opening_cave, "OpeningCave", return_value=cave),
+            patch.object(main, "SigilApproach", return_value=Mock()),
+            patch.object(main, "Player", return_value=player),
+            patch.object(main, "RelicTravel", return_value=travel),
+            patch.object(main, "RelicTutorial", return_value=tutorial),
+            patch.object(main, "LowerCaves", return_value=lower),
+            patch.object(main, "poll_events", side_effect=([], [restart], [pico.Event(pico.SDL_QUIT)])),
+            patch.object(main, "read_movement", return_value=(1, True, False)),
+            patch.object(main, "update_hitbox_visibility", return_value=False),
+            patch.object(main, "perf_counter", side_effect=lambda: next(ticks)),
+            patch.object(main, "present_cave_frame"),
+            patch.object(pico, "load_image"),
+            patch.object(pico, "SDL_GetKeyboardFocus", return_value=True),
+            patch.object(pico, "SDL_GetKeyboardState", return_value=[0] * 512),
+        )
+        with ExitStack() as patches:
+            for replacement in replacements:
+                patches.enter_context(replacement)
+            self.assertIsNone(main.run_opening_cave(False, start_in_map2=True))
+        self.assertEqual(lower.enter.call_count, 2)
+        self.assertEqual(stage.draw.call_count, 2)
+        stage.update.assert_called_once()
+        self.assertEqual(stage.update.call_args.kwargs["direction"], 1)
+        self.assertTrue(stage.update.call_args.kwargs["running"])
+        travel.reset.assert_called_once()
+
+    def test_legacy_save_defaults_checkpoint_and_rejects_invalid_new_flag(self):
+        state = new_state()
+        del state["progress"]["map2_checkpoint"]
+        self.assertFalse(validate_state(state)["progress"]["map2_checkpoint"])
+        self.assertNotIn("map2_checkpoint", state["progress"])
+        state["progress"]["map2_checkpoint"] = "yes"
+        with self.assertRaises(ValueError):
+            validate_state(state)
+
+    def test_moving_device_resumes_at_checkpoint_before_restoring_pose(self):
+        player, camera = PositionPlayer(), Camera(960, 1120)
+        ascent = SimpleNamespace(checkpoint_reached=True,
+                                 carriage=SimpleNamespace(relic_mounted=True),
+                                 crossbow=SimpleNamespace(flight=None))
+        lower = SimpleNamespace(ascent=ascent, route=None, route_a=None, route_b=None, route_c=None,
+                                room="map2_ascent", has_relic=True, combat_phase="cleared", b1_cleared=True,
+                                bridge_release_seen=True, approach_return_room="route_a", pillbugs=(),
+                                combat_pillbugs=(), golems=(), in_bridge_span=False, follow_camera=Mock())
+        lower.prepare_ascent = Mock(return_value=ascent)
+        state = capture_state(player, Health((140, 0, 0)), lower, SimpleNamespace())
+        self.assertEqual(state["room"], "map2_ascent")
+        self.assertTrue(state["progress"]["map2_checkpoint"])
+        self.assertFalse(state["resume_safe"])
+        ascent.checkpoint_reached = False
+
+        def enter(actor, view, **kwargs):
+            self.assertTrue(ascent.checkpoint_reached)
+            actor.recover_at(560, 2800)
+
+        lower.enter = Mock(side_effect=enter)
+        restored, health = restore_state(
+            state, player, camera, SimpleNamespace(height=540), SimpleNamespace(reset=Mock()),
+            lower_factory=lambda: lower,
+        )
+        self.assertIs(restored, lower)
+        self.assertEqual(health.spawn_pose, (560, 2800, 0))
+        self.assertEqual((player.x, player.y), health.spawn_pose[:2])

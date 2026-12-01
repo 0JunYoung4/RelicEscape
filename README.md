@@ -4,6 +4,8 @@
 
 ## 프로젝트 상태
 
+- 맵 2 성채 상승로의 [1단계 블록아웃과 검증](docs/map2-blockout-implementation.md): `main.py --map2-blockout`으로 바로 실행합니다. 새 텍스처·몬스터 없이 기본 지형과 석궁·레일을 연결했고 함정은 위치만 표시합니다.
+
 - 기획 버전: v1.2 (2026-11-23, 2개 맵 구조 재설계)
 - 제목: RelicEscape (가칭)
 - 개발 환경: Python, pico2D

@@ -1,0 +1,286 @@
+"""Texture-free map 2 ascent, using the existing player, launcher and rail rules."""
+
+from math import exp, radians
+
+from pico2d import pico2d as pico
+
+from launcher import Crossbow
+from map2_layout import load_ascent
+from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
+from rail import RailCarriage, RailSegment
+from render_frame import clear_frame
+from save_menu import ui_font_path
+from section_layout import collision_bounds, terrain
+
+
+def overlaps(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+class Map2Ascent:
+    def __init__(self, width=960, height=540):
+        self.width, self.height = width, height
+        self.section = load_ascent()
+        self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
+        self.terrain = tuple(terrain(self.layout))
+        self.base = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-base-v1.png"))
+        self.body = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-body-v1.png"))
+        self.font = pico.load_font(str(ui_font_path()), 13)
+        self.checkpoint_reached = False
+        self.door_reached = False
+        self.safe_pose = self.spawn_pose
+        self.fall_recoveries = 0
+        self._camera_target_y = None
+        self.reset_devices()
+
+    @property
+    def spawn_pose(self):
+        pose = self.section["checkpoint"]["spawn"] if self.checkpoint_reached else self.section["spawn"]
+        return (*pose[:2], 0.0)
+
+    def reset_devices(self):
+        config = self.section["crossbow"]
+        self.crossbow = Crossbow(*config["position"], self.base, self.body)
+        self.crossbow.angle = radians(config["angle_degrees"])
+        self.crossbow.facing = config["facing"]
+        config = self.section["rail"]
+        self.carriage = RailCarriage((RailSegment(tuple(config["start"]), tuple(config["end"])),),
+                                     *config["carriage_size"])
+
+    def enter(self, player, camera):
+        self.reset_devices()
+        self.door_reached = False
+        self.safe_pose = self.spawn_pose
+        left, bottom, width, _ = self.section["bounds"]
+        player.world_left, player.world_width = left, left + width
+        player.ground_y = self.section["pit"]["bottom"]
+        player.terrain = self.terrain
+        if not player.recover_at(*self.spawn_pose):
+            raise ValueError("맵 2 시작점이 지형에 겹칩니다.")
+        player.facing = 1
+        self._camera_target_y = None
+        self.follow_camera(player, camera)
+
+    def follow_camera(self, player, camera, dt=None):
+        config = self.section["camera_settings"]
+        left, bottom, width, height = config["bounds"]
+        camera.world_left, camera.world_width = left, left + width
+        camera.zoom = config["zoom"]
+        camera.transitioning = False
+        view_height = self.height / camera.zoom
+        ceiling = max(bottom, bottom + height - view_height)
+        target_x = max(left, min(left + width - camera.view_width, player.x - camera.view_width / 2))
+        # The shaft is narrower than the screen; its solid black sides fill the spare width.
+        if width <= camera.view_width:
+            target_x = left + (width - camera.view_width) / 2
+        if dt is None or self._camera_target_y is None:
+            self._camera_target_y = max(bottom, min(ceiling, player.y - view_height * config["foot_line"]))
+            camera.x, camera.y = target_x, self._camera_target_y
+            return
+        if player.grounded:
+            target_y = player.y - view_height * config["foot_line"]
+        else:
+            target_y = max(self._camera_target_y, player.y - view_height * config["rise_line"])
+            target_y = min(target_y, player.y - view_height * config["fall_line"])
+        self._camera_target_y = max(bottom, min(ceiling, target_y))
+        blend = 1 - exp(-config["response"] * max(0, dt))
+        camera.x += (target_x - camera.x) * blend
+        camera.y += (self._camera_target_y - camera.y) * blend
+        camera.y = max(bottom, min(ceiling, camera.y))
+
+    def _near_dock(self, player):
+        if not player.grounded:
+            return None
+        from rail import RAIL_MOUNT_RADIUS
+
+        for distance, point in ((0.0, self.carriage.segments[0].start),
+                                (self.carriage.length, self.carriage.segments[-1].end)):
+            dx, dy = player.x - point[0], player.y + STANDING_HITBOX_HEIGHT / 2 - point[1]
+            if dx * dx + dy * dy <= RAIL_MOUNT_RADIUS ** 2:
+                return distance
+        return None
+
+    def update(self, player, camera, dt, now, health, travel, *, pressed_keys, direction,
+               running, crouching, jump_held, relic_view_held=False, aim_elevation=None):
+        use = pico.SDLK_e in pressed_keys and player.hurt_remaining <= 0
+        attack = pico.SDLK_x in pressed_keys
+        jump = pico.SDLK_SPACE in pressed_keys
+        was_aiming = self.crossbow.aiming
+        destination = None
+        external = self.crossbow.flight is not None or self.carriage.relic_mounted or travel.anchor is not None
+        if was_aiming:
+            if use:
+                self.crossbow.aiming = False
+            else:
+                if aim_elevation is None:
+                    keys = pico.SDL_GetKeyboardState(None)
+                    aim_elevation = int(bool(keys[pico.SDL_SCANCODE_UP])) - int(bool(keys[pico.SDL_SCANCODE_DOWN]))
+                self.crossbow.adjust_aim(direction, aim_elevation, dt)
+                if attack:
+                    self.crossbow.fire()
+        elif use:
+            if self.carriage.relic_mounted:
+                x, y = self.carriage.position
+                destination = x, y - STANDING_HITBOX_HEIGHT / 2, 0.0
+            elif self.crossbow.flight is not None:
+                flight = self.crossbow.flight
+                if flight.landed and flight.y <= player.ground_y + STANDING_HITBOX_HEIGHT:
+                    # A missed shot in the pit returns the relic without moving the player there.
+                    self.crossbow.flight = None
+                else:
+                    destination = flight.return_pose(player.ground_y)
+            elif not external and self.crossbow.can_aim(player):
+                self.crossbow.aiming = True
+            elif not external and self._near_dock(player) is not None:
+                self.carriage.distance = self._near_dock(player)
+                self.carriage.direction = 0
+                self.carriage.hit_by_swing = False
+                self.carriage.relic_mounted = True
+            else:
+                destination = travel.place_or_recall(player, now)
+        elif pico.SDLK_q in pressed_keys and not external:
+            destination = travel.return_pose(now)
+        teleported = travel.teleport(player, camera, destination, now, reclaim=use)
+        if teleported and use:
+            self.crossbow.flight = None
+            self.carriage.relic_mounted = False
+        if was_aiming or self.crossbow.aiming:
+            direction, running, crouching, jump_held, jump, attack = 0, False, False, False, False, False
+        if not teleported:
+            player.update(direction, running, dt, jump_pressed=jump, jump_held=jump_held,
+                          crouch_held=crouching, attack_pressed=attack)
+        if self.carriage.relic_mounted:
+            self.carriage.check_attack(player)
+        self.carriage.move(dt)
+        if self.crossbow.flight is not None:
+            self.crossbow.flight.update(dt, self.terrain, player.ground_y, player.world_width)
+        if player.grounded and player.y > self.section["pit"]["recovery_y"]:
+            self.safe_pose = player.x, player.y, player.crouch_time
+            health.safe_pose = self.safe_pose
+        if player.y <= self.section["pit"]["recovery_y"]:
+            player.recover_at(*self.safe_pose)
+            travel.reset()
+            self.reset_devices()
+            self.fall_recoveries += 1
+        if player.grounded and overlaps(player.get_hitbox(), self.section["checkpoint"]["bounds"]):
+            self.checkpoint_reached = True
+        if player.grounded and overlaps(player.get_hitbox(), self.section["boss_door"]["bounds"]):
+            self.door_reached = True
+        if direction < 0 and player.grounded and overlaps(player.get_hitbox(), self.section["entry_return"]["bounds"]):
+            return "hall"
+        self.follow_camera(player, camera, None if teleported else dt)
+        if relic_view_held:
+            target = (self.carriage.position if self.carriage.relic_mounted else
+                      self.crossbow.relic_position or travel.anchor_position)
+            if target is not None:
+                bottom = self.section["camera_settings"]["bounds"][1]
+                top = bottom + self.section["camera_settings"]["bounds"][3]
+                camera.focus_relic(target, bottom=bottom, top=top)
+        return None
+
+    def _rectangle(self, camera, bounds, color, *, filled=True):
+        left, bottom = map(round, camera.world_to_screen(*bounds[:2]))
+        right, top = map(round, camera.world_to_screen(*bounds[2:]))
+        if right < 0 or left > self.width or top < 0 or bottom > self.height:
+            return
+        pico.draw_rectangle(left, bottom, right, top, *color, filled=filled)
+
+    def _label(self, camera, position, text, color):
+        x, y = camera.world_to_screen(*position)
+        if -30 < x < self.width and -15 < y < self.height - 45:
+            self.font.draw(x, y, text, color)
+
+    def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False):
+        from main import draw_mount_prompt, draw_relic, relic_screen_center
+
+        clear_frame()
+        colors = self.section["render_palette"]
+        pico.draw_rectangle(0, 0, self.width, self.height, *colors["background"], filled=True)
+        # Only real wall segments extend to the viewport, keeping both doorways open.
+        left, right = self.section["corridor"]
+        for support in self.section["platform_supports"]:
+            self._rectangle(camera, support["bounds"], colors["support"])
+        for obj in self.section["objects"]:
+            if obj["type"] != "solid":
+                continue
+            bounds = collision_bounds(obj)
+            is_wall = obj.get("role") in ("wall", "ceiling")
+            self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
+            if obj.get("role") == "wall" and (bounds[2] <= left or bounds[0] >= right):
+                # Keep just 0.5H exposed on the playable side. Each segment
+                # leaves the entry and summit doorway open at its real height.
+                face = self.section["wall_face_width"]
+                if bounds[2] <= left:
+                    core = (camera.x, bounds[1], bounds[2] - face, bounds[3])
+                else:
+                    core = (bounds[0] + face, bounds[1], camera.x + camera.view_width, bounds[3])
+                self._rectangle(camera, core, colors["wall_core"])
+            if not is_wall:
+                x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))
+                x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
+                pico.draw_line(x1, y, x2, y, *colors["edge"])
+            if show_hitboxes:
+                self._rectangle(camera, bounds, colors["edge"], filled=False)
+        for marker in self.section["markers"]:
+            bounds, kind = marker["bounds"], marker["kind"]
+            color = colors["laser"] if kind == "laser" else colors["blade"]
+            self._rectangle(camera, bounds, color, filled=False)
+            if kind == "laser":
+                x1, y1 = camera.world_to_screen(bounds[0], (bounds[1] + bounds[3]) / 2)
+                x2, _ = camera.world_to_screen(bounds[2], (bounds[1] + bounds[3]) / 2)
+                for x in range(round(x1), round(x2), 14):
+                    pico.draw_line(x, round(y1), min(x + 7, round(x2)), round(y1), *color)
+            else:
+                x1, y1 = camera.world_to_screen(bounds[0], bounds[1])
+                x2, y2 = camera.world_to_screen(bounds[2], bounds[3])
+                tip_right = bounds[0] <= left
+                root_x, tip_x = (x1, x2) if tip_right else (x2, x1)
+                for y in range(round(y1), round(y2), 14):
+                    pico.draw_line(round(root_x), y, round(tip_x), y + 7, *color)
+                    pico.draw_line(round(tip_x), y + 7, round(root_x), y + 14, *color)
+            self._label(camera, (bounds[0] + 10, bounds[3] + 24), "함정 위치 · 판정 없음", color)
+        start, end = self.carriage.segments[0].start, self.carriage.segments[-1].end
+        pico.draw_line(*map(round, camera.world_to_screen(*start)),
+                       *map(round, camera.world_to_screen(*end)), *colors["edge"])
+        x, y = self.carriage.position
+        half_w, half_h = self.carriage.half_width, self.carriage.half_height
+        self._rectangle(camera, (x - half_w, y - half_h, x + half_w, y + half_h), colors["edge"], filled=False)
+        self.crossbow.draw(camera, self.height)
+        if self.crossbow.aiming:
+            for point in self.crossbow.trajectory(self.terrain, player.world_width, ground_y=player.ground_y):
+                px, py = map(round, camera.world_to_screen(*point))
+                pico.draw_rectangle(px - 1, py - 1, px + 1, py + 1, *colors["edge"], filled=True)
+        for name in ("checkpoint", "boss_door"):
+            bounds = self.section[name]["bounds"]
+            color = colors["checkpoint" if name == "checkpoint" else "door"]
+            self._rectangle(camera, bounds, color, filled=False)
+            label = ("체크포인트 · 활성" if self.checkpoint_reached else "체크포인트") if name == "checkpoint" else "보스방 전환 위치 · 미연결"
+            self._label(camera, (bounds[0], bounds[3] + 25), label, color)
+        relic_center = None
+        position = self.carriage.position if self.carriage.relic_mounted else self.crossbow.relic_position
+        if position is not None:
+            draw_relic(relic_image, camera, *position, None)
+            relic_center = camera.world_to_screen(*position)
+        if travel.anchor is not None:
+            anchor = travel.anchor
+            elapsed = now - anchor.placed_at
+            draw_relic(relic_image, camera, anchor.x, anchor.display_y, elapsed)
+            relic_center = relic_screen_center(camera, anchor.x, anchor.display_y, elapsed)
+        if not travel.effect.draw(player, camera, now, None):
+            player.draw(camera, **health.player_draw_options(now))
+        travel.draw_marks(player, camera, relic_center, now)
+        if show_hitboxes:
+            player.draw_hitbox(camera)
+        if not self.crossbow.aiming and position is None and travel.anchor is None:
+            if self.crossbow.can_aim(player):
+                draw_mount_prompt(camera, self.crossbow.socket_position, now)
+            elif self._near_dock(player) is not None:
+                draw_mount_prompt(camera, (player.x, player.y + STANDING_HITBOX_HEIGHT), now)
+        self.font.draw(190, self.height - 23, "맵 2 · 1단계 블록아웃   |   함정: 위치 표식 / 몬스터 없음", (218, 230, 237))
+        hint = "E 석궁 조준 · ↑↓ 각도 · X 발사 · E 유물 이동/회수   |   R 재시작"
+        if player.y >= self.section["rail"]["start"][1] - STANDING_HITBOX_HEIGHT:
+            hint = "E 레일 유물 장착 · 오른쪽을 보고 X 타격 · E 유물로 이동   |   정상 왼쪽 문"
+        if self.door_reached:
+            hint = "정상 문 도달 · 1단계 끝 (보스방과 엔딩은 아직 연결하지 않음)"
+        self.font.draw(18, 23, hint, (218, 230, 237))
+        return relic_center

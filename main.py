@@ -910,7 +910,7 @@ def prepare_main_rooms(cave, *, progress):
     return lower, stage
 
 
-def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, section_test=None,
+def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, start_in_map2=False, section_test=None,
                      preload=False, save_session=None, initial_state=None):
     preload = preload and section_test is None
     if preload and not show_loading_progress(0, REGION_LOAD_STEPS):
@@ -952,6 +952,10 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             room.room, room.has_relic = "right_bridge", True
             room.b1_cleared = not section_test[2]
             room.enter(player, camera)
+        elif start_in_map2:
+            room.room, room.has_relic = "map2_ascent", True
+            room.b1_cleared = room.bridge_release_seen = True
+            room.enter(player, camera)
         elif start_in_combat:
             room.room, room.has_relic = "combat", True
             room.enter(player, camera)
@@ -969,7 +973,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
     health = Health(opening_cave.SPAWN)
     if initial_state is not None:
         lower, health = restore_progress(initial_state)
-    elif start_in_combat or after_relic or section_test is not None:
+    elif start_in_combat or start_in_map2 or after_relic or section_test is not None:
         lower, health = start_checkpoint()
     save_font = pico.load_font(str(ui_font_path()), 13) if save_session is not None else None
 
@@ -1048,6 +1052,14 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             save_current()
             pressed_keys.clear()
             direction, running, crouching, jump_held = 0, False, False, False
+        elif (lower is not None and lower.room == "map2_ascent"
+              and (pico.SDLK_r in pressed_keys or restart_ready)):
+            clock.reset()
+            lower.enter(player, camera)
+            travel.reset()
+            health = Health((player.x, player.y, player.crouch_time), returned_at=now)
+            pressed_keys.clear()
+            direction, running, crouching, jump_held = 0, False, False, False
         elif pico.SDLK_r in pressed_keys or (section_test is not None and restart_ready):
             clock.reset()
             lower = None
@@ -1059,7 +1071,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             camera.zoom = camera.normal_zoom
             player.recover_at(*opening_cave.SPAWN)
             player.facing = 1
-            if start_in_combat or after_relic or section_test is not None:
+            if start_in_combat or start_in_map2 or after_relic or section_test is not None:
                 lower, health = start_checkpoint()
             pressed_keys.clear()
             direction, running, crouching = 0, False, False
@@ -1091,6 +1103,17 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             approach.start(player)
         if simulation_paused:
             pass
+        elif lower is not None and lower.room == "map2_ascent":
+            if not health.recovering(now):
+                transition = lower.ascent.update(
+                    player, camera, delta_time, now, health, travel, pressed_keys=pressed_keys,
+                    direction=direction, running=running, crouching=crouching,
+                    jump_held=jump_held, relic_view_held=relic_view_held,
+                )
+                if transition == "hall":
+                    lower.room = "right_bridge"
+                    lower.enter(player, camera, from_right=True)
+                    travel.reset()
         elif lower is not None and lower.room == "b1":
             update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,
                       direction=direction, running=running, crouching=crouching, jump_held=jump_held)
@@ -1178,6 +1201,13 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
             # Reuse the frozen pickup frame underneath both fades, including particles.
             present_cave_frame(health, None, frame_start, now=now,
                                save_session=save_session, save_font=save_font, overlay=tutorial)
+            continue
+        if lower is not None and lower.room == "map2_ascent":
+            relic_center = lower.ascent.draw(
+                player, camera, health, travel, relic_image, now, show_hitboxes=show_hitboxes,
+            )
+            present_cave_frame(health, relic_center, frame_start, now=now,
+                               save_session=save_session, save_font=save_font)
             continue
         if lower is not None and lower.room == "b1":
             relic_center = draw_b1(b1_stage, travel, relic_image, now,
@@ -1267,7 +1297,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, se
 
 
 def main(*, test_room=False, after_relic=False, opening=False, combat=False,
-         map_editor=None, preload_regions=True):
+         map2_blockout=False, map_editor=None, preload_regions=True):
     pico.SDL_SetHint(pico.SDL_HINT_RENDER_SCALE_QUALITY, b"0")
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     try:
@@ -1282,6 +1312,9 @@ def main(*, test_room=False, after_relic=False, opening=False, combat=False,
             run_editor(map_editor, Camera, poll_events, run_opening_cave, set_fullscreen)
             return
         fullscreen = configure_display()
+        if map2_blockout:
+            run_opening_cave(fullscreen, start_in_map2=True, preload=False)
+            return
         store = SaveStore() if not (test_room or after_relic or opening or combat) else None
         notice = ""
         while fullscreen is not None:
@@ -1334,10 +1367,11 @@ if __name__ == "__main__":
     starts.add_argument("--after-relic", action="store_true", help="Start just after acquiring the first relic; R restarts here")
     starts.add_argument("--opening", action="store_true", help="Start the original opening cave")
     starts.add_argument("--combat", action="store_true", help="Start the first combat room without a save slot (debug)")
+    starts.add_argument("--map2-blockout", action="store_true", help="Start the map 2 ascent blockout without a save slot")
     starts.add_argument("--map-editor", nargs="?", const="", metavar="WORKSPACE",
                         help="Open the section map editor, optionally with a saved workspace")
     parser.add_argument("--preload-regions", action=BooleanOptionalAction, default=True,
                         help="Load main-game rooms before play (default); disable for quick debug startup")
     args = parser.parse_args()
     main(test_room=args.test_room, after_relic=args.after_relic, opening=args.opening, combat=args.combat,
-         map_editor=args.map_editor, preload_regions=args.preload_regions)
+         map2_blockout=args.map2_blockout, map_editor=args.map_editor, preload_regions=args.preload_regions)

@@ -113,6 +113,7 @@ class LowerCaves:
         self.has_relic = False
         self.b1_cleared = False
         self.bridge = None
+        self.ascent = None
         self.approach_return_room = "route_a"
         self.bridge_release_seen = section_test is not None and not section_test[2]
         self.bridge_release_age = None
@@ -300,7 +301,17 @@ class LowerCaves:
             self.bridge = right_bridge.RightBridge(self.cave.height, layout, blockout=layout is not None)
         return self.bridge
 
+    def prepare_ascent(self):
+        if self.ascent is None:
+            from map2_ascent import Map2Ascent
+
+            self.ascent = Map2Ascent(self.cave.width, self.cave.height)
+        return self.ascent
+
     def enter(self, player, camera, *, from_right=False, shaft_offset=None, seal_open=False):
+        if self.room == "map2_ascent":
+            self.prepare_ascent().enter(player, camera)
+            return
         self.shaft_visibility = 0.0
         self.wall_effects.clear()
         self.wall_effects.progress = self.entrance_progress
@@ -379,6 +390,9 @@ class LowerCaves:
         self.follow_camera(player, camera)
 
     def follow_camera(self, player, camera, dt=None):
+        if self.room == "map2_ascent":
+            self.prepare_ascent().follow_camera(player, camera, dt)
+            return
         if self.in_bridge_span:
             if self.room == "bridge_approach":
                 camera.zoom = right_bridge.APPROACH_ZOOM
@@ -499,6 +513,10 @@ class LowerCaves:
                   and player.x <= right_bridge.LEFT_EXIT):
                 self.room = "bridge_approach"
                 self.enter(player, camera, from_right=True)
+            elif (not approach and self.section_test is None and direction > 0
+                  and player.x >= right_bridge.HALL_END - WORLD_MARGIN):
+                self.room = "map2_ascent"
+                self.enter(player, camera)
             elif self.bridge_sealed and not self.b1_cleared:
                 _, bottom, right, top = player.get_hitbox()
                 if (direction > 0 and self.bridge_contact_age is None

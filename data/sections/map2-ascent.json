@@ -1,0 +1,1206 @@
+{
+  "version": 1,
+  "kind": "workspace",
+  "sections": [
+    {
+      "id": "map2-ascent",
+      "name": "맵 2 성채 상승로 · 1단계 블록아웃",
+      "bounds": [
+        -360,
+        -420,
+        1840,
+        4000
+      ],
+      "spawn": [
+        250,
+        0
+      ],
+      "locked": false,
+      "objects": [
+        {
+          "id": "entry-floor",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            -360,
+            -28
+          ],
+          "size": [
+            740,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "floor",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              740,
+              28
+            ]
+          }
+        },
+        {
+          "id": "first-landing",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            658,
+            350
+          ],
+          "size": [
+            462,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              462,
+              28
+            ]
+          }
+        },
+        {
+          "id": "lower-step-a",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            490,
+            530
+          ],
+          "size": [
+            420,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              28
+            ]
+          }
+        },
+        {
+          "id": "lower-step-b",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            812,
+            710
+          ],
+          "size": [
+            308,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              308,
+              28
+            ]
+          }
+        },
+        {
+          "id": "lower-cover-platform",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            560,
+            890
+          ],
+          "size": [
+            462,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              462,
+              28
+            ]
+          }
+        },
+        {
+          "id": "lower-landing",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            80,
+            1070
+          ],
+          "size": [
+            560,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              560,
+              28
+            ]
+          }
+        },
+        {
+          "id": "rail-dock",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            112,
+            1250
+          ],
+          "size": [
+            420,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              28
+            ]
+          }
+        },
+        {
+          "id": "rail-arrival",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            658,
+            1750
+          ],
+          "size": [
+            462,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              462,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-step-a",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            420,
+            1930
+          ],
+          "size": [
+            420,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-cover-platform",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            0,
+            2110
+          ],
+          "size": [
+            630,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              630,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-step-b",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            0,
+            2290
+          ],
+          "size": [
+            420,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-step-c",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            322,
+            2470
+          ],
+          "size": [
+            420,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-step-d",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            0,
+            2650
+          ],
+          "size": [
+            364,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              364,
+              28
+            ]
+          }
+        },
+        {
+          "id": "upper-step-e",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            322,
+            2830
+          ],
+          "size": [
+            420,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              28
+            ]
+          }
+        },
+        {
+          "id": "summit-platform",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            -140,
+            3010
+          ],
+          "size": [
+            770,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "platform",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              770,
+              28
+            ]
+          }
+        },
+        {
+          "id": "left-wall-lower",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            -252,
+            440
+          ],
+          "size": [
+            252,
+            2598
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              252,
+              2598
+            ]
+          }
+        },
+        {
+          "id": "left-wall-above-door",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            -252,
+            3300
+          ],
+          "size": [
+            252,
+            280
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              252,
+              280
+            ]
+          }
+        },
+        {
+          "id": "right-wall",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            1120,
+            -420
+          ],
+          "size": [
+            252,
+            4000
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              252,
+              4000
+            ]
+          }
+        },
+        {
+          "id": "lower-cover",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            658,
+            918
+          ],
+          "size": [
+            42,
+            168
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              42,
+              168
+            ]
+          }
+        },
+        {
+          "id": "upper-cover",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            490,
+            2138
+          ],
+          "size": [
+            42,
+            140
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              42,
+              140
+            ]
+          }
+        }
+      ],
+      "camera": [
+        -400,
+        -220,
+        0.5
+      ],
+      "crossbow": {
+        "position": [
+          270,
+          0
+        ],
+        "angle_degrees": 50,
+        "facing": 1
+      },
+      "rail": {
+        "start": [
+          450,
+          1348
+        ],
+        "end": [
+          900,
+          1848
+        ],
+        "carriage_size": [
+          72,
+          63
+        ],
+        "start_platform": "rail-dock",
+        "end_platform": "rail-arrival"
+      },
+      "checkpoint": {
+        "bounds": [
+          90,
+          3038,
+          330,
+          3198
+        ],
+        "spawn": [
+          220,
+          3038,
+          0
+        ],
+        "platform": "summit-platform"
+      },
+      "boss_door": {
+        "bounds": [
+          -150,
+          3038,
+          0,
+          3300
+        ],
+        "implemented": false
+      },
+      "entry_return": {
+        "bounds": [
+          -340,
+          -40,
+          -140,
+          200
+        ]
+      },
+      "pit": {
+        "bottom": -420,
+        "recovery_y": -70
+      },
+      "camera_settings": {
+        "bounds": [
+          -400,
+          -220,
+          1920,
+          3800
+        ],
+        "zoom": 0.5,
+        "foot_line": 0.22,
+        "rise_line": 0.44,
+        "fall_line": 0.16,
+        "response": 10
+      },
+      "markers": [
+        {
+          "id": "lower-left-blades",
+          "kind": "blade",
+          "bounds": [
+            0,
+            520,
+            40,
+            800
+          ],
+          "implemented": false
+        },
+        {
+          "id": "lower-laser",
+          "kind": "laser",
+          "bounds": [
+            0,
+            1020,
+            658,
+            1032
+          ],
+          "cover": "lower-cover",
+          "facing": 1,
+          "timing": {
+            "warning": 0.7,
+            "active": 1.8,
+            "off": 2.2
+          },
+          "implemented": false
+        },
+        {
+          "id": "upper-laser",
+          "kind": "laser",
+          "bounds": [
+            532,
+            2240,
+            1120,
+            2252
+          ],
+          "cover": "upper-cover",
+          "facing": -1,
+          "timing": {
+            "warning": 0.7,
+            "active": 1.8,
+            "off": 2.2
+          },
+          "implemented": false
+        },
+        {
+          "id": "upper-right-blades",
+          "kind": "blade",
+          "bounds": [
+            1080,
+            2390,
+            1120,
+            2700
+          ],
+          "implemented": false
+        }
+      ],
+      "platform_supports": [
+        {
+          "platform": "entry-floor",
+          "bounds": [
+            -256.4,
+            -61,
+            276.4,
+            -28
+          ]
+        },
+        {
+          "platform": "entry-floor",
+          "bounds": [
+            -160.2,
+            -88,
+            128.40000000000003,
+            -61
+          ]
+        },
+        {
+          "platform": "first-landing",
+          "bounds": [
+            722.6800000000001,
+            317,
+            1055.32,
+            350
+          ]
+        },
+        {
+          "platform": "first-landing",
+          "bounds": [
+            782.74,
+            290,
+            962.9200000000001,
+            317
+          ]
+        },
+        {
+          "platform": "lower-step-a",
+          "bounds": [
+            548.8,
+            497,
+            851.2,
+            530
+          ]
+        },
+        {
+          "platform": "lower-step-a",
+          "bounds": [
+            603.4,
+            470,
+            767.2,
+            497
+          ]
+        },
+        {
+          "platform": "lower-step-b",
+          "bounds": [
+            855.12,
+            677,
+            1076.88,
+            710
+          ]
+        },
+        {
+          "platform": "lower-cover-platform",
+          "bounds": [
+            624.6800000000001,
+            857,
+            957.3199999999999,
+            890
+          ]
+        },
+        {
+          "platform": "lower-cover-platform",
+          "bounds": [
+            684.74,
+            830,
+            864.9200000000001,
+            857
+          ]
+        },
+        {
+          "platform": "lower-landing",
+          "bounds": [
+            158.4,
+            1037,
+            561.5999999999999,
+            1070
+          ]
+        },
+        {
+          "platform": "lower-landing",
+          "bounds": [
+            231.20000000000002,
+            1010,
+            449.6,
+            1037
+          ]
+        },
+        {
+          "platform": "rail-dock",
+          "bounds": [
+            170.8,
+            1217,
+            473.2,
+            1250
+          ]
+        },
+        {
+          "platform": "rail-dock",
+          "bounds": [
+            225.4,
+            1190,
+            389.2,
+            1217
+          ]
+        },
+        {
+          "platform": "rail-arrival",
+          "bounds": [
+            722.6800000000001,
+            1717,
+            1055.32,
+            1750
+          ]
+        },
+        {
+          "platform": "rail-arrival",
+          "bounds": [
+            782.74,
+            1690,
+            962.9200000000001,
+            1717
+          ]
+        },
+        {
+          "platform": "upper-step-a",
+          "bounds": [
+            478.8,
+            1897,
+            781.2,
+            1930
+          ]
+        },
+        {
+          "platform": "upper-step-a",
+          "bounds": [
+            533.4,
+            1870,
+            697.2,
+            1897
+          ]
+        },
+        {
+          "platform": "upper-cover-platform",
+          "bounds": [
+            88.2,
+            2077,
+            541.8,
+            2110
+          ]
+        },
+        {
+          "platform": "upper-cover-platform",
+          "bounds": [
+            170.10000000000002,
+            2050,
+            415.8,
+            2077
+          ]
+        },
+        {
+          "platform": "upper-step-b",
+          "bounds": [
+            58.800000000000004,
+            2257,
+            361.20000000000005,
+            2290
+          ]
+        },
+        {
+          "platform": "upper-step-c",
+          "bounds": [
+            380.8,
+            2437,
+            683.2,
+            2470
+          ]
+        },
+        {
+          "platform": "upper-step-c",
+          "bounds": [
+            435.4,
+            2410,
+            599.2,
+            2437
+          ]
+        },
+        {
+          "platform": "upper-step-d",
+          "bounds": [
+            50.96000000000001,
+            2617,
+            313.04,
+            2650
+          ]
+        },
+        {
+          "platform": "upper-step-e",
+          "bounds": [
+            380.8,
+            2797,
+            683.2,
+            2830
+          ]
+        },
+        {
+          "platform": "upper-step-e",
+          "bounds": [
+            435.4,
+            2770,
+            599.2,
+            2797
+          ]
+        },
+        {
+          "platform": "summit-platform",
+          "bounds": [
+            -32.19999999999999,
+            2977,
+            522.2,
+            3010
+          ]
+        },
+        {
+          "platform": "summit-platform",
+          "bounds": [
+            67.9,
+            2950,
+            368.20000000000005,
+            2977
+          ]
+        }
+      ],
+      "render_palette": {
+        "background": [
+          17,
+          28,
+          37
+        ],
+        "wall": [
+          70,
+          94,
+          112
+        ],
+        "wall_core": [
+          7,
+          10,
+          14
+        ],
+        "platform": [
+          99,
+          128,
+          148
+        ],
+        "edge": [
+          112,
+          220,
+          217
+        ],
+        "support": [
+          66,
+          91,
+          108
+        ],
+        "blade": [
+          211,
+          76,
+          111
+        ],
+        "laser": [
+          211,
+          76,
+          111
+        ],
+        "checkpoint": [
+          132,
+          226,
+          173
+        ],
+        "door": [
+          218,
+          182,
+          98
+        ]
+      },
+      "route": [
+        "entry-floor",
+        "first-landing",
+        "lower-step-a",
+        "lower-step-b",
+        "lower-cover-platform",
+        "lower-landing",
+        "rail-dock",
+        "rail-arrival",
+        "upper-step-a",
+        "upper-cover-platform",
+        "upper-step-b",
+        "upper-step-c",
+        "upper-step-d",
+        "upper-step-e",
+        "summit-platform"
+      ],
+      "notes": [
+        "충돌 높이 H=140. 최초 착지 +2.7H, 통로 유효 폭8H.",
+        "발판 상판만 충돌. 받침은 표시용. 엄폐벽은 몸체 전체 충돌.",
+        "현재 몬스터 없음. 칼날과 레이저는 미작동 위치 표식만 사용.",
+        "연속 벽의 벽점프 우회는 함정 미작동 블록아웃에서 허용. 레일은 별도 검증.",
+        "보스방 전환과 엔딩은 미구현. 정상 문과 전환 영역만 지정."
+      ],
+      "wall_face_width": 70,
+      "corridor": [
+        0,
+        1120
+      ]
+    }
+  ]
+}

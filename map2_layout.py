@@ -1,0 +1,157 @@
+"""Validated, texture-free layout data for the second map's ascent."""
+
+from copy import deepcopy
+from math import degrees, isfinite
+from pathlib import Path
+
+from launcher import MAX_ELEVATION
+from player import STANDING_HITBOX_HEIGHT
+from section_layout import load, terrain
+
+
+PATH = Path(__file__).resolve().parent / "data/sections/map2-ascent.json"
+H = STANDING_HITBOX_HEIGHT
+SECTION_ID = "map2-ascent"
+DEFAULTS = {
+    "crossbow": {"angle_degrees": 50.0, "facing": 1},
+    "rail": {"carriage_size": [72, 63]},
+    "pit": {"bottom": -420.0, "recovery_y": -70.0},
+    "camera_settings": {"zoom": .5, "foot_line": .22, "rise_line": .44,
+                        "fall_line": .16, "response": 10.0},
+}
+
+
+def _require(condition, label, message):
+    if not condition:
+        raise ValueError(f"{SECTION_ID}.{label}: {message}")
+
+
+def _number(value):
+    return type(value) in (int, float) and isfinite(value)
+
+
+def _vector(value, label, length=2):
+    _require(isinstance(value, (list, tuple)) and len(value) == length
+             and all(_number(item) for item in value), label,
+             f"유한한 숫자 {length}개가 필요합니다.")
+    return value
+
+
+def _rectangle(value, label):
+    values = _vector(value, label, 4)
+    _require(values[2] > 0 and values[3] > 0, label, "폭과 높이는 양수여야 합니다.")
+    return values
+
+
+def _bounds(value, label):
+    values = _vector(value, label, 4)
+    _require(values[2] > values[0] and values[3] > values[1], label,
+             "오른쪽/위쪽 경계는 왼쪽/아래쪽보다 커야 합니다.")
+    return values
+
+
+def validate_ascent(section):
+    """Validate gameplay metadata after the shared section format is checked."""
+    _require(section.get("id") == SECTION_ID, "id", "상승로 구간 ID가 필요합니다.")
+    objects = {item["id"]: item for item in section["objects"]}
+    _require(objects and all(item["type"] == "solid" and item["resource"] is None
+                            for item in objects.values()), "objects",
+             "1단계에는 텍스처 없는 solid 지형만 배치합니다.")
+    for key, defaults in DEFAULTS.items():
+        _require(isinstance(section.get(key, {}), dict), key, "객체가 필요합니다.")
+        section[key] = {**deepcopy(defaults), **section.get(key, {})}
+    crossbow = section["crossbow"]
+    _vector(crossbow.get("position"), "crossbow.position")
+    _require(_number(crossbow["angle_degrees"])
+             and 0 <= crossbow["angle_degrees"] <= degrees(MAX_ELEVATION),
+             "crossbow.angle_degrees", "기존 석궁의 조준 가능 각도 범위가 필요합니다.")
+    _require(type(crossbow["facing"]) is int and crossbow["facing"] in (-1, 1),
+             "crossbow.facing", "방향은 -1 또는 1입니다.")
+    rail = section["rail"]
+    start = _vector(rail.get("start"), "rail.start")
+    end = _vector(rail.get("end"), "rail.end")
+    _require(start != end, "rail.end", "시작점과 끝점이 달라야 합니다.")
+    _require(all(value > 0 for value in _vector(rail.get("carriage_size", [72, 63]),
+                                               "rail.carriage_size")),
+             "rail.carriage_size", "폭과 높이는 양수여야 합니다.")
+    for key in ("start_platform", "end_platform"):
+        _require(rail.get(key) in objects, "rail." + key, "존재하는 발판 ID가 필요합니다.")
+    pit = section["pit"]
+    _require(all(_number(pit[key]) for key in ("bottom", "recovery_y"))
+             and pit["bottom"] < pit["recovery_y"] < section["spawn"][1],
+             "pit.recovery_y", "지하 바닥과 시작 바닥 사이의 복귀 높이가 필요합니다.")
+    camera = section["camera_settings"]
+    _rectangle(camera.get("bounds"), "camera_settings.bounds")
+    _require(_number(camera["zoom"]) and 0 < camera["zoom"] <= 4,
+             "camera_settings.zoom", "0 초과 4 이하 배율이 필요합니다.")
+    _require(all(_number(camera[key]) for key in ("fall_line", "foot_line", "rise_line"))
+             and 0 < camera["fall_line"] < camera["foot_line"] < camera["rise_line"] < 1,
+             "camera_settings", "0 < fall < foot < rise < 1 순서가 필요합니다.")
+    _require(_number(camera["response"]) and camera["response"] > 0,
+             "camera_settings.response", "양수가 필요합니다.")
+    face_width = section.setdefault("wall_face_width", H * .5)
+    _require(_number(face_width) and face_width > 0, "wall_face_width", "양수가 필요합니다.")
+    corridor = _vector(section.setdefault("corridor", [0, H * 8]), "corridor")
+    outer = section["bounds"]
+    _require(outer[0] <= corridor[0] < corridor[1] <= outer[0] + outer[2],
+             "corridor", "통로의 좌우 경계는 구간 범위 안에서 증가해야 합니다.")
+    for key in ("checkpoint", "boss_door", "entry_return"):
+        _require(isinstance(section.get(key), dict), key, "객체가 필요합니다.")
+        _bounds(section[key].get("bounds"), key + ".bounds")
+    _vector(section["checkpoint"].get("spawn"), "checkpoint.spawn", 3)
+    _require(section["checkpoint"].get("platform") in objects,
+             "checkpoint.platform", "존재하는 발판 ID가 필요합니다.")
+    _require(section["boss_door"].get("implemented") is False,
+             "boss_door.implemented", "보스방은 1단계 범위에 포함하지 않습니다.")
+    markers = section.get("markers", [])
+    _require(isinstance(markers, list), "markers", "배열이 필요합니다.")
+    marker_ids = set()
+    for marker in markers:
+        _require(isinstance(marker, dict), "markers", "표식 객체가 필요합니다.")
+        label = "marker " + str(marker.get("id", ""))
+        _require(isinstance(marker.get("id"), str) and marker["id"]
+                 and marker["id"] not in marker_ids, label, "중복 없는 ID가 필요합니다.")
+        marker_ids.add(marker["id"])
+        _require(marker.get("kind") in ("blade", "laser"),
+                 label + ".kind", "blade 또는 laser가 필요합니다.")
+        _bounds(marker.get("bounds"), label + ".bounds")
+        _require(marker.get("implemented") is False, label + ".implemented",
+                 "1단계에서 함정은 실행하지 않고 표식으로 둡니다.")
+        if marker["kind"] == "laser":
+            _require(marker.get("cover") in objects, label + ".cover", "엄폐벽 ID가 필요합니다.")
+            _require(marker.get("facing") in (-1, 1), label + ".facing", "방향은 -1 또는 1입니다.")
+            timing = marker.get("timing", {})
+            _require(isinstance(timing, dict)
+                     and all(_number(timing.get(key)) and timing[key] > 0
+                             for key in ("warning", "active", "off")),
+                     label + ".timing", "예고·활성·휴지 시간은 양수여야 합니다.")
+    supports = section.get("platform_supports", [])
+    _require(isinstance(supports, list), "platform_supports", "배열이 필요합니다.")
+    for support in supports:
+        _require(isinstance(support, dict) and support.get("platform") in objects,
+                 "platform_supports.platform", "존재하는 발판 ID가 필요합니다.")
+        _bounds(support.get("bounds"), "platform_supports.bounds")
+    palette = section.get("render_palette")
+    _require(isinstance(palette, dict) and palette, "render_palette", "색상표가 필요합니다.")
+    _require(set(("background", "wall", "wall_core", "platform", "edge", "support", "blade",
+                  "laser", "checkpoint", "door")).issubset(palette), "render_palette",
+             "블록아웃 렌더링에 필요한 색상을 모두 지정해 주세요.")
+    for key, value in palette.items():
+        _vector(value, "render_palette." + key, 3)
+        _require(all(type(item) is int and 0 <= item <= 255 for item in value),
+                 "render_palette." + key, "RGB 0~255 정수가 필요합니다.")
+    route = section.get("route", [])
+    _require(isinstance(route, list) and all(item in objects for item in route),
+             "route", "실제 지형 ID의 순서가 필요합니다.")
+    return section
+
+
+def load_ascent(path=PATH):
+    document = load(path)
+    candidates = [section for section in document["sections"] if section["id"] == SECTION_ID]
+    _require(len(candidates) == 1, "sections", "상승로 구간 하나가 필요합니다.")
+    return validate_ascent(candidates[0])
+
+
+SECTION = load_ascent()
+TERRAIN = terrain({"sections": [SECTION]})

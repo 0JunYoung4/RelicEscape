@@ -280,11 +280,15 @@ class B1RightBridgeTests(unittest.TestCase):
             self.assertEqual((player.x, player.y), destination[:2])
             self.assertEqual(rooms.room, "right_bridge")
 
-        self.walk_until(lambda: player.x >= right_bridge.HALL_END - WORLD_MARGIN, 1)
+        self.walk_until(lambda: player.x >= right_bridge.HALL_END - 2 * WORLD_MARGIN, 1)
         self.assertEqual(rooms.room, "right_bridge")
         self.assertEqual(player.y, 0)
         self.assertAlmostEqual(camera.x, right_bridge.HALL_END - camera.view_width)
         self.draw_bridge()
+        self.walk_until(lambda: rooms.room == "map2_ascent", 1)
+        self.assertIsNotNone(rooms.ascent)
+        self.assertEqual((player.x, player.y), rooms.ascent.spawn_pose[:2])
+        self.assertFalse(player._overlaps_terrain())
 
     def test_combat_right_wall_stays_closed_and_only_descent_reaches_the_bridge(self):
         rooms, player, camera = self.rooms, self.player, self.camera

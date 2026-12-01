@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-01 맵2 1단계는 map2_layout.py(구간 JSON 검증) / map2_ascent.py(기존 석궁·RailCarriage·Player 재사용) / data/sections/map2-ascent.json. main --map2-blockout 즉시 실행, 본편 A 홀 끝 진입/입구 왼쪽 홀 복귀. 저장 map2_ascent·map2_checkpoint 추가, 구형 저장 False 기본·활성 체크포인트 선복원. 함정은 판정 없는 표식이고 몬스터/보스방/엔딩 없음. SDL1091프레임 연속입력과10장 검증. 같은 왼벽18회로 레일없이 feet1970 도달했으나 다음발판/정상 우회는 확인못함. 수동전체화면·성능 미측정. 2단계 후경 이후는 별도 요청까지 진행하지 않는다. [기준·한계](../docs/map2-blockout-implementation.md)
+
 - 2026-12-01 `render_frame.clear_frame`은 physical letterbox까지 검정 초기화, main/title/loading/save/opening/descent/lower/B1에서 호출한다. `test_frame_clear`7개/63상태, preload6·save_state12·save_main5·B1본편1 통과. main/CLI기본 preload=True, 직접run/편집기False유지·7단계에landing/gallery포함. `restore_state(lower_factory=make_lower)`는 미사용 prepared_lower만1회소비, 미리만든A는seal_height=0명시복원. savedR에서B1을버리지않고enter가새health바인딩. 기존9구간 추가IMG/texture0·시작준비21.2초는 dummy/software단발이며실기기FPS아님. 일반사망freshLower 비용은남음. [도구/측정/재현](../docs/runtime-performance.md#방-전환-로딩-개선-2026-12-01)
 
 - 2026-12-01 bridge_approach.exit_lights는 background/play 타원광을 분리하고 roof는 출구로 상승, 복도 PNG 2개 제거. 후속 사선광은 angle(기본0/−180..180)로 회전, 주광28도·중심화면밖·opacity90/55·바닥50으로 광량축소. 렌더/편집기11검사·각도오류7종·SDL확인. SDL소프트웨어는 흰1px텍스처로 얇은 조명삼각형 오류 회피·blend/clip보존. bridge_sealed는 B1+bridge_release_seen(완료)까지 True; 해제중장벽/teleport유지·draw는release우선. 방밖age정지, 완료때terrain갱신, 미완료저장은앞쪽복원/재생. 관련29검사·SDL96프레임확인, 수동전체화면/성능미측정. [재현](../docs/bridge-approach.md)

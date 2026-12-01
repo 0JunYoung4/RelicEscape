@@ -9,11 +9,12 @@ STATE_VERSION = 1
 ROOM_LABELS = {"opening": "시작 동굴", "landing": "동굴 아래 착지점", "gallery": "유물 통로",
                "combat": "첫 전투방", "route_a": "하단 A · 낙하 통로", "route_b": "하단 B · 레일 협곡",
                "route_c": "하단 C · 수호자 전실", "bridge_approach": "다리 앞 봉인 통로",
-               "right_bridge": "지하 다리와 입구홀"}
+               "right_bridge": "지하 다리와 입구홀", "map2_ascent": "맵 2 · 성채 상승로"}
 PROGRESS_DEFAULTS = {"has_relic": False, "combat_cleared": False, "a_powered": False,
                      "a_seal_open": False, "c_checkpoint": False, "b1_cleared": False,
                      "bridge_release_seen": False, "secret_revealed": False,
-                     "secret_relic_collected": False, "approach_return_room": "route_a"}
+                     "secret_relic_collected": False, "approach_return_room": "route_a",
+                     "map2_checkpoint": False}
 
 
 def new_state():
@@ -39,6 +40,9 @@ def validate_state(state):
     player, progress, defeated = state.get("player"), state.get("progress"), state.get("defeated")
     if not isinstance(player, dict) or not isinstance(progress, dict) or not isinstance(defeated, dict):
         raise ValueError("게임 진행 정보가 누락되었습니다.")
+    # Version 1 saves from before the ascent remain valid.
+    progress = dict(progress)
+    progress.setdefault("map2_checkpoint", PROGRESS_DEFAULTS["map2_checkpoint"])
     pose = player.get("pose")
     if not isinstance(pose, (list, tuple)) or len(pose) != 3 or not all(map(_number, pose)) or pose[2] < 0:
         raise ValueError("플레이어 위치가 올바르지 않습니다.")
@@ -64,6 +68,7 @@ def validate_state(state):
     if type(state.get("resume_safe")) is not bool:
         raise ValueError("재개 위치 정보가 올바르지 않습니다.")
     result = deepcopy(state)
+    result["progress"] = deepcopy(progress)
     # Legacy saves used the removed combat-room shortcut. The approach now
     # connects only to the lower A ledge, including when loading old slots.
     result["progress"]["approach_return_room"] = PROGRESS_DEFAULTS["approach_return_room"]
@@ -102,17 +107,22 @@ def capture_state(player, health, lower, approach):
             state["room"], state["resume_safe"] = "route_a", False
         if lower.route is not None and lower.route.mounted_carriage is not None:
             state["resume_safe"] = False
+        ascent = getattr(lower, "ascent", None)
+        if room == "map2_ascent" and ascent is not None and (
+                ascent.carriage.relic_mounted or ascent.crossbow.flight is not None):
+            state["resume_safe"] = False
         state["progress"].update(
             has_relic=bool(lower.has_relic),
             combat_cleared=bool(lower.combat_phase == "cleared"
-                                or room in ("route_a", "route_b", "route_c", "b1", "bridge_approach", "right_bridge")),
+                                or room in ("route_a", "route_b", "route_c", "b1", "bridge_approach", "right_bridge", "map2_ascent")),
             a_powered=bool(a is not None and a.powered),
             a_seal_open=bool(a is not None and a.seal_unlocked),
             c_checkpoint=bool(c is not None and c.checkpoint_reached or room == "b1"),
             b1_cleared=bool(lower.b1_cleared), bridge_release_seen=bool(lower.bridge_release_seen),
             secret_revealed=bool(b is not None and b.secret_revealed),
             secret_relic_collected=bool(b is not None and b.secret_relic_collected),
-            approach_return_room=lower.approach_return_room)
+            approach_return_room=lower.approach_return_room,
+            map2_checkpoint=bool(ascent is not None and ascent.checkpoint_reached))
         state["defeated"] = {"gallery": _dead(lower.pillbugs), "a": _dead(a.enemies) if a else [],
                              "b": _dead((b.pillbug, b.shield)) if b else [], "c": _dead(c.enemies) if c else []}
         # Mid-fight snapshots resume at the entrance with a fresh attempt.
@@ -140,6 +150,8 @@ def _restore_progress(lower, player, state):
     lower.b1_cleared = progress["b1_cleared"]
     lower.bridge_release_seen = progress["bridge_release_seen"]
     lower.approach_return_room = progress["approach_return_room"]
+    if lower.room == "map2_ascent" or progress["map2_checkpoint"]:
+        lower.prepare_ascent().checkpoint_reached = progress["map2_checkpoint"]
     if progress["combat_cleared"]:
         lower.combat_phase = "cleared"
         lower.exit_cue_time, lower.exit_progress, lower.entrance_progress = COMBAT_EXIT_DELAY, 1.0, 0.0

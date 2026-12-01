@@ -98,6 +98,14 @@ class FrameClearTests(unittest.TestCase):
 
                 self.assert_scene_clears(draw)
 
+    def test_map2_ascent_clears_old_output(self):
+        stage = self.rooms.prepare_ascent()
+        stage.enter(self.player, self.camera)
+        health, travel = main.Health(stage.spawn_pose), main.RelicTravel()
+        relic = pico.load_image(str(main.RELIC_IMAGE))
+        self.assert_scene_clears(lambda: stage.draw(
+            self.player, self.camera, health, travel, relic, 0))
+
     def test_save_menu_and_confirmation_clear_old_output(self):
         art = SaveMenuArt()
         try:
