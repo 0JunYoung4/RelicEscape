@@ -241,8 +241,9 @@ class LowerRouteA:
         target = proximity * proximity * (3 - 2 * proximity)
         self.shadow_opacity += (target - self.shadow_opacity) * (1 - exp(-14 * dt))
 
-    def draw(self, camera):
-        self.scenery.draw_background(camera)
+    def draw(self, camera, *, draw_depth=True):
+        if draw_depth:
+            self.scenery.draw_background(camera)
         self.scenery.draw_terrain(camera)
         rail_tint = (214, 238, 241) if self.powered else (79, 91, 99)
         for piece in (self.rail, self.bend):

@@ -8,6 +8,7 @@ from pico2d import pico2d as pico
 from lower_route_atmosphere import ROUTE_ART, load_image
 from lower_route_b_layout import C_PASSAGE, C_PASSAGE_LEFT, STONE_SURFACE, TOP
 from lower_route_c_scenery import LowerRouteCScenery
+from lower_route_backdrop import DEPTH
 from map1_layout import MAP1
 from pillbug import Pillbug
 from player import ASSET_ROOT
@@ -116,8 +117,10 @@ class LowerRouteC:
 
     def draw_plate(self, camera, screen_height):
         # The same walk line anchors both the painted rock and the existing passage into B.
-        columns = ((ART_LEFT, 255), (RIGHT, 255), (RIGHT + 180, 218),
-                   (RIGHT + 510, 37), (ART_BLEND_END, 0))
+        # Keep the texture transition beneath the shared stone threshold.
+        blend_half = DEPTH["bc_seam_width"] / 4
+        columns = ((ART_LEFT, 255), (RIGHT - blend_half, 255),
+                   (RIGHT + blend_half, 0), (ART_BLEND_END, 0))
         last_row = self.plate.h - .5
         art_top = FLOOR + ART_FLOOR_ROW * ART_SCALE
         art_bottom = FLOOR + (ART_FLOOR_ROW - last_row) * ART_SCALE

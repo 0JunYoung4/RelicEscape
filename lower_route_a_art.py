@@ -6,6 +6,7 @@ from math import exp, sin
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import ROUTE_ART, draw_layer, draw_soft_light, load_image
+from lower_route_backdrop import MIDGROUND_TINT, LowerRouteBackdrop, backdrop_offset
 from map1_layout import MAP1
 from player import ASSET_ROOT
 
@@ -13,8 +14,6 @@ from player import ASSET_ROOT
 ART = ASSET_ROOT / "terrain/lower-route-a-wall-v1"
 SCALE = 2.5
 WIDTH, HEIGHT = 5430, 1810
-WALL_PARALLAX = (.84, .93)
-RECESS_PARALLAX = (.42, .38)
 FOREGROUND_PARALLAX = 1.08
 # Source-bound repair: replace the obsolete painted button with adjacent floor.
 # These texel coordinates belong to terrain.png, not the gameplay trigger.
@@ -49,10 +48,7 @@ FIREFLIES = (
 class LowerRouteAArt:
     def __init__(self, origin):
         self.origin = origin
-        self.background = load_image(ART / "wall-depth.png")
-        pico.SDL_SetTextureBlendMode(self.background.texture, pico.SDL_BLENDMODE_BLEND)
-        self.recess = load_image(ART / "recess.png")
-        pico.SDL_SetTextureBlendMode(self.recess.texture, pico.SDL_BLENDMODE_BLEND)
+        self.backdrop = LowerRouteBackdrop()
         self.midground = load_image(ART / "midground.png")
         self.foreground = load_image(ART / "foreground.png")
         self.terrain = load_image(ART / "terrain.png")
@@ -79,24 +75,15 @@ class LowerRouteAArt:
         draw_layer(image, camera, bounds, tint=tint, opacity=opacity, crop=crop,
                    fade_range=fade_range, clip_bottom=clip_bottom, shade=shade)
 
-    def draw_background(self, camera):
+    def draw_background(self, camera, *, draw_base=True):
+        if draw_base:
+            self.backdrop.draw(camera)
         x, y = self.origin
-        focus_x = camera.x + camera.view_width / 2 - x - WIDTH / 2
-        focus_y = camera.y + pico.canvas_height / (2 * camera.zoom) - y - HEIGHT / 2
-        # Overscan covers both the normal camera and the relic-focus view at either height.
-        far_left = x - 2300 + focus_x * (1 - RECESS_PARALLAX[0])
-        far_bottom = y - 750 + focus_y * (1 - RECESS_PARALLAX[1])
-        self.draw_image(self.recess, camera,
-                        (far_left, far_bottom, far_left + WIDTH + 4600, far_bottom + 3344),
-                        tint=(192, 220, 223), fade_entry=True)
-        left = x - 900 + focus_x * (1 - WALL_PARALLAX[0])
-        bottom = y - 350 + focus_y * (1 - WALL_PARALLAX[1])
-        self.draw_image(self.background, camera, (left, bottom, left + WIDTH + 1800, bottom + 2410),
-                        tint=(186, 208, 209), fade_entry=True)
         # Reliefs stay close to the wall. Their original transparent margins remain intact.
-        mx, my = x + focus_x * (1 - WALL_PARALLAX[0]), y + focus_y * (1 - WALL_PARALLAX[1])
+        dx, dy = backdrop_offset(camera)
+        mx, my = x + dx, y + dy
         self.draw_image(self.midground, camera, (mx, my + 70, mx + WIDTH, my + HEIGHT + 70),
-                        tint=(105, 138, 140), fade_entry=True)
+                        tint=MIDGROUND_TINT, fade_entry=True)
         for px, py, width, height, strength, receiving_y in LIGHTS:
             left, top = self.point(px, py)
             self.draw_image(self.light, camera, (left, top - height * SCALE,

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "pivot": [4200, 400],
+  "recess_image": "terrain/lower-route-a-wall-v1/recess.png",
+  "recess_bounds": [-2300, -1600, 8000, 2600],
+  "recess_parallax": [0.42, 0.38],
+  "recess_tint": [192, 220, 223],
+  "wall_image": "terrain/lower-route-b-wall-v1/background.png",
+  "wall_origin": [-1100, -990],
+  "wall_tile_size": [7230, 2410],
+  "wall_parallax": [0.84, 0.93],
+  "wall_tint": [186, 208, 209],
+  "midground_tint": [111, 144, 146],
+  "passage_tints": {
+    "middle": [115, 145, 136],
+    "terrain": [206, 225, 227],
+    "attached": [200, 224, 216],
+    "near": [82, 111, 118]
+  },
+  "seam_tint": [206, 225, 227],
+  "seam_feather": [0.18, 0.8],
+  "ab_seam_width": 660,
+  "bc_seam_width": 360,
+  "seam_depth": 86
+}

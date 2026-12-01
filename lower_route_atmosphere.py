@@ -23,7 +23,8 @@ def load_image(path):
 
 
 def draw_layer(image, camera, bounds, *, tint=(255, 255, 255), opacity=255,
-               crop=None, fade_range=None, clip_bottom=None, shade=None):
+               crop=None, fade_range=None, clip_bottom=None, shade=None, fade_edges=None,
+               fade_bottom=None):
     """Submit only visible texels, keeping SDL software triangles small."""
     left, bottom, right, top = bounds
     width, height = right - left, top - bottom
@@ -35,7 +36,7 @@ def draw_layer(image, camera, bounds, *, tint=(255, 255, 255), opacity=255,
     if view_left >= view_right or view_bottom >= view_top:
         return
     u0, v0, u1, v1 = crop or (0, 0, 1, 1)
-    spacing = 48 if shade is not None else 240
+    spacing = 48 if shade is not None or fade_edges or fade_bottom else 240
     columns = ceil((view_right - view_left) * camera.zoom / spacing)
     rows = ceil((view_top - view_bottom) * camera.zoom / spacing)
     stride = columns + 1
@@ -48,6 +49,9 @@ def draw_layer(image, camera, bounds, *, tint=(255, 255, 255), opacity=255,
             fade_left, fade_right = fade_range
             weight = max(0.0, min(1.0, (x - fade_left) / (fade_right - fade_left)))
             weight = weight * weight * (3 - 2 * weight)
+        if fade_edges:
+            edge = max(0.0, min(1.0, (x - left) / fade_edges, (right - x) / fade_edges))
+            weight *= edge * edge * (3 - 2 * edge)
         column_data.append((x, u, round(opacity * weight)))
     count = stride * (rows + 1)
     geometry = vertex_buffer(count)
@@ -55,10 +59,12 @@ def draw_layer(image, camera, bounds, *, tint=(255, 255, 255), opacity=255,
     for row in range(rows + 1):
         y = view_top - (view_top - view_bottom) * row / rows
         v = v0 + (top - y) / height * (v1 - v0)
+        vertical = max(0.0, min(1.0, (y - bottom) / fade_bottom)) if fade_bottom else 1.0
+        vertical = vertical * vertical * (3 - 2 * vertical)
         for x, u, alpha in column_data:
             sx, sy = camera.world_to_screen(x, y)
             color = shade(x, y, tint) if shade is not None else tint
-            pack_vertex(geometry, offset, sx, pico.canvas_height - sy, *color, alpha, u, v)
+            pack_vertex(geometry, offset, sx, pico.canvas_height - sy, *color, round(alpha * vertical), u, v)
             offset += VERTEX_SIZE
     triangles = grid_indices(columns, rows)
     pico.SDL_RenderGeometry(pico.renderer, image.texture, geometry, count, triangles, len(triangles))

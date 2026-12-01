@@ -5,14 +5,13 @@ from math import sin
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import ROUTE_ART, draw_layer, draw_soft_light, load_image
-from lower_route_b_layout import BOTTOM, TOP, WIDTH
+from lower_route_backdrop import MIDGROUND_TINT, LowerRouteBackdrop, backdrop_offset
+from lower_route_b_layout import WIDTH
 from player import ASSET_ROOT
 
 
 ART = ASSET_ROOT / "terrain/lower-route-b-wall-v1"
 A_ART = ASSET_ROOT / "terrain/lower-route-a-wall-v1"
-WALL_PARALLAX = (.84, .93)
-RECESS_PARALLAX = (.42, .38)
 FOREGROUND_PARALLAX = 1.08
 LIGHTS = (
     (4360, 1350, 550, 1170, 228, 180),
@@ -30,33 +29,22 @@ SUPPORTS = ((3794, 510), (4204, 510), (1514, 240), (1944, 240),
 
 class LowerRouteBScenery:
     def __init__(self):
-        self.background = load_image(ART / "background.png")
+        self.backdrop = LowerRouteBackdrop()
         self.midground = load_image(ART / "midground.png")
         self.foreground = load_image(ART / "foreground.png")
-        self.recess = load_image(A_ART / "recess.png")
         self.bracket = load_image(A_ART / "rail-bracket.png")
         self.light = load_image(ROUTE_ART / "mint-light.png")
         self.glow = load_image(ASSET_ROOT / "sprites/relic/relic-blue-glow-v1.png")
-        for image in (self.background, self.recess):
-            pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.light.texture, pico.SDL_BLENDMODE_ADD)
         pico.SDL_SetTextureColorMod(self.glow.texture, 221, 225, 116)
         self.time = 0.0
 
-    def draw_background(self, camera):
-        focus_x = camera.x + camera.view_width / 2 - WIDTH / 2
-        focus_y = camera.y + pico.canvas_height / (2 * camera.zoom) - (BOTTOM + TOP) / 2
-        far_left = -2300 + focus_x * (1 - RECESS_PARALLAX[0])
-        far_bottom = BOTTOM - 800 + focus_y * (1 - RECESS_PARALLAX[1])
-        draw_layer(self.recess, camera, (far_left, far_bottom, far_left + 10300, far_bottom + 3800),
-                   tint=(192, 220, 223))
-        dx = focus_x * (1 - WALL_PARALLAX[0])
-        dy = focus_y * (1 - WALL_PARALLAX[1])
-        left, bottom = -1100 + dx, BOTTOM - 90 + dy
-        draw_layer(self.background, camera, (left, bottom, left + 7230, bottom + 2410),
-                   tint=(186, 208, 209))
+    def draw_background(self, camera, *, draw_base=True):
+        if draw_base:
+            self.backdrop.draw(camera)
+        dx, dy = backdrop_offset(camera)
         draw_layer(self.midground, camera, (400 + dx, 120 + dy, 4740 + dx, 1567 + dy),
-                   tint=(111, 144, 146))
+                   tint=MIDGROUND_TINT)
         for left, top, width, height, strength, surface in LIGHTS:
             draw_layer(self.light, camera, (left, top - height, left + width, top),
                        opacity=strength, clip_bottom=surface)

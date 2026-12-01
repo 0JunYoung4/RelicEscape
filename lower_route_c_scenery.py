@@ -5,14 +5,13 @@ from math import sin
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import ROUTE_ART, draw_layer, draw_soft_light, load_image
+from lower_route_backdrop import MIDGROUND_TINT, LowerRouteBackdrop, backdrop_offset
 from player import ASSET_ROOT
 
 
 ART = ASSET_ROOT / "terrain/lower-route-c-wall-v1"
-WALL_PARALLAX = (.84, .93)
-RECESS_PARALLAX = (.42, .38)
 FOREGROUND_PARALLAX = 1.08
-# Full C opacity at x=0, fading out over B's existing continuous wall.
+# Fade local reliefs and light into B while the shared masonry remains continuous.
 JOIN_FADE = (690, 0)
 LIGHTS = ((-150, 1330, 440, 740, 156, 590),
           (-1050, 1370, 260, 780, 64, 590))
@@ -21,32 +20,23 @@ FIREFLIES = ((-1080, 665), (-1015, 705), (-570, 755), (-135, 650), (35, 710))
 
 class LowerRouteCScenery:
     def __init__(self):
-        self.background = load_image(ART / "background.png")
+        self.backdrop = LowerRouteBackdrop()
         self.midground = load_image(ART / "midground.png")
         self.foreground = load_image(ART / "foreground.png")
-        self.recess = load_image(ASSET_ROOT / "terrain/lower-route-a-wall-v1/recess.png")
         self.light = load_image(ROUTE_ART / "mint-light.png")
         self.glow = load_image(ASSET_ROOT / "sprites/relic/relic-blue-glow-v1.png")
         pico.SDL_SetTextureBlendMode(self.light.texture, pico.SDL_BLENDMODE_ADD)
         pico.SDL_SetTextureColorMod(self.glow.texture, 221, 225, 116)
         self.time = 0.0
 
-    def draw_background(self, camera):
+    def draw_background(self, camera, *, draw_base=True):
+        if draw_base:
+            self.backdrop.draw(camera)
         if camera.x >= JOIN_FADE[0]:
             return
-        focus_x = camera.x + camera.view_width / 2 + 800
-        focus_y = camera.y + pico.canvas_height / (2 * camera.zoom) - 800
-        far_left = -3800 + focus_x * (1 - RECESS_PARALLAX[0])
-        far_bottom = -1400 + focus_y * (1 - RECESS_PARALLAX[1])
-        draw_layer(self.recess, camera, (far_left, far_bottom, far_left + 7600, far_bottom + 4200),
-                   tint=(192, 220, 223), fade_range=JOIN_FADE)
-        dx = focus_x * (1 - WALL_PARALLAX[0])
-        dy = focus_y * (1 - WALL_PARALLAX[1])
-        left, bottom = -2600 + dx, -1100 + dy
-        draw_layer(self.background, camera, (left, bottom, left + 4608, bottom + 3072),
-                   tint=(186, 208, 209), fade_range=JOIN_FADE)
+        dx, dy = backdrop_offset(camera)
         draw_layer(self.midground, camera, (-1850 + dx, 500 + dy, 450 + dx, 1267 + dy),
-                   tint=(111, 144, 146), fade_range=JOIN_FADE)
+                   tint=MIDGROUND_TINT, fade_range=JOIN_FADE)
         for left, top, width, height, strength, surface in LIGHTS:
             draw_layer(self.light, camera, (left, top - height, left + width, top),
                        opacity=strength, clip_bottom=surface, fade_range=JOIN_FADE)

@@ -7,6 +7,7 @@ from lower_route_b import PLAY_TERRAIN
 from lower_route_b_layout import A_ENTRY, BOTTOM, WIDTH as B_WIDTH
 from lower_route_c import TERRAIN as C_TERRAIN
 from lower_route_passage_art import PassageArt
+from lower_route_backdrop import DEPTH
 
 
 PASSAGE_LEFT = B_WIDTH
@@ -30,7 +31,8 @@ PASSAGE_ART_TOP = PASSAGE_FLOOR + PASSAGE_ART_FLOOR_ROW * PASSAGE_ART_SCALE_Y
 class LowerRouteConnection:
     def __init__(self, route_a):
         self.route_a = route_a
-        self.art = PassageArt((PASSAGE_ART_X, PASSAGE_ART_TOP), (PASSAGE_ART_SCALE_X, PASSAGE_ART_SCALE_Y))
+        self.art = PassageArt((PASSAGE_ART_X, PASSAGE_ART_TOP), (PASSAGE_ART_SCALE_X, PASSAGE_ART_SCALE_Y),
+                              layer_tints=DEPTH["passage_tints"])
         backdrop = self.art.plates["far"]
         pico.SDL_SetTextureColorMod(backdrop.texture, 224, 214, 196)
         backdrop.opacify(.86)

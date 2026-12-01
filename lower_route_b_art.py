@@ -6,19 +6,24 @@ from math import ceil
 
 from pico2d import pico2d as pico
 
-from lower_route_atmosphere import ROUTE_ART, draw_parallax, draw_soft_light, load_image
+from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from lower_route_b_scenery import LowerRouteBScenery
+from lower_route_backdrop import DEPTH
 from lower_route_b_layout import (A_ENTRY, BOTTOM, C_APPROACH_LEDGE, C_PASSAGE, C_PASSAGE_LEFT,
                                   LEFT_WALL, PILLBUG_LEDGE, RIGHT_WALL, SECRET_FLOOR,
                                   SECRET_FLOOR_Y, SECRET_LEFT_WALL, SECRET_PASSAGE, SECRET_RELIC_X, SHIELD_LEDGE,
                                   STONE_SHELVES, STONE_SURFACE, THORN_WALL_CROP, THORN_WALLS, TOP, WIDTH)
 from player import ASSET_ROOT
+from map1_layout import MAP1
 
 
 STRUCTURES = ASSET_ROOT / "structures/map1-lower-route"
 PLATFORMS = ASSET_ROOT / "terrain/lower-route-b-surfaces-v1"
 FLOOR_DECOR = ASSET_ROOT / "terrain/moss-grotto-floor-decor"
 ROCK_CORE = (8, 16, 23)
+# Source-bound natural floor fragment; its contact row comes from Route A's layout.
+JOIN_FLOOR_CROP = (650, 608, 910, 665)
+JOIN_EDGE_DECOR = ((-1, 96), (1, 132))
 AMBER_RELIC_CROP = (287, 158, 946, 1103)
 WAYMARKER_CROP = (207, 15, 1040, 1206)
 # The complete original prop, at a readable world scale beside a 140-unit player.
@@ -107,8 +112,8 @@ def draw_amber_light(camera, screen_height):
 
 class LowerRouteBArt:
     def __init__(self):
-        self.background = load_image(ROUTE_ART / "bc-far.png")
         self.scenery = LowerRouteBScenery()
+        self.join_floor = load_image(ASSET_ROOT / "terrain/lower-route-a-wall-v1/terrain.png")
         self.wall = pico.load_image(str(ASSET_ROOT / "terrain/green-cavern-wall-v1.png"))
         self.marker = load_image(STRUCTURES / "lower-cave-safe-waymarker-v1.png")
         self.rubble = pico.load_image(str(STRUCTURES / "lower-cave-landing-rubble-v1.png"))
@@ -167,9 +172,31 @@ class LowerRouteBArt:
         self.draw_ceiling(camera, screen_height)
 
     def draw_depth(self, camera, screen_height, passage_left, backdrop_right):
-        draw_parallax(self.background, camera, screen_height,
-                      (passage_left, BOTTOM, backdrop_right, TOP + 240), (216, 218, 204))
         self.scenery.draw_background(camera)
+
+    def draw_join(self, camera, x, surface, width):
+        """Feather the same rounded stone floor across different terrain paintings."""
+        edge_offset = width * .43
+        margin = max(width / 2, *(edge_offset + decor_width / 2 for _, decor_width in JOIN_EDGE_DECOR))
+        if x + margin < camera.x or x - margin > camera.x + camera.view_width:
+            return
+        depth = DEPTH["seam_depth"]
+        left, top, right, bottom = JOIN_FLOOR_CROP
+        contact = MAP1["route_a"]["ground_row"]
+        scale_y = depth / (bottom - contact)
+        draw_layer(self.join_floor, camera,
+                   (x - width / 2, surface - depth, x + width / 2, surface + (contact - top) * scale_y),
+                   crop=(left / self.join_floor.w, top / self.join_floor.h,
+                         right / self.join_floor.w, bottom / self.join_floor.h),
+                   tint=DEPTH["seam_tint"], fade_edges=width * DEPTH["seam_feather"][0],
+                   fade_bottom=depth * DEPTH["seam_feather"][1])
+        # Uneven moss and small stones soften the two ends without hiding the walk line.
+        for side, decor_width in JOIN_EDGE_DECOR:
+            anchor = x + side * edge_offset
+            draw_structure(self.rock_chips, (225, 235, 1370, 730), camera,
+                           anchor, surface - 7, decor_width, 24)
+            draw_structure(self.bead_moss, (114, 134, 2053, 585), camera,
+                           anchor - side * 18, surface - 3, decor_width * .8, 17)
 
     def draw_foreground(self, camera):
         self.scenery.draw_foreground(camera)

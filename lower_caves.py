@@ -15,8 +15,9 @@ from hit_stop import HITSTOP_DURATION
 from lower_route_a import ENTRY_LEDGE, LowerRouteA
 from lower_route_b import LowerRouteB
 from lower_route_b_layout import WIDTH as B_ROUTE_WIDTH
-from lower_route_c import BOSS_RETURN, CHECKPOINT as C_CHECKPOINT, LEFT as C_LEFT, RIGHT as C_RIGHT, LowerRouteC
-from lower_route_connection import A_ORIGIN, PASSAGE_CENTER, LowerRouteConnection
+from lower_route_backdrop import DEPTH
+from lower_route_c import BOSS_RETURN, CHECKPOINT as C_CHECKPOINT, FLOOR as C_FLOOR, LEFT as C_LEFT, RIGHT as C_RIGHT, LowerRouteC
+from lower_route_connection import A_ORIGIN, PASSAGE_ART_FADE_RIGHT, PASSAGE_CENTER, PASSAGE_FLOOR, LowerRouteConnection
 from map1_layout import MAP1
 from landing_chamber_art import LANDING_ZOOM, LandingChamberArt
 from opening_cave import SHAFT_SCALE
@@ -574,23 +575,32 @@ class LowerCaves:
         draw_b = route_b is not None and camera.x < backdrop_right
         draw_c = route_c is not None and camera.x < C_RIGHT
         passage_left = C_LEFT if route_c is not None else C_RIGHT
-        # Both wall layers precede the shared walk line, enemies and devices.
+        # The distant corridor and masonry form one field across all three rooms.
+        # Every relief must precede every walk surface, even in overlapping views.
+        route_a.scenery.backdrop.draw(camera)
         if draw_b:
-            route_b.art.draw_depth(camera, self.cave.height, passage_left, backdrop_right)
+            route_b.art.scenery.draw_background(camera, draw_base=False)
         if route_c is not None:
-            route_c.draw_background(camera)
+            route_c.scenery.draw_background(camera, draw_base=False)
+        show_a = route_a is not None and camera.x + camera.view_width > route_a.origin[0] - 900
+        if show_a:
+            route_a.scenery.draw_background(camera, draw_base=False)
+        if self.route_connection is not None:
+            self.route_connection.draw_background(camera, self.cave.height)
         if draw_b:
             route_b.draw(camera, self.cave.height, passage_left=passage_left,
                          backdrop_right=backdrop_right,
                          draw_entry=self.route_connection is None, draw_depth=False)
         if route_c is not None:
             route_c.draw(camera, self.cave.height)
-        if self.route_connection is not None:
-            self.route_connection.draw_background(camera, self.cave.height)
-        if route_a is not None and camera.x + camera.view_width > route_a.origin[0] - 900:
-            route_a.draw(camera)
+        if show_a:
+            route_a.draw(camera, draw_depth=False)
         if self.route_connection is not None:
             self.route_connection.draw(camera, self.cave.height)
+            route_b.art.draw_join(camera, (A_ORIGIN[0] + PASSAGE_ART_FADE_RIGHT) / 2,
+                                 PASSAGE_FLOOR, DEPTH["ab_seam_width"])
+        if route_c is not None:
+            route_b.art.draw_join(camera, C_RIGHT, C_FLOOR, DEPTH["bc_seam_width"])
         for route, visible in ((route_a, draw_a), (route_c, draw_c)):
             if visible:
                 for bug in route.enemies:

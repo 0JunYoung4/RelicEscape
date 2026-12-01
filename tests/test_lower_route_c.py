@@ -15,7 +15,6 @@ os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 from pico2d import pico2d as pico
 
 import main
-from lower_route_atmosphere import draw_parallax
 from health import SPIKE_DAMAGE
 from lower_caves import LowerCaves
 from lower_route_b import SPIKES, LowerRouteB
@@ -68,12 +67,12 @@ class LowerRouteCTests(unittest.TestCase):
         rooms.room = "route_c"
         rooms.enter(player, camera)
         art = rooms.route_b.art
-        with patch("lower_route_b_art.draw_parallax", wraps=draw_parallax) as backdrop, \
+        shared = rooms.route_a.scenery.backdrop
+        with patch.object(shared, "draw", wraps=shared.draw) as backdrop, \
                 patch("lower_route_b_art.draw_ruin_platform", wraps=draw_ruin_platform) as draw_platform:
             rooms.draw(camera)
         backdrop.assert_called_once()
-        self.assertEqual(backdrop.call_args.args,
-                         (art.background, camera, cave.height, (LEFT, BOTTOM, A_ORIGIN[0], TOP + 240), (216, 218, 204)))
+        self.assertEqual(backdrop.call_args.args, (camera,))
         ledge = art.platform_images["connected-passage"]
         bounds = [call.args[3] for call in draw_platform.call_args_list if call.args[1] is ledge]
         self.assertEqual([(left, right, top) for left, _, right, top in bounds],

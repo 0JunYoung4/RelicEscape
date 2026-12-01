@@ -51,6 +51,8 @@
 
 A파트는 젖은 석벽과 아치 안쪽의 낮은 대비 회랑, 독립 중경·전경으로 미술을 갱신했습니다. 레일 고정구와 조형물 밑동, 틈빛을 받는 표면을 연결했습니다. [A 수정 전후](docs/a-passage-wall-comparison.jpg) · [레이어와 실행 검수](assets/terrain/lower-route-a-wall-v1/README.md)
 
+A–B–C 연결부는 같은 회랑·석벽과 시차 기준점을 공유합니다. 중경 부조·비석을 지형 뒤에 모아 그리고, 바닥 경계는 같은 자연 돌·이끼로 이어 줍니다. [연결부 통일과 실행 화면](docs/lower-route-continuity.md)
+
 B파트도 같은 석벽·이끼 분위기의 독립 배경·중경·전경을 적용하고 A–B 돌길의 배경을 이어 그렸습니다. [B 수정 전후](docs/b-passage-wall-comparison.jpg) · [레이어와 실행 검수](assets/terrain/lower-route-b-wall-v1/README.md)
 
 C 전실에도 같은 재질의 가까운 석벽·벽감, 독립 부조와 앞쪽 식생을 적용했습니다. 기존 봉인문·재시작 석등·바닥과 공벌레 배치를 유지하고 B 연결부의 배경을 지형 뒤에서 이어 그립니다. [C 수정 전후](docs/c-passage-wall-comparison.jpg) · [레이어와 실행 검수](assets/terrain/lower-route-c-wall-v1/README.md)

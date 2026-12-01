@@ -44,9 +44,11 @@ PASSAGE_PLANTS = {"middle": BEHIND_STONE, "attached": ON_STONE, "near": NEAR_BAN
 
 
 class PassageArt:
-    def __init__(self, origin, plate_scale, *, plate_dir=PASSAGE_ART, plants=PASSAGE_PLANTS):
+    def __init__(self, origin, plate_scale, *, plate_dir=PASSAGE_ART, plants=PASSAGE_PLANTS,
+                 layer_tints=None):
         self.origin = origin
         self.plate_scale = plate_scale
+        self.layer_tints = dict(layer_tints or {})
         self.plates = {
             "far": pico.load_image(str(plate_dir / "backdrop.png")),
             "middle": pico.load_image(str(plate_dir / "monument.png")),
@@ -77,17 +79,24 @@ class PassageArt:
                 and y > camera.y and y - plate.h * scale_y < camera.y + screen_height / camera.zoom)
 
     def draw_layer(self, camera, screen_height, layer):
+        tint = self.layer_tints.get(layer)
         for plant in self.plants.get(layer, ()):
-            self.draw_plant(camera, screen_height, plant)
+            self.draw_plant(camera, screen_height, plant, tint=tint)
         if layer in self.plates:
             image = self.plates[layer]
             x, y = camera.world_to_screen(*self.origin)
             scale_x, scale_y = self.plate_scale
             dest = pico.SDL_FRect(x, screen_height - y, image.w * scale_x * camera.zoom,
                                  image.h * scale_y * camera.zoom)
-            pico.SDL_RenderCopyF(pico.renderer, image.texture, None, dest)
+            if tint is not None:
+                pico.SDL_SetTextureColorMod(image.texture, *tint)
+            try:
+                pico.SDL_RenderCopyF(pico.renderer, image.texture, None, dest)
+            finally:
+                if tint is not None:
+                    pico.SDL_SetTextureColorMod(image.texture, 255, 255, 255)
 
-    def draw_plant(self, camera, screen_height, plant):
+    def draw_plant(self, camera, screen_height, plant, *, tint=None):
         image, (x0, y0, x1, y1), (pivot_x, pivot_y) = self.sprites[plant]
         width, height = x1 - x0, y1 - y0
         # The metadata pivot is visual (e.g. a root or the point a vine clings to).
@@ -102,4 +111,10 @@ class PassageArt:
         source = pico.SDL_Rect(x0, y0, width, height)
         dest = pico.SDL_FRect(x, screen_height - y, plant.width * camera.zoom, height * scale * camera.zoom)
         flip = pico.SDL_FLIP_HORIZONTAL if plant.flip else pico.SDL_FLIP_NONE
-        pico.SDL_RenderCopyExF(pico.renderer, image.texture, source, dest, 0, None, flip)
+        if tint is not None:
+            pico.SDL_SetTextureColorMod(image.texture, *tint)
+        try:
+            pico.SDL_RenderCopyExF(pico.renderer, image.texture, source, dest, 0, None, flip)
+        finally:
+            if tint is not None:
+                pico.SDL_SetTextureColorMod(image.texture, *plant.tint)
