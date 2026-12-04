@@ -1,4 +1,4 @@
-"""Verify the ascent background and entry stonework projections."""
+"""Verify the ascent background and masonry projections."""
 
 from types import SimpleNamespace
 import unittest
@@ -60,9 +60,12 @@ class AscentBackgroundTests(unittest.TestCase):
 class AscentTerrainArtTests(unittest.TestCase):
     def setUp(self):
         dimensions = {
-            "platform-wide": (1320, 272),
-            "platform-compact": (768, 272),
-            "platform-compact-ledge": (768, 272),
+            "arcade": (1320, 400),
+            "cantilever": (704, 384),
+            "stepped": (680, 356),
+            "corbel": (936, 380),
+            "dock": (1000, 392),
+            "balcony": (960, 352),
             "wall-face": (96, 1280),
         }
         self.images = {name: SimpleNamespace(w=width, h=height, texture=object())
@@ -73,21 +76,60 @@ class AscentTerrainArtTests(unittest.TestCase):
         self.assertCountEqual([item.args[0].stem for item in load.call_args_list], dimensions)
         self.assertCountEqual(blend.call_args_list, [call(image.texture, pico.SDL_BLENDMODE_BLEND)
                                                        for image in self.images.values()])
-        self.camera = object()
+        self.camera = SimpleNamespace(x=-400, y=-220, zoom=.5, view_width=1920)
+        self.camera.world_to_screen = lambda x, y: ((x - self.camera.x) * self.camera.zoom,
+                                                   (y - self.camera.y) * self.camera.zoom)
 
-    def test_platforms_project_one_image_with_relief_below_the_collision_box(self):
-        entry_bounds = (-360, -144, 300, 0)
-        landing_bounds = (820, 234, 1120, 378)
-        with patch("map2_ascent_art.draw_layer") as draw:
-            self.art.draw_platform(self.camera, entry_bounds, alternate=False)
-            self.art.draw_platform(self.camera, landing_bounds, alternate=False)
-            self.art.draw_platform(self.camera, landing_bounds, alternate=True)
+    def test_platform_selects_its_authored_form_and_keeps_the_body_on_the_collider(self):
+        platforms = (
+            ("entry-floor", "arcade", (-360, -144, 300, 0), 72),
+            ("first-landing", "cantilever", (850, 222, 1120, 378), 62),
+            ("lower-step-b", "corbel", (840, 560, 1120, 704), 38),
+        )
+        with (patch.object(pico, "SDL_RenderGeometry") as draw, patch.object(pico, "renderer", None, create=True),
+              patch.object(pico, "canvas_height", 540, create=True)):
+            for name, _, bounds, _ in platforms:
+                self.art.draw_platform(name, self.camera, bounds)
 
-        self.assertEqual(draw.call_args_list, [
-            call(self.images["platform-wide"], self.camera, (-360, -163.2, 300, 0)),
-            call(self.images["platform-compact"], self.camera, (820, 214.8, 1120, 378)),
-            call(self.images["platform-compact-ledge"], self.camera, (820, 214.8, 1120, 378)),
-        ])
+        self.assertEqual(draw.call_count, len(platforms))
+        for invocation, (_, form, bounds, depth) in zip(draw.call_args_list, platforms):
+            _, texture, vertices, vertex_count, _, index_count = invocation.args
+            image = self.images[form]
+            left, bottom, right, top = bounds
+            self.assertIs(texture, image.texture)
+            self.assertEqual(vertex_count, 6)
+            self.assertEqual(index_count, 12)
+            for row, (y, v) in enumerate(((top, 0), (bottom, 240 / image.h), (bottom - depth, 1))):
+                for column, (x, u) in enumerate(((left, 0), (right, 1))):
+                    vertex = vertices[2 * row + column]
+                    sx, sy = self.camera.world_to_screen(x, y)
+                    self.assertEqual((vertex.position.x, vertex.position.y), (sx, 540 - sy))
+                    self.assertAlmostEqual(vertex.tex_coord.x, u)
+                    self.assertAlmostEqual(vertex.tex_coord.y, v)
+
+    def test_clipping_a_platform_keeps_its_uv_at_the_visible_edge(self):
+        self.camera.x, self.camera.y = 900, 245
+        with (patch.object(pico, "SDL_RenderGeometry") as draw, patch.object(pico, "renderer", None, create=True),
+              patch.object(pico, "canvas_height", 540, create=True)):
+            self.art.draw_platform("first-landing", self.camera, (850, 222, 1120, 378))
+            self.art.draw_platform("entry-floor", self.camera, (-360, -144, 300, 0))
+        draw.assert_called_once()
+        _, _, vertices, vertex_count, _, index_count = draw.call_args.args
+        self.assertEqual((vertex_count, index_count), (4, 6))
+        self.assertEqual(vertices[0].position.x, 0)
+        self.assertAlmostEqual(vertices[0].tex_coord.x, 50 / 270)
+        self.assertAlmostEqual(vertices[2].tex_coord.y, (240 / 384) * (378 - 245) / 156)
+
+    def test_unmapped_platform_still_draws_a_full_body_without_relief(self):
+        with (patch.object(pico, "SDL_RenderGeometry") as draw, patch.object(pico, "renderer", None, create=True),
+              patch.object(pico, "canvas_height", 540, create=True)):
+            self.art.draw_platform("custom-floor", self.camera, (50, 150, 250, 260))
+
+        _, texture, vertices, vertex_count, _, _ = draw.call_args.args
+        self.assertIs(texture, self.images["stepped"].texture)
+        self.assertEqual(vertex_count, 4)
+        self.assertEqual(vertices[2].position.y, 540 - self.camera.world_to_screen(50, 150)[1])
+        self.assertAlmostEqual(vertices[2].tex_coord.y, 240 / self.images["stepped"].h)
 
     def test_wall_faces_mirror_only_horizontally_and_respect_the_entry_opening(self):
         span = (-420, 530)

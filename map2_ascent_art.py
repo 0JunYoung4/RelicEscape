@@ -4,15 +4,30 @@ from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, load_image
 from player import ASSET_ROOT
+from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
-PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-stone-platforms-v3"
+PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-forms-v4"
 ENTRY_WALL_PATH = ASSET_ROOT / "terrain/map2-entry-terrain-v1/wall-face.png"
 PARALLAX = .25
 ENTRY_WALLS = frozenset(("left-wall-lower", "right-wall"))
 ENTRY_WALL_ART_HEIGHT = 950
 PLATFORM_BODY_ROWS = 240
+PLATFORM_FORMS = {
+    "entry-floor": ("arcade", 72),
+    "first-landing": ("cantilever", 62),
+    "lower-step-a": ("stepped", 36),
+    "lower-step-b": ("corbel", 38),
+    "lower-cover-platform": ("balcony", 55),
+    "lower-landing": ("dock", 48),
+    "rail-dock": ("dock", 58),
+    "rail-arrival": ("balcony", 22),
+    "summit-platform": ("balcony", 16),
+    "device-room-floor": ("balcony", 16),
+    "cover-approach": ("balcony", 15),
+    "cover-exit": ("corbel", 48),
+}
 
 
 class Map2AscentBackground:
@@ -59,22 +74,48 @@ class Map2AscentBackground:
 
 class Map2TerrainArt:
     def __init__(self):
-        self.wide = load_image(PLATFORM_DIRECTORY / "platform-wide.png")
-        self.compact = load_image(PLATFORM_DIRECTORY / "platform-compact.png")
-        self.ledge = load_image(PLATFORM_DIRECTORY / "platform-compact-ledge.png")
+        names = dict.fromkeys(form for form, _ in PLATFORM_FORMS.values())
+        self.platforms = {form: load_image(PLATFORM_DIRECTORY / f"{form}.png") for form in names}
+        if any(image.h <= PLATFORM_BODY_ROWS for image in self.platforms.values()):
+            raise ValueError("The map 2 platform image is missing its underside.")
         self.wall_face = load_image(ENTRY_WALL_PATH)
-        for image in (self.wide, self.compact, self.ledge, self.wall_face):
+        for image in (*self.platforms.values(), self.wall_face):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
 
-    def draw_platform(self, camera, bounds, *, alternate):
+    def draw_platform(self, name, camera, bounds):
+        form, depth = PLATFORM_FORMS.get(name, ("stepped", 0))
+        image = self.platforms[form]
         left, bottom, right, top = bounds
-        height = top - bottom
-        aspect = (right - left) / height
-        narrow = self.ledge if alternate else self.compact
-        image = min((self.wide, narrow), key=lambda slab: abs(slab.w / PLATFORM_BODY_ROWS - aspect))
-        # The full-width body has the same bounds as the collider. The shallow relief is decorative.
-        underside_height = height * (image.h - PLATFORM_BODY_ROWS) / PLATFORM_BODY_ROWS
-        draw_layer(image, camera, (left, bottom - underside_height, right, top))
+        screen_height = pico.canvas_height
+        visible_left = max(camera.x, left)
+        visible_right = min(camera.x + camera.view_width, right)
+        visible_bottom = max(camera.y, bottom - depth)
+        visible_top = min(camera.y + screen_height / camera.zoom, top)
+        if visible_left >= visible_right or visible_bottom >= visible_top:
+            return
+
+        # The collision bottom is a shared mesh row. The opaque body above it
+        # keeps the collision height and the artwork below it has its own depth.
+        rows = [visible_top]
+        if visible_bottom < bottom < visible_top:
+            rows.append(bottom)
+        rows.append(visible_bottom)
+        vertices = vertex_buffer(len(rows) * 2)
+        body_v = PLATFORM_BODY_ROWS / image.h
+        offset = 0
+        for y in rows:
+            if y >= bottom:
+                v = body_v * (top - y) / (top - bottom)
+            else:
+                v = body_v + (1 - body_v) * (bottom - y) / depth
+            for x in (visible_left, visible_right):
+                screen_x, screen_y = camera.world_to_screen(x, y)
+                u = (x - left) / (right - left)
+                pack_vertex(vertices, offset, screen_x, screen_height - screen_y,
+                            255, 255, 255, 255, u, v)
+                offset += VERTEX_SIZE
+        indices = grid_indices(1, len(rows) - 1)
+        pico.SDL_RenderGeometry(pico.renderer, image.texture, vertices, len(vertices), indices, len(indices))
 
     def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
         left, bottom, right, top = bounds

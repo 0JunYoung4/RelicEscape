@@ -300,7 +300,7 @@ class Map2Ascent:
             is_wall = role in ("wall", "ceiling")
             is_platform = role in ("platform", "floor")
             if is_platform:
-                terrain_art.draw_platform(camera, bounds, alternate=bounds[0] + bounds[2] > left + right)
+                terrain_art.draw_platform(obj["id"], camera, bounds)
             else:
                 self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
             if role == "wall" and (bounds[2] <= left or bounds[0] >= right):

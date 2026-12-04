@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-12-04 맵 2 발판은 위치별 성채 구조가 읽히도록 전체 윤곽을 달리한다. 회랑의 빈 아치, 한쪽 돌출부와 계단형 잔해처럼 밑면의 깊이와 여백을 뚜렷이 구분한다. [여섯 가지 형태](../assets/terrain/map2-platform-forms-v4/README.md)
+
 - 2026-12-04 맵 2 발판은 성채 바닥에서 나온 석재 구조로 그린다. 상판과 몸체, 아랫면은 하나의 이미지에 담고, 윗면과 벽점프용 수직 옆면은 충돌 경계에 맞춘다. 아랫면의 작은 턱과 깎인 윤곽으로 변화를 준다. [발판 적용과 동선](../docs/map2-blockout-implementation.md#성채-석재-발판과-벽점프-동선)
 
 - 2026-12-01 3차 발표 범위는 첫 보스 격파와 봉인 해제 후 다리까지다. 맵 2 진입만 설정으로 잠그고 맵 2 개발 실행과 데이터는 유지한다.

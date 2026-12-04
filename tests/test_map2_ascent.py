@@ -46,22 +46,21 @@ class AscentTests(unittest.TestCase):
 
     def test_each_walkable_platform_draws_one_full_collision_slab(self):
         stage, camera = self.driver.stage, self.driver.camera
-        slabs = [collision_bounds(obj) for obj in stage.section["objects"]
+        slabs = [(obj["id"], collision_bounds(obj)) for obj in stage.section["objects"]
                  if obj.get("role") in ("floor", "platform")]
         colors = stage.section["render_palette"]
         with (patch.object(stage.art, "terrain") as art,
               patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
             stage._draw_terrain(camera, colors, True)
 
-        left, right = stage.section["corridor"]
         self.assertEqual(art.draw_platform.call_args_list, [
-            call(camera, slab, alternate=slab[0] + slab[2] > left + right) for slab in slabs
+            call(name, camera, slab) for name, slab in slabs
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
             call(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
         ])
-        for slab in slabs:
+        for _, slab in slabs:
             rectangle.assert_any_call(camera, slab, colors["edge"], filled=False)
 
     def test_laser_markers_end_at_the_opposite_cover_faces(self):
