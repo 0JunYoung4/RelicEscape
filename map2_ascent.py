@@ -26,7 +26,7 @@ class Map2Ascent:
     def __init__(self, width=960, height=540, *, art=None):
         self.width, self.height = width, height
         self.section = load_ascent()
-        self.art = Map2AscentArt() if art is None else art
+        self.art = Map2AscentArt(midground=self.section["lower_midground"]) if art is None else art
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
@@ -324,12 +324,14 @@ class Map2Ascent:
             if show_hitboxes:
                 self._rectangle(camera, bounds, colors["edge"], filled=False)
 
-    def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False):
+    def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False, show_midground=True):
         from main import draw_mount_prompt, draw_relic, relic_screen_center
 
         clear_frame()
         colors = self.section["render_palette"]
         self.art.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
+        if show_midground:
+            self.art.midground.draw(camera)
         left, _ = self.section["corridor"]
         self._draw_terrain(camera, colors, show_hitboxes)
         gate_color = colors["checkpoint"] if self.gate_open else colors["door"]

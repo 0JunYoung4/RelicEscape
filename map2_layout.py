@@ -12,6 +12,7 @@ from section_layout import collision_bounds, load, terrain
 PATH = Path(__file__).resolve().parent / "data/sections/map2-ascent.json"
 H = STANDING_HITBOX_HEIGHT
 SECTION_ID = "map2-ascent"
+MIDGROUND_ASSETS = ("broken-arch", "broken-pillar", "collapsed-arch")
 DEFAULTS = {
     "crossbow": {"angle_degrees": 50.0, "facing": 1},
     "rail": {"carriage_size": [72, 63]},
@@ -48,6 +49,35 @@ def _bounds(value, label):
     _require(values[2] > values[0] and values[3] > values[1], label,
              "오른쪽/위쪽 경계는 왼쪽/아래쪽보다 커야 합니다.")
     return values
+
+
+def _validate_lower_midground(settings, entry_origin):
+    label = "lower_midground"
+    _require(isinstance(settings, dict), label, "객체가 필요합니다.")
+    settings = {"anchor": entry_origin, "parallax": [.60, .60], "placements": [], **settings}
+    _vector(settings["anchor"], label + ".anchor")
+    parallax = _vector(settings["parallax"], label + ".parallax")
+    _require(all(0 <= factor <= 1 for factor in parallax), label + ".parallax", "0~1 범위가 필요합니다.")
+    placements = settings["placements"]
+    _require(isinstance(placements, list), label + ".placements", "배열이 필요합니다.")
+    validated = []
+    for index, placement in enumerate(placements):
+        field = f"{label}.placements[{index}]"
+        _require(isinstance(placement, dict), field, "객체가 필요합니다.")
+        placement = {"tint": [255, 255, 255], "opacity": 255, "mirror": False, **placement}
+        _require(placement.get("asset") in MIDGROUND_ASSETS, field + ".asset", "등록된 중경 이미지가 필요합니다.")
+        _vector(placement.get("position"), field + ".position")
+        width = placement.get("width")
+        _require(_number(width) and width > 0, field + ".width", "양수가 필요합니다.")
+        tint = _vector(placement["tint"], field + ".tint", 3)
+        _require(all(type(value) is int and 0 <= value <= 255 for value in tint),
+                 field + ".tint", "RGB 0~255 정수가 필요합니다.")
+        opacity = placement["opacity"]
+        _require(type(opacity) is int and 0 <= opacity <= 255, field + ".opacity", "0~255 정수가 필요합니다.")
+        _require(type(placement["mirror"]) is bool, field + ".mirror", "참 또는 거짓이 필요합니다.")
+        validated.append(placement)
+    settings["placements"] = validated
+    return settings
 
 
 def validate_ascent(section):
@@ -100,6 +130,8 @@ def validate_ascent(section):
              "camera_settings", "0 < fall < foot < rise < 1 순서가 필요합니다.")
     _require(_number(camera["response"]) and camera["response"] > 0,
              "camera_settings.response", "양수가 필요합니다.")
+    section["lower_midground"] = _validate_lower_midground(
+        section.get("lower_midground", {}), camera["bounds"][:2])
     face_width = section.setdefault("wall_face_width", H * .5)
     _require(_number(face_width) and face_width > 0, "wall_face_width", "양수가 필요합니다.")
     corridor = _vector(section.setdefault("corridor", [0, H * 8]), "corridor")

@@ -22,6 +22,7 @@ class Map2LayoutTests(unittest.TestCase):
     def test_optional_metadata_has_valid_defaults(self):
         section = deepcopy(SECTION)
         section.pop("legacy_platform_bounds")
+        section.pop("lower_midground")
         section.pop("corridor")
         section.pop("wall_face_width")
         section["crossbow"].pop("angle_degrees")
@@ -33,6 +34,30 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertGreater(section["camera_settings"]["response"], 0)
         self.assertEqual(section["rail"]["carriage_size"], [72, 63])
         self.assertEqual(section["legacy_platform_bounds"], {})
+        self.assertEqual(section["lower_midground"], {
+            "anchor": section["camera_settings"]["bounds"][:2], "parallax": [.60, .60], "placements": [],
+        })
+
+    def test_lower_midground_defaults_and_validate_render_only_properties(self):
+        prop = {"asset": "broken-arch", "position": [150, 40], "width": 300}
+        section = deepcopy(SECTION)
+        section["lower_midground"] = {"placements": [prop]}
+        validate_ascent(section)
+        self.assertEqual(section["lower_midground"]["placements"], [
+            {**prop, "tint": [255, 255, 255], "opacity": 255, "mirror": False},
+        ])
+        for settings in (
+            {"parallax": [1.2, .6]},
+            {"placements": [{**prop, "asset": "../background"}]},
+            {"placements": [{**prop, "width": 0}]},
+            {"placements": [{**prop, "tint": [255, 255, -1]}]},
+            {"placements": [{**prop, "opacity": 256}]},
+            {"placements": [{**prop, "mirror": 1}]},
+        ):
+            local = deepcopy(SECTION)
+            local["lower_midground"] = settings
+            with self.subTest(settings=settings), self.assertRaisesRegex(ValueError, "lower_midground"):
+                validate_ascent(local)
 
     def test_masonry_steps_keep_real_side_height_and_room_for_the_jumps(self):
         section = load_ascent()

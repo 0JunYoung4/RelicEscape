@@ -851,6 +851,89 @@
         "fall_line": 0.16,
         "response": 10
       },
+      "lower_midground": {
+        "anchor": [
+          -400,
+          -220
+        ],
+        "parallax": [
+          0.6,
+          0.6
+        ],
+        "placements": [
+          {
+            "asset": "broken-arch",
+            "position": [
+              42,
+              -205
+            ],
+            "width": 400,
+            "tint": [
+              129,
+              161,
+              181
+            ],
+            "opacity": 225
+          },
+          {
+            "asset": "broken-pillar",
+            "position": [
+              1055,
+              -355
+            ],
+            "width": 190,
+            "tint": [
+              124,
+              151,
+              170
+            ],
+            "opacity": 218
+          },
+          {
+            "asset": "collapsed-arch",
+            "position": [
+              32,
+              418
+            ],
+            "width": 390,
+            "tint": [
+              133,
+              164,
+              184
+            ],
+            "opacity": 220
+          },
+          {
+            "asset": "broken-arch",
+            "position": [
+              1110,
+              535
+            ],
+            "width": 165,
+            "tint": [
+              118,
+              151,
+              174
+            ],
+            "opacity": 158,
+            "mirror": true
+          },
+          {
+            "asset": "broken-pillar",
+            "position": [
+              275,
+              465
+            ],
+            "width": 110,
+            "tint": [
+              120,
+              148,
+              169
+            ],
+            "opacity": 178
+          }
+        ]
+      },
       "markers": [
         {
           "id": "lower-left-blades",

@@ -3,7 +3,7 @@
 from copy import deepcopy
 import os
 import unittest
-from unittest.mock import call, patch
+from unittest.mock import Mock, call, patch
 
 for _device in ("VIDEODRIVER", "AUDIODRIVER"):
     os.environ.setdefault("SDL_" + _device, "dummy")
@@ -62,6 +62,20 @@ class AscentTests(unittest.TestCase):
         ])
         for _, slab in slabs:
             rectangle.assert_any_call(camera, slab, colors["edge"], filled=False)
+
+    def test_drawing_midground_is_optional_and_precedes_the_collision_terrain(self):
+        driver = self.driver
+        stage = driver.stage
+        layers = Mock()
+        with (patch.object(stage.art.background, "draw", layers.far),
+              patch.object(stage.art.midground, "draw", layers.middle),
+              patch.object(stage, "_draw_terrain", layers.terrain)):
+            stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, driver.now)
+            self.assertEqual([item[0] for item in layers.mock_calls], ["far", "middle", "terrain"])
+            layers.reset_mock()
+            stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, driver.now,
+                       show_midground=False)
+            self.assertEqual([item[0] for item in layers.mock_calls], ["far", "terrain"])
 
     def test_laser_markers_end_at_the_opposite_cover_faces(self):
         stage = self.driver.stage

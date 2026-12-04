@@ -1,13 +1,17 @@
 """Draw the distant fortress and the ascent's masonry."""
 
+from copy import copy
+
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, load_image
+from map2_layout import SECTION
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
+MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-lower-midground-v1"
 PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-forms-v4"
 ENTRY_WALL_PATH = ASSET_ROOT / "terrain/map2-entry-terrain-v1/wall-face.png"
 PARALLAX = .25
@@ -72,6 +76,35 @@ class Map2AscentBackground:
             draw_bottom = draw_top
 
 
+class Map2LowerMidground:
+    def __init__(self, settings):
+        self.anchor = settings["anchor"]
+        self.parallax = settings["parallax"]
+        names = dict.fromkeys(placement["asset"] for placement in settings["placements"])
+        images = {name: load_image(MIDGROUND_DIRECTORY / f"{name}.png") for name in names}
+        for image in images.values():
+            pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
+        self.placements = []
+        for placement in settings["placements"]:
+            image = images[placement["asset"]]
+            center, bottom = placement["position"]
+            width = placement["width"]
+            bounds = (center - width / 2, bottom, center + width / 2, bottom + width * image.h / image.w)
+            crop = (1, 0, 0, 1) if placement["mirror"] else None
+            self.placements.append((image, bounds, placement["tint"], placement["opacity"], crop))
+
+    def draw(self, camera):
+        if not self.placements:
+            return
+        view = copy(camera)
+        origin_x, origin_y = self.anchor
+        x_factor, y_factor = self.parallax
+        view.x = origin_x + (camera.x - origin_x) * x_factor
+        view.y = origin_y + (camera.y - origin_y) * y_factor
+        for image, bounds, tint, opacity, crop in self.placements:
+            draw_layer(image, view, bounds, tint=tint, opacity=opacity, crop=crop)
+
+
 class Map2TerrainArt:
     def __init__(self):
         names = dict.fromkeys(form for form, _ in PLATFORM_FORMS.values())
@@ -131,6 +164,7 @@ class Map2TerrainArt:
 
 
 class Map2AscentArt:
-    def __init__(self):
+    def __init__(self, *, midground=None):
         self.background = Map2AscentBackground()
+        self.midground = Map2LowerMidground(SECTION["lower_midground"] if midground is None else midground)
         self.terrain = Map2TerrainArt()

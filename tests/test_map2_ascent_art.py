@@ -1,4 +1,4 @@
-"""Verify the ascent background and masonry projections."""
+"""Verify the ascent scenery and masonry projections."""
 
 from types import SimpleNamespace
 import unittest
@@ -6,7 +6,8 @@ from unittest.mock import Mock, call, patch
 
 from pico2d import pico2d as pico
 
-from map2_ascent_art import Map2AscentBackground, Map2TerrainArt
+from main import Camera
+from map2_ascent_art import Map2AscentBackground, Map2LowerMidground, Map2TerrainArt
 
 
 class AscentBackgroundTests(unittest.TestCase):
@@ -55,6 +56,41 @@ class AscentBackgroundTests(unittest.TestCase):
             self.assertEqual(rect_before[0] - rect_after[0], 12)
             self.assertEqual(rect_before[1] - rect_after[1], 10)
             self.assertEqual(rect_before[2:], rect_after[2:])
+
+
+class AscentMidgroundArtTests(unittest.TestCase):
+    def test_layer_loads_unique_textures_and_preserves_the_entry_anchor(self):
+        image = SimpleNamespace(w=200, h=400, texture=object())
+        settings = {"anchor": [-400, -220], "parallax": [.60, .60], "placements": [
+            {"asset": "broken-pillar", "position": [100, 40], "width": 100,
+             "tint": [100, 130, 140], "opacity": 200, "mirror": False},
+            {"asset": "broken-pillar", "position": [950, 20], "width": 80,
+             "tint": [90, 120, 130], "opacity": 180, "mirror": True},
+        ]}
+        with (patch("map2_ascent_art.load_image", return_value=image) as load,
+              patch.object(pico, "SDL_SetTextureBlendMode") as blend):
+            layer = Map2LowerMidground(settings)
+        load.assert_called_once()
+        self.assertEqual(load.call_args.args[0].name, "broken-pillar.png")
+        blend.assert_called_once_with(image.texture, pico.SDL_BLENDMODE_BLEND)
+
+        camera = Camera(960, 1920, zoom=.5, y=-220)
+        camera.x = -400
+        with patch("map2_ascent_art.draw_layer") as draw:
+            layer.draw(camera)
+            camera.x, camera.y = -300, -100
+            layer.draw(camera)
+
+        self.assertEqual(draw.call_count, 4)
+        first, mirrored, shifted, _ = draw.call_args_list
+        first_view, shifted_view = first.args[1], shifted.args[1]
+        self.assertEqual(first.args, (image, first_view, (50, 40, 150, 240)))
+        self.assertEqual(first.kwargs, {"tint": [100, 130, 140], "opacity": 200, "crop": None})
+        self.assertEqual(mirrored.kwargs["crop"], (1, 0, 0, 1))
+        self.assertEqual((first_view.x, first_view.y), (-400, -220))
+        self.assertEqual((shifted_view.x, shifted_view.y), (-340, -148))
+        self.assertEqual((camera.x, camera.y, camera.zoom), (-300, -100, .5))
+        self.assertEqual(shifted_view.world_to_screen(100, 40), (220, 94))
 
 
 class AscentTerrainArtTests(unittest.TestCase):
