@@ -319,8 +319,7 @@ class LowerCaves:
         if self.ascent is None:
             from map2_ascent import Map2Ascent
 
-            self.ascent = Map2Ascent(self.cave.width, self.cave.height,
-                                     background=self.cave.ascent_background())
+            self.ascent = Map2Ascent(self.cave.width, self.cave.height, art=self.cave.ascent_art())
         return self.ascent
 
     def enter(self, player, camera, *, from_right=False, shaft_offset=None, seal_open=False):

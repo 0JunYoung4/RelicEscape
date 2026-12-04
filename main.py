@@ -903,7 +903,7 @@ def prepare_main_rooms(cave, *, progress):
     if not progress(5, REGION_LOAD_STEPS):
         return None
     lower.prepare_bridge().prepare_placement_art()
-    cave.ascent_background()
+    cave.ascent_art()
     if not progress(6, REGION_LOAD_STEPS):
         return None
     from tools.b1_encounter_stage import B1EncounterStage

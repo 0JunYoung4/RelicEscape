@@ -71,7 +71,7 @@ class OpeningCave:
         pico.SDL_SetTextureColorMod(self.shaft.texture, 154, 163, 174)
         pico.SDL_SetTextureBlendMode(self.shaft.texture, pico.SDL_BLENDMODE_BLEND)
         self._landing_art = None
-        self._ascent_background = None
+        self._ascent_art = None
         self.emission = pico.load_image(str(ASSET_ROOT / "terrain/opening-slab-edge-emission.png"))
         pico.SDL_SetTextureBlendMode(self.emission.texture, pico.SDL_BLENDMODE_ADD)
         self.fissure = pico.load_image(str(ASSET_ROOT / "terrain/opening-sigil-emission.png"))
@@ -91,12 +91,12 @@ class OpeningCave:
             self._landing_art = LandingChamberArt(self.width, self.height, self.shaft.w * SHAFT_SCALE)
         return self._landing_art
 
-    def ascent_background(self):
-        if self._ascent_background is None:
-            from map2_ascent_art import Map2AscentBackground
+    def ascent_art(self):
+        if self._ascent_art is None:
+            from map2_ascent_art import Map2AscentArt
 
-            self._ascent_background = Map2AscentBackground()
-        return self._ascent_background
+            self._ascent_art = Map2AscentArt()
+        return self._ascent_art
 
     def draw_descent(self, camera, player):
         from landing_chamber_art import CONFIG

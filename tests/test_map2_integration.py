@@ -155,18 +155,18 @@ class AscentIntegrationTests(unittest.TestCase):
             restart.key = pico.SDLK_r
             ticks = count(0, DT)
             states = []
-            backgrounds = []
+            art = []
 
             def observe(stage, player, *_args, **_kwargs):
                 states.append((stage.gate_open, player.x, player.y))
-                backgrounds.append(stage.background)
+                art.append(stage.art)
 
             with (patch.object(main, "poll_events", side_effect=([], [restart], [pico.Event(pico.SDL_QUIT)])),
                   patch.object(main, "perf_counter", side_effect=lambda: next(ticks)),
                   patch.object(main, "present_cave_frame"), patch.object(Map2Ascent, "draw", observe)):
                 main.run_opening_cave(False, initial_state=store.read(1), save_session=AutosaveSession(store, 1))
             self.assertEqual(states, [(True, *driver.pose), (True, *driver.stage.gate["recovery_spawn"][:2])])
-            self.assertIs(backgrounds[0], backgrounds[1])
+            self.assertIs(art[0], art[1])
             self.assertTrue(store.read(1)["progress"]["map2_gate_completed"])
 
             # Start an exposed save at one hit of health and let the normal loop retry on death.

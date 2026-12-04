@@ -3,6 +3,7 @@
 from copy import deepcopy
 import os
 import unittest
+from unittest.mock import call, patch
 
 for _device in ("VIDEODRIVER", "AUDIODRIVER"):
     os.environ.setdefault("SDL_" + _device, "dummy")
@@ -42,6 +43,28 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(stage.section["boss_door"]["implemented"])
         self.assertFalse(self.driver.player._overlaps_terrain())
         self.assertEqual(self.driver.player.get_hitbox()[3] - self.driver.player.y, STANDING_HITBOX_HEIGHT)
+
+    def test_entry_stonework_uses_only_its_existing_slabs_supports_and_wall_faces(self):
+        stage, camera = self.driver.stage, self.driver.camera
+        targets = ("entry-floor", "first-landing")
+        colors = stage.section["render_palette"]
+        with (patch.object(stage.art, "entry_terrain") as art,
+              patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
+            stage._draw_terrain(camera, colors, True)
+
+        self.assertEqual(art.draw_cap.call_args_list,
+                         [call(camera, self.driver.platforms[name]) for name in targets])
+        self.assertEqual(art.draw_support.call_args_list, [
+            call(camera, support["bounds"]) for support in stage.section["platform_supports"]
+            if support["platform"] in targets
+        ])
+        self.assertEqual(art.draw_wall_face.call_args_list, [
+            call(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
+            call(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
+        ])
+        for bounds in (self.driver.platforms[name] for name in targets):
+            rectangle.assert_any_call(camera, bounds, colors["edge"], filled=False)
+        rectangle.assert_any_call(camera, self.driver.platforms["lower-step-a"], colors["platform"])
 
     def test_laser_markers_end_at_the_opposite_cover_faces(self):
         stage = self.driver.stage

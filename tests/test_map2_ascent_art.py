@@ -1,10 +1,10 @@
-"""Verify the shared projection of the three background textures."""
+"""Verify the ascent background and entry stonework projections."""
 
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
-from map2_ascent_art import Map2AscentBackground
+from map2_ascent_art import Map2AscentBackground, Map2EntryTerrain
 
 
 class AscentBackgroundTests(unittest.TestCase):
@@ -53,3 +53,45 @@ class AscentBackgroundTests(unittest.TestCase):
             self.assertEqual(rect_before[0] - rect_after[0], 12)
             self.assertEqual(rect_before[1] - rect_after[1], 10)
             self.assertEqual(rect_before[2:], rect_after[2:])
+
+
+class EntryTerrainArtTests(unittest.TestCase):
+    def setUp(self):
+        self.cap = SimpleNamespace(w=1280, h=48)
+        self.support = SimpleNamespace(w=1024, h=56)
+        self.wall = SimpleNamespace(texture=object())
+        with (patch("map2_ascent_art.load_image", side_effect=(self.cap, self.support, self.wall)) as load,
+              patch("map2_ascent_art.pico.SDL_SetTextureBlendMode")):
+            self.art = Map2EntryTerrain()
+        self.assertEqual([item.args[0].name for item in load.call_args_list],
+                         ["cap.png", "support.png", "wall-face.png"])
+        self.camera = object()
+
+    def test_slabs_and_supports_crop_the_texture_without_moving_the_bounds(self):
+        cap_bounds = (658, 350, 1120, 378)
+        support_bounds = (722.68, 317, 1055.32, 350)
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_cap(self.camera, cap_bounds)
+            self.art.draw_support(self.camera, support_bounds)
+
+        self.assertEqual(draw.call_count, 2)
+        for invocation, image, bounds in zip(draw.call_args_list, (self.cap, self.support),
+                                              (cap_bounds, support_bounds)):
+            self.assertEqual(invocation.args, (image, self.camera, bounds))
+            u0, v0, u1, v1 = invocation.kwargs["crop"]
+            self.assertEqual((v0, v1), (0, 1))
+            self.assertAlmostEqual(u0 + u1, 1)
+            self.assertAlmostEqual((u1 - u0) * image.w / image.h,
+                                   (bounds[2] - bounds[0]) / (bounds[3] - bounds[1]))
+
+    def test_wall_faces_mirror_only_horizontally_and_respect_the_entry_opening(self):
+        span = (-420, 530)
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_wall_face(self.camera, (1120, -420, 1190, 3580), span, mirrored=False)
+            self.art.draw_wall_face(self.camera, (-70, 440, 0, 3038), span, mirrored=True)
+            self.art.draw_wall_face(self.camera, (-70, 3300, 0, 3580), span, mirrored=True)
+
+        self.assertEqual(draw.call_args_list, [
+            call(self.wall, self.camera, (1120, -420, 1190, 530), crop=(0, 0, 1, 1)),
+            call(self.wall, self.camera, (-70, 440, 0, 530), crop=(1, 0, 0, 90 / 950)),
+        ])

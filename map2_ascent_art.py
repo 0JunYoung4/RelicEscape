@@ -1,11 +1,16 @@
-"""Draw the ascent's distant wall as one image split into three textures."""
+"""Draw the ascent's distant wall and the first landing's stonework."""
 
-from lower_route_atmosphere import load_image
+from pico2d import pico2d as pico
+
+from lower_route_atmosphere import draw_layer, load_image
 from player import ASSET_ROOT
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
+ENTRY_ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-entry-terrain-v1"
 PARALLAX = .25
+ENTRY_PLATFORMS = frozenset(("entry-floor", "first-landing"))
+ENTRY_WALLS = frozenset(("left-wall-lower", "right-wall"))
 
 
 class Map2AscentBackground:
@@ -48,3 +53,43 @@ class Map2AscentBackground:
                 image.draw_to_origin(draw_left, draw_bottom, draw_right - draw_left,
                                      draw_top - draw_bottom)
             draw_bottom = draw_top
+
+
+class Map2EntryTerrain:
+    def __init__(self):
+        self.cap = load_image(ENTRY_ASSET_DIRECTORY / "cap.png")
+        self.support = load_image(ENTRY_ASSET_DIRECTORY / "support.png")
+        self.wall_face = load_image(ENTRY_ASSET_DIRECTORY / "wall-face.png")
+        pico.SDL_SetTextureBlendMode(self.wall_face.texture, pico.SDL_BLENDMODE_BLEND)
+
+    @staticmethod
+    def _draw_strip(image, camera, bounds):
+        left, bottom, right, top = bounds
+        # Fit the slab height and trim a wider strip symmetrically to its true width.
+        source_fraction = min(1, (right - left) * image.h / ((top - bottom) * image.w))
+        trim = (1 - source_fraction) / 2
+        draw_layer(image, camera, bounds, crop=(trim, 0, 1 - trim, 1))
+
+    def draw_cap(self, camera, bounds):
+        self._draw_strip(self.cap, camera, bounds)
+
+    def draw_support(self, camera, bounds):
+        self._draw_strip(self.support, camera, bounds)
+
+    def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
+        left, bottom, right, top = bounds
+        source_bottom, source_top = source_span
+        bottom, top = max(bottom, source_bottom), min(top, source_top)
+        if bottom >= top:
+            return
+        # Both sides sample the same vertical image position; its top fades into the base wall.
+        height = source_top - source_bottom
+        u0, u1 = (1, 0) if mirrored else (0, 1)
+        crop = (u0, (source_top - top) / height, u1, (source_top - bottom) / height)
+        draw_layer(self.wall_face, camera, (left, bottom, right, top), crop=crop)
+
+
+class Map2AscentArt:
+    def __init__(self):
+        self.background = Map2AscentBackground()
+        self.entry_terrain = Map2EntryTerrain()

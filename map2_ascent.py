@@ -5,7 +5,7 @@ from math import exp, radians
 from pico2d import pico2d as pico
 
 from launcher import Crossbow
-from map2_ascent_art import Map2AscentBackground
+from map2_ascent_art import ENTRY_PLATFORMS, ENTRY_WALLS, Map2AscentArt
 from map2_layout import load_ascent
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
 from rail import RailCarriage, RailSegment
@@ -23,13 +23,14 @@ def contains_point(bounds, x, y):
 
 
 class Map2Ascent:
-    def __init__(self, width=960, height=540, *, background=None):
+    def __init__(self, width=960, height=540, *, art=None):
         self.width, self.height = width, height
         self.section = load_ascent()
-        self.background = Map2AscentBackground() if background is None else background
+        self.art = Map2AscentArt() if art is None else art
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
+        self.entry_wall_span = objects["right-wall"][1], objects["lower-step-a"][1]
         self.arrival = objects[self.section["rail"]["end_platform"]]
         self.gate = self.section["relic_gate"]
         self.sealed_terrain = (*self.terrain, tuple(self.gate["bounds"]))
@@ -286,37 +287,54 @@ class Map2Ascent:
         if -30 < x < self.width and -15 < y < self.height - 45:
             self.font.draw(x, y, text, color)
 
-    def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False):
-        from main import draw_mount_prompt, draw_relic, relic_screen_center
-
-        clear_frame()
-        colors = self.section["render_palette"]
-        self.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
+    def _draw_terrain(self, camera, colors, show_hitboxes):
+        entry_art = self.art.entry_terrain
         # Only real wall segments extend to the viewport, keeping both doorways open.
         left, right = self.section["corridor"]
         for support in self.section["platform_supports"]:
-            self._rectangle(camera, support["bounds"], colors["support"])
+            if support["platform"] in ENTRY_PLATFORMS:
+                entry_art.draw_support(camera, support["bounds"])
+            else:
+                self._rectangle(camera, support["bounds"], colors["support"])
         for obj in self.section["objects"]:
             if obj["type"] != "solid":
                 continue
             bounds = collision_bounds(obj)
             is_wall = obj.get("role") in ("wall", "ceiling")
-            self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
+            entry_cap = obj["id"] in ENTRY_PLATFORMS
+            if entry_cap:
+                entry_art.draw_cap(camera, bounds)
+            else:
+                self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
             if obj.get("role") == "wall" and (bounds[2] <= left or bounds[0] >= right):
                 # Keep just 0.5H exposed on the playable side. Each segment
                 # leaves the entry and summit doorway open at its real height.
                 face = self.section["wall_face_width"]
-                if bounds[2] <= left:
+                left_wall = bounds[2] <= left
+                if left_wall:
                     core = (camera.x, bounds[1], bounds[2] - face, bounds[3])
+                    rim = (bounds[2] - face, bounds[1], bounds[2], bounds[3])
                 else:
                     core = (bounds[0] + face, bounds[1], camera.x + camera.view_width, bounds[3])
+                    rim = (bounds[0], bounds[1], bounds[0] + face, bounds[3])
                 self._rectangle(camera, core, colors["wall_core"])
-            if not is_wall:
+                if obj["id"] in ENTRY_WALLS:
+                    entry_art.draw_wall_face(camera, rim, self.entry_wall_span, mirrored=left_wall)
+            if not is_wall and not entry_cap:
                 x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))
                 x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
                 pico.draw_line(x1, y, x2, y, *colors["edge"])
             if show_hitboxes:
                 self._rectangle(camera, bounds, colors["edge"], filled=False)
+
+    def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False):
+        from main import draw_mount_prompt, draw_relic, relic_screen_center
+
+        clear_frame()
+        colors = self.section["render_palette"]
+        self.art.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
+        left, _ = self.section["corridor"]
+        self._draw_terrain(camera, colors, show_hitboxes)
         gate_color = colors["checkpoint"] if self.gate_open else colors["door"]
         bounds = self.gate["bounds"]
         self._rectangle(camera, bounds, gate_color, filled=not self.gate_open)
