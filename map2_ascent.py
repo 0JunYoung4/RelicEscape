@@ -30,6 +30,7 @@ class Map2Ascent:
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
+        self.entry_platforms = {name: objects[name] for name in ENTRY_PLATFORMS}
         self.entry_wall_span = objects["right-wall"][1], objects["lower-step-a"][1]
         self.arrival = objects[self.section["rail"]["end_platform"]]
         self.gate = self.section["relic_gate"]
@@ -289,21 +290,21 @@ class Map2Ascent:
 
     def _draw_terrain(self, camera, colors, show_hitboxes):
         entry_art = self.art.entry_terrain
+        for name, bounds in self.entry_platforms.items():
+            entry_art.draw_platform_back(name, camera, bounds)
         # Only real wall segments extend to the viewport, keeping both doorways open.
         left, right = self.section["corridor"]
         for support in self.section["platform_supports"]:
-            if support["platform"] in ENTRY_PLATFORMS:
-                entry_art.draw_support(camera, support["bounds"])
-            else:
+            if support["platform"] not in self.entry_platforms:
                 self._rectangle(camera, support["bounds"], colors["support"])
         for obj in self.section["objects"]:
             if obj["type"] != "solid":
                 continue
             bounds = collision_bounds(obj)
             is_wall = obj.get("role") in ("wall", "ceiling")
-            entry_cap = obj["id"] in ENTRY_PLATFORMS
+            entry_cap = obj["id"] in self.entry_platforms
             if entry_cap:
-                entry_art.draw_cap(camera, bounds)
+                entry_art.draw_platform_top(obj["id"], camera, bounds)
             else:
                 self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
             if obj.get("role") == "wall" and (bounds[2] <= left or bounds[0] >= right):

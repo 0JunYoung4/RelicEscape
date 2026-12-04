@@ -4,7 +4,7 @@
 
 ## 프로젝트 상태
 
-- 맵 2 성채 상승로는 `main.py --map2-blockout`으로 바로 실행합니다. A 입구홀의 청회색 석재와 아치를 이어가는 [후경](assets/terrain/map2-ascent-background-v1/README.md)과 [석궁 입구부터 첫 착지대까지의 벽·발판](assets/terrain/map2-entry-terrain-v1/README.md)을 적용했습니다. 석궁·레일·상단 레이저가 작동하며 하단 레이저와 칼날은 위치 표식으로 표시합니다. [동선과 검증](docs/map2-blockout-implementation.md)
+- 맵 2 성채 상승로는 `main.py --map2-blockout`으로 바로 실행합니다. A 입구홀의 청회색 석재와 아치를 이어가는 [후경](assets/terrain/map2-ascent-background-v1/README.md)을 적용했습니다. 석궁 입구와 첫 착지대는 [통석 발판](assets/terrain/map2-entry-platforms-v2/README.md)과 [석재 벽](assets/terrain/map2-entry-terrain-v1/README.md)을 사용합니다. 석궁·레일·상단 레이저가 작동하며 하단 레이저와 칼날은 위치 표식으로 표시합니다. [동선과 검증](docs/map2-blockout-implementation.md)
 
 - 기획 버전: v1.2 (2026-11-23, 2개 맵 구조 재설계)
 - 제목: RelicEscape (가칭)

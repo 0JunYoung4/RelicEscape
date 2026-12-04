@@ -57,32 +57,37 @@ class AscentBackgroundTests(unittest.TestCase):
 
 class EntryTerrainArtTests(unittest.TestCase):
     def setUp(self):
-        self.cap = SimpleNamespace(w=1280, h=48)
-        self.support = SimpleNamespace(w=1024, h=56)
-        self.wall = SimpleNamespace(texture=object())
-        with (patch("map2_ascent_art.load_image", side_effect=(self.cap, self.support, self.wall)) as load,
-              patch("map2_ascent_art.pico.SDL_SetTextureBlendMode")):
+        dimensions = {
+            "entry-floor-top": (1480, 56),
+            "first-landing-top": (924, 56),
+            "entry-floor-back": (1480, 190),
+            "first-landing-back": (924, 178),
+            "wall-face": (96, 1280),
+        }
+        self.images = {name: SimpleNamespace(w=width, h=height, texture=object())
+                       for name, (width, height) in dimensions.items()}
+        with (patch("map2_ascent_art.load_image", side_effect=lambda path: self.images[path.stem]) as load,
+              patch("map2_ascent_art.pico.SDL_SetTextureBlendMode") as blend):
             self.art = Map2EntryTerrain()
-        self.assertEqual([item.args[0].name for item in load.call_args_list],
-                         ["cap.png", "support.png", "wall-face.png"])
+        self.assertCountEqual([item.args[0].stem for item in load.call_args_list], dimensions)
+        self.assertEqual(blend.call_count, len(dimensions))
         self.camera = object()
 
-    def test_slabs_and_supports_crop_the_texture_without_moving_the_bounds(self):
-        cap_bounds = (658, 350, 1120, 378)
-        support_bounds = (722.68, 317, 1055.32, 350)
+    def test_platforms_draw_full_silhouettes_with_fronts_on_the_collision_boxes(self):
+        entry_bounds = (-360, -28, 380, 0)
+        landing_bounds = (658, 350, 1120, 378)
         with patch("map2_ascent_art.draw_layer") as draw:
-            self.art.draw_cap(self.camera, cap_bounds)
-            self.art.draw_support(self.camera, support_bounds)
+            self.art.draw_platform_back("entry-floor", self.camera, entry_bounds)
+            self.art.draw_platform_back("first-landing", self.camera, landing_bounds)
+            self.art.draw_platform_top("entry-floor", self.camera, entry_bounds)
+            self.art.draw_platform_top("first-landing", self.camera, landing_bounds)
 
-        self.assertEqual(draw.call_count, 2)
-        for invocation, image, bounds in zip(draw.call_args_list, (self.cap, self.support),
-                                              (cap_bounds, support_bounds)):
-            self.assertEqual(invocation.args, (image, self.camera, bounds))
-            u0, v0, u1, v1 = invocation.kwargs["crop"]
-            self.assertEqual((v0, v1), (0, 1))
-            self.assertAlmostEqual(u0 + u1, 1)
-            self.assertAlmostEqual((u1 - u0) * image.w / image.h,
-                                   (bounds[2] - bounds[0]) / (bounds[3] - bounds[1]))
+        self.assertEqual(draw.call_args_list, [
+            call(self.images["entry-floor-back"], self.camera, (-360, -116, 380, -21)),
+            call(self.images["first-landing-back"], self.camera, (658, 268, 1120, 357)),
+            call(self.images["entry-floor-top"], self.camera, entry_bounds),
+            call(self.images["first-landing-top"], self.camera, landing_bounds),
+        ])
 
     def test_wall_faces_mirror_only_horizontally_and_respect_the_entry_opening(self):
         span = (-420, 530)
@@ -92,6 +97,6 @@ class EntryTerrainArtTests(unittest.TestCase):
             self.art.draw_wall_face(self.camera, (-70, 3300, 0, 3580), span, mirrored=True)
 
         self.assertEqual(draw.call_args_list, [
-            call(self.wall, self.camera, (1120, -420, 1190, 530), crop=(0, 0, 1, 1)),
-            call(self.wall, self.camera, (-70, 440, 0, 530), crop=(1, 0, 0, 90 / 950)),
+            call(self.images["wall-face"], self.camera, (1120, -420, 1190, 530), crop=(0, 0, 1, 1)),
+            call(self.images["wall-face"], self.camera, (-70, 440, 0, 530), crop=(1, 0, 0, 90 / 950)),
         ])

@@ -44,7 +44,7 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(self.driver.player._overlaps_terrain())
         self.assertEqual(self.driver.player.get_hitbox()[3] - self.driver.player.y, STANDING_HITBOX_HEIGHT)
 
-    def test_entry_stonework_uses_only_its_existing_slabs_supports_and_wall_faces(self):
+    def test_entry_platform_backs_replace_supports_and_render_behind_collision_slabs(self):
         stage, camera = self.driver.stage, self.driver.camera
         targets = ("entry-floor", "first-landing")
         colors = stage.section["render_palette"]
@@ -52,16 +52,15 @@ class AscentTests(unittest.TestCase):
               patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
             stage._draw_terrain(camera, colors, True)
 
-        self.assertEqual(art.draw_cap.call_args_list,
-                         [call(camera, self.driver.platforms[name]) for name in targets])
-        self.assertEqual(art.draw_support.call_args_list, [
-            call(camera, support["bounds"]) for support in stage.section["platform_supports"]
-            if support["platform"] in targets
+        self.assertEqual(art.method_calls, [
+            *[call.draw_platform_back(name, camera, self.driver.platforms[name]) for name in targets],
+            *[call.draw_platform_top(name, camera, self.driver.platforms[name]) for name in targets],
+            call.draw_wall_face(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
+            call.draw_wall_face(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
         ])
-        self.assertEqual(art.draw_wall_face.call_args_list, [
-            call(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
-            call(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
-        ])
+        for support in stage.section["platform_supports"]:
+            support_draw = call(camera, support["bounds"], colors["support"])
+            self.assertEqual(support_draw in rectangle.call_args_list, support["platform"] not in targets)
         for bounds in (self.driver.platforms[name] for name in targets):
             rectangle.assert_any_call(camera, bounds, colors["edge"], filled=False)
         rectangle.assert_any_call(camera, self.driver.platforms["lower-step-a"], colors["platform"])

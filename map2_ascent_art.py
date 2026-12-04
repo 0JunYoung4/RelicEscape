@@ -7,10 +7,12 @@ from player import ASSET_ROOT
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
-ENTRY_ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-entry-terrain-v1"
+ENTRY_PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-entry-platforms-v2"
+ENTRY_WALL_PATH = ASSET_ROOT / "terrain/map2-entry-terrain-v1/wall-face.png"
 PARALLAX = .25
-ENTRY_PLATFORMS = frozenset(("entry-floor", "first-landing"))
+ENTRY_PLATFORMS = ("entry-floor", "first-landing")
 ENTRY_WALLS = frozenset(("left-wall-lower", "right-wall"))
+PLATFORM_BACK_OVERLAP = .25
 
 
 class Map2AscentBackground:
@@ -57,24 +59,24 @@ class Map2AscentBackground:
 
 class Map2EntryTerrain:
     def __init__(self):
-        self.cap = load_image(ENTRY_ASSET_DIRECTORY / "cap.png")
-        self.support = load_image(ENTRY_ASSET_DIRECTORY / "support.png")
-        self.wall_face = load_image(ENTRY_ASSET_DIRECTORY / "wall-face.png")
-        pico.SDL_SetTextureBlendMode(self.wall_face.texture, pico.SDL_BLENDMODE_BLEND)
+        self.platform_tops = {name: load_image(ENTRY_PLATFORM_DIRECTORY / f"{name}-top.png")
+                              for name in ENTRY_PLATFORMS}
+        self.platform_backs = {name: load_image(ENTRY_PLATFORM_DIRECTORY / f"{name}-back.png")
+                               for name in ENTRY_PLATFORMS}
+        self.wall_face = load_image(ENTRY_WALL_PATH)
+        for image in (*self.platform_tops.values(), *self.platform_backs.values(), self.wall_face):
+            pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
 
-    @staticmethod
-    def _draw_strip(image, camera, bounds):
+    def draw_platform_top(self, name, camera, bounds):
+        draw_layer(self.platform_tops[name], camera, bounds)
+
+    def draw_platform_back(self, name, camera, bounds):
+        image = self.platform_backs[name]
         left, bottom, right, top = bounds
-        # Fit the slab height and trim a wider strip symmetrically to its true width.
-        source_fraction = min(1, (right - left) * image.h / ((top - bottom) * image.w))
-        trim = (1 - source_fraction) / 2
-        draw_layer(image, camera, bounds, crop=(trim, 0, 1 - trim, 1))
-
-    def draw_cap(self, camera, bounds):
-        self._draw_strip(self.cap, camera, bounds)
-
-    def draw_support(self, camera, bounds):
-        self._draw_strip(self.support, camera, bounds)
+        # Keep the full silhouette at its source aspect and hide its root behind the front slab.
+        back_top = bottom + (top - bottom) * PLATFORM_BACK_OVERLAP
+        back_height = (right - left) * image.h / image.w
+        draw_layer(image, camera, (left, back_top - back_height, right, back_top))
 
     def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
         left, bottom, right, top = bounds
