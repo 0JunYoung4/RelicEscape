@@ -1,4 +1,4 @@
-"""Verify the texture-free ascent with the real player and device physics."""
+"""Verify the ascent with the real player and device physics."""
 
 from copy import deepcopy
 import os
@@ -32,7 +32,7 @@ class AscentTests(unittest.TestCase):
     def tearDown(self):
         del self.driver
 
-    def test_blockout_has_no_textures_and_only_the_upper_laser_is_active(self):
+    def test_play_geometry_uses_plain_solids_and_only_the_upper_laser_is_active(self):
         stage = self.driver.stage
         self.assertTrue(all(obj["type"] == "solid" and obj["resource"] is None
                             for obj in stage.section["objects"]))

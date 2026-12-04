@@ -1,10 +1,11 @@
-"""Texture-free map 2 ascent, using the existing player, launcher and rail rules."""
+"""Map 2 ascent, using the existing player, launcher and rail rules."""
 
 from math import exp, radians
 
 from pico2d import pico2d as pico
 
 from launcher import Crossbow
+from map2_ascent_art import Map2AscentBackground
 from map2_layout import load_ascent
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
 from rail import RailCarriage, RailSegment
@@ -22,9 +23,10 @@ def contains_point(bounds, x, y):
 
 
 class Map2Ascent:
-    def __init__(self, width=960, height=540):
+    def __init__(self, width=960, height=540, *, background=None):
         self.width, self.height = width, height
         self.section = load_ascent()
+        self.background = Map2AscentBackground() if background is None else background
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
@@ -289,7 +291,7 @@ class Map2Ascent:
 
         clear_frame()
         colors = self.section["render_palette"]
-        pico.draw_rectangle(0, 0, self.width, self.height, *colors["background"], filled=True)
+        self.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
         # Only real wall segments extend to the viewport, keeping both doorways open.
         left, right = self.section["corridor"]
         for support in self.section["platform_supports"]:

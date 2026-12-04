@@ -59,6 +59,7 @@ class RegionPreparationTests(unittest.TestCase):
         lower.art.combat_scenery.assert_called_once_with()
         lower.prepare_routes.assert_called_once_with()
         lower.prepare_bridge.return_value.prepare_placement_art.assert_called_once_with()
+        cave.ascent_background.assert_called_once_with()
         # Preparation may not bind or reposition the live game player.
         make_boss.assert_called_once_with()
         stage.close.assert_not_called()
