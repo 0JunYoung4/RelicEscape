@@ -5,7 +5,7 @@ from math import exp, radians
 from pico2d import pico2d as pico
 
 from launcher import Crossbow
-from map2_ascent_art import ENTRY_PLATFORMS, ENTRY_WALLS, Map2AscentArt
+from map2_ascent_art import ENTRY_WALL_ART_HEIGHT, ENTRY_WALLS, Map2AscentArt
 from map2_layout import load_ascent
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
 from rail import RailCarriage, RailSegment
@@ -30,8 +30,8 @@ class Map2Ascent:
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
-        self.entry_platforms = {name: objects[name] for name in ENTRY_PLATFORMS}
-        self.entry_wall_span = objects["right-wall"][1], objects["lower-step-a"][1]
+        wall_bottom = objects["right-wall"][1]
+        self.entry_wall_span = wall_bottom, wall_bottom + ENTRY_WALL_ART_HEIGHT
         self.arrival = objects[self.section["rail"]["end_platform"]]
         self.gate = self.section["relic_gate"]
         self.sealed_terrain = (*self.terrain, tuple(self.gate["bounds"]))
@@ -289,25 +289,21 @@ class Map2Ascent:
             self.font.draw(x, y, text, color)
 
     def _draw_terrain(self, camera, colors, show_hitboxes):
-        entry_art = self.art.entry_terrain
-        for name, bounds in self.entry_platforms.items():
-            entry_art.draw_platform_back(name, camera, bounds)
+        terrain_art = self.art.terrain
         # Only real wall segments extend to the viewport, keeping both doorways open.
         left, right = self.section["corridor"]
-        for support in self.section["platform_supports"]:
-            if support["platform"] not in self.entry_platforms:
-                self._rectangle(camera, support["bounds"], colors["support"])
         for obj in self.section["objects"]:
             if obj["type"] != "solid":
                 continue
             bounds = collision_bounds(obj)
-            is_wall = obj.get("role") in ("wall", "ceiling")
-            entry_cap = obj["id"] in self.entry_platforms
-            if entry_cap:
-                entry_art.draw_platform_top(obj["id"], camera, bounds)
+            role = obj.get("role")
+            is_wall = role in ("wall", "ceiling")
+            is_platform = role in ("platform", "floor")
+            if is_platform:
+                terrain_art.draw_platform(camera, bounds, alternate=bounds[0] + bounds[2] > left + right)
             else:
                 self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
-            if obj.get("role") == "wall" and (bounds[2] <= left or bounds[0] >= right):
+            if role == "wall" and (bounds[2] <= left or bounds[0] >= right):
                 # Keep just 0.5H exposed on the playable side. Each segment
                 # leaves the entry and summit doorway open at its real height.
                 face = self.section["wall_face_width"]
@@ -320,8 +316,8 @@ class Map2Ascent:
                     rim = (bounds[0], bounds[1], bounds[0] + face, bounds[3])
                 self._rectangle(camera, core, colors["wall_core"])
                 if obj["id"] in ENTRY_WALLS:
-                    entry_art.draw_wall_face(camera, rim, self.entry_wall_span, mirrored=left_wall)
-            if not is_wall and not entry_cap:
+                    terrain_art.draw_wall_face(camera, rim, self.entry_wall_span, mirrored=left_wall)
+            if not is_wall and not is_platform:
                 x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))
                 x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
                 pico.draw_line(x1, y, x2, y, *colors["edge"])

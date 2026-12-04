@@ -4,6 +4,7 @@ from copy import deepcopy
 import unittest
 
 from map2_layout import H, SECTION, load_ascent, validate_ascent
+from section_layout import collision_bounds
 
 
 class Map2LayoutTests(unittest.TestCase):
@@ -19,6 +20,7 @@ class Map2LayoutTests(unittest.TestCase):
 
     def test_optional_metadata_has_valid_defaults(self):
         section = deepcopy(SECTION)
+        section.pop("legacy_platform_bounds")
         section.pop("corridor")
         section.pop("wall_face_width")
         section["crossbow"].pop("angle_degrees")
@@ -29,6 +31,28 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertEqual(section["wall_face_width"], H * .5)
         self.assertGreater(section["camera_settings"]["response"], 0)
         self.assertEqual(section["rail"]["carriage_size"], [72, 63])
+        self.assertEqual(section["legacy_platform_bounds"], {})
+
+    def test_masonry_steps_keep_real_side_height_and_room_for_the_jumps(self):
+        section = load_ascent()
+        objects = {obj["id"]: collision_bounds(obj) for obj in section["objects"]}
+        stairs = [objects[name] for name in section["route"][1:7]]
+        self.assertEqual(stairs[0][3], 378)
+        self.assertTrue(all(top - bottom >= H for _, bottom, _, top in stairs))
+        self.assertEqual([after[3] - before[3] for before, after in zip(stairs, stairs[1:])],
+                         [146, 180, 180, 180, 180])
+        self.assertTrue(all(max(before[0] - after[2], after[0] - before[2]) > H / 2
+                            for before, after in zip(stairs, stairs[1:])))
+        self.assertEqual(section["rail"]["start"][1] - stairs[-1][3], H / 2)
+        self.assertEqual(section["legacy_platform_bounds"]["rail-dock"], [112, 1250, 532, 1278])
+
+    def test_legacy_platform_bounds_reject_unknown_ids_walls_and_inverted_boxes(self):
+        for legacy in ([], {"missing": [0, 0, 40, 40]}, {"right-wall": [0, 0, 40, 40]},
+                       {"entry-floor": [2, 3, 1, 4]}):
+            section = deepcopy(SECTION)
+            section["legacy_platform_bounds"] = legacy
+            with self.subTest(legacy=legacy), self.assertRaisesRegex(ValueError, "legacy_platform_bounds"):
+                validate_ascent(section)
 
     def test_invalid_corridor_camera_and_wall_face_are_rejected(self):
         for change in (
@@ -73,7 +97,8 @@ class Map2LayoutTests(unittest.TestCase):
             lambda section: section["markers"][1].update(cover="missing-cover"),
             lambda section: section["markers"][1]["timing"].update(off=-1),
             lambda section: section["markers"][1].update(id=section["markers"][0]["id"]),
-            lambda section: section["platform_supports"][0].update(bounds=[2, 3, 1, 4]),
+            lambda section: section.update(platform_supports=[{"platform": "entry-floor",
+                                                               "bounds": [2, 3, 1, 4]}]),
             lambda section: section["render_palette"].pop("wall_core"),
             lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(beam_height=150),
             lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(damage=0),

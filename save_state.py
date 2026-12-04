@@ -1,6 +1,6 @@
 """Capture durable game progress and resume on safe, real collision surfaces."""
 
-from copy import deepcopy
+from copy import copy, deepcopy
 from math import isfinite
 from types import SimpleNamespace
 
@@ -189,6 +189,34 @@ def _restore_progress(lower, player, state):
         _restore_enemies(c.enemies, state["defeated"]["c"])
 
 
+def _restore_ascent_legacy_pose(ascent, player, pose):
+    from player import CONTACT_EPSILON, WORLD_MARGIN
+    from section_layout import collision_bounds
+
+    old_platforms = ascent.section.get("legacy_platform_bounds", {})
+    if not old_platforms:
+        return False
+    probe = copy(player)
+    probe.x, probe.y, probe.crouch_time = pose
+    body_left, feet, body_right, _ = probe.get_hitbox()
+    half_width = (body_right - body_left) / 2
+    for name, (left, _, right, top) in old_platforms.items():
+        if (abs(feet - top) > CONTACT_EPSILON or body_left >= right - CONTACT_EPSILON
+                or body_right <= left + CONTACT_EPSILON):
+            continue
+        platform = next(obj for obj in ascent.section["objects"] if obj["id"] == name)
+        left, _, right, top = collision_bounds(platform)
+        if not ascent.gate_open and top >= ascent.gate["bounds"][3]:
+            return False
+        safe_left = max(left + half_width, player.world_left + WORLD_MARGIN)
+        safe_right = min(right - half_width, player.world_width - WORLD_MARGIN)
+        if safe_left > safe_right:
+            return False
+        x = max(safe_left, min(probe.x, safe_right))
+        return player.recover_at(x, top, probe.crouch_time) and player.grounded
+    return False
+
+
 def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory=None):
     from health import Health, MAX_HEALTH
     from lower_caves import LowerCaves
@@ -226,7 +254,8 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
         use_pose = use_pose and lower.allows_relic_destination(pose)
     if use_pose and player.world_left + WORLD_MARGIN <= pose[0] <= player.world_width - WORLD_MARGIN:
         if not player.recover_at(*pose) or not player.grounded:
-            player.recover_at(*fallback)
+            if room != "map2_ascent" or not _restore_ascent_legacy_pose(lower.ascent, player, pose):
+                player.recover_at(*fallback)
     player.facing = actor["facing"]
     player.attack_power = actor["attack_power"]
     health = Health((player.x, player.y, player.crouch_time))

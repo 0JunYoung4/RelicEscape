@@ -13,7 +13,7 @@ from pico2d import pico2d as pico
 
 from launcher import FLIGHT_RADIUS
 from map2_layout import load_ascent, validate_ascent
-from player import STANDING_HITBOX_HEIGHT
+from player import CROUCH_HITBOX_WIDTH, CROUCH_SPEED, STANDING_HITBOX_HEIGHT
 from section_layout import collision_bounds
 from tools.verify_map2_ascent import AscentDriver, DT, on_platform
 
@@ -44,26 +44,25 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(self.driver.player._overlaps_terrain())
         self.assertEqual(self.driver.player.get_hitbox()[3] - self.driver.player.y, STANDING_HITBOX_HEIGHT)
 
-    def test_entry_platform_backs_replace_supports_and_render_behind_collision_slabs(self):
+    def test_each_walkable_platform_draws_one_full_collision_slab(self):
         stage, camera = self.driver.stage, self.driver.camera
-        targets = ("entry-floor", "first-landing")
+        slabs = [collision_bounds(obj) for obj in stage.section["objects"]
+                 if obj.get("role") in ("floor", "platform")]
         colors = stage.section["render_palette"]
-        with (patch.object(stage.art, "entry_terrain") as art,
+        with (patch.object(stage.art, "terrain") as art,
               patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
             stage._draw_terrain(camera, colors, True)
 
-        self.assertEqual(art.method_calls, [
-            *[call.draw_platform_back(name, camera, self.driver.platforms[name]) for name in targets],
-            *[call.draw_platform_top(name, camera, self.driver.platforms[name]) for name in targets],
-            call.draw_wall_face(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
-            call.draw_wall_face(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
+        left, right = stage.section["corridor"]
+        self.assertEqual(art.draw_platform.call_args_list, [
+            call(camera, slab, alternate=slab[0] + slab[2] > left + right) for slab in slabs
         ])
-        for support in stage.section["platform_supports"]:
-            support_draw = call(camera, support["bounds"], colors["support"])
-            self.assertEqual(support_draw in rectangle.call_args_list, support["platform"] not in targets)
-        for bounds in (self.driver.platforms[name] for name in targets):
-            rectangle.assert_any_call(camera, bounds, colors["edge"], filled=False)
-        rectangle.assert_any_call(camera, self.driver.platforms["lower-step-a"], colors["platform"])
+        self.assertEqual(art.draw_wall_face.call_args_list, [
+            call(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
+            call(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
+        ])
+        for slab in slabs:
+            rectangle.assert_any_call(camera, slab, colors["edge"], filled=False)
 
     def test_laser_markers_end_at_the_opposite_cover_faces(self):
         stage = self.driver.stage
@@ -170,7 +169,7 @@ class AscentTests(unittest.TestCase):
         self.assertEqual(driver.pose, pose)
         driver.step(keys=(pico.SDLK_e,))
         self.assertTrue(driver.stage.crossbow.aiming)
-        for _ in range(50):
+        for _ in range(round(driver.stage.section["crossbow"]["angle_degrees"])):
             driver.step(aim_elevation=1)
         driver.step(keys=(pico.SDLK_x,))
         for _ in range(360):
@@ -193,6 +192,37 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(driver.player._overlaps_terrain())
         self.assertIsNone(driver.stage.crossbow.flight)
         self.assertFalse(driver.stage.carriage.relic_mounted)
+
+    def test_masonry_side_supports_a_full_wall_slide_and_kick(self):
+        driver = self.driver
+        driver.fire_first_shot()
+        side = driver.platforms["first-landing"]
+        driver.walk_to(side[0] + 25)
+        for _ in range(40):
+            driver.step(-1, running=True)
+            if not driver.player.grounded:
+                break
+        for _ in range(120):
+            driver.step(1)
+            if driver.player.state == "wall_slide":
+                break
+        _, feet, right, head = driver.player.get_hitbox()
+        self.assertEqual(driver.player.state, "wall_slide")
+        self.assertEqual(driver.player.wall_direction, 1)
+        self.assertAlmostEqual(right, side[0])
+        self.assertGreaterEqual(feet, side[1])
+        self.assertLessEqual(head, side[3])
+
+        driver.step(1, jump=True, keys=(pico.SDLK_SPACE,))
+        self.assertLess(driver.player.wall_jump_speed, 0)
+        for _ in range(80):
+            driver.step(1, jump=True)
+            if on_platform(driver.player, side):
+                break
+        self.assertTrue(on_platform(driver.player, side))
+        driver.jump_to("lower-step-a")
+        self.assertEqual(driver.platform_side_kick["wall_x"], side[0])
+        self.assertTrue(on_platform(driver.player, driver.platforms["lower-step-a"]))
 
     def test_right_wall_jump_reuses_the_player_impulse(self):
         driver = self.driver
@@ -221,6 +251,33 @@ class AscentTests(unittest.TestCase):
                         keys=(pico.SDLK_SPACE,) if frame == 0 or wall_jump else ())
             peak = max(peak, driver.player.y)
         self.assertLess(peak + STANDING_HITBOX_HEIGHT, driver.platforms["left-wall-lower"][1])
+
+    def test_crouched_edge_cannot_reach_the_first_platform_side_without_the_ballista(self):
+        driver = self.driver
+        player = driver.player
+        dt = 1 / 120
+        takeoff = driver.platforms["entry-floor"][2] + CROUCH_HITBOX_WIDTH / 2 - CROUCH_SPEED * dt
+        first_side = driver.platforms["first-landing"][0]
+
+        def advance(*, crouching=False, jumping=False):
+            driver.now += dt
+            driver.stage.update(
+                player, driver.camera, dt, driver.now, driver.health, driver.travel,
+                pressed_keys={pico.SDLK_SPACE} if jumping else set(), direction=1,
+                running=True, crouching=crouching, jump_held=True,
+            )
+
+        for _ in range(240):
+            if player.x >= takeoff:
+                break
+            advance(crouching=True)
+        self.assertTrue(player.grounded)
+        self.assertGreaterEqual(player.x, takeoff)
+
+        for frame in range(180):
+            advance(jumping=frame == 0)
+            self.assertFalse(player.wall_direction == 1 and abs(player.get_hitbox()[2] - first_side) < .001)
+        self.assertGreater(driver.stage.fall_recoveries, 0)
 
     def test_metadata_rejects_broken_rail_and_invalid_camera(self):
         section = load_ascent()

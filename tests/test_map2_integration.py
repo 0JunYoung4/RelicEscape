@@ -18,8 +18,10 @@ from pico2d import pico2d as pico
 import main
 from main import Camera
 from map2_ascent import Map2Ascent
+from player import CROUCH_DURATION, CROUCH_HITBOX_WIDTH, STANDING_HITBOX_WIDTH
 from save_game import SaveStore
 from save_state import capture_state, new_state, restore_state, validate_state
+from section_layout import collision_bounds
 from tools.verify_map2_ascent import AscentDriver, DT
 
 
@@ -120,6 +122,42 @@ class AscentIntegrationTests(unittest.TestCase):
         self.assertIs(restored, lower)
         self.assertEqual(health.spawn_pose, (560, 2800, 0))
         self.assertEqual((player.x, player.y), health.spawn_pose[:2])
+
+    def test_legacy_grounded_saves_resume_on_corresponding_platforms(self):
+        pico.open_canvas(960, 540)
+        self.addCleanup(pico.close_canvas)
+        cave = main.opening_cave.OpeningCave(960, 540)
+        lower = main.LowerCaves(cave)
+        stage = lower.ascent = Map2Ascent(art=Mock())
+        player, camera, approach = main.Player(0, -420, 1120), Camera(960, 1120), main.SigilApproach()
+        platforms = {obj["id"]: collision_bounds(obj) for obj in stage.section["objects"]}
+        step = platforms["lower-step-a"]
+        ledge = platforms["lower-landing"]
+        cover_exit = platforms["cover-exit"]
+        half_standing = STANDING_HITBOX_WIDTH / 2
+        half_crouched = (STANDING_HITBOX_WIDTH + CROUCH_HITBOX_WIDTH) / 4
+        crouching = CROUCH_DURATION / 2
+        start = (*stage.section["spawn"], 0)
+        cases = (
+            ((700, 558, 0), False, (step[2] - half_standing, step[3], 0)),
+            ((350, 1098, crouching), False, (ledge[0] + half_crouched, ledge[3], crouching)),
+            ((390, 2846, 0), True, (max(390, cover_exit[0] + half_standing), cover_exit[3], 0)),
+            ((390, 2846, 0), False, start),
+            ((550, 333, 0), False, start),
+            ((900, 378, 0), False, (900, 378, 0)),
+        )
+        for pose, gate_completed, expected in cases:
+            with self.subTest(pose=pose, gate_completed=gate_completed):
+                state = new_state()
+                state.update(room="map2_ascent", resume_safe=True)
+                state["player"].update(pose=pose, health=45, facing=-1)
+                state["progress"].update(has_relic=True, map2_gate_completed=gate_completed)
+                _, health = restore_state(state, player, camera, cave, approach, lower_factory=lambda: lower)
+                self.assertTrue(player.grounded)
+                self.assertFalse(player._overlaps_terrain())
+                self.assertEqual((player.x, player.y, player.crouch_time), expected)
+                self.assertEqual((health.current, player.facing), (45, -1))
+                self.assertEqual(stage.gate_open, gate_completed)
 
     def test_only_relic_return_survives_save_and_restart_before_summit(self):
         pico.open_canvas(960, 540)

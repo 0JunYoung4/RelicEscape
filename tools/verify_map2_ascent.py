@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from copy import copy
 from itertools import chain, repeat
 import json
+from math import ceil
 import os
 from pathlib import Path
 import sys
@@ -87,6 +88,7 @@ class AscentDriver:
                           if obj["type"] == "solid"}
         self.route_ids = set(self.stage.section["route"])
         self.visits = []
+        self.platform_side_kick = None
 
     def step(self, direction=0, *, running=False, jump=False, keys=(), aim_elevation=0):
         self.now += DT
@@ -137,12 +139,41 @@ class AscentDriver:
         target = self.platforms[name]
         source = next((bounds for bounds in self.platforms.values() if on_platform(self.player, bounds)), None)
         assert source is not None, ("Player is not on a platform", self.pose)
+        if source == self.platforms["first-landing"] and name == self.stage.section["route"][2]:
+            self.kick_from_platform_side(source, target)
+            return
         path = plan_jump(self.player, source, target, running=running)
         if path is None:
             raise AssertionError(("No ordinary jump replay found", self.pose, source, name, target))
         for direction, sprint, press, hold in path:
             self.step(direction, running=sprint, jump=hold, keys=(pico.SDLK_SPACE,) if press else ())
         assert on_platform(self.player, target), ("Replay diverged", name, self.pose)
+
+    def kick_from_platform_side(self, source, target):
+        direction = -1 if target[2] <= source[0] else 1
+        side = source[0] if direction < 0 else source[2]
+        for _ in range(240):
+            if not self.player.grounded and self.player.wall_direction == -direction:
+                break
+            self.step(direction if self.player.grounded else -direction)
+        else:
+            raise AssertionError(("Platform side contact missed", self.pose))
+        hitbox = self.player.get_hitbox()
+        edge = hitbox[2] if direction < 0 else hitbox[0]
+        assert abs(edge - side) < .001 and hitbox[1] < source[3] and hitbox[3] > source[1], hitbox
+        takeoff = self.pose
+        kick_frame = self.frames + 1
+        self.step(direction, running=True, jump=True, keys=(pico.SDLK_SPACE,))
+        assert self.player.wall_jump_remaining > 0 and direction * self.player.wall_jump_speed > 0
+        goal = (target[0] + target[2]) / 2
+        for _ in range(120):
+            if on_platform(self.player, target):
+                self.platform_side_kick = {"frames": [kick_frame, self.frames], "wall_x": side,
+                                           "takeoff": takeoff, "landing": self.pose}
+                return
+            steer = direction if (goal - self.player.x) * direction > 5 else 0
+            self.step(steer, running=True, jump=True)
+        raise AssertionError(("Platform wall kick did not reach the upper slab", takeoff, self.pose))
 
     def ride_rail(self, direction=1):
         config = self.stage.section["rail"]
@@ -205,6 +236,16 @@ class AscentDriver:
         self.jump_to("cover-approach", running=False)
         self.walk_to(self.stage.section["corridor"][0] + STANDING_HITBOX_WIDTH / 2)
 
+    def wait_for_cover_opening(self):
+        timing = self.stage.laser["timing"]
+        cycle = timing["off"] + timing["warning"] + timing["active"]
+        # Start late in the off interval so the first sweep passes while the stone covers us.
+        for _ in range(ceil(cycle / DT) + 1):
+            if timing["off"] * .8 <= self.now % cycle <= timing["off"] * .84:
+                return
+            self.step()
+        raise AssertionError(("Upper laser cycle has no replay start frame", timing))
+
     def climb_cover(self, *, stop_after=None):
         wall = self.platforms[self.stage.laser["cover"]]
         # A full floor jump into the left wall sets up the first wall kick.
@@ -240,17 +281,19 @@ def diagnose_wall_repeat_and_fall():
     driver = AscentDriver()
     driver.reach_dock()
     dock_height = driver.player.y
-    # Walk off the right edge and stop over the broad platform below it.
+    # Walk just beyond the dock's right edge and drop onto the cover slab below it.
     dock = driver.platforms[driver.stage.section["rail"]["start_platform"]]
-    lower = driver.platforms["lower-landing"]
-    driver.walk_to((dock[2] + lower[2]) / 2)
+    lower = driver.platforms["lower-cover-platform"]
+    driver.walk_to(dock[2] + STANDING_HITBOX_WIDTH / 2 + 8)
     for _ in range(120):
-        driver.step()
         if on_platform(driver.player, lower):
             break
+        driver.step()
     assert on_platform(driver.player, lower)
     fall_pose = driver.pose
-    driver.jump_to(driver.stage.section["rail"]["start_platform"])
+
+    driver = AscentDriver()
+    driver.reach_dock()
     driver.walk_to(dock[0] + 30)
     peak, impulses = driver.player.y, 0
     for frame in range(360):
@@ -261,7 +304,7 @@ def diagnose_wall_repeat_and_fall():
         peak = max(peak, driver.player.y)
     assert not driver.stage.arrival_reached and not driver.stage.gate_open
     return {"natural_drop": {"from_height": dock_height, "landed_pose": fall_pose,
-                              "landed_platform": "lower-landing"},
+                              "landed_platform": "lower-cover-platform"},
             "same_wall_repeat": {"frames": 360, "wall_jump_impulses": impulses,
                                  "peak_feet_y": round(peak, 3), "rail_used": False,
                                  "next_platform_reached": False,
@@ -305,6 +348,8 @@ def diagnose_gate_and_retry():
     driver.drop_to_device()
     driver.open_gate()
     # Try to leave the room under movement input instead of recalling the marked relic.
+    right_lip = driver.platforms["device-room-right"][0]
+    driver.walk_to(right_lip - STANDING_HITBOX_WIDTH * .75)
     falls = driver.stage.fall_recoveries
     for frame in range(180):
         wall = driver.player.wall_direction and driver.player.wall_jump_remaining <= 0
@@ -332,6 +377,7 @@ def diagnose_gate_and_retry():
     driver.open_gate()
     driver.return_to_relic()
     driver.approach_cover()
+    driver.wait_for_cover_opening()
     driver.climb_cover(stop_after=3)
     assert driver.stage.upper_attempt
     for _ in range(180):
@@ -426,8 +472,7 @@ def capture(output):
         driver.return_to_relic()
         driver.approach_cover()
         timing = driver.stage.laser["timing"]
-        while driver.stage.laser_frame(driver.now)[0] != "off":
-            driver.step()
+        driver.wait_for_cover_opening()
         kicks = driver.climb_cover()
         still("cover-top")
         # Capture an active mid-wall beam from the same camera without advancing the run.
@@ -441,7 +486,8 @@ def capture(output):
         diagnostics = diagnose_gate_and_retry()
         diagnostics.update(diagnose_wall_repeat_and_fall())
         report = {"dt": DT, "resolution": [SCREEN_WIDTH, SCREEN_HEIGHT], "frames": driver.frames,
-                  "first_shot_landing": landing, "visits": driver.visits, "captures": captures,
+                  "first_shot_landing": landing, "platform_side_kick": driver.platform_side_kick,
+                  "visits": driver.visits, "captures": captures,
                   "inputs": driver.inputs, "wall_kicks": kicks, "crest": driver.platforms[driver.stage.laser["cover"]][3],
                   "checkpoint_reached": driver.stage.checkpoint_reached, "door_reached": driver.stage.door_reached,
                   "diagnostics": diagnostics, "method": "Scripted keyboard inputs, no route pose injection",
@@ -457,7 +503,7 @@ def capture(output):
     ])
     (output / "verification.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                                encoding="utf-8")
-    print(json.dumps({key: report[key] for key in ("frames", "visits", "wall_kicks", "diagnostics",
+    print(json.dumps({key: report[key] for key in ("frames", "visits", "platform_side_kick", "wall_kicks", "diagnostics",
                                                    "blockout_entry_replay")}, ensure_ascii=False))
 
 

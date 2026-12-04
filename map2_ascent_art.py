@@ -1,4 +1,4 @@
-"""Draw the ascent's distant wall and the first landing's stonework."""
+"""Draw the distant fortress and the ascent's masonry."""
 
 from pico2d import pico2d as pico
 
@@ -7,12 +7,12 @@ from player import ASSET_ROOT
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
-ENTRY_PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-entry-platforms-v2"
+PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-stone-platforms-v3"
 ENTRY_WALL_PATH = ASSET_ROOT / "terrain/map2-entry-terrain-v1/wall-face.png"
 PARALLAX = .25
-ENTRY_PLATFORMS = ("entry-floor", "first-landing")
 ENTRY_WALLS = frozenset(("left-wall-lower", "right-wall"))
-PLATFORM_BACK_OVERLAP = .25
+ENTRY_WALL_ART_HEIGHT = 950
+PLATFORM_BODY_ROWS = 240
 
 
 class Map2AscentBackground:
@@ -57,26 +57,24 @@ class Map2AscentBackground:
             draw_bottom = draw_top
 
 
-class Map2EntryTerrain:
+class Map2TerrainArt:
     def __init__(self):
-        self.platform_tops = {name: load_image(ENTRY_PLATFORM_DIRECTORY / f"{name}-top.png")
-                              for name in ENTRY_PLATFORMS}
-        self.platform_backs = {name: load_image(ENTRY_PLATFORM_DIRECTORY / f"{name}-back.png")
-                               for name in ENTRY_PLATFORMS}
+        self.wide = load_image(PLATFORM_DIRECTORY / "platform-wide.png")
+        self.compact = load_image(PLATFORM_DIRECTORY / "platform-compact.png")
+        self.ledge = load_image(PLATFORM_DIRECTORY / "platform-compact-ledge.png")
         self.wall_face = load_image(ENTRY_WALL_PATH)
-        for image in (*self.platform_tops.values(), *self.platform_backs.values(), self.wall_face):
+        for image in (self.wide, self.compact, self.ledge, self.wall_face):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
 
-    def draw_platform_top(self, name, camera, bounds):
-        draw_layer(self.platform_tops[name], camera, bounds)
-
-    def draw_platform_back(self, name, camera, bounds):
-        image = self.platform_backs[name]
+    def draw_platform(self, camera, bounds, *, alternate):
         left, bottom, right, top = bounds
-        # Keep the full silhouette at its source aspect and hide its root behind the front slab.
-        back_top = bottom + (top - bottom) * PLATFORM_BACK_OVERLAP
-        back_height = (right - left) * image.h / image.w
-        draw_layer(image, camera, (left, back_top - back_height, right, back_top))
+        height = top - bottom
+        aspect = (right - left) / height
+        narrow = self.ledge if alternate else self.compact
+        image = min((self.wide, narrow), key=lambda slab: abs(slab.w / PLATFORM_BODY_ROWS - aspect))
+        # The full-width body has the same bounds as the collider. The shallow relief is decorative.
+        underside_height = height * (image.h - PLATFORM_BODY_ROWS) / PLATFORM_BODY_ROWS
+        draw_layer(image, camera, (left, bottom - underside_height, right, top))
 
     def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
         left, bottom, right, top = bounds
@@ -94,4 +92,4 @@ class Map2EntryTerrain:
 class Map2AscentArt:
     def __init__(self):
         self.background = Map2AscentBackground()
-        self.entry_terrain = Map2EntryTerrain()
+        self.terrain = Map2TerrainArt()

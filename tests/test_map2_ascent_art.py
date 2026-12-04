@@ -4,7 +4,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
 
-from map2_ascent_art import Map2AscentBackground, Map2EntryTerrain
+from pico2d import pico2d as pico
+
+from map2_ascent_art import Map2AscentBackground, Map2TerrainArt
 
 
 class AscentBackgroundTests(unittest.TestCase):
@@ -55,38 +57,36 @@ class AscentBackgroundTests(unittest.TestCase):
             self.assertEqual(rect_before[2:], rect_after[2:])
 
 
-class EntryTerrainArtTests(unittest.TestCase):
+class AscentTerrainArtTests(unittest.TestCase):
     def setUp(self):
         dimensions = {
-            "entry-floor-top": (1480, 56),
-            "first-landing-top": (924, 56),
-            "entry-floor-back": (1480, 190),
-            "first-landing-back": (924, 178),
+            "platform-wide": (1320, 272),
+            "platform-compact": (768, 272),
+            "platform-compact-ledge": (768, 272),
             "wall-face": (96, 1280),
         }
         self.images = {name: SimpleNamespace(w=width, h=height, texture=object())
                        for name, (width, height) in dimensions.items()}
         with (patch("map2_ascent_art.load_image", side_effect=lambda path: self.images[path.stem]) as load,
               patch("map2_ascent_art.pico.SDL_SetTextureBlendMode") as blend):
-            self.art = Map2EntryTerrain()
+            self.art = Map2TerrainArt()
         self.assertCountEqual([item.args[0].stem for item in load.call_args_list], dimensions)
-        self.assertEqual(blend.call_count, len(dimensions))
+        self.assertCountEqual(blend.call_args_list, [call(image.texture, pico.SDL_BLENDMODE_BLEND)
+                                                       for image in self.images.values()])
         self.camera = object()
 
-    def test_platforms_draw_full_silhouettes_with_fronts_on_the_collision_boxes(self):
-        entry_bounds = (-360, -28, 380, 0)
-        landing_bounds = (658, 350, 1120, 378)
+    def test_platforms_project_one_image_with_relief_below_the_collision_box(self):
+        entry_bounds = (-360, -144, 300, 0)
+        landing_bounds = (820, 234, 1120, 378)
         with patch("map2_ascent_art.draw_layer") as draw:
-            self.art.draw_platform_back("entry-floor", self.camera, entry_bounds)
-            self.art.draw_platform_back("first-landing", self.camera, landing_bounds)
-            self.art.draw_platform_top("entry-floor", self.camera, entry_bounds)
-            self.art.draw_platform_top("first-landing", self.camera, landing_bounds)
+            self.art.draw_platform(self.camera, entry_bounds, alternate=False)
+            self.art.draw_platform(self.camera, landing_bounds, alternate=False)
+            self.art.draw_platform(self.camera, landing_bounds, alternate=True)
 
         self.assertEqual(draw.call_args_list, [
-            call(self.images["entry-floor-back"], self.camera, (-360, -116, 380, -21)),
-            call(self.images["first-landing-back"], self.camera, (658, 268, 1120, 357)),
-            call(self.images["entry-floor-top"], self.camera, entry_bounds),
-            call(self.images["first-landing-top"], self.camera, landing_bounds),
+            call(self.images["platform-wide"], self.camera, (-360, -163.2, 300, 0)),
+            call(self.images["platform-compact"], self.camera, (820, 214.8, 1120, 378)),
+            call(self.images["platform-compact-ledge"], self.camera, (820, 214.8, 1120, 378)),
         ])
 
     def test_wall_faces_mirror_only_horizontally_and_respect_the_entry_opening(self):
