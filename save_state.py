@@ -200,9 +200,9 @@ def _restore_ascent_legacy_pose(ascent, player, pose):
     probe.x, probe.y, probe.crouch_time = pose
     body_left, feet, body_right, _ = probe.get_hitbox()
     half_width = (body_right - body_left) / 2
-    for name, (left, _, right, top) in old_platforms.items():
-        if (abs(feet - top) > CONTACT_EPSILON or body_left >= right - CONTACT_EPSILON
-                or body_right <= left + CONTACT_EPSILON):
+    for name, history in old_platforms.items():
+        if not any(abs(feet - top) <= CONTACT_EPSILON and body_left < right - CONTACT_EPSILON
+                   and body_right > left + CONTACT_EPSILON for left, _, right, top in history):
             continue
         platform = next(obj for obj in ascent.section["objects"] if obj["id"] == name)
         left, _, right, top = collision_bounds(platform)
@@ -213,7 +213,19 @@ def _restore_ascent_legacy_pose(ascent, player, pose):
         if safe_left > safe_right:
             return False
         x = max(safe_left, min(probe.x, safe_right))
-        return player.recover_at(x, top, probe.crouch_time) and player.grounded
+        if player.recover_at(x, top, probe.crouch_time) and player.grounded:
+            return True
+        # A cover wall can occupy the preferred spot on an otherwise safe slab.
+        probe.y = top
+        _, _, _, head = probe.get_hitbox()
+        edges = {
+            edge for obstacle_left, obstacle_bottom, obstacle_right, obstacle_top in player.terrain
+            if top < obstacle_top - CONTACT_EPSILON and head > obstacle_bottom + CONTACT_EPSILON
+            for edge in (obstacle_left - half_width, obstacle_right + half_width)
+            if safe_left <= edge <= safe_right
+        }
+        return any(player.recover_at(edge, top, probe.crouch_time) and player.grounded
+                   for edge in sorted(edges, key=lambda edge: (abs(edge - x), edge)))
     return False
 
 

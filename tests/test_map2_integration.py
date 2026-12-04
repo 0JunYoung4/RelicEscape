@@ -132,6 +132,8 @@ class AscentIntegrationTests(unittest.TestCase):
         player, camera, approach = main.Player(0, -420, 1120), Camera(960, 1120), main.SigilApproach()
         platforms = {obj["id"]: collision_bounds(obj) for obj in stage.section["objects"]}
         step = platforms["lower-step-a"]
+        second_step = platforms["lower-step-b"]
+        cover = platforms["lower-cover-platform"]
         ledge = platforms["lower-landing"]
         cover_exit = platforms["cover-exit"]
         half_standing = STANDING_HITBOX_WIDTH / 2
@@ -140,7 +142,12 @@ class AscentIntegrationTests(unittest.TestCase):
         start = (*stage.section["spawn"], 0)
         cases = (
             ((700, 558, 0), False, (step[2] - half_standing, step[3], 0)),
+            ((800, 918, 0), False, (platforms["lower-cover"][0] - half_standing, cover[3], 0)),
             ((350, 1098, crouching), False, (ledge[0] + half_crouched, ledge[3], crouching)),
+            # Version 1 saves from the later, alternating lower course.
+            ((480, 524, 0), False, (480, step[3], 0)),
+            ((970, 704, 0), False, (second_step[2] - half_standing, second_step[3], 0)),
+            ((890, 1064, 0), False, (890, ledge[3], 0)),
             ((390, 2846, 0), True, (max(390, cover_exit[0] + half_standing), cover_exit[3], 0)),
             ((390, 2846, 0), False, start),
             ((550, 333, 0), False, start),

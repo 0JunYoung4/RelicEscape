@@ -59,11 +59,15 @@ def validate_ascent(section):
              "상승로의 지형은 solid 충돌로 정의하며 미술은 별도로 렌더링합니다.")
     legacy_platforms = section.setdefault("legacy_platform_bounds", {})
     _require(isinstance(legacy_platforms, dict), "legacy_platform_bounds", "객체가 필요합니다.")
-    for name, bounds in legacy_platforms.items():
+    for name, boxes in legacy_platforms.items():
         label = f"legacy_platform_bounds.{name}"
         _require(name in objects and objects[name].get("role") in ("floor", "platform"),
                  label, "현재 존재하는 바닥 또는 발판 ID가 필요합니다.")
-        _bounds(bounds, label)
+        _require(isinstance(boxes, (list, tuple)) and boxes, label, "이전 발판 경계가 필요합니다.")
+        if len(boxes) == 4 and all(_number(value) for value in boxes):
+            boxes = [boxes]
+        legacy_platforms[name] = [_bounds(bounds, f"{label}[{index}]")
+                                  for index, bounds in enumerate(boxes)]
     for key, defaults in DEFAULTS.items():
         _require(isinstance(section.get(key, {}), dict), key, "객체가 필요합니다.")
         section[key] = {**deepcopy(defaults), **section.get(key, {})}

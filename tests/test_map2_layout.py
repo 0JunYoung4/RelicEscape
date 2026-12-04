@@ -4,6 +4,7 @@ from copy import deepcopy
 import unittest
 
 from map2_layout import H, SECTION, load_ascent, validate_ascent
+from player import STANDING_HITBOX_WIDTH
 from section_layout import collision_bounds
 
 
@@ -40,15 +41,28 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertEqual(stairs[0][3], 378)
         self.assertTrue(all(top - bottom >= H for _, bottom, _, top in stairs))
         self.assertEqual([after[3] - before[3] for before, after in zip(stairs, stairs[1:])],
-                         [146, 180, 180, 180, 180])
-        self.assertTrue(all(max(before[0] - after[2], after[0] - before[2]) > H / 2
+                         [150, 164, 188, 177, 187])
+        centers = [(left + right) / 2 for left, _, right, _ in stairs]
+        self.assertGreater(centers[0], centers[1])
+        self.assertGreater(centers[1], centers[2])
+        self.assertLess(centers[2], centers[3])
+        self.assertLess(centers[3], centers[4])
+        self.assertTrue(all(max(before[0] - after[2], after[0] - before[2]) > STANDING_HITBOX_WIDTH
                             for before, after in zip(stairs, stairs[1:])))
         self.assertEqual(section["rail"]["start"][1] - stairs[-1][3], H / 2)
-        self.assertEqual(section["legacy_platform_bounds"]["rail-dock"], [112, 1250, 532, 1278])
+
+    def test_legacy_platform_bounds_preserve_both_layout_generations_and_accept_flat_boxes(self):
+        section = deepcopy(SECTION)
+        section["legacy_platform_bounds"]["rail-dock"] = [112, 1250, 532, 1278]
+        validate_ascent(section)
+        self.assertEqual(section["legacy_platform_bounds"]["rail-dock"], [[112, 1250, 532, 1278]])
+        self.assertEqual(section["legacy_platform_bounds"]["lower-step-b"],
+                         [[812, 710, 1120, 738], [840, 560, 1120, 704]])
 
     def test_legacy_platform_bounds_reject_unknown_ids_walls_and_inverted_boxes(self):
         for legacy in ([], {"missing": [0, 0, 40, 40]}, {"right-wall": [0, 0, 40, 40]},
-                       {"entry-floor": [2, 3, 1, 4]}):
+                       {"entry-floor": []}, {"entry-floor": [2, 3, 1, 4]},
+                       {"entry-floor": [[0, 0, 40, 40], [2, 3, 1, 4]]}):
             section = deepcopy(SECTION)
             section["legacy_platform_bounds"] = legacy
             with self.subTest(legacy=legacy), self.assertRaisesRegex(ValueError, "legacy_platform_bounds"):

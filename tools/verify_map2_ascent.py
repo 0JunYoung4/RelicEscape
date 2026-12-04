@@ -22,7 +22,7 @@ import main
 from health import Health
 from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
 from map2_ascent import Map2Ascent
-from player import Player, STANDING_HITBOX_WIDTH
+from player import Player, STANDING_HITBOX_WIDTH, WALK_SPEED
 from section_layout import collision_bounds
 from tools.preview_lower_route_a import read_render
 
@@ -41,7 +41,9 @@ def plan_jump(player, source, target, *, running):
     left, _, right, top = source
     target_left, _, target_right, _ = target
     inset = half + 8
-    launch_points = [player.x, left + inset, right - inset, (left + right) / 2]
+    step_distance = WALK_SPEED * DT
+    launch_points = [player.x, player.x + step_distance, player.x - step_distance,
+                     left + inset, right - inset, (left + right) / 2]
     launch_points += [left + inset + 40, right - inset - 40]
     goals = [(target_left + target_right) / 2, target_left + inset, target_right - inset]
     for launch in launch_points:
@@ -66,6 +68,12 @@ def plan_jump(player, source, target, *, running):
                                  else 1 if goal > probe.x else -1)
                     inputs.append((direction, running, frame == 0, True))
                     probe.update(direction, running, DT, jump_pressed=frame == 0, jump_held=True)
+                    # An almost exact ceiling graze can differ with live frame rounding.
+                    x1, _, x2, head = probe.get_hitbox()
+                    if probe.vertical_speed > 0 and any(
+                            x1 < edge_right and edge_left < x2 and abs(head - bottom) < 1
+                            for edge_left, bottom, edge_right, _ in probe.terrain):
+                        break
                     if on_platform(probe, target):
                         return inputs
                     if probe.grounded and frame > 1:
