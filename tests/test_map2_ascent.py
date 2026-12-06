@@ -120,7 +120,7 @@ class AscentTests(unittest.TestCase):
             driver.step()
             self.assertEqual(driver.health.current, health, marker["id"])
 
-    def test_only_debug_shows_unimplemented_traps_and_the_unconnected_door(self):
+    def test_only_debug_draws_plan_and_device_bounds_while_every_mode_draws_live_machinery(self):
         driver = self.driver
         stage = driver.stage
         timing = stage.laser["timing"]
@@ -129,15 +129,69 @@ class AscentTests(unittest.TestCase):
         planned.append(stage.section["boss_door"]["bounds"])
         beam = stage.laser_frame(now)[1]
         self.assertTrue(beam)
+        diagnostic = (*planned, *beam, stage._carriage_bounds(),
+                      *(stage.gate[name] for name in ("bounds", "anchor_bounds", "device_bounds", "recovery_bounds")))
         for show_hitboxes in (False, True):
-            with self.subTest(debug=show_hitboxes), patch.object(stage, "_rectangle") as rectangle:
+            with (self.subTest(debug=show_hitboxes), patch.object(stage, "_rectangle") as rectangle,
+                  patch.object(stage.art.laser, "draw") as laser,
+                  patch.object(stage.art.machinery, "draw_gate") as gate):
                 stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, now,
                            show_hitboxes=show_hitboxes)
                 drawn = [item.args[1] for item in rectangle.call_args_list]
-                for bounds in planned:
+                for bounds in diagnostic:
                     self.assertEqual(bounds in drawn, show_hitboxes)
-                for bounds in (*beam, stage.gate["bounds"], stage.section["checkpoint"]["bounds"]):
-                    self.assertIn(bounds, drawn)
+                self.assertIn(stage.section["checkpoint"]["bounds"], drawn)
+                laser.assert_called_once_with(driver.camera, stage.laser, "active", beam, now)
+                gate.assert_called_once_with(driver.camera, stage.gate["bounds"], False, False, now)
+
+    def test_rail_socket_feedback_follows_mount_motion_and_arrival(self):
+        driver = self.driver
+        stage, player, camera = driver.stage, driver.player, driver.camera
+        x, y = stage.rail_docks[0]
+        self.assertTrue(player.recover_at(x - 50, y, 0))
+        with (patch.object(stage.art.machinery, "draw_rail") as draw,
+              patch.object(stage, "_label") as label):
+            stage._draw_rail_machinery(player, camera, True, driver.now)
+            self.assertEqual(draw.call_args.args[3:6], (0, None, False))
+            driver.step(keys=(pico.SDLK_e,))
+            stage._draw_rail_machinery(player, camera, False, driver.now)
+            self.assertEqual(draw.call_args.args[3:6], (None, 1, False))
+            driver.step(1, keys=(pico.SDLK_x,))
+            while not stage.carriage.direction:
+                driver.step()
+                self.assertLess(driver.now, 1)
+            stage._draw_rail_machinery(player, camera, False, driver.now)
+            self.assertEqual(label.call_args.args[2], "이동 중 · 도착 후 E")
+            while stage.carriage.direction:
+                driver.step()
+                self.assertLess(driver.now, 2)
+            stage._draw_rail_machinery(player, camera, False, driver.now)
+            self.assertEqual(draw.call_args.args[3:6], (None, 1, True))
+            self.assertEqual(label.call_args.args[2], "E 유물로 이동")
+
+    def test_switch_feedback_indicates_actual_gate_opening_and_recall(self):
+        driver = self.driver
+        stage, player, camera = driver.stage, driver.player, driver.camera
+        self.assertTrue(player.recover_at(*stage.gate["recovery_spawn"]))
+        driver.place_relic()
+        left, bottom, right, _ = stage.gate["device_bounds"]
+        self.assertTrue(player.recover_at((left + right) / 2, bottom, 0))
+        driver.step()
+        with (patch.object(stage.art.machinery, "draw_control") as control,
+              patch.object(stage.art.machinery, "draw_gate") as gate,
+              patch.object(stage, "_label") as label):
+            stage._draw_gate_machinery(player, camera, driver.travel, True, False, driver.now)
+            self.assertEqual(control.call_args.args[3], "ready")
+            self.assertEqual(gate.call_args.args[2:4], (False, False))
+            self.assertEqual(label.call_args.args[2], "E 차폐문 열기")
+            driver.open_gate()
+            stage._draw_gate_machinery(player, camera, driver.travel, True, False, driver.now)
+            self.assertEqual(control.call_args.args[3], "active")
+            self.assertEqual(gate.call_args.args[2:4], (True, True))
+            self.assertEqual(label.call_args.args[2], "E 유물로 복귀")
+            driver.return_to_relic()
+            stage._draw_gate_machinery(player, camera, driver.travel, True, True, driver.now)
+            self.assertEqual(gate.call_args.args[2:4], (True, False))
 
     def test_upper_beam_damage_matches_clipped_segments_in_all_phases(self):
         stage = self.driver.stage

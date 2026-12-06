@@ -7,11 +7,13 @@ from pico2d import pico2d as pico
 from launcher import Crossbow
 from map2_ascent_art import ENTRY_WALL_ART_HEIGHT, ENTRY_WALLS, Map2AscentArt
 from map2_layout import load_ascent
+from map2_machinery import GATE_AMBER, GATE_OPEN, RELIC_BLUE
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
-from rail import RailCarriage, RailSegment
+from rail import RAIL_MOUNT_RADIUS, RailCarriage, RailSegment
 from render_frame import clear_frame
 from save_menu import ui_font_path
 from section_layout import collision_bounds, terrain
+from slash_effect import forward_slash_bounds
 
 
 def overlaps(a, b):
@@ -39,7 +41,10 @@ class Map2Ascent:
         }
         wall_bottom = objects["right-wall"][1]
         self.entry_wall_span = wall_bottom, wall_bottom + ENTRY_WALL_ART_HEIGHT
-        self.arrival = objects[self.section["rail"]["end_platform"]]
+        rail = self.section["rail"]
+        self.arrival = objects[rail["end_platform"]]
+        self.rail_docks = ((rail["start"][0], objects[rail["start_platform"]][3]),
+                           (rail["end"][0], self.arrival[3]))
         self.gate = self.section["relic_gate"]
         self.sealed_terrain = (*self.terrain, tuple(self.gate["bounds"]))
         self.laser = next(marker for marker in self.section["markers"] if marker["id"] == "upper-laser")
@@ -83,6 +88,7 @@ class Map2Ascent:
         config = self.section["rail"]
         self.carriage = RailCarriage((RailSegment(tuple(config["start"]), tuple(config["end"])),),
                                      *config["carriage_size"])
+        self.rail_traveled = False
 
     def enter(self, player, camera):
         self.reset_devices()
@@ -128,14 +134,15 @@ class Map2Ascent:
     def _near_dock(self, player):
         if not player.grounded:
             return None
-        from rail import RAIL_MOUNT_RADIUS
-
         for distance, point in ((0.0, self.carriage.segments[0].start),
                                 (self.carriage.length, self.carriage.segments[-1].end)):
             dx, dy = player.x - point[0], player.y + STANDING_HITBOX_HEIGHT / 2 - point[1]
             if dx * dx + dy * dy <= RAIL_MOUNT_RADIUS ** 2:
                 return distance
         return None
+
+    def _relic_is_external(self, travel):
+        return self.crossbow.flight is not None or self.carriage.relic_mounted or travel.anchor is not None
 
     def _retry(self, player, health, travel, pose):
         travel.reset()
@@ -173,7 +180,7 @@ class Map2Ascent:
         destination = None
         completes_gate = False
         recovered = False
-        external = self.crossbow.flight is not None or self.carriage.relic_mounted or travel.anchor is not None
+        external = self._relic_is_external(travel)
         if was_aiming:
             if use:
                 self.crossbow.aiming = False
@@ -208,8 +215,9 @@ class Map2Ascent:
                     destination = flight.return_pose(player.ground_y)
             elif not external and self.crossbow.can_aim(player):
                 self.crossbow.aiming = True
-            elif not external and self._near_dock(player) is not None:
-                self.carriage.distance = self._near_dock(player)
+            elif not external and (dock := self._near_dock(player)) is not None:
+                self.carriage.distance = dock
+                self.rail_traveled = False
                 self.carriage.direction = 0
                 self.carriage.hit_by_swing = False
                 self.carriage.relic_mounted = True
@@ -234,7 +242,10 @@ class Map2Ascent:
                           crouch_held=crouching, attack_pressed=attack)
         if self.carriage.relic_mounted:
             self.carriage.check_attack(player)
+        distance_before = self.carriage.distance
         self.carriage.move(dt)
+        if self.carriage.relic_mounted and self.carriage.distance != distance_before:
+            self.rail_traveled = True
         if self.crossbow.flight is not None:
             self.crossbow.flight.update(dt, player.terrain, player.ground_y, player.world_width)
         dock_left, _, dock_right, dock_top = self.arrival
@@ -313,6 +324,8 @@ class Map2Ascent:
             is_platform = role in ("platform", "floor")
             if is_platform:
                 terrain_art.draw_platform(obj["id"], camera, bounds)
+            elif obj["id"] == self.laser["cover"]:
+                self.art.laser.draw_cover(camera, bounds)
             else:
                 self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
             if role == "wall" and (bounds[2] <= left or bounds[0] >= right):
@@ -365,6 +378,93 @@ class Map2Ascent:
         self._rectangle(camera, bounds, colors["door"], filled=False)
         self._label(camera, (bounds[0], bounds[3] + 25), "보스방 전환 위치 · 미연결", colors["door"])
 
+    def _carriage_bounds(self):
+        x, y = self.carriage.position
+        hw, hh = self.carriage.half_width, self.carriage.half_height
+        return x - hw, y - hh, x + hw, y + hh
+
+    def _draw_rail_machinery(self, player, camera, can_mount, now):
+        carriage = self.carriage
+        nearby = self._near_dock(player) if can_mount else None
+        ready = None if nearby is None else int(nearby == carriage.length)
+        arrived = carriage.relic_mounted and not carriage.direction and self.rail_traveled
+        target = None
+        if carriage.relic_mounted:
+            if arrived:
+                target = int(carriage.distance == carriage.length)
+            else:
+                target = int(carriage.direction > 0) if carriage.direction else int(carriage.distance == 0)
+        self.art.machinery.draw_rail(camera, carriage, self.rail_docks, ready, target, arrived, now)
+
+        for index, (x, y) in enumerate(self.rail_docks):
+            if index == ready:
+                self._label(camera, (x - 51, y + 164), "E 유물 장착", RELIC_BLUE)
+            elif index == 1 and not arrived:
+                self._label(camera, (x - 46, y + 134), "도착 소켓", RELIC_BLUE)
+            elif index == 0 and not carriage.relic_mounted:
+                self._label(camera, (x - 46, y + 134), "출발 소켓", RELIC_BLUE)
+        if not carriage.relic_mounted:
+            return
+        x, y = carriage.position
+        if carriage.direction:
+            text = "이동 중 · 도착 후 E"
+        elif arrived:
+            text = "E 유물로 이동"
+        else:
+            direction = 1 if target == 1 else -1
+            slash = forward_slash_bounds(player.x, player.y, direction)
+            if overlaps(slash, self._carriage_bounds()):
+                text = "오른쪽을 보고 X" if direction > 0 else "왼쪽을 보고 X"
+            else:
+                text = "받침 왼쪽에서 X" if direction > 0 else "받침 오른쪽에서 X"
+        self._label(camera, (x - 56, y + 94), text, RELIC_BLUE)
+
+    def _draw_gate_machinery(self, player, camera, travel, can_use, free_relic, now):
+        art = self.art.machinery
+        gate = self.gate
+        opened = self.gate_open
+        color = GATE_OPEN if opened else GATE_AMBER
+        left, _, _, top = gate["bounds"]
+        art.draw_gate(camera, gate["bounds"], opened, self.gate_pending, now)
+        self._label(camera, (left + 12, top + 22), "차폐문 열림" if opened else "차폐문 잠김", color)
+
+        marked = travel.anchor is not None and travel.anchor is self.marked_anchor
+        finished = self.gate_completed or self.checkpoint_reached
+        plinth = gate["anchor_bounds"]
+        on_dock = player.grounded and player.y == self.arrival[3] and self.arrival[0] <= player.x <= self.arrival[2]
+        guide_plinth = free_relic and not finished and on_dock
+        plinth_ready = can_use and guide_plinth and contains_point(plinth, player.x, player.y)
+        art.draw_plinth(camera, plinth, self.arrival[3], marked, guide_plinth, now, available=not finished)
+        if plinth_ready or marked:
+            text = "유물 설치됨" if marked else "E 유물 설치"
+            self._label(camera, (plinth[0] - 9, self.arrival[3] + 164), text, RELIC_BLUE)
+        elif guide_plinth:
+            self._label(camera, (plinth[0] - 9, self.arrival[3] + 104), "유물 설치 지점", RELIC_BLUE)
+
+        grounded_in_chamber = can_use and self.in_chamber and player.grounded
+        recover, switch = gate["recovery_bounds"], gate["device_bounds"]
+        hitbox = player.get_hitbox()
+        recover_ready = grounded_in_chamber and overlaps(hitbox, recover)
+        switch_ready = grounded_in_chamber and not recover_ready and not opened and overlaps(hitbox, switch)
+        art.draw_control(camera, "return-socket", recover, "ready" if recover_ready else "standby", now)
+        art.draw_control(camera, "gate-switch", switch,
+                         "active" if opened else "ready" if switch_ready else "standby", now)
+        if recover_ready:
+            self._label(camera, (recover[0] - 32, recover[1] + 159), "E 하차대 복구", RELIC_BLUE)
+        elif switch_ready:
+            self._label(camera, (switch[0] - 28, switch[1] + 159), "E 차폐문 열기", GATE_AMBER)
+        elif can_use and self.in_chamber and self.gate_pending:
+            text = "E 유물로 복귀" if marked else "왼쪽 장치로 복구"
+            self._label(camera, (switch[0] - 28, switch[1] + 159), text, color)
+
+    def _draw_device_hitboxes(self, camera, colors, beam):
+        self._draw_planned_markers(camera, colors)
+        for name in ("bounds", "anchor_bounds", "device_bounds", "recovery_bounds"):
+            self._rectangle(camera, self.gate[name], colors["edge"], filled=False)
+        self._rectangle(camera, self._carriage_bounds(), colors["edge"], filled=False)
+        for bounds in beam:
+            self._rectangle(camera, bounds, colors["laser"], filled=False)
+
     def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False, show_midground=True):
         from main import draw_mount_prompt, draw_relic, relic_screen_center
 
@@ -373,47 +473,17 @@ class Map2Ascent:
         self.art.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
         if show_midground:
             self.art.midground.draw(camera)
+        self.art.machinery.draw_track(camera, self.carriage.segments[0], self.carriage.direction, now)
         self._draw_terrain(camera, colors, show_hitboxes)
-        gate_color = colors["checkpoint"] if self.gate_open else colors["door"]
-        bounds = self.gate["bounds"]
-        self._rectangle(camera, bounds, gate_color, filled=not self.gate_open)
-        self._label(camera, (bounds[0] + 8, bounds[3] + 26),
-                    "엄폐 입구 열림" if self.gate_open else "엄폐 입구 잠김", gate_color)
-        if not self.gate_completed and not self.checkpoint_reached:
-            x1, _, x2, _ = self.gate["anchor_bounds"]
-            y = self.gate["recovery_spawn"][1]
-            self._rectangle(camera, (x1, y, x2, y + STANDING_HITBOX_HEIGHT / 3), colors["door"], filled=False)
-            label = "유물 설치됨" if self.marked_anchor is not None else "E 유물 설치"
-            self._label(camera, (x1, y + STANDING_HITBOX_HEIGHT + 22), label, colors["door"])
-        for key, label, color in (
-                ("device_bounds", "E 입구 열기", gate_color),
-                ("recovery_bounds", "E 하차대 복구", colors["edge"])):
-            bounds = self.gate[key]
-            self._rectangle(camera, bounds, color, filled=key == "device_bounds")
-            if self.in_chamber and overlaps(player.get_hitbox(), bounds):
-                if key == "device_bounds" and self.gate_open:
-                    label = ("E 설치한 유물로 복귀" if travel.anchor is not None and travel.anchor is self.marked_anchor
-                             else "왼쪽에서 하차대로 복구")
-                self._label(camera, (bounds[0], self.gate["chamber_bounds"][3] + 25), label, color)
-        if show_hitboxes:
-            self._draw_planned_markers(camera, colors)
+        can_use = not self.crossbow.aiming and player.hurt_remaining <= 0
+        free_relic = not self._relic_is_external(travel)
+        self._draw_rail_machinery(player, camera, can_use and free_relic and not self.in_chamber, now)
+        self._draw_gate_machinery(player, camera, travel, can_use, free_relic, now)
+        phase, beam = self.laser_frame(now)
         if self.laser["implemented"]:
-            phase, beam = self.laser_frame(now)
-            color = colors[{"off": "platform", "warning": "door", "active": "laser"}[phase]]
-            for bounds in beam:
-                self._rectangle(camera, bounds, color, filled=phase == "active")
-            _, bottom, right, top = self.laser["bounds"]
-            height = self.laser["beam_height"]
-            label = {"off": "레이저 꺼짐", "warning": "레이저 예고 ↑", "active": "레이저 발사 ↑"}[phase]
-            for y in (bottom, top - height):
-                self._rectangle(camera, (right, y, right + 2 * height, y + height), color)
-                self._label(camera, (right + 30, y + 26), label, color)
-        start, end = self.carriage.segments[0].start, self.carriage.segments[-1].end
-        pico.draw_line(*map(round, camera.world_to_screen(*start)),
-                       *map(round, camera.world_to_screen(*end)), *colors["edge"])
-        x, y = self.carriage.position
-        half_w, half_h = self.carriage.half_width, self.carriage.half_height
-        self._rectangle(camera, (x - half_w, y - half_h, x + half_w, y + half_h), colors["edge"], filled=False)
+            self.art.laser.draw(camera, self.laser, phase, beam, now)
+        if show_hitboxes:
+            self._draw_device_hitboxes(camera, colors, beam)
         self.crossbow.draw(camera, self.height)
         if self.crossbow.aiming:
             for point in self.crossbow.trajectory(self.terrain, player.world_width, ground_y=player.ground_y):
@@ -441,13 +511,11 @@ class Map2Ascent:
         if not self.crossbow.aiming and position is None and travel.anchor is None:
             if self.crossbow.can_aim(player):
                 draw_mount_prompt(camera, self.crossbow.socket_position, now)
-            elif self._near_dock(player) is not None:
-                draw_mount_prompt(camera, (player.x, player.y + STANDING_HITBOX_HEIGHT), now)
         hint = "E 석궁 조준 · ↑↓ 각도 · X 발사 · E 유물 이동/회수   |   R 재시작"
         if player.y >= self.section["rail"]["start"][1] - STANDING_HITBOX_HEIGHT:
-            hint = "E 레일 유물 장착 · 오른쪽을 보고 X 타격 · E 유물로 이동   |   정상 왼쪽 문"
+            hint = "소켓에 유물 장착 → X로 운반부 타격 → 도착하면 E"
         if self.arrival_reached and not self.gate_completed:
-            hint = "하차대 표시에 E 유물 설치 · 왼쪽 아래에서 E 장치 작동 · E 유물 복귀"
+            hint = "하차대에 유물 설치 → 아래 레버로 차폐문 열기 → 유물로 복귀"
         if self.gate_completed:
             hint = "왼쪽 입구로 · Space로 양쪽 벽을 번갈아 차고 윗틈으로"
         if self.door_reached:

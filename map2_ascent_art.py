@@ -6,7 +6,9 @@ from math import ceil
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, load_image
+from map2_laser_art import Map2LaserArt
 from map2_layout import SECTION
+from map2_machinery import Map2MachineryArt
 from player import ASSET_ROOT
 
 
@@ -191,3 +193,5 @@ class Map2AscentArt:
         self.background = Map2AscentBackground()
         self.midground = Map2LowerMidground(SECTION["lower_midground"] if midground is None else midground)
         self.terrain = Map2TerrainArt(SECTION["platform_art"] if platforms is None else platforms)
+        self.machinery = Map2MachineryArt()
+        self.laser = Map2LaserArt()
