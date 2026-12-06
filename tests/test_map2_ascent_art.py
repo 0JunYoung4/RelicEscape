@@ -100,7 +100,8 @@ class AscentTerrainArtTests(unittest.TestCase):
             "step": (384, 96),
             "balcony": (384, 96),
             "wall-bracket": (384, 160),
-            "wall-face": (96, 1280),
+            "wall-course": (140, 320),
+            "ceiling-course": (256, 56),
             "wall-joint": (128, 192),
         }
         self.images = {name: SimpleNamespace(w=width, h=height, texture=object())
@@ -171,14 +172,26 @@ class AscentTerrainArtTests(unittest.TestCase):
         self.assertEqual(joint.args, (self.images["wall-joint"], self.camera, (280, 2708, 348, 2780)))
         self.assertIsNone(joint.kwargs["crop"])
 
-    def test_wall_faces_mirror_only_horizontally_and_respect_the_entry_opening(self):
-        span = (-420, 530)
-        with patch("map2_ascent_art.draw_layer") as draw:
-            self.art.draw_wall_face(self.camera, (1120, -420, 1190, 3580), span, mirrored=False)
-            self.art.draw_wall_face(self.camera, (-70, 440, 0, 3038), span, mirrored=True)
-            self.art.draw_wall_face(self.camera, (-70, 3300, 0, 3580), span, mirrored=True)
+    def test_wall_courses_align_across_segments_and_keep_the_door_open(self):
+        with (patch("map2_ascent_art.draw_layer") as draw,
+              patch.object(pico, "canvas_height", 540, create=True)):
+            self.art.draw_wall_face(self.camera, (1120, -50, 1190, 20), mirrored=True)
+            self.art.draw_wall_face(self.camera, (-70, -50, 0, -10), mirrored=False)
+            self.art.draw_wall_face(self.camera, (-70, 12, 0, 90), mirrored=False)
 
+        image = self.images["wall-course"]
         self.assertEqual(draw.call_args_list, [
-            call(self.images["wall-face"], self.camera, (1120, -420, 1190, 530), crop=(0, 0, 1, 1)),
-            call(self.images["wall-face"], self.camera, (-70, 440, 0, 530), crop=(1, 0, 0, 90 / 950)),
+            call(image, self.camera, (1120, -50, 1190, 0), crop=(1, 0, 0, 50 / 160)),
+            call(image, self.camera, (1120, 0, 1190, 20), crop=(1, 140 / 160, 0, 1)),
+            call(image, self.camera, (-70, -50, 0, -10), crop=(0, 10 / 160, 1, 50 / 160)),
+            call(image, self.camera, (-70, 12, 0, 90), crop=(0, 70 / 160, 1, 148 / 160)),
+        ])
+
+    def test_ceiling_course_keeps_exact_band_height_and_crops_the_pattern_at_ends(self):
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_ceiling(self.camera, (108, 2055, 140, 2083), outside=False)
+        image = self.images["ceiling-course"]
+        self.assertEqual(draw.call_args_list, [
+            call(image, self.camera, (108, 2055, 128, 2083), crop=(108 / 128, 0, 1, 1), tint=(255, 255, 255)),
+            call(image, self.camera, (128, 2055, 140, 2083), crop=(0, 0, 12 / 128, 1), tint=(255, 255, 255)),
         ])

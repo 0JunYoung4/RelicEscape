@@ -13,6 +13,7 @@ from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 MACHINERY = ASSET_ROOT / "terrain/map2-machinery"
 EMITTER_WIDTH = 56
 EMITTER_HEIGHT = 43
+COVER_FACING_FRACTION = .25
 WARNING_SPACING = 32
 WARNING_LENGTH = 18
 BEAM_PROFILE = (
@@ -60,8 +61,11 @@ class Map2LaserArt:
         for image in (self.emitter, self.cover):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
 
-    def draw_cover(self, camera, bounds):
-        draw_layer(self.cover, camera, bounds)
+    def draw_cover_facing(self, camera, bounds):
+        left, bottom, right, top = bounds
+        start = 1 - COVER_FACING_FRACTION
+        steel_left = left + (right - left) * start
+        draw_layer(self.cover, camera, (steel_left, bottom, right, top), crop=(start, 0, 1, 1))
 
     def draw(self, camera, laser, phase, beam, now):
         _, bottom, right, top = laser["bounds"]

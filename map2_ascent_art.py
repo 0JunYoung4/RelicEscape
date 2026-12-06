@@ -1,7 +1,7 @@
 """Draw the distant fortress and the ascent's masonry."""
 
 from copy import copy
-from math import ceil
+from math import ceil, floor
 
 from pico2d import pico2d as pico
 
@@ -15,15 +15,14 @@ from player import ASSET_ROOT
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
 MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-lower-midground-v1"
 PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-masonry"
-ENTRY_WALL_PATH = ASSET_ROOT / "terrain/map2-entry-terrain-v1/wall-face.png"
+WALL_DIRECTORY = ASSET_ROOT / "terrain/map2-wall-masonry"
 PARALLAX = .25
-ENTRY_WALLS = frozenset(("left-wall-lower", "right-wall"))
-ENTRY_WALL_ART_HEIGHT = 950
 DEFAULT_PLATFORM_FORM = "step"
 PLATFORM_END_PIXELS = 64
-PLATFORM_PIXELS_PER_UNIT = 2
+MASONRY_PIXELS_PER_UNIT = 2
 SUPPORT_TINT = (168, 188, 202)
 SUPPORT_OVERLAP = 4
+OUTER_SEAL_TINT = (104, 122, 140)
 
 
 class Map2AscentBackground:
@@ -106,12 +105,13 @@ class Map2TerrainArt:
         self.supports = {name: load_image(PLATFORM_DIRECTORY / f"{name}.png") for name in supports}
         if any(image.w <= 2 * PLATFORM_END_PIXELS for image in self.platforms.values()):
             raise ValueError("The map 2 platform image must contain two ends and a repeating center.")
-        self.wall_face = load_image(ENTRY_WALL_PATH)
+        self.wall_face = load_image(WALL_DIRECTORY / "wall-course.png")
+        self.ceiling_face = load_image(WALL_DIRECTORY / "ceiling-course.png")
         self.wall_joint = (
             load_image(PLATFORM_DIRECTORY / "wall-joint.png")
             if any("wall" in (item.get("support") or {}) for item in placements.values()) else None
         )
-        for image in (*self.platforms.values(), *self.supports.values(), self.wall_face):
+        for image in (*self.platforms.values(), *self.supports.values(), self.wall_face, self.ceiling_face):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         if self.wall_joint is not None:
             pico.SDL_SetTextureBlendMode(self.wall_joint.texture, pico.SDL_BLENDMODE_BLEND)
@@ -125,11 +125,11 @@ class Map2TerrainArt:
             return
         # Keep the masonry ends at a consistent scale and repeat the center
         # across wider galleries. The whole rectangle is the collision body.
-        end = min(PLATFORM_END_PIXELS / PLATFORM_PIXELS_PER_UNIT, (right - left) / 3)
+        end = min(PLATFORM_END_PIXELS / MASONRY_PIXELS_PER_UNIT, (right - left) / 3)
         u_end = PLATFORM_END_PIXELS / image.w
         center_left, center_right = left + end, right - end
         center_width = center_right - center_left
-        tile_width = (image.w - 2 * PLATFORM_END_PIXELS) / PLATFORM_PIXELS_PER_UNIT
+        tile_width = (image.w - 2 * PLATFORM_END_PIXELS) / MASONRY_PIXELS_PER_UNIT
         tiles = ceil(center_width / tile_width)
         breaks = [center_left + center_width * index / tiles for index in range(tiles)]
         edges = (left, *breaks, center_right, right)
@@ -175,17 +175,37 @@ class Map2TerrainArt:
         high = min(wall_top, top)
         draw_layer(self.wall_joint, camera, (left, low, right, high), crop=crop)
 
-    def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
+    def draw_wall_face(self, camera, bounds, *, mirrored):
         left, bottom, right, top = bounds
-        source_bottom, source_top = source_span
-        bottom, top = max(bottom, source_bottom), min(top, source_top)
-        if bottom >= top:
+        visible_bottom = max(bottom, camera.y)
+        visible_top = min(top, camera.y + pico.canvas_height / camera.zoom)
+        if visible_bottom >= visible_top:
             return
-        # Both sides sample the same vertical image position; its top fades into the base wall.
-        height = source_top - source_bottom
-        u0, u1 = (1, 0) if mirrored else (0, 1)
-        crop = (u0, (source_top - top) / height, u1, (source_top - bottom) / height)
-        draw_layer(self.wall_face, camera, (left, bottom, right, top), crop=crop)
+        image = self.wall_face
+        course = image.h / MASONRY_PIXELS_PER_UNIT
+        trim = max(0, 1 - (right - left) * MASONRY_PIXELS_PER_UNIT / image.w)
+        u0, u1 = (1, trim) if mirrored else (trim, 1)
+        # Use world height as the phase so openings and viewport clipping keep the same courses.
+        for tile in range(floor(visible_bottom / course), ceil(visible_top / course)):
+            tile_top = (tile + 1) * course
+            low, high = max(bottom, tile * course), min(top, tile_top)
+            crop = (u0, (tile_top - high) / course, u1, (tile_top - low) / course)
+            draw_layer(image, camera, (left, low, right, high), crop=crop)
+
+    def draw_ceiling(self, camera, bounds, *, outside):
+        left, bottom, right, top = bounds
+        visible_left = max(left, camera.x)
+        visible_right = min(right, camera.x + camera.view_width)
+        if visible_left >= visible_right:
+            return
+        image = self.ceiling_face
+        course = image.w / MASONRY_PIXELS_PER_UNIT
+        tint = OUTER_SEAL_TINT if outside else (255, 255, 255)
+        for tile in range(floor(visible_left / course), ceil(visible_right / course)):
+            start = tile * course
+            x1, x2 = max(left, start), min(right, start + course)
+            draw_layer(image, camera, (x1, bottom, x2, top),
+                       crop=((x1 - start) / course, 0, (x2 - start) / course, 1), tint=tint)
 
 
 class Map2AscentArt:

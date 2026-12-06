@@ -5,7 +5,7 @@ from math import exp, radians
 from pico2d import pico2d as pico
 
 from launcher import Crossbow
-from map2_ascent_art import ENTRY_WALL_ART_HEIGHT, ENTRY_WALLS, Map2AscentArt
+from map2_ascent_art import Map2AscentArt
 from map2_layout import load_ascent
 from map2_machinery import GATE_AMBER, GATE_OPEN, RELIC_BLUE
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
@@ -24,6 +24,18 @@ def contains_point(bounds, x, y):
     return bounds[0] <= x < bounds[2] and bounds[1] <= y < bounds[3]
 
 
+def ceiling_join_bounds(bounds, walls, overlap):
+    left, bottom, right, top = bounds
+    joined_left, joined_right = left, right
+    for wall_left, wall_bottom, wall_right, wall_top in walls:
+        if wall_bottom <= bottom and top <= wall_top:
+            if left == wall_right:
+                joined_left = max(wall_left, left - overlap)
+            if right == wall_left:
+                joined_right = min(wall_right, right + overlap)
+    return joined_left, bottom, joined_right, top
+
+
 class Map2Ascent:
     def __init__(self, width=960, height=540, *, art=None):
         self.width, self.height = width, height
@@ -39,8 +51,15 @@ class Map2Ascent:
             for name, placement in self.section["platform_art"].items()
             if "wall" in (placement.get("support") or {})
         }
-        wall_bottom = objects["right-wall"][1]
-        self.entry_wall_span = wall_bottom, wall_bottom + ENTRY_WALL_ART_HEIGHT
+        left, right = self.section["corridor"]
+        walls = [objects[obj["id"]] for obj in self.section["objects"] if obj.get("role") == "wall"]
+        shaft_walls = [bounds for bounds in walls if bounds[2] <= left or bounds[0] >= right]
+        ceilings = (objects[obj["id"]] for obj in self.section["objects"] if obj.get("role") == "ceiling")
+        self.ceiling_faces = [
+            (ceiling_join_bounds(bounds, shaft_walls, self.section["wall_face_width"] / 2),
+             bounds[2] <= left or bounds[0] >= right)
+            for bounds in ceilings
+        ]
         rail = self.section["rail"]
         self.arrival = objects[rail["end_platform"]]
         self.rail_docks = ((rail["start"][0], objects[rail["start_platform"]][3]),
@@ -306,6 +325,31 @@ class Map2Ascent:
         if -30 < x < self.width and -15 < y < self.height - 45:
             self.font.draw(x, y, text, color)
 
+    def _draw_wall(self, name, camera, bounds, colors):
+        terrain_art = self.art.terrain
+        left, right = self.section["corridor"]
+        x1, bottom, x2, top = bounds
+        width = self.section["wall_face_width"]
+        if x2 <= left:
+            rim = (max(x1, x2 - width), bottom, x2, top)
+            if camera.x < rim[0]:
+                self._rectangle(camera, (camera.x, bottom, rim[0], top), colors["wall_core"])
+            terrain_art.draw_wall_face(camera, rim, mirrored=False)
+        elif x1 >= right:
+            rim = (x1, bottom, min(x2, x1 + width), top)
+            view_right = camera.x + camera.view_width
+            if rim[2] < view_right:
+                self._rectangle(camera, (rim[2], bottom, view_right, top), colors["wall_core"])
+            terrain_art.draw_wall_face(camera, rim, mirrored=True)
+        else:
+            chamber_left, chamber_bottom, chamber_right, chamber_top = self.gate["chamber_bounds"]
+            if chamber_left <= x1 and x2 <= chamber_right and chamber_bottom <= bottom < chamber_top:
+                left, right = chamber_left, chamber_right
+            is_laser_cover = name == self.laser["cover"]
+            terrain_art.draw_wall_face(camera, bounds, mirrored=is_laser_cover or x1 + x2 > left + right)
+            if is_laser_cover:
+                self.art.laser.draw_cover_facing(camera, bounds)
+
     def _draw_terrain(self, camera, colors, show_hitboxes):
         terrain_art = self.art.terrain
         for obj in self.section["objects"]:
@@ -313,39 +357,23 @@ class Map2Ascent:
                 name = obj["id"]
                 _, wall = self.platform_walls.get(name, (None, None))
                 terrain_art.draw_platform_support(name, camera, collision_bounds(obj), wall)
-        # Only real wall segments extend to the viewport, keeping both doorways open.
-        left, right = self.section["corridor"]
         for obj in self.section["objects"]:
             if obj["type"] != "solid":
                 continue
             bounds = collision_bounds(obj)
             role = obj.get("role")
-            is_wall = role in ("wall", "ceiling")
-            is_platform = role in ("platform", "floor")
-            if is_platform:
+            if role in ("platform", "floor"):
                 terrain_art.draw_platform(obj["id"], camera, bounds)
-            elif obj["id"] == self.laser["cover"]:
-                self.art.laser.draw_cover(camera, bounds)
-            else:
-                self._rectangle(camera, bounds, colors["wall"] if is_wall else colors["platform"])
-            if role == "wall" and (bounds[2] <= left or bounds[0] >= right):
-                # Keep just 0.5H exposed on the playable side. Each segment
-                # leaves the entry and summit doorway open at its real height.
-                face = self.section["wall_face_width"]
-                left_wall = bounds[2] <= left
-                if left_wall:
-                    core = (camera.x, bounds[1], bounds[2] - face, bounds[3])
-                    rim = (bounds[2] - face, bounds[1], bounds[2], bounds[3])
-                else:
-                    core = (bounds[0] + face, bounds[1], camera.x + camera.view_width, bounds[3])
-                    rim = (bounds[0], bounds[1], bounds[0] + face, bounds[3])
-                self._rectangle(camera, core, colors["wall_core"])
-                if obj["id"] in ENTRY_WALLS:
-                    terrain_art.draw_wall_face(camera, rim, self.entry_wall_span, mirrored=left_wall)
-            if not is_wall and not is_platform:
+            elif role == "wall":
+                self._draw_wall(obj["id"], camera, bounds, colors)
+            elif role != "ceiling":
+                self._rectangle(camera, bounds, colors["platform"])
                 x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))
                 x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
                 pico.draw_line(x1, y, x2, y, *colors["edge"])
+        # Lintel ends are drawn over the blocks they key into, inside the two solid faces.
+        for bounds, outside in self.ceiling_faces:
+            terrain_art.draw_ceiling(camera, bounds, outside=outside)
         for name, (slab, wall) in self.platform_walls.items():
             terrain_art.draw_wall_joint(name, camera, slab, wall, self.section["wall_face_width"])
         if show_hitboxes:
