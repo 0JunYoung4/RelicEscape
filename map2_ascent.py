@@ -32,6 +32,11 @@ class Map2Ascent:
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
+        self.platform_walls = {
+            name: (objects[name], objects[placement["support"]["wall"]])
+            for name, placement in self.section["platform_art"].items()
+            if "wall" in (placement.get("support") or {})
+        }
         wall_bottom = objects["right-wall"][1]
         self.entry_wall_span = wall_bottom, wall_bottom + ENTRY_WALL_ART_HEIGHT
         self.arrival = objects[self.section["rail"]["end_platform"]]
@@ -294,7 +299,9 @@ class Map2Ascent:
         terrain_art = self.art.terrain
         for obj in self.section["objects"]:
             if obj["type"] == "solid" and obj.get("role") in ("platform", "floor"):
-                terrain_art.draw_platform_support(obj["id"], camera, collision_bounds(obj))
+                name = obj["id"]
+                _, wall = self.platform_walls.get(name, (None, None))
+                terrain_art.draw_platform_support(name, camera, collision_bounds(obj), wall)
         # Only real wall segments extend to the viewport, keeping both doorways open.
         left, right = self.section["corridor"]
         for obj in self.section["objects"]:
@@ -326,8 +333,37 @@ class Map2Ascent:
                 x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))
                 x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
                 pico.draw_line(x1, y, x2, y, *colors["edge"])
-            if show_hitboxes:
+        for name, (slab, wall) in self.platform_walls.items():
+            terrain_art.draw_wall_joint(name, camera, slab, wall, self.section["wall_face_width"])
+        if show_hitboxes:
+            for bounds in self.terrain:
                 self._rectangle(camera, bounds, colors["edge"], filled=False)
+
+    def _draw_planned_markers(self, camera, colors):
+        left, _ = self.section["corridor"]
+        for marker in self.section["markers"]:
+            if marker is self.laser:
+                continue
+            bounds, kind = marker["bounds"], marker["kind"]
+            color = colors["laser"] if kind == "laser" else colors["blade"]
+            self._rectangle(camera, bounds, color, filled=False)
+            if kind == "laser":
+                x1, y1 = camera.world_to_screen(bounds[0], (bounds[1] + bounds[3]) / 2)
+                x2, _ = camera.world_to_screen(bounds[2], (bounds[1] + bounds[3]) / 2)
+                for x in range(round(x1), round(x2), 14):
+                    pico.draw_line(x, round(y1), min(x + 7, round(x2)), round(y1), *color)
+            else:
+                x1, y1 = camera.world_to_screen(bounds[0], bounds[1])
+                x2, y2 = camera.world_to_screen(bounds[2], bounds[3])
+                tip_right = bounds[0] <= left
+                root_x, tip_x = (x1, x2) if tip_right else (x2, x1)
+                for y in range(round(y1), round(y2), 14):
+                    pico.draw_line(round(root_x), y, round(tip_x), y + 7, *color)
+                    pico.draw_line(round(tip_x), y + 7, round(root_x), y + 14, *color)
+            self._label(camera, (bounds[0] + 10, bounds[3] + 24), "함정 위치 · 판정 없음", color)
+        bounds = self.section["boss_door"]["bounds"]
+        self._rectangle(camera, bounds, colors["door"], filled=False)
+        self._label(camera, (bounds[0], bounds[3] + 25), "보스방 전환 위치 · 미연결", colors["door"])
 
     def draw(self, player, camera, health, travel, relic_image, now, *, show_hitboxes=False, show_midground=True):
         from main import draw_mount_prompt, draw_relic, relic_screen_center
@@ -337,7 +373,6 @@ class Map2Ascent:
         self.art.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
         if show_midground:
             self.art.midground.draw(camera)
-        left, _ = self.section["corridor"]
         self._draw_terrain(camera, colors, show_hitboxes)
         gate_color = colors["checkpoint"] if self.gate_open else colors["door"]
         bounds = self.gate["bounds"]
@@ -360,26 +395,8 @@ class Map2Ascent:
                     label = ("E 설치한 유물로 복귀" if travel.anchor is not None and travel.anchor is self.marked_anchor
                              else "왼쪽에서 하차대로 복구")
                 self._label(camera, (bounds[0], self.gate["chamber_bounds"][3] + 25), label, color)
-        for marker in self.section["markers"]:
-            if marker is self.laser:
-                continue
-            bounds, kind = marker["bounds"], marker["kind"]
-            color = colors["laser"] if kind == "laser" else colors["blade"]
-            self._rectangle(camera, bounds, color, filled=False)
-            if kind == "laser":
-                x1, y1 = camera.world_to_screen(bounds[0], (bounds[1] + bounds[3]) / 2)
-                x2, _ = camera.world_to_screen(bounds[2], (bounds[1] + bounds[3]) / 2)
-                for x in range(round(x1), round(x2), 14):
-                    pico.draw_line(x, round(y1), min(x + 7, round(x2)), round(y1), *color)
-            else:
-                x1, y1 = camera.world_to_screen(bounds[0], bounds[1])
-                x2, y2 = camera.world_to_screen(bounds[2], bounds[3])
-                tip_right = bounds[0] <= left
-                root_x, tip_x = (x1, x2) if tip_right else (x2, x1)
-                for y in range(round(y1), round(y2), 14):
-                    pico.draw_line(round(root_x), y, round(tip_x), y + 7, *color)
-                    pico.draw_line(round(tip_x), y + 7, round(root_x), y + 14, *color)
-            self._label(camera, (bounds[0] + 10, bounds[3] + 24), "함정 위치 · 판정 없음", color)
+        if show_hitboxes:
+            self._draw_planned_markers(camera, colors)
         if self.laser["implemented"]:
             phase, beam = self.laser_frame(now)
             color = colors[{"off": "platform", "warning": "door", "active": "laser"}[phase]]
@@ -402,12 +419,10 @@ class Map2Ascent:
             for point in self.crossbow.trajectory(self.terrain, player.world_width, ground_y=player.ground_y):
                 px, py = map(round, camera.world_to_screen(*point))
                 pico.draw_rectangle(px - 1, py - 1, px + 1, py + 1, *colors["edge"], filled=True)
-        for name in ("checkpoint", "boss_door"):
-            bounds = self.section[name]["bounds"]
-            color = colors["checkpoint" if name == "checkpoint" else "door"]
-            self._rectangle(camera, bounds, color, filled=False)
-            label = ("체크포인트 · 활성" if self.checkpoint_reached else "체크포인트") if name == "checkpoint" else "보스방 전환 위치 · 미연결"
-            self._label(camera, (bounds[0], bounds[3] + 25), label, color)
+        bounds = self.section["checkpoint"]["bounds"]
+        self._rectangle(camera, bounds, colors["checkpoint"], filled=False)
+        label = "체크포인트 · 활성" if self.checkpoint_reached else "체크포인트"
+        self._label(camera, (bounds[0], bounds[3] + 25), label, colors["checkpoint"])
         relic_center = None
         position = self.carriage.position if self.carriage.relic_mounted else self.crossbow.relic_position
         if position is not None:

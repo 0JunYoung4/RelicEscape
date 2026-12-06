@@ -5,7 +5,7 @@ from math import degrees, isfinite
 from pathlib import Path
 
 from launcher import MAX_ELEVATION
-from player import STANDING_HITBOX_HEIGHT
+from player import STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH
 from section_layout import collision_bounds, load, terrain
 
 
@@ -13,8 +13,8 @@ PATH = Path(__file__).resolve().parent / "data/sections/map2-ascent.json"
 H = STANDING_HITBOX_HEIGHT
 SECTION_ID = "map2-ascent"
 MIDGROUND_ASSETS = ("broken-arch", "broken-pillar", "collapsed-arch")
-PLATFORM_FORMS = ("balcony", "step", "gallery")
-PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches")
+PLATFORM_FORMS = ("balcony", "step", "gallery", "gallery-band", "gallery-broken")
+PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches", "broken-spring", "broken-piers")
 DEFAULTS = {
     "crossbow": {"angle_degrees": 50.0, "facing": 1},
     "rail": {"carriage_size": [72, 63]},
@@ -101,6 +101,18 @@ def _validate_platform_art(placements, objects):
         _require(0 <= left < right <= 1, label + ".support.span", "발판 폭 내의 비율이 필요합니다.")
         depth = support.get("depth")
         _require(_number(depth) and depth > 0, label + ".support.depth", "양수가 필요합니다.")
+        if "wall" in support:
+            field = label + ".support.wall"
+            wall_name = support["wall"]
+            _require(isinstance(wall_name, str) and wall_name in objects
+                     and objects[wall_name].get("role") == "wall", field, "기존 벽 ID가 필요합니다.")
+            wall_left, wall_bottom, wall_right, wall_top = collision_bounds(objects[wall_name])
+            slab_left, slab_bottom, slab_right, _ = collision_bounds(objects[name])
+            mirrored = placement.get("mirror", False)
+            gap = slab_left - wall_right if mirrored else wall_left - slab_right
+            _require(wall_bottom <= slab_bottom <= wall_top and 0 <= gap <= STANDING_HITBOX_WIDTH / 2
+                     and (left == 0 if mirrored else right == 1),
+                     field, "발판 아래의 가까운 벽면까지 받침을 이어야 합니다.")
     return placements
 
 

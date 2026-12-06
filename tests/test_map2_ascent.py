@@ -57,11 +57,16 @@ class AscentTests(unittest.TestCase):
             call(name, camera, slab) for name, slab in slabs
         ])
         self.assertEqual(art.method_calls[:len(slabs)], [
-            call.draw_platform_support(name, camera, slab) for name, slab in slabs
+            call.draw_platform_support(name, camera, slab, stage.platform_walls.get(name, (None, None))[1])
+            for name, slab in slabs
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
             call(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
+        ])
+        self.assertEqual(art.draw_wall_joint.call_args_list, [
+            call(name, camera, slab, wall, stage.section["wall_face_width"])
+            for name, (slab, wall) in stage.platform_walls.items()
         ])
         for _, slab in slabs:
             rectangle.assert_any_call(camera, slab, colors["edge"], filled=False)
@@ -114,6 +119,25 @@ class AscentTests(unittest.TestCase):
             health = driver.health.current
             driver.step()
             self.assertEqual(driver.health.current, health, marker["id"])
+
+    def test_only_debug_shows_unimplemented_traps_and_the_unconnected_door(self):
+        driver = self.driver
+        stage = driver.stage
+        timing = stage.laser["timing"]
+        now = timing["off"] + timing["warning"] + timing["active"] / 2
+        planned = [marker["bounds"] for marker in stage.section["markers"] if marker is not stage.laser]
+        planned.append(stage.section["boss_door"]["bounds"])
+        beam = stage.laser_frame(now)[1]
+        self.assertTrue(beam)
+        for show_hitboxes in (False, True):
+            with self.subTest(debug=show_hitboxes), patch.object(stage, "_rectangle") as rectangle:
+                stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, now,
+                           show_hitboxes=show_hitboxes)
+                drawn = [item.args[1] for item in rectangle.call_args_list]
+                for bounds in planned:
+                    self.assertEqual(bounds in drawn, show_hitboxes)
+                for bounds in (*beam, stage.gate["bounds"], stage.section["checkpoint"]["bounds"]):
+                    self.assertIn(bounds, drawn)
 
     def test_upper_beam_damage_matches_clipped_segments_in_all_phases(self):
         stage = self.driver.stage

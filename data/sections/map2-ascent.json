@@ -998,7 +998,7 @@
       ],
       "platform_art": {
         "entry-floor": {
-          "form": "gallery",
+          "form": "gallery-band",
           "mirror": true,
           "support": {"asset": "gallery-arches", "span": [0, 0.88], "depth": 95}
         },
@@ -1013,7 +1013,7 @@
         "lower-step-b": {
           "form": "balcony",
           "mirror": true,
-          "support": {"asset": "wall-bracket", "span": [0, 0.72], "depth": 64}
+          "support": {"asset": "wall-bracket", "span": [0, 0.72], "depth": 64, "wall": "left-wall-lower"}
         },
         "lower-cover-platform": {
           "form": "gallery",
@@ -1026,11 +1026,11 @@
         "rail-dock": {
           "form": "gallery",
           "mirror": true,
-          "support": {"asset": "gallery-arches", "span": [0.10, 0.83], "depth": 72}
+          "support": {"asset": "broken-piers", "span": [0.14, 0.82], "depth": 36}
         },
         "rail-arrival": {
           "form": "gallery",
-          "support": {"asset": "wall-bracket", "span": [0.47, 1], "depth": 77}
+          "support": {"asset": "wall-bracket", "span": [0.47, 1], "depth": 77, "wall": "right-wall"}
         },
         "summit-platform": {
           "form": "gallery",
@@ -1041,12 +1041,12 @@
         "cover-approach": {
           "form": "gallery",
           "mirror": true,
-          "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61}
+          "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61, "wall": "left-wall-lower"}
         },
         "cover-exit": {
-          "form": "gallery",
+          "form": "gallery-broken",
           "mirror": true,
-          "support": {"asset": "gallery-arches", "span": [0.10, 0.80], "depth": 63}
+          "support": {"asset": "broken-spring", "span": [0, 0.43], "depth": 40, "wall": "upper-cover"}
         }
       },
       "platform_supports": [],

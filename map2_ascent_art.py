@@ -105,8 +105,14 @@ class Map2TerrainArt:
         if any(image.w <= 2 * PLATFORM_END_PIXELS for image in self.platforms.values()):
             raise ValueError("The map 2 platform image must contain two ends and a repeating center.")
         self.wall_face = load_image(ENTRY_WALL_PATH)
+        self.wall_joint = (
+            load_image(PLATFORM_DIRECTORY / "wall-joint.png")
+            if any("wall" in (item.get("support") or {}) for item in placements.values()) else None
+        )
         for image in (*self.platforms.values(), *self.supports.values(), self.wall_face):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
+        if self.wall_joint is not None:
+            pico.SDL_SetTextureBlendMode(self.wall_joint.texture, pico.SDL_BLENDMODE_BLEND)
 
     def draw_platform(self, name, camera, bounds):
         placement = self.placements.get(name, {})
@@ -132,7 +138,7 @@ class Map2TerrainArt:
                 u1, u2 = 1 - u1, 1 - u2
             draw_layer(image, camera, (x1, bottom, x2, top), crop=(u1, 0, u2, 1))
 
-    def draw_platform_support(self, name, camera, bounds):
+    def draw_platform_support(self, name, camera, bounds, wall=None):
         placement = self.placements.get(name, {})
         support = placement.get("support")
         if support is None:
@@ -141,10 +147,31 @@ class Map2TerrainArt:
         width = right - left
         start, end = support["span"]
         x1, x2 = left + width * start, left + width * end
-        crop = (1, 0, 0, 1) if placement.get("mirror", False) else None
+        mirrored = placement.get("mirror", False)
+        if wall is not None:
+            if mirrored:
+                x1 = wall[2]
+            else:
+                x2 = wall[0]
+        crop = (1, 0, 0, 1) if mirrored else None
         draw_layer(self.supports[support["asset"]], camera,
                    (x1, bottom - support["depth"], x2, min(top, bottom + SUPPORT_OVERLAP)),
                    tint=SUPPORT_TINT, crop=crop)
+
+    def draw_wall_joint(self, name, camera, bounds, wall, face_width):
+        # Overlay the joint on the existing wall face, without widening the playable wall.
+        placement = self.placements[name]
+        _, bottom, _, top = bounds
+        left, wall_bottom, right, wall_top = wall
+        mirrored = placement.get("mirror", False)
+        if mirrored:
+            left = max(left, right - face_width)
+        else:
+            right = min(right, left + face_width)
+        crop = None if mirrored else (1, 0, 0, 1)
+        low = max(wall_bottom, bottom - placement["support"]["depth"])
+        high = min(wall_top, top)
+        draw_layer(self.wall_joint, camera, (left, low, right, high), crop=crop)
 
     def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
         left, bottom, right, top = bounds

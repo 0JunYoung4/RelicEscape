@@ -101,13 +101,14 @@ class AscentTerrainArtTests(unittest.TestCase):
             "balcony": (384, 96),
             "wall-bracket": (384, 160),
             "wall-face": (96, 1280),
+            "wall-joint": (128, 192),
         }
         self.images = {name: SimpleNamespace(w=width, h=height, texture=object())
                        for name, (width, height) in dimensions.items()}
         placements = {
             "entry-floor": {"form": "gallery"},
             "left-balcony": {"form": "balcony", "mirror": True, "support": {
-                "asset": "wall-bracket", "span": [0, .6], "depth": 64,
+                "asset": "wall-bracket", "span": [0, .6], "depth": 64, "wall": "left-wall",
             }},
         }
         with (patch("map2_ascent_art.load_image", side_effect=lambda path: self.images[path.stem]) as load,
@@ -158,6 +159,17 @@ class AscentTerrainArtTests(unittest.TestCase):
             self.art.draw_platform("entry-floor", self.camera, (-360, -144, 300, 0))
         self.assertEqual(draw.call_count, 4)
         self.assertTrue(all(item.args[0] is self.images["step"] for item in draw.call_args_list))
+
+    def test_wall_joint_clips_at_the_wall_and_support_connects_below_the_top(self):
+        bounds = (365, 2772, 830, 2860)
+        wall = (280, 2134, 348, 2780)
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_platform_support("left-balcony", self.camera, bounds, wall)
+            self.art.draw_wall_joint("left-balcony", self.camera, bounds, wall, 70)
+        support, joint = draw.call_args_list
+        self.assertEqual(support.args[2], (348, 2708, 644, 2776))
+        self.assertEqual(joint.args, (self.images["wall-joint"], self.camera, (280, 2708, 348, 2780)))
+        self.assertIsNone(joint.kwargs["crop"])
 
     def test_wall_faces_mirror_only_horizontally_and_respect_the_entry_opening(self):
         span = (-420, 530)
