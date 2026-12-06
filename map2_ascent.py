@@ -6,7 +6,7 @@ from pico2d import pico2d as pico
 
 from launcher import Crossbow
 from map2_ascent_art import Map2AscentArt
-from map2_layout import load_ascent
+from map2_layout import cover_gallery_overhang, load_ascent
 from map2_machinery import GATE_AMBER, GATE_OPEN, RELIC_BLUE
 from map2_summit_art import CHECKPOINT_TEAL
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
@@ -46,11 +46,13 @@ class Map2Ascent:
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
         gallery = self.section.get("cover_gallery")
-        self.cover_gallery_parts = () if gallery is None else (gallery["wall"], gallery["platform"])
+        self.cover_gallery_wall = None if gallery is None else gallery["wall"]
+        self.cover_gallery_arm = cover_gallery_overhang(self.section)
         self.cover_gallery_bounds = None
-        if gallery is not None:
-            wall, platform = (objects[name] for name in self.cover_gallery_parts)
-            self.cover_gallery_bounds = (*wall[:2], *platform[2:])
+        if self.cover_gallery_arm is not None:
+            pier = objects[self.cover_gallery_wall]
+            self.cover_gallery_bounds = (*pier[:2], *self.cover_gallery_arm[2:])
+            self.terrain = (*self.terrain, self.cover_gallery_arm)
         self.platform_walls = {
             name: (objects[name], objects[placement["support"]["wall"]])
             for name, placement in self.section["platform_art"].items()
@@ -189,9 +191,14 @@ class Map2Ascent:
             return "warning", ((left, bottom, right, bottom + height), (left, top - height, right, top))
         bottom += (top - bottom - height) * (time - timing["warning"]) / timing["active"]
         _, cover_bottom, cover_right, cover_top = self.laser_cover
+        if self.cover_gallery_arm is not None:
+            _, arm_bottom, arm_right, _ = self.cover_gallery_arm
+        else:
+            arm_bottom, arm_right = cover_top, cover_right
         beam_top = bottom + height
         slices = ((left, bottom, right, min(beam_top, cover_bottom)),
-                  (cover_right, max(bottom, cover_bottom), right, min(beam_top, cover_top)),
+                  (cover_right, max(bottom, cover_bottom), right, min(beam_top, arm_bottom)),
+                  (arm_right, max(bottom, arm_bottom), right, min(beam_top, cover_top)),
                   (left, max(bottom, cover_top), right, beam_top))
         return "active", tuple(rect for rect in slices if rect[1] < rect[3])
 
@@ -360,12 +367,10 @@ class Map2Ascent:
         for obj in self.section["objects"]:
             if obj["type"] == "solid" and obj.get("role") in ("platform", "floor"):
                 name = obj["id"]
-                if name in self.cover_gallery_parts:
-                    continue
                 _, wall = self.platform_walls.get(name, (None, None))
                 terrain_art.draw_platform_support(name, camera, collision_bounds(obj), wall)
         for obj in self.section["objects"]:
-            if obj["type"] != "solid" or obj["id"] in self.cover_gallery_parts:
+            if obj["type"] != "solid" or obj["id"] == self.cover_gallery_wall:
                 continue
             bounds = collision_bounds(obj)
             role = obj.get("role")

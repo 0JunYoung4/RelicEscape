@@ -135,7 +135,7 @@ class AscentIntegrationTests(unittest.TestCase):
         second_step = platforms["lower-step-b"]
         cover = platforms["lower-cover-platform"]
         ledge = platforms["lower-landing"]
-        cover_exit = platforms["cover-exit"]
+        gallery_left, _, _, gallery_top = stage.cover_gallery_bounds
         half_standing = STANDING_HITBOX_WIDTH / 2
         half_crouched = (STANDING_HITBOX_WIDTH + CROUCH_HITBOX_WIDTH) / 4
         crouching = CROUCH_DURATION / 2
@@ -149,9 +149,10 @@ class AscentIntegrationTests(unittest.TestCase):
             ((480, 524, 0), False, (480, step[3], 0)),
             ((970, 704, 0), False, (second_step[2] - half_standing, second_step[3], 0)),
             ((890, 1064, 0), False, (890, ledge[3], 0)),
-            ((344.5, 2780, 0), True, (344, 2780, 0)),
-            ((314.5, 2780, CROUCH_DURATION), True, (314, 2780, CROUCH_DURATION)),
-            ((390, 2846, 0), True, (max(390, cover_exit[0] + half_standing), cover_exit[3], 0)),
+            ((344.5, 2780, 0), True, (344.5, gallery_top, 0)),
+            ((314.5, 2780, CROUCH_DURATION), True, (gallery_left + CROUCH_HITBOX_WIDTH / 2, gallery_top, CROUCH_DURATION)),
+            ((390, 2846, 0), True, (390, gallery_top, 0)),
+            ((600, 2860, 0), True, (600, gallery_top, 0)),
             ((390, 2846, 0), False, start),
             ((550, 333, 0), False, start),
             ((900, 378, 0), False, (900, 378, 0)),

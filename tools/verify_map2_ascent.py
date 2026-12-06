@@ -22,7 +22,16 @@ import main
 from health import Health
 from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
 from map2_ascent import Map2Ascent
-from player import Player, STANDING_HITBOX_WIDTH, WALK_SPEED
+from player import (
+    GRAVITY,
+    STANDING_HITBOX_HEIGHT,
+    STANDING_HITBOX_WIDTH,
+    WALK_SPEED,
+    WALL_JUMP_PUSH_TIME,
+    WALL_JUMP_SPEED_X,
+    WALL_JUMP_SPEED_Y,
+    Player,
+)
 from section_layout import collision_bounds
 from tools.preview_lower_route_a import read_render
 
@@ -95,6 +104,8 @@ class AscentDriver:
         self.inputs = []
         self.platforms = {obj["id"]: collision_bounds(obj) for obj in self.stage.section["objects"]
                           if obj["type"] == "solid"}
+        if self.stage.cover_gallery_bounds is not None:
+            self.platforms[self.stage.laser["cover"]] = self.stage.cover_gallery_bounds
         self.route_ids = set(self.stage.section["route"])
         self.visits = []
         self.platform_side_kick = None
@@ -250,27 +261,41 @@ class AscentDriver:
     def wait_for_cover_opening(self):
         timing = self.stage.laser["timing"]
         cycle = timing["off"] + timing["warning"] + timing["active"]
-        # Start late in the off interval so the first sweep passes while the stone covers us.
+        # Start in the off interval so the sweep is still below the gallery when we cross it.
         for _ in range(ceil(cycle / DT) + 1):
-            if timing["off"] * .8 <= self.now % cycle <= timing["off"] * .84:
+            if timing["off"] * .64 <= self.now % cycle <= timing["off"] * .68:
                 return
             self.step()
         raise AssertionError(("Upper laser cycle has no replay start frame", timing))
 
     def climb_cover(self, *, stop_after=None):
         wall = self.platforms[self.stage.laser["cover"]]
+        summit_bottom = self.platforms["summit-platform"][1]
+        turn_time = WALL_JUMP_PUSH_TIME * (1 + WALL_JUMP_SPEED_X / WALK_SPEED)
+        return_rise = WALL_JUMP_SPEED_Y * turn_time - GRAVITY * turn_time ** 2 / 2
+        jump_height = WALL_JUMP_SPEED_Y ** 2 / (2 * GRAVITY)
+        min_takeoff_y = wall[3] - return_rise
+        max_takeoff_y = summit_bottom - STANDING_HITBOX_HEIGHT - jump_height
+        turn_y = (min_takeoff_y + max_takeoff_y) / 2
         # A full floor jump into the left wall sets up the first wall kick.
         for frame in range(17):
             self.step(-1, jump=True, keys=(pico.SDLK_SPACE,) if frame == 0 else ())
         direction = -1
         kicks = []
+        waiting_to_turn = False
+        turning = False
         for _ in range(600):
             contact = self.player.wall_direction
-            kick = contact == direction and self.player.wall_jump_remaining <= 0
+            kick = not turning and contact == direction and self.player.wall_jump_remaining <= 0
+            if kick and contact == 1 and (waiting_to_turn or self.player.y >= turn_y):
+                # Slide before the final turn so the jump clears the gallery without hitting the summit.
+                waiting_to_turn = True
+                kick = self.player.vertical_speed < 0 and self.player.y <= turn_y
+                turning = kick
+            elif kick:
+                direction = -contact
             if kick:
                 kicks.append(contact)
-                # The final kick off the stone gives enough height to turn above its top.
-                direction = 1 if contact == 1 and self.player.y >= wall[3] - 70 else -contact
             self.step(direction, jump=True, keys=(pico.SDLK_SPACE,) if kick else ())
             if stop_after == len(kicks) or on_platform(self.player, wall):
                 assert len(kicks) >= 2 and all(a != b for a, b in zip(kicks, kicks[1:])), kicks
@@ -278,7 +303,10 @@ class AscentDriver:
         raise AssertionError(("Wall jump passage missed", self.pose, kicks))
 
     def finish_upper(self):
-        self.jump_to("cover-exit", running=False)
+        arm = self.stage.cover_gallery_arm
+        if arm is not None:
+            self.walk_to(arm[0] + STANDING_HITBOX_WIDTH)
+            assert on_platform(self.player, arm), self.pose
         self.jump_to("summit-platform", running=False)
         self.walk_to(self.stage.section["checkpoint"]["spawn"][0])
         assert self.stage.checkpoint_reached

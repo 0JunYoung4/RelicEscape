@@ -48,18 +48,17 @@ class AscentTests(unittest.TestCase):
         stage, camera = self.driver.stage, self.driver.camera
         slabs = [(obj["id"], collision_bounds(obj)) for obj in stage.section["objects"]
                  if obj.get("role") in ("floor", "platform")]
-        separate_slabs = [(name, bounds) for name, bounds in slabs if name not in stage.cover_gallery_parts]
         colors = stage.section["render_palette"]
         with (patch.object(stage.art, "terrain") as art,
               patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
             stage._draw_terrain(camera, colors, True)
 
         self.assertEqual(art.draw_platform.call_args_list, [
-            call(name, camera, slab) for name, slab in separate_slabs
+            call(name, camera, slab) for name, slab in slabs
         ])
-        self.assertEqual(art.method_calls[:len(separate_slabs)], [
+        self.assertEqual(art.method_calls[:len(slabs)], [
             call.draw_platform_support(name, camera, slab, stage.platform_walls.get(name, (None, None))[1])
-            for name, slab in separate_slabs
+            for name, slab in slabs
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (-120, 440, 0, 3038), mirrored=False),
@@ -69,7 +68,7 @@ class AscentTests(unittest.TestCase):
             call(camera, (275, 1498, 305, 1580), mirrored=False),
             call(camera, (505, 1498, 530, 1520), mirrored=True),
         ])
-        art.draw_cover_gallery.assert_called_once_with(camera, (280, 2134, 830, 2860))
+        art.draw_cover_gallery.assert_called_once_with(camera, (280, 2134, 830, 2850))
         self.assertEqual(art.draw_ceiling.call_args_list, [
             call(camera, (280, 2011, 1180, 2083), outside=False),
             call(camera, (-360, 2011, -192, 2083), outside=True),
@@ -82,6 +81,7 @@ class AscentTests(unittest.TestCase):
         for _, slab in slabs:
             rectangle.assert_any_call(camera, slab, colors["edge"], filled=False)
         rectangle.assert_any_call(camera, stage.laser_cover, colors["edge"], filled=False)
+        rectangle.assert_any_call(camera, stage.cover_gallery_arm, colors["edge"], filled=False)
 
     def test_drawing_midground_is_optional_and_precedes_the_collision_terrain(self):
         driver = self.driver
@@ -213,6 +213,7 @@ class AscentTests(unittest.TestCase):
         stage = self.driver.stage
         _, bottom, right, top = stage.laser["bounds"]
         _, cover_bottom, cover_right, cover_top = stage.laser_cover
+        _, arm_bottom, arm_right, _ = stage.cover_gallery_arm
         timing = stage.laser["timing"]
         beam_height = stage.laser["beam_height"]
         active_start = timing["off"] + timing["warning"]
@@ -220,6 +221,7 @@ class AscentTests(unittest.TestCase):
         shadow_y = (cover_bottom + cover_top) / 2
         for beam_bottom, x, expect_hit in (
                 (bottom + 4, 140, True), (shadow_y, 140, False), (shadow_y, 550, True),
+                (arm_bottom + 10, 140, False), (arm_bottom + 10, 920, True),
                 (cover_top + 10, 140, True), (cover_bottom - beam_height / 2, 140, True)):
             with self.subTest(beam_bottom=beam_bottom, x=x):
                 driver = AscentDriver()
@@ -240,6 +242,10 @@ class AscentTests(unittest.TestCase):
                                     * timing["active"] / sweep)
         self.assertEqual(len(split), 2)
         self.assertAlmostEqual(split[0][3], split[1][1])
+        _, elbow = stage.laser_frame(active_start + (arm_bottom - beam_height / 2 - bottom)
+                                    * timing["active"] / sweep)
+        self.assertEqual([piece[0] for piece in elbow], [cover_right, arm_right])
+        self.assertAlmostEqual(elbow[0][3], elbow[1][1])
         for now, phase in ((0, "off"), (timing["off"] + timing["warning"] / 2, "warning")):
             driver = AscentDriver()
             driver.stage.gate_completed = True

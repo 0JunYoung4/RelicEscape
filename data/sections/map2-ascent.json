@@ -311,11 +311,11 @@
           "resource": null,
           "position": [
             -140,
-            2998
+            3010
           ],
           "size": [
             375,
-            40
+            28
           ],
           "anchor": [
             0,
@@ -337,7 +337,7 @@
             ],
             "size": [
               375,
-              40
+              28
             ]
           }
         },
@@ -711,7 +711,7 @@
           ],
           "size": [
             84,
-            646
+            716
           ],
           "anchor": [
             0,
@@ -733,43 +733,7 @@
             ],
             "size": [
               84,
-              646
-            ]
-          }
-        },
-        {
-          "id": "cover-exit",
-          "type": "solid",
-          "resource": null,
-          "position": [
-            364,
-            2748
-          ],
-          "size": [
-            466,
-            112
-          ],
-          "anchor": [
-            0,
-            0
-          ],
-          "parallax": [
-            1,
-            1
-          ],
-          "layer": "play",
-          "order": 0,
-          "locked": false,
-          "links": {},
-          "role": "platform",
-          "collision": {
-            "offset": [
-              0,
-              0
-            ],
-            "size": [
-              466,
-              112
+              716
             ]
           }
         }
@@ -971,7 +935,7 @@
             0,
             2084,
             1120,
-            2816
+            2886
           ],
           "cover": "upper-cover",
           "facing": -1,
@@ -1044,7 +1008,7 @@
           "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61, "wall": "left-wall-lower", "collar": true}
         }
       },
-      "cover_gallery": {"wall": "upper-cover", "platform": "cover-exit"},
+      "cover_gallery": {"wall": "upper-cover", "overhang": [466, 112]},
       "platform_supports": [],
       "render_palette": {
         "background": [
@@ -1109,7 +1073,7 @@
         "rail-arrival",
         "device-room-floor",
         "cover-approach",
-        "cover-exit",
+        "upper-cover",
         "summit-platform"
       ],
       "notes": [
@@ -1276,14 +1240,18 @@
             2134,
             364,
             2780
-          ]
-        ],
-        "cover-exit": [
+          ],
           [
             365,
             2818,
             830,
             2846
+          ],
+          [
+            364,
+            2748,
+            830,
+            2860
           ]
         ]
       }

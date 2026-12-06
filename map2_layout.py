@@ -228,14 +228,10 @@ def validate_ascent(section):
         _require(isinstance(gallery, dict) and gallery.get("wall") == laser["cover"]
                  and objects[laser["cover"]].get("role") == "wall",
                  "cover_gallery.wall", "상단 레이저의 엄폐벽 ID가 필요합니다.")
-        platform = gallery.get("platform")
-        _require(isinstance(platform, str) and platform in objects and objects[platform].get("role") == "platform"
-                 and platform not in section["platform_art"],
-                 "cover_gallery.platform", "합성 이미지에 포함될 출구 발판 ID가 필요합니다.")
-        _, wall_bottom, wall_right, wall_top = collision_bounds(objects[gallery["wall"]])
-        slab_left, slab_bottom, _, slab_top = collision_bounds(objects[platform])
-        _require(slab_left == wall_right and wall_bottom < slab_bottom < wall_top < slab_top,
-                 "cover_gallery", "엄폐벽 오른쪽 면과 출구 발판이 맞닿아야 합니다.")
+        reach, depth = _vector(gallery.get("overhang"), "cover_gallery.overhang")
+        _, bottom, right, top = collision_bounds(objects[gallery["wall"]])
+        _require(0 < reach < laser["bounds"][2] - right and 0 < depth < top - bottom,
+                 "cover_gallery.overhang", "오른쪽 발사대와 세로 엄폐면에 여유를 남겨야 합니다.")
     gallery_wall = gallery["wall"] if gallery is not None else None
     legacy_platforms = section.setdefault("legacy_platform_bounds", {})
     _require(isinstance(legacy_platforms, dict), "legacy_platform_bounds", "객체가 필요합니다.")
@@ -277,5 +273,19 @@ def load_ascent(path=PATH):
     return validate_ascent(candidates[0])
 
 
+def cover_gallery_overhang(section):
+    """The gallery's horizontal arm shares the pier's top and right-hand joint."""
+    gallery = section.get("cover_gallery")
+    if gallery is None:
+        return None
+    wall = next(obj for obj in section["objects"] if obj["id"] == gallery["wall"])
+    _, _, right, top = collision_bounds(wall)
+    reach, depth = gallery["overhang"]
+    return right, top - depth, right + reach, top
+
+
 SECTION = load_ascent()
 TERRAIN = terrain({"sections": [SECTION]})
+_GALLERY_ARM = cover_gallery_overhang(SECTION)
+if _GALLERY_ARM is not None:
+    TERRAIN = (*TERRAIN, _GALLERY_ARM)

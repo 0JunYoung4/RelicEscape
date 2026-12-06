@@ -205,16 +205,15 @@ def _restore_ascent_legacy_pose(ascent, player, pose):
         if not any(abs(feet - top) <= CONTACT_EPSILON and body_left < right - CONTACT_EPSILON
                    and body_right > left + CONTACT_EPSILON for left, _, right, top in history):
             continue
-        platform = next(obj for obj in ascent.section["objects"] if obj["id"] == name)
-        left, _, right, top = collision_bounds(platform)
+        if name == gallery_wall:
+            left, _, right, top = ascent.cover_gallery_bounds
+        else:
+            platform = next(obj for obj in ascent.section["objects"] if obj["id"] == name)
+            left, _, right, top = collision_bounds(platform)
         if not ascent.gate_open and top >= ascent.gate["bounds"][3]:
             return False
         safe_left = max(left + half_width, player.world_left + WORLD_MARGIN)
         safe_right = min(right - half_width, player.world_width - WORLD_MARGIN)
-        if safe_left > safe_right and name == gallery_wall:
-            # A crouched actor can stand with a small overhang on the cover crest.
-            safe_left = max(left, player.world_left + WORLD_MARGIN)
-            safe_right = min(right, player.world_width - WORLD_MARGIN)
         if safe_left > safe_right:
             return False
         x = max(safe_left, min(probe.x, safe_right))

@@ -3,7 +3,7 @@
 from copy import deepcopy
 import unittest
 
-from map2_layout import H, SECTION, load_ascent, validate_ascent
+from map2_layout import H, SECTION, TERRAIN, cover_gallery_overhang, load_ascent, validate_ascent
 from player import STANDING_HITBOX_WIDTH
 from section_layout import collision_bounds
 
@@ -83,7 +83,7 @@ class Map2LayoutTests(unittest.TestCase):
 
     def test_platform_art_validates_forms_and_bounds_attached_to_the_collider(self):
         section = deepcopy(SECTION)
-        self.assertEqual(set(section["platform_art"]) | {section["cover_gallery"]["platform"]}, set(section["route"]))
+        self.assertEqual(set(section["platform_art"]) | {section["cover_gallery"]["wall"]}, set(section["route"]))
         balcony = section["platform_art"]["first-landing"]
         for name, placement in (
             ("upper-cover", balcony), ("first-landing", {"form": "missing"}),
@@ -98,17 +98,21 @@ class Map2LayoutTests(unittest.TestCase):
             with self.subTest(name=name, placement=placement), self.assertRaisesRegex(ValueError, "platform_art"):
                 validate_ascent({**section, "platform_art": {name: placement}})
 
-    def test_cover_gallery_requires_the_actual_laser_cover_and_adjacent_exit_platform(self):
+    def test_cover_gallery_derives_an_unbroken_top_from_one_laser_cover_object(self):
         section = deepcopy(SECTION)
         gallery = section["cover_gallery"]
-        for change in ({"wall": "lower-cover"}, {"platform": "upper-cover"},
-                       {"platform": "lower-landing"}):
+        objects = {obj["id"]: obj for obj in section["objects"]}
+        self.assertNotIn("cover-exit", objects)
+        left, bottom, right, top = collision_bounds(objects[gallery["wall"]])
+        reach, depth = gallery["overhang"]
+        arm = cover_gallery_overhang(section)
+        self.assertEqual(arm, (right, top - depth, right + reach, top))
+        self.assertIn(arm, TERRAIN)
+        self.assertNotIn((left, bottom, right + reach, top), TERRAIN)
+        for change in ({"wall": "lower-cover"}, {"overhang": [0, depth]},
+                       {"overhang": [reach, top - bottom]}, {"overhang": [1120 - right, depth]}):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "cover_gallery"):
                 validate_ascent({**section, "cover_gallery": {**gallery, **change}})
-        cap = next(obj for obj in section["objects"] if obj["id"] == gallery["platform"])
-        cap["position"][0] += 1
-        with self.assertRaisesRegex(ValueError, "cover_gallery"):
-            validate_ascent(section)
 
     def test_legacy_platform_bounds_preserve_both_layout_generations_and_accept_flat_boxes(self):
         section = deepcopy(SECTION)
