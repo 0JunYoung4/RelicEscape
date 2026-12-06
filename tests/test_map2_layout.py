@@ -23,6 +23,7 @@ class Map2LayoutTests(unittest.TestCase):
         section = deepcopy(SECTION)
         section.pop("legacy_platform_bounds")
         section.pop("lower_midground")
+        section.pop("platform_art")
         section.pop("corridor")
         section.pop("wall_face_width")
         section["crossbow"].pop("angle_degrees")
@@ -34,6 +35,7 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertGreater(section["camera_settings"]["response"], 0)
         self.assertEqual(section["rail"]["carriage_size"], [72, 63])
         self.assertEqual(section["legacy_platform_bounds"], {})
+        self.assertEqual(section["platform_art"], {})
         self.assertEqual(section["lower_midground"], {
             "anchor": section["camera_settings"]["bounds"][:2], "parallax": [.60, .60], "placements": [],
         })
@@ -59,12 +61,15 @@ class Map2LayoutTests(unittest.TestCase):
             with self.subTest(settings=settings), self.assertRaisesRegex(ValueError, "lower_midground"):
                 validate_ascent(local)
 
-    def test_masonry_steps_keep_real_side_height_and_room_for_the_jumps(self):
+    def test_masonry_steps_keep_first_wall_kick_and_gaps_between_landings(self):
         section = load_ascent()
         objects = {obj["id"]: collision_bounds(obj) for obj in section["objects"]}
         stairs = [objects[name] for name in section["route"][1:7]]
         self.assertEqual(stairs[0][3], 378)
-        self.assertTrue(all(top - bottom >= H for _, bottom, _, top in stairs))
+        self.assertGreaterEqual(stairs[0][3] - stairs[0][1], H)
+        self.assertLess(stairs[1][3] - stairs[1][1], H / 2)
+        self.assertEqual(stairs[2][0], section["corridor"][0])
+        self.assertEqual(stairs[4][2], section["corridor"][1])
         self.assertEqual([after[3] - before[3] for before, after in zip(stairs, stairs[1:])],
                          [150, 164, 188, 177, 187])
         centers = [(left + right) / 2 for left, _, right, _ in stairs]
@@ -75,6 +80,20 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertTrue(all(max(before[0] - after[2], after[0] - before[2]) > STANDING_HITBOX_WIDTH
                             for before, after in zip(stairs, stairs[1:])))
         self.assertEqual(section["rail"]["start"][1] - stairs[-1][3], H / 2)
+
+    def test_platform_art_validates_forms_and_bounds_attached_to_the_collider(self):
+        section = deepcopy(SECTION)
+        self.assertEqual(set(section["platform_art"]), set(section["route"]))
+        balcony = section["platform_art"]["first-landing"]
+        for name, placement in (
+            ("upper-cover", balcony), ("first-landing", {"form": "missing"}),
+            ("first-landing", {**balcony, "mirror": 1}),
+            ("first-landing", {**balcony, "support": {**balcony["support"], "asset": "../wall"}}),
+            ("first-landing", {**balcony, "support": {**balcony["support"], "span": [-.1, 1]}}),
+            ("first-landing", {**balcony, "support": {**balcony["support"], "depth": 0}}),
+        ):
+            with self.subTest(name=name, placement=placement), self.assertRaisesRegex(ValueError, "platform_art"):
+                validate_ascent({**section, "platform_art": {name: placement}})
 
     def test_legacy_platform_bounds_preserve_both_layout_generations_and_accept_flat_boxes(self):
         section = deepcopy(SECTION)

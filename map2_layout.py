@@ -13,6 +13,8 @@ PATH = Path(__file__).resolve().parent / "data/sections/map2-ascent.json"
 H = STANDING_HITBOX_HEIGHT
 SECTION_ID = "map2-ascent"
 MIDGROUND_ASSETS = ("broken-arch", "broken-pillar", "collapsed-arch")
+PLATFORM_FORMS = ("balcony", "step", "gallery")
+PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches")
 DEFAULTS = {
     "crossbow": {"angle_degrees": 50.0, "facing": 1},
     "rail": {"carriage_size": [72, 63]},
@@ -80,6 +82,28 @@ def _validate_lower_midground(settings, entry_origin):
     return settings
 
 
+def _validate_platform_art(placements, objects):
+    _require(isinstance(placements, dict), "platform_art", "객체가 필요합니다.")
+    for name, placement in placements.items():
+        label = f"platform_art.{name}"
+        _require(name in objects and objects[name].get("role") in ("floor", "platform"),
+                 label, "현재 존재하는 바닥 또는 발판 ID가 필요합니다.")
+        _require(isinstance(placement, dict) and placement.get("form") in PLATFORM_FORMS,
+                 label + ".form", "등록된 발판 형태가 필요합니다.")
+        _require(type(placement.get("mirror", False)) is bool,
+                 label + ".mirror", "참 또는 거짓이 필요합니다.")
+        support = placement.get("support")
+        if support is None:
+            continue
+        _require(isinstance(support, dict) and support.get("asset") in PLATFORM_SUPPORT_ASSETS,
+                 label + ".support.asset", "등록된 받침 이미지가 필요합니다.")
+        left, right = _vector(support.get("span"), label + ".support.span")
+        _require(0 <= left < right <= 1, label + ".support.span", "발판 폭 내의 비율이 필요합니다.")
+        depth = support.get("depth")
+        _require(_number(depth) and depth > 0, label + ".support.depth", "양수가 필요합니다.")
+    return placements
+
+
 def validate_ascent(section):
     """Validate gameplay metadata after the shared section format is checked."""
     _require(section.get("id") == SECTION_ID, "id", "상승로 구간 ID가 필요합니다.")
@@ -87,6 +111,7 @@ def validate_ascent(section):
     _require(objects and all(item["type"] == "solid" and item["resource"] is None
                             for item in objects.values()), "objects",
              "상승로의 지형은 solid 충돌로 정의하며 미술은 별도로 렌더링합니다.")
+    section["platform_art"] = _validate_platform_art(section.get("platform_art", {}), objects)
     legacy_platforms = section.setdefault("legacy_platform_bounds", {})
     _require(isinstance(legacy_platforms, dict), "legacy_platform_bounds", "객체가 필요합니다.")
     for name, boxes in legacy_platforms.items():

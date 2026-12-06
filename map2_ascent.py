@@ -26,7 +26,9 @@ class Map2Ascent:
     def __init__(self, width=960, height=540, *, art=None):
         self.width, self.height = width, height
         self.section = load_ascent()
-        self.art = Map2AscentArt(midground=self.section["lower_midground"]) if art is None else art
+        self.art = art if art is not None else Map2AscentArt(
+            midground=self.section["lower_midground"], platforms=self.section["platform_art"],
+        )
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
@@ -290,6 +292,9 @@ class Map2Ascent:
 
     def _draw_terrain(self, camera, colors, show_hitboxes):
         terrain_art = self.art.terrain
+        for obj in self.section["objects"]:
+            if obj["type"] == "solid" and obj.get("role") in ("platform", "floor"):
+                terrain_art.draw_platform_support(obj["id"], camera, collision_bounds(obj))
         # Only real wall segments extend to the viewport, keeping both doorways open.
         left, right = self.section["corridor"]
         for obj in self.section["objects"]:

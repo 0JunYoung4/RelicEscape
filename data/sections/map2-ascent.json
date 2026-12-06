@@ -94,12 +94,12 @@
           "type": "solid",
           "resource": null,
           "position": [
-            360,
-            384
+            385,
+            478
           ],
           "size": [
-            260,
-            144
+            225,
+            50
           ],
           "anchor": [
             0,
@@ -120,8 +120,8 @@
               0
             ],
             "size": [
-              260,
-              144
+              225,
+              50
             ]
           }
         },
@@ -130,12 +130,12 @@
           "type": "solid",
           "resource": null,
           "position": [
-            60,
-            548
+            0,
+            626
           ],
           "size": [
-            255,
-            144
+            315,
+            66
           ],
           "anchor": [
             0,
@@ -156,8 +156,8 @@
               0
             ],
             "size": [
-              255,
-              144
+              315,
+              66
             ]
           }
         },
@@ -166,12 +166,12 @@
           "type": "solid",
           "resource": null,
           "position": [
-            425,
-            736
+            385,
+            802
           ],
           "size": [
-            285,
-            144
+            325,
+            78
           ],
           "anchor": [
             0,
@@ -192,8 +192,8 @@
               0
             ],
             "size": [
-              285,
-              144
+              325,
+              78
             ]
           }
         },
@@ -203,11 +203,11 @@
           "resource": null,
           "position": [
             770,
-            913
+            985
           ],
           "size": [
-            270,
-            144
+            350,
+            72
           ],
           "anchor": [
             0,
@@ -228,8 +228,8 @@
               0
             ],
             "size": [
-              270,
-              144
+              350,
+              72
             ]
           }
         },
@@ -743,11 +743,11 @@
           "resource": null,
           "position": [
             365,
-            2716
+            2772
           ],
           "size": [
             465,
-            144
+            88
           ],
           "anchor": [
             0,
@@ -769,7 +769,7 @@
             ],
             "size": [
               465,
-              144
+              88
             ]
           }
         }
@@ -996,6 +996,59 @@
           "implemented": false
         }
       ],
+      "platform_art": {
+        "entry-floor": {
+          "form": "gallery",
+          "mirror": true,
+          "support": {"asset": "gallery-arches", "span": [0, 0.88], "depth": 95}
+        },
+        "first-landing": {
+          "form": "balcony",
+          "support": {"asset": "wall-bracket", "span": [0.22, 1], "depth": 74}
+        },
+        "lower-step-a": {
+          "form": "step",
+          "support": {"asset": "broken-corbels", "span": [0.20, 0.71], "depth": 27}
+        },
+        "lower-step-b": {
+          "form": "balcony",
+          "mirror": true,
+          "support": {"asset": "wall-bracket", "span": [0, 0.72], "depth": 64}
+        },
+        "lower-cover-platform": {
+          "form": "gallery",
+          "support": {"asset": "broken-corbels", "span": [0.20, 0.86], "depth": 48}
+        },
+        "lower-landing": {
+          "form": "balcony",
+          "support": {"asset": "wall-bracket", "span": [0.23, 1], "depth": 76}
+        },
+        "rail-dock": {
+          "form": "gallery",
+          "mirror": true,
+          "support": {"asset": "gallery-arches", "span": [0.10, 0.83], "depth": 72}
+        },
+        "rail-arrival": {
+          "form": "gallery",
+          "support": {"asset": "wall-bracket", "span": [0.47, 1], "depth": 77}
+        },
+        "summit-platform": {
+          "form": "gallery",
+          "mirror": true,
+          "support": {"asset": "wall-bracket", "span": [0.31, 0.86], "depth": 66}
+        },
+        "device-room-floor": {"form": "step", "mirror": true},
+        "cover-approach": {
+          "form": "gallery",
+          "mirror": true,
+          "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61}
+        },
+        "cover-exit": {
+          "form": "gallery",
+          "mirror": true,
+          "support": {"asset": "gallery-arches", "span": [0.10, 0.80], "depth": 63}
+        }
+      },
       "platform_supports": [],
       "render_palette": {
         "background": [
@@ -1141,6 +1194,12 @@
             380,
             620,
             524
+          ],
+          [
+            360,
+            384,
+            620,
+            528
           ]
         ],
         "lower-step-b": [

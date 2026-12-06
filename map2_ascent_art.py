@@ -1,37 +1,27 @@
 """Draw the distant fortress and the ascent's masonry."""
 
 from copy import copy
+from math import ceil
 
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, load_image
 from map2_layout import SECTION
 from player import ASSET_ROOT
-from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
 MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-lower-midground-v1"
-PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-forms-v4"
+PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-masonry"
 ENTRY_WALL_PATH = ASSET_ROOT / "terrain/map2-entry-terrain-v1/wall-face.png"
 PARALLAX = .25
 ENTRY_WALLS = frozenset(("left-wall-lower", "right-wall"))
 ENTRY_WALL_ART_HEIGHT = 950
-PLATFORM_BODY_ROWS = 240
-PLATFORM_FORMS = {
-    "entry-floor": ("arcade", 72),
-    "first-landing": ("cantilever", 62),
-    "lower-step-a": ("stepped", 36),
-    "lower-step-b": ("corbel", 38),
-    "lower-cover-platform": ("balcony", 55),
-    "lower-landing": ("dock", 48),
-    "rail-dock": ("dock", 58),
-    "rail-arrival": ("balcony", 22),
-    "summit-platform": ("balcony", 16),
-    "device-room-floor": ("balcony", 16),
-    "cover-approach": ("balcony", 15),
-    "cover-exit": ("corbel", 48),
-}
+DEFAULT_PLATFORM_FORM = "step"
+PLATFORM_END_PIXELS = 64
+PLATFORM_PIXELS_PER_UNIT = 2
+SUPPORT_TINT = (168, 188, 202)
+SUPPORT_OVERLAP = 4
 
 
 class Map2AscentBackground:
@@ -106,49 +96,55 @@ class Map2LowerMidground:
 
 
 class Map2TerrainArt:
-    def __init__(self):
-        names = dict.fromkeys(form for form, _ in PLATFORM_FORMS.values())
-        self.platforms = {form: load_image(PLATFORM_DIRECTORY / f"{form}.png") for form in names}
-        if any(image.h <= PLATFORM_BODY_ROWS for image in self.platforms.values()):
-            raise ValueError("The map 2 platform image is missing its underside.")
+    def __init__(self, placements):
+        self.placements = placements
+        forms = dict.fromkeys((DEFAULT_PLATFORM_FORM, *(item["form"] for item in placements.values())))
+        supports = dict.fromkeys(item["support"]["asset"] for item in placements.values() if item.get("support"))
+        self.platforms = {form: load_image(PLATFORM_DIRECTORY / f"{form}.png") for form in forms}
+        self.supports = {name: load_image(PLATFORM_DIRECTORY / f"{name}.png") for name in supports}
+        if any(image.w <= 2 * PLATFORM_END_PIXELS for image in self.platforms.values()):
+            raise ValueError("The map 2 platform image must contain two ends and a repeating center.")
         self.wall_face = load_image(ENTRY_WALL_PATH)
-        for image in (*self.platforms.values(), self.wall_face):
+        for image in (*self.platforms.values(), *self.supports.values(), self.wall_face):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
 
     def draw_platform(self, name, camera, bounds):
-        form, depth = PLATFORM_FORMS.get(name, ("stepped", 0))
-        image = self.platforms[form]
+        placement = self.placements.get(name, {})
+        image = self.platforms[placement.get("form", DEFAULT_PLATFORM_FORM)]
         left, bottom, right, top = bounds
-        screen_height = pico.canvas_height
-        visible_left = max(camera.x, left)
-        visible_right = min(camera.x + camera.view_width, right)
-        visible_bottom = max(camera.y, bottom - depth)
-        visible_top = min(camera.y + screen_height / camera.zoom, top)
-        if visible_left >= visible_right or visible_bottom >= visible_top:
+        if (right <= camera.x or left >= camera.x + camera.view_width
+                or top <= camera.y or bottom >= camera.y + pico.canvas_height / camera.zoom):
             return
+        # Keep the masonry ends at a consistent scale and repeat the center
+        # across wider galleries. The whole rectangle is the collision body.
+        end = min(PLATFORM_END_PIXELS / PLATFORM_PIXELS_PER_UNIT, (right - left) / 3)
+        u_end = PLATFORM_END_PIXELS / image.w
+        center_left, center_right = left + end, right - end
+        center_width = center_right - center_left
+        tile_width = (image.w - 2 * PLATFORM_END_PIXELS) / PLATFORM_PIXELS_PER_UNIT
+        tiles = ceil(center_width / tile_width)
+        breaks = [center_left + center_width * index / tiles for index in range(tiles)]
+        edges = (left, *breaks, center_right, right)
+        regions = [(0, u_end), *[(u_end, 1 - u_end)] * tiles, (1 - u_end, 1)]
+        mirror = placement.get("mirror", False)
+        for x1, x2, (u1, u2) in zip(edges, edges[1:], regions):
+            if mirror:
+                u1, u2 = 1 - u1, 1 - u2
+            draw_layer(image, camera, (x1, bottom, x2, top), crop=(u1, 0, u2, 1))
 
-        # The collision bottom is a shared mesh row. The opaque body above it
-        # keeps the collision height and the artwork below it has its own depth.
-        rows = [visible_top]
-        if visible_bottom < bottom < visible_top:
-            rows.append(bottom)
-        rows.append(visible_bottom)
-        vertices = vertex_buffer(len(rows) * 2)
-        body_v = PLATFORM_BODY_ROWS / image.h
-        offset = 0
-        for y in rows:
-            if y >= bottom:
-                v = body_v * (top - y) / (top - bottom)
-            else:
-                v = body_v + (1 - body_v) * (bottom - y) / depth
-            for x in (visible_left, visible_right):
-                screen_x, screen_y = camera.world_to_screen(x, y)
-                u = (x - left) / (right - left)
-                pack_vertex(vertices, offset, screen_x, screen_height - screen_y,
-                            255, 255, 255, 255, u, v)
-                offset += VERTEX_SIZE
-        indices = grid_indices(1, len(rows) - 1)
-        pico.SDL_RenderGeometry(pico.renderer, image.texture, vertices, len(vertices), indices, len(indices))
+    def draw_platform_support(self, name, camera, bounds):
+        placement = self.placements.get(name, {})
+        support = placement.get("support")
+        if support is None:
+            return
+        left, bottom, right, top = bounds
+        width = right - left
+        start, end = support["span"]
+        x1, x2 = left + width * start, left + width * end
+        crop = (1, 0, 0, 1) if placement.get("mirror", False) else None
+        draw_layer(self.supports[support["asset"]], camera,
+                   (x1, bottom - support["depth"], x2, min(top, bottom + SUPPORT_OVERLAP)),
+                   tint=SUPPORT_TINT, crop=crop)
 
     def draw_wall_face(self, camera, bounds, source_span, *, mirrored):
         left, bottom, right, top = bounds
@@ -164,7 +160,7 @@ class Map2TerrainArt:
 
 
 class Map2AscentArt:
-    def __init__(self, *, midground=None):
+    def __init__(self, *, midground=None, platforms=None):
         self.background = Map2AscentBackground()
         self.midground = Map2LowerMidground(SECTION["lower_midground"] if midground is None else midground)
-        self.terrain = Map2TerrainArt()
+        self.terrain = Map2TerrainArt(SECTION["platform_art"] if platforms is None else platforms)

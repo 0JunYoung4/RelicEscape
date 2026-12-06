@@ -56,6 +56,9 @@ class AscentTests(unittest.TestCase):
         self.assertEqual(art.draw_platform.call_args_list, [
             call(name, camera, slab) for name, slab in slabs
         ])
+        self.assertEqual(art.method_calls[:len(slabs)], [
+            call.draw_platform_support(name, camera, slab) for name, slab in slabs
+        ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (-70, 440, 0, 3038), (-420, 530), mirrored=True),
             call(camera, (1120, -420, 1190, 3580), (-420, 530), mirrored=False),
