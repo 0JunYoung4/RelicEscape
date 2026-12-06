@@ -35,7 +35,7 @@ def on_platform(player, bounds):
             and player.x - STANDING_HITBOX_WIDTH / 2 < right)
 
 
-def plan_jump(player, source, target, *, running):
+def plan_jump(player, source, target, *, running, hold_frames=None):
     """Find a short input replay; copied probes never alter the live player."""
     half = STANDING_HITBOX_WIDTH / 2
     left, _, right, top = source
@@ -66,8 +66,9 @@ def plan_jump(player, source, target, *, running):
                 for frame in range(120):
                     direction = (0 if frame < delay or abs(probe.x - goal) <= 5
                                  else 1 if goal > probe.x else -1)
-                    inputs.append((direction, running, frame == 0, True))
-                    probe.update(direction, running, DT, jump_pressed=frame == 0, jump_held=True)
+                    hold = hold_frames is None or frame < hold_frames
+                    inputs.append((direction, running, frame == 0, hold))
+                    probe.update(direction, running, DT, jump_pressed=frame == 0, jump_held=hold)
                     # An almost exact ceiling graze can differ with live frame rounding.
                     x1, _, x2, head = probe.get_hitbox()
                     if probe.vertical_speed > 0 and any(
@@ -151,6 +152,8 @@ class AscentDriver:
             self.kick_from_platform_side(source, target)
             return
         path = plan_jump(self.player, source, target, running=running)
+        if path is None:
+            path = plan_jump(self.player, source, target, running=running, hold_frames=5)
         if path is None:
             raise AssertionError(("No ordinary jump replay found", self.pose, source, name, target))
         for direction, sprint, press, hold in path:

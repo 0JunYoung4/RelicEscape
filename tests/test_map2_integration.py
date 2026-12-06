@@ -143,6 +143,7 @@ class AscentIntegrationTests(unittest.TestCase):
         cases = (
             ((700, 558, 0), False, (step[2] - half_standing, step[3], 0)),
             ((800, 918, 0), False, (platforms["lower-cover"][0] - half_standing, cover[3], 0)),
+            ((646, 880, 0), False, (platforms["lower-cover"][0] - half_standing, cover[3], 0)),
             ((350, 1098, crouching), False, (ledge[0] + half_crouched, ledge[3], crouching)),
             # Version 1 saves from the later, alternating lower course.
             ((480, 524, 0), False, (480, step[3], 0)),

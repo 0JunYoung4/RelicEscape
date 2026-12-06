@@ -546,6 +546,8 @@ class Map2Ascent:
             hint = "하차대에 유물 설치 → 아래 레버로 차폐문 열기 → 유물로 복귀"
         if self.gate_completed:
             hint = "왼쪽 입구로 · Space로 양쪽 벽을 번갈아 차고 윗틈으로"
+            if player.grounded and self.arrival[0] <= player.x <= self.arrival[2] and player.y == self.arrival[3]:
+                hint = "하차대 왼쪽 끝에서 짧게 점프 · 열린 입구로 이동"
         if self.door_reached:
             hint = "정상 문 도달 · 1단계 끝 (보스방과 엔딩은 아직 연결하지 않음)"
         self.font.draw(18, 23, hint, (218, 230, 237))

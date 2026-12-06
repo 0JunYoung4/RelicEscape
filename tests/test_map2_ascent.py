@@ -61,17 +61,17 @@ class AscentTests(unittest.TestCase):
             for name, slab in slabs
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
-            call(camera, (-70, 440, 0, 3038), mirrored=False),
-            call(camera, (-70, 3300, 0, 3580), mirrored=False),
-            call(camera, (1120, -420, 1190, 3580), mirrored=True),
-            call(camera, (668, 880, 710, 1048), mirrored=True),
+            call(camera, (-120, 440, 0, 3038), mirrored=False),
+            call(camera, (-120, 3300, 0, 3580), mirrored=False),
+            call(camera, (1120, -420, 1240, 3580), mirrored=True),
+            call(camera, (660, 880, 710, 1048), mirrored=True),
             call(camera, (275, 1498, 305, 1580), mirrored=False),
             call(camera, (505, 1498, 530, 1520), mirrored=True),
-            call(camera, (280, 2134, 348, 2780), mirrored=True),
+            call(camera, (280, 2134, 364, 2780), mirrored=True),
         ])
         self.assertEqual(art.draw_ceiling.call_args_list, [
-            call(camera, (280, 2055, 1155, 2083), outside=False),
-            call(camera, (-360, 2055, -217, 2083), outside=True),
+            call(camera, (280, 2011, 1180, 2083), outside=False),
+            call(camera, (-360, 2011, -192, 2083), outside=True),
         ])
         self.assertEqual(art.draw_wall_joint.call_args_list, [
             call(name, camera, slab, wall, stage.section["wall_face_width"])
