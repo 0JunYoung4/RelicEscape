@@ -14,6 +14,8 @@ STANDBY = (97, 131, 143)
 RELIC_BLUE = (126, 219, 239)
 GATE_AMBER = (225, 174, 99)
 GATE_OPEN = (121, 222, 183)
+RECOVERY_STANDBY = (108, 157, 171)
+SWITCH_STANDBY = (164, 139, 95)
 
 
 def _pulse(now):
@@ -24,11 +26,15 @@ def _line(start, end, color):
     pico.draw_line(*map(round, (*start, *end)), *color)
 
 
-def _diamond(camera, x, y, radius, color):
-    points = [camera.world_to_screen(x + dx, y + dy)
-              for dx, dy in ((0, radius), (radius, 0), (0, -radius), (-radius, 0))]
-    for start, end in zip(points, points[1:] + points[:1]):
+def _path(camera, points, color):
+    projected = [camera.world_to_screen(x, y) for x, y in points]
+    for start, end in zip(projected, projected[1:]):
         _line(start, end, color)
+
+
+def _diamond(camera, x, y, radius, color):
+    _path(camera, ((x, y + radius), (x + radius, y), (x, y - radius),
+                   (x - radius, y), (x, y + radius)), color)
 
 
 class Map2MachineryArt:
@@ -43,6 +49,7 @@ class Map2MachineryArt:
         width, height = image.w / ART_PIXELS_PER_UNIT, image.h / ART_PIXELS_PER_UNIT
         if max_width is not None:
             width = min(width, max_width)
+        draw_soft_light(camera, (x, surface - 1), (width * .49, 5), (7, 14, 22), 115)
         draw_layer(image, camera, (x - width / 2, surface, x + width / 2, surface + height))
         return height
 
@@ -77,17 +84,21 @@ class Map2MachineryArt:
                 _diamond(camera, x, lamp_y, 9 if arrived else 7, RELIC_BLUE)
             if index == 1:
                 # The far dock has two upright guides even when no relic is headed there.
-                ink = RELIC_BLUE if index == target else STANDBY
+                ink = RELIC_BLUE if index == target or index == ready else RECOVERY_STANDBY
+                draw_soft_light(camera, (x, lamp_y), (28, 13), ink, 30)
                 for sign in (-1, 1):
-                    low = camera.world_to_screen(x + sign * 45, floor + 30)
-                    high = camera.world_to_screen(x + sign * 45, floor + 58)
-                    _line(low, high, ink)
-                    _line(high, camera.world_to_screen(x + sign * 37, floor + 58), ink)
+                    _path(camera, ((x + sign * 47, floor + 28), (x + sign * 47, floor + 51),
+                                   (x + sign * 42, floor + 58), (x + sign * 34, floor + 58)), ink)
         x, y = carriage.position
         hw, hh = carriage.half_width, carriage.half_height
         draw_layer(self.images["rail-carriage"], camera, (x - hw, y - hh, x + hw, y + hh))
         if carriage.relic_mounted:
             draw_soft_light(camera, (x, y), (47, 39), RELIC_BLUE, 62 if carriage.direction else 47)
+        else:
+            _path(camera, ((x - 13, y - 5), (x - 13, y + 5), (x - 8, y + 11),
+                           (x + 8, y + 11), (x + 13, y + 5)), (106, 147, 160))
+            _path(camera, ((x + 13, y + 5), (x + 13, y - 5), (x + 8, y - 11),
+                           (x - 8, y - 11), (x - 13, y - 5)), (66, 97, 113))
 
     def draw_gate(self, camera, bounds, opened, pending, now):
         left, bottom, right, top = bounds
@@ -114,15 +125,23 @@ class Map2MachineryArt:
     def draw_control(self, camera, name, bounds, state, now):
         left, bottom, right, _ = bounds
         x = (left + right) / 2
-        height = self._fixture(camera, name, x, bottom)
-        lens = bottom + height * (.56 if name == "gate-switch" else .58)
-        color = {"standby": STANDBY, "ready": GATE_AMBER if name == "gate-switch" else RELIC_BLUE,
+        is_switch = name == "gate-switch"
+        height = self._fixture(camera, name, x, bottom, max_width=None if is_switch else 36)
+        lens = bottom + height * (.56 if is_switch else .58)
+        standby = SWITCH_STANDBY if is_switch else RECOVERY_STANDBY
+        color = {"standby": standby, "ready": GATE_AMBER if is_switch else RELIC_BLUE,
                  "active": GATE_OPEN}[state]
-        if state != "standby":
-            opacity = 77 if state == "active" else round(45 + 34 * _pulse(now))
-            draw_soft_light(camera, (x, lens), (20, 16), color, opacity)
+        opacity = {"standby": 30, "ready": round(57 + 26 * _pulse(now)), "active": 75}[state]
+        draw_soft_light(camera, (x, lens), (35, 19) if is_switch else (18, 13), color, opacity)
+        if is_switch:
+            # Trace only the top facets of the handle baked into the fixture.
+            _path(camera, ((x + 11, bottom + height * .83), (x + 13, bottom + height * .88),
+                           (x + 19, bottom + height * .87), (x + 22, bottom + height * .84)),
+                  GATE_AMBER if state == "ready" else SWITCH_STANDBY)
+            _path(camera, ((x + 24, bottom + 6), (x + 30, bottom + 6)), color)
         if state == "active":
-            _line(camera.world_to_screen(x - 9, lens), camera.world_to_screen(x + 9, lens), color)
-            _line(camera.world_to_screen(x - 7, lens - 4), camera.world_to_screen(x + 7, lens - 4), color)
-        else:
+            _path(camera, ((x - 7, lens), (x - 2, lens - 4), (x + 6, lens + 4)), color)
+        elif is_switch:
             _diamond(camera, x, lens, 5, color)
+        else:
+            _path(camera, ((x - 5, lens + 1), (x, lens - 3), (x + 5, lens + 1)), color)

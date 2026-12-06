@@ -9,6 +9,7 @@ from lower_route_atmosphere import draw_layer, load_image
 from map2_laser_art import Map2LaserArt
 from map2_layout import SECTION
 from map2_machinery import Map2MachineryArt
+from map2_summit_art import ASSET_DIRECTORY as SUMMIT_ASSETS, Map2SummitArt
 from player import ASSET_ROOT
 
 
@@ -107,11 +108,13 @@ class Map2TerrainArt:
             raise ValueError("The map 2 platform image must contain two ends and a repeating center.")
         self.wall_face = load_image(WALL_DIRECTORY / "wall-course.png")
         self.ceiling_face = load_image(WALL_DIRECTORY / "ceiling-course.png")
+        self.stone_collar = load_image(SUMMIT_ASSETS / "stone-collar.png")
         self.wall_joint = (
             load_image(PLATFORM_DIRECTORY / "wall-joint.png")
             if any("wall" in (item.get("support") or {}) for item in placements.values()) else None
         )
-        for image in (*self.platforms.values(), *self.supports.values(), self.wall_face, self.ceiling_face):
+        for image in (*self.platforms.values(), *self.supports.values(),
+                      self.wall_face, self.ceiling_face, self.stone_collar):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         if self.wall_joint is not None:
             pico.SDL_SetTextureBlendMode(self.wall_joint.texture, pico.SDL_BLENDMODE_BLEND)
@@ -174,6 +177,17 @@ class Map2TerrainArt:
         low = max(wall_bottom, bottom - placement["support"]["depth"])
         high = min(wall_top, top)
         draw_layer(self.wall_joint, camera, (left, low, right, high), crop=crop)
+        if placement["support"].get("collar", False):
+            collar_top = min(high, bottom + self.stone_collar.h / (2 * MASONRY_PIXELS_PER_UNIT))
+            self.draw_stone_collar(camera, (left, low, right, collar_top), mirrored=not mirrored)
+
+    def draw_stone_collar(self, camera, bounds, *, mirrored):
+        left, bottom, right, top = bounds
+        width = self.stone_collar.w / MASONRY_PIXELS_PER_UNIT
+        height = self.stone_collar.h / MASONRY_PIXELS_PER_UNIT
+        x1, x2 = (left, min(right, left + width)) if mirrored else (max(left, right - width), right)
+        crop = (1, 0, 0, 1) if mirrored else None
+        draw_layer(self.stone_collar, camera, (x1, max(bottom, top - height), x2, top), crop=crop)
 
     def draw_wall_face(self, camera, bounds, *, mirrored):
         left, bottom, right, top = bounds
@@ -215,3 +229,4 @@ class Map2AscentArt:
         self.terrain = Map2TerrainArt(SECTION["platform_art"] if platforms is None else platforms)
         self.machinery = Map2MachineryArt()
         self.laser = Map2LaserArt()
+        self.summit = Map2SummitArt()

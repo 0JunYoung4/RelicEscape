@@ -73,6 +73,7 @@ class AscentTests(unittest.TestCase):
             call(camera, (280, 2011, 1180, 2083), outside=False),
             call(camera, (-360, 2011, -192, 2083), outside=True),
         ])
+        art.draw_stone_collar.assert_called_once_with(camera, (1120, 2011, 1180, 2083), mirrored=True)
         self.assertEqual(art.draw_wall_joint.call_args_list, [
             call(name, camera, slab, wall, stage.section["wall_face_width"])
             for name, (slab, wall) in stage.platform_walls.items()
@@ -138,20 +139,24 @@ class AscentTests(unittest.TestCase):
         planned.append(stage.section["boss_door"]["bounds"])
         beam = stage.laser_frame(now)[1]
         self.assertTrue(beam)
-        diagnostic = (*planned, *beam, stage._carriage_bounds(),
+        checkpoint = stage.section["checkpoint"]["bounds"]
+        diagnostic = (*planned, *beam, stage._carriage_bounds(), checkpoint,
                       *(stage.gate[name] for name in ("bounds", "anchor_bounds", "device_bounds", "recovery_bounds")))
         for show_hitboxes in (False, True):
             with (self.subTest(debug=show_hitboxes), patch.object(stage, "_rectangle") as rectangle,
                   patch.object(stage.art.laser, "draw") as laser,
-                  patch.object(stage.art.machinery, "draw_gate") as gate):
+                  patch.object(stage.art.machinery, "draw_gate") as gate,
+                  patch.object(stage.art.summit, "draw_checkpoint") as plinth,
+                  patch.object(stage.art.summit, "draw_doorway") as doorway):
                 stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, now,
                            show_hitboxes=show_hitboxes)
                 drawn = [item.args[1] for item in rectangle.call_args_list]
                 for bounds in diagnostic:
                     self.assertEqual(bounds in drawn, show_hitboxes)
-                self.assertIn(stage.section["checkpoint"]["bounds"], drawn)
                 laser.assert_called_once_with(driver.camera, stage.laser, "active", beam, now)
                 gate.assert_called_once_with(driver.camera, stage.gate["bounds"], False, False, now)
+                plinth.assert_called_once_with(driver.camera, checkpoint, stage.checkpoint_reached, now)
+                doorway.assert_called_once_with(driver.camera, stage.section["boss_door"]["bounds"], stage.door_reached)
 
     def test_rail_socket_feedback_follows_mount_motion_and_arrival(self):
         driver = self.driver

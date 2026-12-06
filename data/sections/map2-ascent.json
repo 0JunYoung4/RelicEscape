@@ -1030,7 +1030,7 @@
         },
         "rail-arrival": {
           "form": "gallery",
-          "support": {"asset": "wall-bracket", "span": [0.47, 1], "depth": 77, "wall": "right-wall"}
+          "support": {"asset": "wall-bracket", "span": [0.47, 1], "depth": 77, "wall": "right-wall", "collar": true}
         },
         "summit-platform": {
           "form": "gallery",
@@ -1041,7 +1041,7 @@
         "cover-approach": {
           "form": "gallery",
           "mirror": true,
-          "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61, "wall": "left-wall-lower"}
+          "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61, "wall": "left-wall-lower", "collar": true}
         },
         "cover-exit": {
           "form": "gallery-broken",

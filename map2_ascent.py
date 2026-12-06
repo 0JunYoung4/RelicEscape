@@ -8,6 +8,7 @@ from launcher import Crossbow
 from map2_ascent_art import Map2AscentArt
 from map2_layout import load_ascent
 from map2_machinery import GATE_AMBER, GATE_OPEN, RELIC_BLUE
+from map2_summit_art import CHECKPOINT_TEAL
 from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
 from rail import RAIL_MOUNT_RADIUS, RailCarriage, RailSegment
 from render_frame import clear_frame
@@ -372,8 +373,15 @@ class Map2Ascent:
                 x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
                 pico.draw_line(x1, y, x2, y, *colors["edge"])
         # Lintel ends are drawn over the blocks they key into, inside the two solid faces.
+        shaft_left, shaft_right = self.section["corridor"]
         for bounds, outside in self.ceiling_faces:
             terrain_art.draw_ceiling(camera, bounds, outside=outside)
+            if not outside:
+                left, bottom, right, top = bounds
+                if left < shaft_left:
+                    terrain_art.draw_stone_collar(camera, (left, bottom, shaft_left, top), mirrored=False)
+                if shaft_right < right:
+                    terrain_art.draw_stone_collar(camera, (shaft_right, bottom, right, top), mirrored=True)
         for name, (slab, wall) in self.platform_walls.items():
             terrain_art.draw_wall_joint(name, camera, slab, wall, self.section["wall_face_width"])
         if show_hitboxes:
@@ -490,6 +498,7 @@ class Map2Ascent:
         for name in ("bounds", "anchor_bounds", "device_bounds", "recovery_bounds"):
             self._rectangle(camera, self.gate[name], colors["edge"], filled=False)
         self._rectangle(camera, self._carriage_bounds(), colors["edge"], filled=False)
+        self._rectangle(camera, self.section["checkpoint"]["bounds"], colors["checkpoint"], filled=False)
         for bounds in beam:
             self._rectangle(camera, bounds, colors["laser"], filled=False)
 
@@ -510,6 +519,10 @@ class Map2Ascent:
         phase, beam = self.laser_frame(now)
         if self.laser["implemented"]:
             self.art.laser.draw(camera, self.laser, phase, beam, now)
+        summit = self.art.summit
+        checkpoint = self.section["checkpoint"]["bounds"]
+        summit.draw_doorway(camera, self.section["boss_door"]["bounds"], self.door_reached)
+        summit.draw_checkpoint(camera, checkpoint, self.checkpoint_reached, now)
         if show_hitboxes:
             self._draw_device_hitboxes(camera, colors, beam)
         self.crossbow.draw(camera, self.height)
@@ -517,10 +530,9 @@ class Map2Ascent:
             for point in self.crossbow.trajectory(self.terrain, player.world_width, ground_y=player.ground_y):
                 px, py = map(round, camera.world_to_screen(*point))
                 pico.draw_rectangle(px - 1, py - 1, px + 1, py + 1, *colors["edge"], filled=True)
-        bounds = self.section["checkpoint"]["bounds"]
-        self._rectangle(camera, bounds, colors["checkpoint"], filled=False)
-        label = "체크포인트 · 활성" if self.checkpoint_reached else "체크포인트"
-        self._label(camera, (bounds[0], bounds[3] + 25), label, colors["checkpoint"])
+        if player.y >= checkpoint[1]:
+            label = "체크포인트 활성" if self.checkpoint_reached else "체크포인트"
+            self._label(camera, (checkpoint[0], checkpoint[1] + 154), label, CHECKPOINT_TEAL)
         relic_center = None
         position = self.carriage.position if self.carriage.relic_mounted else self.crossbow.relic_position
         if position is not None:
@@ -548,7 +560,9 @@ class Map2Ascent:
             hint = "왼쪽 입구로 · Space로 양쪽 벽을 번갈아 차고 윗틈으로"
             if player.grounded and self.arrival[0] <= player.x <= self.arrival[2] and player.y == self.arrival[3]:
                 hint = "하차대 왼쪽 끝에서 짧게 점프 · 열린 입구로 이동"
+        if player.y >= checkpoint[1]:
+            hint = "정상 왼쪽 문으로 이동"
         if self.door_reached:
-            hint = "정상 문 도달 · 1단계 끝 (보스방과 엔딩은 아직 연결하지 않음)"
+            hint = "정상 도착"
         self.font.draw(18, 23, hint, (218, 230, 237))
         return relic_center

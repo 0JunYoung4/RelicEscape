@@ -101,6 +101,9 @@ def _validate_platform_art(placements, objects):
         _require(0 <= left < right <= 1, label + ".support.span", "발판 폭 내의 비율이 필요합니다.")
         depth = support.get("depth")
         _require(_number(depth) and depth > 0, label + ".support.depth", "양수가 필요합니다.")
+        collar = support.get("collar", False)
+        _require(type(collar) is bool and (not collar or "wall" in support),
+                 label + ".support.collar", "벽에 이어진 받침에만 띠를 배치할 수 있습니다.")
         if "wall" in support:
             field = label + ".support.wall"
             wall_name = support["wall"]

@@ -103,6 +103,7 @@ class AscentTerrainArtTests(unittest.TestCase):
             "wall-course": (240, 320),
             "ceiling-course": (256, 144),
             "wall-joint": (128, 192),
+            "stone-collar": (128, 52),
         }
         self.images = {name: SimpleNamespace(w=width, h=height, texture=object())
                        for name, (width, height) in dimensions.items()}
@@ -171,6 +172,12 @@ class AscentTerrainArtTests(unittest.TestCase):
         self.assertEqual(support.args[2], (364, 2708, 644, 2776))
         self.assertEqual(joint.args, (self.images["wall-joint"], self.camera, (280, 2708, 364, 2780)))
         self.assertIsNone(joint.kwargs["crop"])
+
+    def test_collar_stays_on_existing_masonry_of_the_right_lintel_joint(self):
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_stone_collar(self.camera, (1120, 2011, 1180, 2083), mirrored=True)
+        draw.assert_called_once_with(self.images["stone-collar"], self.camera,
+                                     (1120, 2057, 1180, 2083), crop=(1, 0, 0, 1))
 
     def test_wall_courses_align_across_segments_and_keep_the_door_open(self):
         with (patch("map2_ascent_art.draw_layer") as draw,

@@ -12,7 +12,7 @@ tags:
 # Session Summary
 2026-12-06 (Asia/Seoul)
 
-- 맵2 차폐문·천장 72w, 벽면 120w 및 엄폐벽 보강. 하차대 짧은 점프와 SDL 정상 문 무피해 검증. assets/terrain/map2-wall-masonry/README.md
+- 맵2 중단 장치 상태등, 정상 아치와 체크포인트 석대 마감. SDL 정상 도달·체크포인트 복원 검증. 정상 문은 도착 판정까지만 연결.
 - 발표용 맵2 잠금은 gameplay.json의 presentation.block_map2_entry. 개발 실행은 --map2-blockout.
 - 1맵 탐험곡·전투음·장벽음·B1 낙석음 적용. 보스곡·유물음 미적용. docs/demo-sfx-mix.md
 - 방 전환 사전 준비와 검정 여백. docs/runtime-performance.md

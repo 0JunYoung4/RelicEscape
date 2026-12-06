@@ -93,6 +93,7 @@ class Map2LayoutTests(unittest.TestCase):
             ("first-landing", {**balcony, "support": {**balcony["support"], "depth": 0}}),
             ("first-landing", {**balcony, "support": {**balcony["support"], "wall": "entry-floor"}}),
             ("first-landing", {**balcony, "support": {**balcony["support"], "wall": "upper-cover"}}),
+            ("first-landing", {**balcony, "support": {**balcony["support"], "collar": True}}),
         ):
             with self.subTest(name=name, placement=placement), self.assertRaisesRegex(ValueError, "platform_art"):
                 validate_ascent({**section, "platform_art": {name: placement}})
