@@ -149,6 +149,8 @@ class AscentIntegrationTests(unittest.TestCase):
             ((480, 524, 0), False, (480, step[3], 0)),
             ((970, 704, 0), False, (second_step[2] - half_standing, second_step[3], 0)),
             ((890, 1064, 0), False, (890, ledge[3], 0)),
+            ((344.5, 2780, 0), True, (344, 2780, 0)),
+            ((314.5, 2780, CROUCH_DURATION), True, (314, 2780, CROUCH_DURATION)),
             ((390, 2846, 0), True, (max(390, cover_exit[0] + half_standing), cover_exit[3], 0)),
             ((390, 2846, 0), False, start),
             ((550, 333, 0), False, start),

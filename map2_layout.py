@@ -127,17 +127,6 @@ def validate_ascent(section):
                             for item in objects.values()), "objects",
              "상승로의 지형은 solid 충돌로 정의하며 미술은 별도로 렌더링합니다.")
     section["platform_art"] = _validate_platform_art(section.get("platform_art", {}), objects)
-    legacy_platforms = section.setdefault("legacy_platform_bounds", {})
-    _require(isinstance(legacy_platforms, dict), "legacy_platform_bounds", "객체가 필요합니다.")
-    for name, boxes in legacy_platforms.items():
-        label = f"legacy_platform_bounds.{name}"
-        _require(name in objects and objects[name].get("role") in ("floor", "platform"),
-                 label, "현재 존재하는 바닥 또는 발판 ID가 필요합니다.")
-        _require(isinstance(boxes, (list, tuple)) and boxes, label, "이전 발판 경계가 필요합니다.")
-        if len(boxes) == 4 and all(_number(value) for value in boxes):
-            boxes = [boxes]
-        legacy_platforms[name] = [_bounds(bounds, f"{label}[{index}]")
-                                  for index, bounds in enumerate(boxes)]
     for key, defaults in DEFAULTS.items():
         _require(isinstance(section.get(key, {}), dict), key, "객체가 필요합니다.")
         section[key] = {**deepcopy(defaults), **section.get(key, {})}
@@ -245,8 +234,21 @@ def validate_ascent(section):
                  "cover_gallery.platform", "합성 이미지에 포함될 출구 발판 ID가 필요합니다.")
         _, wall_bottom, wall_right, wall_top = collision_bounds(objects[gallery["wall"]])
         slab_left, slab_bottom, _, slab_top = collision_bounds(objects[platform])
-        _require(0 <= slab_left - wall_right <= 2 and wall_bottom < slab_bottom < wall_top < slab_top,
-                 "cover_gallery", "엄폐벽 오른쪽 위에 이어지는 ㄱ자 배치가 필요합니다.")
+        _require(slab_left == wall_right and wall_bottom < slab_bottom < wall_top < slab_top,
+                 "cover_gallery", "엄폐벽 오른쪽 면과 출구 발판이 맞닿아야 합니다.")
+    gallery_wall = gallery["wall"] if gallery is not None else None
+    legacy_platforms = section.setdefault("legacy_platform_bounds", {})
+    _require(isinstance(legacy_platforms, dict), "legacy_platform_bounds", "객체가 필요합니다.")
+    for name, boxes in legacy_platforms.items():
+        label = f"legacy_platform_bounds.{name}"
+        role = objects.get(name, {}).get("role")
+        _require(role in ("floor", "platform") or (role == "wall" and name == gallery_wall),
+                 label, "현재 존재하는 착지 지형 ID가 필요합니다.")
+        _require(isinstance(boxes, (list, tuple)) and boxes, label, "이전 발판 경계가 필요합니다.")
+        if len(boxes) == 4 and all(_number(value) for value in boxes):
+            boxes = [boxes]
+        legacy_platforms[name] = [_bounds(bounds, f"{label}[{index}]")
+                                  for index, bounds in enumerate(boxes)]
     supports = section.get("platform_supports", [])
     _require(isinstance(supports, list), "platform_supports", "배열이 필요합니다.")
     for support in supports:

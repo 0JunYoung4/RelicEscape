@@ -105,6 +105,10 @@ class Map2LayoutTests(unittest.TestCase):
                        {"platform": "lower-landing"}):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "cover_gallery"):
                 validate_ascent({**section, "cover_gallery": {**gallery, **change}})
+        cap = next(obj for obj in section["objects"] if obj["id"] == gallery["platform"])
+        cap["position"][0] += 1
+        with self.assertRaisesRegex(ValueError, "cover_gallery"):
+            validate_ascent(section)
 
     def test_legacy_platform_bounds_preserve_both_layout_generations_and_accept_flat_boxes(self):
         section = deepcopy(SECTION)
