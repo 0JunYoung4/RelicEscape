@@ -233,6 +233,20 @@ def validate_ascent(section):
                          label + ".damage", "피해량은 양의 정수여야 합니다.")
     _require(any(marker["id"] == "upper-laser" and marker["kind"] == "laser" for marker in markers),
              "markers", "상단 레이저 설정이 필요합니다.")
+    gallery = section.get("cover_gallery")
+    if gallery is not None:
+        laser = next(marker for marker in markers if marker["id"] == "upper-laser")
+        _require(isinstance(gallery, dict) and gallery.get("wall") == laser["cover"]
+                 and objects[laser["cover"]].get("role") == "wall",
+                 "cover_gallery.wall", "상단 레이저의 엄폐벽 ID가 필요합니다.")
+        platform = gallery.get("platform")
+        _require(isinstance(platform, str) and platform in objects and objects[platform].get("role") == "platform"
+                 and platform not in section["platform_art"],
+                 "cover_gallery.platform", "합성 이미지에 포함될 출구 발판 ID가 필요합니다.")
+        _, wall_bottom, wall_right, wall_top = collision_bounds(objects[gallery["wall"]])
+        slab_left, slab_bottom, _, slab_top = collision_bounds(objects[platform])
+        _require(0 <= slab_left - wall_right <= 2 and wall_bottom < slab_bottom < wall_top < slab_top,
+                 "cover_gallery", "엄폐벽 오른쪽 위에 이어지는 ㄱ자 배치가 필요합니다.")
     supports = section.get("platform_supports", [])
     _require(isinstance(supports, list), "platform_supports", "배열이 필요합니다.")
     for support in supports:

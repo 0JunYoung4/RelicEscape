@@ -83,7 +83,7 @@ class Map2LayoutTests(unittest.TestCase):
 
     def test_platform_art_validates_forms_and_bounds_attached_to_the_collider(self):
         section = deepcopy(SECTION)
-        self.assertEqual(set(section["platform_art"]), set(section["route"]))
+        self.assertEqual(set(section["platform_art"]) | {section["cover_gallery"]["platform"]}, set(section["route"]))
         balcony = section["platform_art"]["first-landing"]
         for name, placement in (
             ("upper-cover", balcony), ("first-landing", {"form": "missing"}),
@@ -97,6 +97,14 @@ class Map2LayoutTests(unittest.TestCase):
         ):
             with self.subTest(name=name, placement=placement), self.assertRaisesRegex(ValueError, "platform_art"):
                 validate_ascent({**section, "platform_art": {name: placement}})
+
+    def test_cover_gallery_requires_the_actual_laser_cover_and_adjacent_exit_platform(self):
+        section = deepcopy(SECTION)
+        gallery = section["cover_gallery"]
+        for change in ({"wall": "lower-cover"}, {"platform": "upper-cover"},
+                       {"platform": "lower-landing"}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "cover_gallery"):
+                validate_ascent({**section, "cover_gallery": {**gallery, **change}})
 
     def test_legacy_platform_bounds_preserve_both_layout_generations_and_accept_flat_boxes(self):
         section = deepcopy(SECTION)

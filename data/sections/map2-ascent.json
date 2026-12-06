@@ -1042,13 +1042,9 @@
           "form": "gallery",
           "mirror": true,
           "support": {"asset": "wall-bracket", "span": [0, 0.62], "depth": 61, "wall": "left-wall-lower", "collar": true}
-        },
-        "cover-exit": {
-          "form": "gallery-broken",
-          "mirror": true,
-          "support": {"asset": "broken-spring", "span": [0, 0.43], "depth": 40, "wall": "upper-cover"}
         }
       },
+      "cover_gallery": {"wall": "upper-cover", "platform": "cover-exit"},
       "platform_supports": [],
       "render_palette": {
         "background": [

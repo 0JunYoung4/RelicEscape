@@ -41,12 +41,16 @@ class Map2Ascent:
     def __init__(self, width=960, height=540, *, art=None):
         self.width, self.height = width, height
         self.section = load_ascent()
-        self.art = art if art is not None else Map2AscentArt(
-            midground=self.section["lower_midground"], platforms=self.section["platform_art"],
-        )
+        self.art = art if art is not None else Map2AscentArt(self.section)
         self.layout = {"version": 1, "kind": "workspace", "sections": [self.section]}
         self.terrain = tuple(terrain(self.layout))
         objects = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
+        gallery = self.section.get("cover_gallery")
+        self.cover_gallery_parts = () if gallery is None else (gallery["wall"], gallery["platform"])
+        self.cover_gallery_bounds = None
+        if gallery is not None:
+            wall, platform = (objects[name] for name in self.cover_gallery_parts)
+            self.cover_gallery_bounds = (*wall[:2], *platform[2:])
         self.platform_walls = {
             name: (objects[name], objects[placement["support"]["wall"]])
             for name, placement in self.section["platform_art"].items()
@@ -356,10 +360,12 @@ class Map2Ascent:
         for obj in self.section["objects"]:
             if obj["type"] == "solid" and obj.get("role") in ("platform", "floor"):
                 name = obj["id"]
+                if name in self.cover_gallery_parts:
+                    continue
                 _, wall = self.platform_walls.get(name, (None, None))
                 terrain_art.draw_platform_support(name, camera, collision_bounds(obj), wall)
         for obj in self.section["objects"]:
-            if obj["type"] != "solid":
+            if obj["type"] != "solid" or obj["id"] in self.cover_gallery_parts:
                 continue
             bounds = collision_bounds(obj)
             role = obj.get("role")
@@ -372,6 +378,8 @@ class Map2Ascent:
                 x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))
                 x2, _ = map(round, camera.world_to_screen(bounds[2], bounds[3]))
                 pico.draw_line(x1, y, x2, y, *colors["edge"])
+        if self.cover_gallery_bounds is not None:
+            terrain_art.draw_cover_gallery(camera, self.cover_gallery_bounds)
         # Lintel ends are drawn over the blocks they key into, inside the two solid faces.
         shaft_left, shaft_right = self.section["corridor"]
         for bounds, outside in self.ceiling_faces:

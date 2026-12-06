@@ -1,11 +1,12 @@
 """Map 2's rail and relic controls, drawn from the live device state."""
 
-from math import cos, hypot, tau
+from math import cos, tau
 
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from player import ASSET_ROOT
+from rail import RAIL_IMAGE, draw_rail
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-machinery"
@@ -41,8 +42,10 @@ class Map2MachineryArt:
     def __init__(self):
         names = ("rail-socket", "rail-carriage", "relic-plinth", "gate-switch", "return-socket", "gate-grate")
         self.images = {name: load_image(ASSET_DIRECTORY / f"{name}.png") for name in names}
-        for image in self.images.values():
+        self.track = load_image(RAIL_IMAGE)
+        for image in (*self.images.values(), self.track):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
+        pico.SDL_SetTextureColorMod(self.track.texture, 180, 198, 212)
 
     def _fixture(self, camera, name, x, surface, *, max_width=None):
         image = self.images[name]
@@ -54,25 +57,11 @@ class Map2MachineryArt:
         return height
 
     def draw_track(self, camera, segment, direction, now):
-        start = camera.world_to_screen(*segment.start)
-        end = camera.world_to_screen(*segment.end)
-        dx, dy = end[0] - start[0], end[1] - start[1]
-        length = hypot(dx, dy)
-        nx, ny = -dy / length, dx / length
-        spread = 5 * camera.zoom
-
-        def point(fraction, offset):
-            return start[0] + dx * fraction + nx * offset, start[1] + dy * fraction + ny * offset
-
-        _line(point(0, -spread), point(1, -spread), (30, 50, 64))
-        _line(point(0, 0), point(1, 0), (75, 107, 120))
-        _line(point(0, spread), point(1, spread), (48, 73, 85))
-        for fraction in (.12, .29, .46, .63, .80, .96):
-            _line(point(fraction, -spread), point(fraction, spread), (89, 122, 133))
+        draw_rail(self.track, None, camera, (segment,))
         if direction:
             for offset in (0, .33, .67):
                 t = .05 + .89 * ((now * .42 * direction + offset) % 1)
-                _line(point(t, 0), point(min(1, t + .025), 0), RELIC_BLUE)
+                _path(camera, (segment.point_at(t), segment.point_at(min(1, t + .025))), (195, 245, 252))
 
     def draw_rail(self, camera, carriage, docks, ready, target, arrived, now):
         for index, (x, floor) in enumerate(docks):

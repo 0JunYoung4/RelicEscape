@@ -48,17 +48,18 @@ class AscentTests(unittest.TestCase):
         stage, camera = self.driver.stage, self.driver.camera
         slabs = [(obj["id"], collision_bounds(obj)) for obj in stage.section["objects"]
                  if obj.get("role") in ("floor", "platform")]
+        separate_slabs = [(name, bounds) for name, bounds in slabs if name not in stage.cover_gallery_parts]
         colors = stage.section["render_palette"]
         with (patch.object(stage.art, "terrain") as art,
               patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
             stage._draw_terrain(camera, colors, True)
 
         self.assertEqual(art.draw_platform.call_args_list, [
-            call(name, camera, slab) for name, slab in slabs
+            call(name, camera, slab) for name, slab in separate_slabs
         ])
-        self.assertEqual(art.method_calls[:len(slabs)], [
+        self.assertEqual(art.method_calls[:len(separate_slabs)], [
             call.draw_platform_support(name, camera, slab, stage.platform_walls.get(name, (None, None))[1])
-            for name, slab in slabs
+            for name, slab in separate_slabs
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (-120, 440, 0, 3038), mirrored=False),
@@ -67,8 +68,8 @@ class AscentTests(unittest.TestCase):
             call(camera, (660, 880, 710, 1048), mirrored=True),
             call(camera, (275, 1498, 305, 1580), mirrored=False),
             call(camera, (505, 1498, 530, 1520), mirrored=True),
-            call(camera, (280, 2134, 364, 2780), mirrored=True),
         ])
+        art.draw_cover_gallery.assert_called_once_with(camera, (280, 2134, 830, 2860))
         self.assertEqual(art.draw_ceiling.call_args_list, [
             call(camera, (280, 2011, 1180, 2083), outside=False),
             call(camera, (-360, 2011, -192, 2083), outside=True),
@@ -80,6 +81,7 @@ class AscentTests(unittest.TestCase):
         ])
         for _, slab in slabs:
             rectangle.assert_any_call(camera, slab, colors["edge"], filled=False)
+        rectangle.assert_any_call(camera, stage.laser_cover, colors["edge"], filled=False)
 
     def test_drawing_midground_is_optional_and_precedes_the_collision_terrain(self):
         driver = self.driver

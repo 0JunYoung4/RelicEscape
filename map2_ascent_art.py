@@ -17,6 +17,7 @@ ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
 MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-lower-midground-v1"
 PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-masonry"
 WALL_DIRECTORY = ASSET_ROOT / "terrain/map2-wall-masonry"
+COVER_GALLERY_PATH = ASSET_ROOT / "terrain/map2-joined-cover/cover-gallery.png"
 PARALLAX = .25
 DEFAULT_PLATFORM_FORM = "step"
 PLATFORM_END_PIXELS = 64
@@ -98,7 +99,7 @@ class Map2LowerMidground:
 
 
 class Map2TerrainArt:
-    def __init__(self, placements):
+    def __init__(self, placements, *, cover_gallery=False):
         self.placements = placements
         forms = dict.fromkeys((DEFAULT_PLATFORM_FORM, *(item["form"] for item in placements.values())))
         supports = dict.fromkeys(item["support"]["asset"] for item in placements.values() if item.get("support"))
@@ -118,6 +119,12 @@ class Map2TerrainArt:
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         if self.wall_joint is not None:
             pico.SDL_SetTextureBlendMode(self.wall_joint.texture, pico.SDL_BLENDMODE_BLEND)
+        self.cover_gallery = load_image(COVER_GALLERY_PATH) if cover_gallery else None
+        if self.cover_gallery is not None:
+            pico.SDL_SetTextureBlendMode(self.cover_gallery.texture, pico.SDL_BLENDMODE_BLEND)
+
+    def draw_cover_gallery(self, camera, bounds):
+        draw_layer(self.cover_gallery, camera, bounds)
 
     def draw_platform(self, name, camera, bounds):
         placement = self.placements.get(name, {})
@@ -223,10 +230,10 @@ class Map2TerrainArt:
 
 
 class Map2AscentArt:
-    def __init__(self, *, midground=None, platforms=None):
+    def __init__(self, section=SECTION):
         self.background = Map2AscentBackground()
-        self.midground = Map2LowerMidground(SECTION["lower_midground"] if midground is None else midground)
-        self.terrain = Map2TerrainArt(SECTION["platform_art"] if platforms is None else platforms)
+        self.midground = Map2LowerMidground(section["lower_midground"])
+        self.terrain = Map2TerrainArt(section["platform_art"], cover_gallery=section.get("cover_gallery") is not None)
         self.machinery = Map2MachineryArt()
         self.laser = Map2LaserArt()
         self.summit = Map2SummitArt()
