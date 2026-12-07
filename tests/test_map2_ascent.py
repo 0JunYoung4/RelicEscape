@@ -68,7 +68,7 @@ class AscentTests(unittest.TestCase):
             call(camera, (275, 1498, 305, 1580), mirrored=False),
             call(camera, (505, 1498, 530, 1520), mirrored=True),
         ])
-        art.draw_cover_gallery.assert_called_once_with(camera, (280, 2134, 830, 2850))
+        art.draw_cover_gallery.assert_called_once_with(camera, (280, 2180, 830, 2850))
         self.assertEqual(art.draw_ceiling.call_args_list, [
             call(camera, (280, 2011, 1180, 2083), outside=False),
             call(camera, (-360, 2011, -192, 2083), outside=True),
@@ -235,6 +235,7 @@ class AscentTests(unittest.TestCase):
         for now, x, feet, expect_hit in (
             (charge + .1, 550, 2400, False),
             (fire + .001, 140, 2020, True),
+            (fire + .001, 140, 2150, True),
             (fire + .001, 140, 2400, False),
             (fire + .001, 550, 2400, True),
             (fire + .001, 920, 2742, True),

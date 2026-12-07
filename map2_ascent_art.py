@@ -124,7 +124,11 @@ class Map2TerrainArt:
             pico.SDL_SetTextureBlendMode(self.cover_gallery.texture, pico.SDL_BLENDMODE_BLEND)
 
     def draw_cover_gallery(self, camera, bounds):
-        draw_layer(self.cover_gallery, camera, bounds)
+        image = self.cover_gallery
+        _, bottom, _, top = bounds
+        # Trim upward from the foot so the overhang lip stays aligned with collision.
+        bottom_v = min(1, (top - bottom) * MASONRY_PIXELS_PER_UNIT / image.h)
+        draw_layer(image, camera, bounds, crop=(0, 0, 1, bottom_v))
 
     def draw_platform(self, name, camera, bounds):
         placement = self.placements.get(name, {})

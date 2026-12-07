@@ -8,7 +8,7 @@ from pico2d import pico2d as pico
 from map2_laser_art import Map2LaserArt
 
 
-FIELD = ((0, 2084, 1120, 2134), (364, 2134, 1120, 2738),
+FIELD = ((0, 2084, 1120, 2180), (364, 2180, 1120, 2738),
          (830, 2738, 1120, 2850), (0, 2850, 1120, 2886))
 
 

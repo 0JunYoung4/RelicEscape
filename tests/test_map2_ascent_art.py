@@ -139,6 +139,14 @@ class AscentTerrainArtTests(unittest.TestCase):
             self.assertEqual(invocation.kwargs["crop"], (1 / 6, 0, 1 - 1 / 6, 1))
             self.assertLessEqual(invocation.args[2][2] - invocation.args[2][0], 128)
 
+    def test_cover_gallery_shortens_from_its_foot_at_native_scale(self):
+        self.art.cover_gallery = SimpleNamespace(w=1100, h=1432)
+        bounds = (280, 2180, 830, 2850)
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_cover_gallery(self.camera, bounds)
+        draw.assert_called_once_with(self.art.cover_gallery, self.camera, bounds,
+                                     crop=(0, 0, 1, 1340 / 1432))
+
     def test_mirrored_balcony_keeps_its_right_join_and_support_on_the_left(self):
         bounds = (0, 626, 300, 692)
         with (patch("map2_ascent_art.draw_layer") as draw,
