@@ -1135,16 +1135,15 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
         if simulation_paused:
             pass
         elif lower is not None and lower.room == "map2_ascent":
-            if not health.recovering(now):
-                transition = lower.ascent.update(
-                    player, camera, delta_time, now, health, travel, pressed_keys=pressed_keys,
-                    direction=direction, running=running, crouching=crouching,
-                    jump_held=jump_held, relic_view_held=relic_view_held,
-                )
-                if transition == "hall":
-                    lower.room = "right_bridge"
-                    lower.enter(player, camera, from_right=True)
-                    travel.reset()
+            transition = lower.ascent.update(
+                player, camera, delta_time, now, health, travel, pressed_keys=pressed_keys,
+                direction=direction, running=running, crouching=crouching,
+                jump_held=jump_held, relic_view_held=relic_view_held,
+            )
+            if transition == "hall":
+                lower.room = "right_bridge"
+                lower.enter(player, camera, from_right=True)
+                travel.reset()
         elif lower is not None and lower.room == "b1":
             previous_state = b1_stage.state
             update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,

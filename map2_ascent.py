@@ -1,5 +1,6 @@
 """Map 2 ascent, using the existing player, launcher and rail rules."""
 
+from copy import copy
 from math import exp, radians
 
 from pico2d import pico2d as pico
@@ -9,7 +10,7 @@ from map2_ascent_art import Map2AscentArt
 from map2_layout import cover_gallery_overhang, load_ascent
 from map2_machinery import GATE_AMBER, GATE_OPEN, RELIC_BLUE
 from map2_summit_art import CHECKPOINT_TEAL
-from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT
+from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH
 from rail import RAIL_MOUNT_RADIUS, RailCarriage, RailSegment
 from render_frame import clear_frame
 from save_menu import ui_font_path
@@ -99,6 +100,7 @@ class Map2Ascent:
         self.laser_cover = objects[self.laser["cover"]]
         self._open_laser_field = clip_laser_field(self.laser["bounds"], self.terrain)
         self._sealed_laser_field = clip_laser_field(self.laser["bounds"], self.sealed_terrain)
+        self.laser_recovery_ledges = tuple(objects[name] for name in self.laser["recovery_platforms"])
         self.base = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-base-v1.png"))
         self.body = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-body-v1.png"))
         self.font = pico.load_font(str(ui_font_path()), 13)
@@ -194,10 +196,13 @@ class Map2Ascent:
     def _relic_is_external(self, travel):
         return self.crossbow.flight is not None or self.carriage.relic_mounted or travel.anchor is not None
 
-    def _retry(self, player, health, travel, pose):
+    def _reset_attempt(self, player, travel):
         travel.reset()
         self.reset_devices()
         self._set_terrain(player)
+
+    def _retry(self, player, health, travel, pose):
+        self._reset_attempt(player, travel)
         if not player.recover_at(*pose):
             raise ValueError("맵 2 복구 지점이 지형에 겹칩니다.")
         self.safe_pose = health.safe_pose = pose
@@ -216,8 +221,32 @@ class Map2Ascent:
             return "off", ()
         return ("warning" if elapsed < fire else "active"), self.laser_field[0]
 
+    def _laser_recovery_pose(self, player):
+        """Find the closest standable ledge without advancing the player's progress."""
+        candidates = [self.spawn_pose, (*self.safe_pose[:2], 0)]
+        if self.gate_completed or self.checkpoint_reached:
+            half_width = STANDING_HITBOX_WIDTH / 2
+            for left, _, right, top in self.laser_recovery_ledges:
+                x = max(left + half_width, min(player.x, right - half_width))
+                candidates.append((x, top, 0))
+        probe = copy(player)
+        field = self.laser_field[0]
+        candidates.sort(key=lambda pose: (pose[0] - player.x) ** 2 + (pose[1] - player.y) ** 2)
+        for pose in candidates:
+            if probe.recover_at(*pose) and probe.grounded and not any(
+                    overlaps(probe.get_hitbox(), bounds) for bounds in field):
+                return pose
+        return self.spawn_pose
+
     def update(self, player, camera, dt, now, health, travel, *, pressed_keys, direction,
                running, crouching, jump_held, relic_view_held=False, aim_elevation=None):
+        if health.recovering(now):
+            if health.return_to_safety(player, now):
+                self._reset_attempt(player, travel)
+                self.safe_pose = health.safe_pose = (player.x, player.y, player.crouch_time)
+                self.follow_camera(player, camera)
+            return None
+
         use = pico.SDLK_e in pressed_keys and player.hurt_remaining <= 0
         attack = pico.SDLK_x in pressed_keys
         jump = pico.SDLK_SPACE in pressed_keys
@@ -307,7 +336,9 @@ class Map2Ascent:
             recovered = True
         self.in_chamber = inside and self.arrival_reached and not recovered
         self.upper_attempt = self.upper_attempt or player.y > gate_top
-        if player.grounded and player.y > self.section["pit"]["recovery_y"]:
+        hitbox = player.get_hitbox()
+        if (player.grounded and player.y > self.section["pit"]["recovery_y"]
+                and not any(overlaps(hitbox, bounds) for bounds in self.laser_field[0])):
             self.safe_pose = player.x, player.y, player.crouch_time
             health.safe_pose = self.safe_pose
         if player.y <= self.section["pit"]["recovery_y"]:
@@ -320,9 +351,9 @@ class Map2Ascent:
             for bounds in beam:
                 if overlaps(hitbox, bounds):
                     y = (max(bounds[1], hitbox[1]) + min(bounds[3], hitbox[3])) / 2
-                    health.take_enemy_hit((player.x, y), now, self.laser["damage"], source_x=bounds[2])
-                    health.apply_hit_reaction(player)
-                    break
+                    health.safe_pose = self._laser_recovery_pose(player)
+                    health.take_hazard_hit(player, (player.x, y), now, self.laser["damage"], source_x=bounds[2])
+                    return None
         if player.grounded and overlaps(player.get_hitbox(), self.section["checkpoint"]["bounds"]):
             self.checkpoint_reached = True
         if player.grounded and overlaps(player.get_hitbox(), self.section["boss_door"]["bounds"]):
@@ -569,6 +600,7 @@ class Map2Ascent:
             relic_center = relic_screen_center(camera, anchor.x, anchor.display_y, elapsed)
         if not travel.effect.draw(player, camera, now, None):
             player.draw(camera, **health.player_draw_options(now))
+        health.draw_hit(camera, now)
         travel.draw_marks(player, camera, relic_center, now)
         if show_hitboxes:
             player.draw_hitbox(camera)

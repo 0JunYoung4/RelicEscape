@@ -364,7 +364,7 @@ def diagnose_gate_and_retry():
         driver.step()
     driver.step(keys=(pico.SDLK_e,))
     assert driver.stage.gate_pending and driver.stage.in_chamber
-    assert not driver.stage.gate_completed and driver.health.contact_hit_at is None
+    assert not driver.stage.gate_completed and driver.health.hit_at is None
     driver.recover_from_chamber()
     assert not driver.stage.gate_open
 
@@ -521,7 +521,7 @@ def capture(output):
         assert list(dict.fromkeys(driver.visits)) == driver.stage.section["route"], driver.visits
         assert not any(row["input"]["running"] or pico.SDLK_q in row["input"]["keys"]
                        for row in driver.inputs[post_rail_input:])
-        assert driver.health.contact_hit_at is None
+        assert driver.health.hit_at is None
         diagnostics = diagnose_gate_and_retry()
         diagnostics.update(diagnose_wall_repeat_and_fall())
         report = {"dt": DT, "resolution": [SCREEN_WIDTH, SCREEN_HEIGHT], "frames": driver.frames,

@@ -286,10 +286,16 @@ class AscentTests(unittest.TestCase):
         driver.stage.enter(driver.player, driver.camera)
         driver.now = fire - DT / 2
         health_before = driver.health.current
+        self.assertTrue(driver.player.recover_at(550, pier_top, 0))
+        driver.step()
+        self.assertTrue(driver.health.awaiting_return)
         while driver.now < cycle:
-            self.assertTrue(driver.player.recover_at(550, pier_top, 0))
             driver.step()
-        self.assertEqual(health_before - driver.health.current, stage.laser["damage"])
+        self.assertEqual(health_before - driver.health.current, 20)
+        self.assertEqual(driver.pose, [678, 1778])
+        self.assertTrue(driver.player.grounded)
+        self.assertTrue(driver.stage.gate_open)
+        self.assertFalse(driver.health.recovering(driver.now))
 
     def test_default_shot_lands_and_teleports_with_standing_headroom(self):
         driver = self.driver

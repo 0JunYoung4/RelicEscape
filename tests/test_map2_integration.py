@@ -1,6 +1,7 @@
-"""Exercise durable ascent checkpoint compatibility."""
+"""Exercise ascent hazards, recovery, and durable checkpoint compatibility."""
 
 from contextlib import ExitStack
+from ctypes import byref, c_uint32
 from itertools import count
 import os
 from tempfile import TemporaryDirectory
@@ -12,7 +13,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 
-from health import Health
+from health import Health, MAX_HEALTH
 from autosave import AutosaveSession
 from pico2d import pico2d as pico
 import main
@@ -72,9 +73,12 @@ class AscentIntegrationTests(unittest.TestCase):
             self.assertIsNone(main.run_opening_cave(False, start_in_map2=True))
         self.assertEqual(lower.enter.call_count, 2)
         self.assertEqual(stage.draw.call_count, 2)
-        stage.update.assert_called_once()
-        self.assertEqual(stage.update.call_args.kwargs["direction"], 1)
-        self.assertTrue(stage.update.call_args.kwargs["running"])
+        movement, retry = stage.update.call_args_list
+        self.assertEqual(movement.kwargs["direction"], 1)
+        self.assertTrue(movement.kwargs["running"])
+        self.assertEqual(retry.kwargs["direction"], 0)
+        self.assertFalse(retry.kwargs["running"])
+        self.assertTrue(retry.args[4].recovering(retry.args[3]))
         travel.reset.assert_called_once()
 
     def test_legacy_save_defaults_checkpoint_and_rejects_invalid_new_flag(self):
@@ -220,7 +224,7 @@ class AscentIntegrationTests(unittest.TestCase):
 
             # Start an exposed save at one hit of health and let the normal loop retry on death.
             left, _, right, top = driver.stage.laser_cover
-            completed["player"].update(pose=[(left + right) / 2, top, 0], health=driver.stage.laser["damage"])
+            completed["player"].update(pose=[(left + right) / 2, top, 0], health=20)
             store.write(1, completed)
             ticks = count(0, DT)
             states = []
@@ -235,4 +239,81 @@ class AscentIntegrationTests(unittest.TestCase):
                 main.run_opening_cave(False, initial_state=store.read(1), save_session=AutosaveSession(store, 1))
             self.assertTrue(any(health == 0 for _, _, _, health in states))
             self.assertEqual(states[-1][:3], (True, *driver.stage.gate["recovery_spawn"][:2]))
-            self.assertGreater(states[-1][3], 0)
+            self.assertEqual(states[-1][3], MAX_HEALTH)
+            saved = store.read(1)
+            self.assertEqual(saved["player"]["health"], MAX_HEALTH)
+            self.assertTrue(saved["progress"]["map2_gate_completed"])
+
+    def test_laser_hit_returns_to_safety_during_blackout(self):
+        pico.open_canvas(960, 540)
+        self.addCleanup(pico.close_canvas)
+        stage = Map2Ascent(art=Mock())
+        left, _, right, top = stage.laser_cover
+        exposed_pose = ((left + right) / 2, top)
+        approach = next(obj for obj in stage.section["objects"] if obj["id"] == "cover-approach")
+        approach_pose = (exposed_pose[0], collision_bounds(approach)[3], 0)
+        checkpoint_pose = tuple(stage.section["checkpoint"]["spawn"])
+        fire = stage.laser["timing"]["off"] + stage.laser["timing"]["warning"]
+
+        def play(checkpoint, session):
+            state = new_state()
+            state.update(room="map2_ascent", resume_safe=True)
+            state["player"]["pose"] = [*exposed_pose, 0]
+            state["progress"].update(has_relic=True, map2_gate_completed=True, map2_checkpoint=checkpoint)
+            ticks = count(fire - .1, DT / 2)
+            frames = []
+
+            def observe(stage, player, camera, health, travel, relic, now, **kwargs):
+                frames.append(SimpleNamespace(
+                    pose=(player.x, player.y), health=health.current, grounded=player.grounded,
+                    gate_open=stage.gate_open, phase=stage.laser_frame(now)[0],
+                    saved_pose=tuple(session.latest_state["player"]["pose"]),
+                    resume_safe=session.latest_state["resume_safe"],
+                ))
+                pico.SDL_SetRenderDrawColor(pico.renderer, 255, 255, 255, 255)
+                pico.SDL_RenderClear(pico.renderer)
+
+            def read_visible_pixel():
+                pixel = c_uint32()
+                sample = pico.SDL_Rect(main.SCREEN_WIDTH - 1, main.SCREEN_HEIGHT - 1, 1, 1)
+                self.assertEqual(pico.SDL_RenderReadPixels(
+                    pico.renderer, sample, pico.SDL_PIXELFORMAT_ARGB8888, byref(pixel), 4,
+                ), 0)
+                frames[-1].brightness = pixel.value & 0xFF
+
+            events = (*([[]] * 90), [pico.Event(pico.SDL_QUIT)])
+            with (patch.object(main, "poll_events", side_effect=events),
+                  patch.object(main, "perf_counter", side_effect=lambda: next(ticks)),
+                  patch.object(main, "sleep"),
+                  patch.object(pico, "update_canvas", side_effect=read_visible_pixel),
+                  patch.object(Map2Ascent, "draw", observe)):
+                main.run_opening_cave(False, initial_state=state, save_session=session)
+            return frames
+
+        for checkpoint, safe_pose in ((False, approach_pose), (True, checkpoint_pose)):
+            with self.subTest(checkpoint=checkpoint), TemporaryDirectory() as directory:
+                store = SaveStore(directory)
+                frames = play(checkpoint, AutosaveSession(store, 1))
+                hurt = next((i for i, frame in enumerate(frames) if frame.health < MAX_HEALTH), None)
+                self.assertIsNotNone(hurt, "The active beam never hit the exposed actor")
+                self.assertEqual((frames[hurt].pose, frames[hurt].phase), (exposed_pose, "active"))
+                self.assertEqual({frame.health for frame in frames[hurt:]}, {80})
+                returned = next((i for i, frame in enumerate(frames[hurt:], hurt)
+                                 if frame.pose != exposed_pose), None)
+                self.assertIsNotNone(returned, "The actor never moved to safety")
+                self.assertTrue(all(frame.gate_open for frame in frames))
+                self.assertEqual(frames[0].brightness, 255)
+                self.assertTrue(any(0 < frame.brightness < 255 for frame in frames[hurt:returned]))
+                self.assertTrue(any(frame.phase == "active" for frame in frames[hurt + 1:returned]))
+                self.assertEqual(frames[hurt].saved_pose, safe_pose)
+                self.assertTrue(frames[hurt].resume_safe)
+                self.assertEqual(frames[returned].pose, safe_pose[:2])
+                self.assertTrue(frames[returned].grounded)
+                self.assertEqual(frames[returned].brightness, 0)
+                self.assertTrue(any(0 < frame.brightness < 255 for frame in frames[returned + 1:]))
+                self.assertEqual((frames[-1].pose, frames[-1].brightness), (safe_pose[:2], 255))
+                saved = store.read(1)
+                self.assertEqual(saved["player"]["pose"], list(safe_pose))
+                self.assertEqual(saved["player"]["health"], 80)
+                self.assertTrue(saved["progress"]["map2_gate_completed"])
+                self.assertEqual(saved["progress"]["map2_checkpoint"], checkpoint)

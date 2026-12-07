@@ -107,11 +107,12 @@ class Health:
     def ready_to_restart(self, now):
         return self.current == 0 and now - self.hit_at >= RESTART_DELAY
 
+    @property
+    def awaiting_return(self):
+        return self.hit_at is not None and self.current > 0 and self.returned_at is None
+
     def return_to_safety(self, player, now):
-        if (
-            self.hit_at is None or self.current == 0 or self.returned_at is not None
-            or now - self.hit_at < FADE_OUT
-        ):
+        if not self.awaiting_return or now - self.hit_at < FADE_OUT:
             return False
         if not player.recover_at(*self.safe_pose):
             player.recover_at(*self.spawn_pose)
@@ -127,16 +128,22 @@ class Health:
                 continue
             left, _, right, top = hitbox
             hit_x = (max(left, spikes.left) + min(right, spikes.right)) / 2
-            self.hit_position = hit_x, min(top, spikes.top)
-            self.hit_at = now
-            self.returned_at = None
-            self.current = max(0, self.current - SPIKE_DAMAGE)
-            self._start_feedback(self.hit_position, now)
-            self.apply_hit_reaction(player)
-            return True
+            return self.take_hazard_hit(player, (hit_x, min(top, spikes.top)), now, SPIKE_DAMAGE)
         if player.grounded and not any(spikes.overlaps(hitbox, SAFE_CLEARANCE) for spikes in spike_beds):
             self.safe_pose = (player.x, player.y, player.crouch_time)
         return False
+
+    def take_hazard_hit(self, player, position, now, damage, *, source_x=None):
+        """Start the fade and safe return shared by stage hazards."""
+        if self.current == 0 or self.recovering(now):
+            return False
+        self.hit_position = position
+        self.hit_at = now
+        self.returned_at = None
+        self.current = max(0, self.current - damage)
+        self._start_feedback(position, now, source_x=source_x)
+        self.apply_hit_reaction(player)
+        return True
 
     def check_contact(self, player, enemies, now):
         if self.current == 0 or self.recovering(now):

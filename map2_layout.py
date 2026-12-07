@@ -215,9 +215,19 @@ def validate_ascent(section):
                 x1, y1, x2, y2 = collision_bounds(objects[marker["cover"]])
                 _require(marker["facing"] == -1 and left < x1 < x2 < right and bottom < y1 < y2 < top,
                          label, "오른쪽 발사대와 엄폐벽 위아래에 빔이 통과할 틈이 필요합니다.")
-                damage = marker.setdefault("damage", 25)
+                damage = marker.setdefault("damage", 20)
                 _require(type(damage) is int and damage > 0,
                          label + ".damage", "피해량은 양의 정수여야 합니다.")
+                recovery = marker.setdefault("recovery_platforms", [])
+                _require(isinstance(recovery, list)
+                         and all(isinstance(name, str) and objects.get(name, {}).get("role") in ("floor", "platform")
+                                 for name in recovery),
+                         label + ".recovery_platforms", "실제 복귀 발판의 ID가 필요합니다.")
+                for name in recovery:
+                    landing_left, _, landing_right, landing_top = collision_bounds(objects[name])
+                    _require(landing_right - landing_left >= STANDING_HITBOX_WIDTH
+                             and landing_top + STANDING_HITBOX_HEIGHT <= bottom,
+                             label + ".recovery_platforms", "발사 범위 아래 안전한 착지면이 필요합니다.")
     _require(any(marker["id"] == "upper-laser" and marker["kind"] == "laser" for marker in markers),
              "markers", "상단 레이저 설정이 필요합니다.")
     gallery = section.get("cover_gallery")

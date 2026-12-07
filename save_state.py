@@ -112,7 +112,10 @@ def capture_state(player, health, lower, approach):
             state["resume_safe"] = False
         ascent = getattr(lower, "ascent", None)
         if room == "map2_ascent" and ascent is not None:
-            if ascent.in_chamber and health.current > 0:
+            if health.awaiting_return:
+                state["player"]["pose"] = list(health.safe_pose)
+                state["resume_safe"] = True
+            elif ascent.in_chamber and health.current > 0:
                 state["player"]["pose"] = list(ascent.spawn_pose)
                 state["resume_safe"] = True
             elif ascent.carriage.relic_mounted or ascent.crossbow.flight is not None:

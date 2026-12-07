@@ -945,7 +945,8 @@
             "off": 3.6
           },
           "implemented": true,
-          "damage": 25
+          "damage": 20,
+          "recovery_platforms": ["cover-approach", "rail-arrival"]
         },
         {
           "id": "upper-right-blades",
