@@ -12,10 +12,34 @@ os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 from pico2d import pico2d as pico
 
 from launcher import FLIGHT_RADIUS
+from map2_ascent import clip_laser_field
 from map2_layout import load_ascent, validate_ascent
 from player import CROUCH_HITBOX_WIDTH, CROUCH_SPEED, STANDING_HITBOX_HEIGHT
 from section_layout import collision_bounds
 from tools.verify_map2_ascent import AscentDriver, DT, on_platform
+
+
+class LaserFieldClipTests(unittest.TestCase):
+    def test_nearest_solid_wins_each_height_and_equal_faces_merge(self):
+        bounds = (0, 0, 120, 100)
+        terrain = ((10, 0, 30, 100), (50, 10, 80, 37), (65, 30, 80, 60),
+                   (60, 65, 80, 90), (35, 27, 50, 50))
+        expected_regions = ((30, 0, 120, 10), (80, 10, 120, 60), (30, 60, 120, 65),
+                            (80, 65, 120, 90), (30, 90, 120, 100))
+        expected_impacts = ((30, 0, 10), (80, 10, 60), (30, 60, 65), (80, 65, 90), (30, 90, 100))
+        for solids in (terrain, terrain[::-1]):
+            self.assertEqual(clip_laser_field(bounds, solids), (expected_regions, expected_impacts))
+
+    def test_range_contact_and_a_blocked_source_are_distinct(self):
+        bounds = (0, 0, 100, 80)
+        terrain = ((12, -10, 32, 8), (-25, 10, 0, 36), (92, 42, 104, 49), (90, 60, 100, 66),
+                   (100, -10, 120, 90), (-35, 0, -3, 80), (20, 80, 60, 90),
+                   (40, 10, 40, 70), (40, 30, 70, 30), (99, 0, 89, 80))
+        self.assertEqual(clip_laser_field(bounds, terrain), (
+            ((32, 0, 100, 8), (0, 8, 100, 10), (0, 10, 100, 36), (0, 36, 100, 42),
+             (0, 49, 100, 60), (0, 66, 100, 80)),
+            ((32, 0, 8), (0, 10, 36)),
+        ))
 
 
 class AscentTests(unittest.TestCase):
@@ -155,7 +179,8 @@ class AscentTests(unittest.TestCase):
                 drawn = [item.args[1] for item in rectangle.call_args_list]
                 for bounds in diagnostic:
                     self.assertEqual(bounds in drawn, show_hitboxes)
-                laser.assert_called_once_with(driver.camera, stage.laser, "active", beam, now)
+                laser.assert_called_once_with(driver.camera, stage.laser, "active", beam, now,
+                                              impacts=stage.laser_field[1])
                 gate.assert_called_once_with(driver.camera, stage.gate["bounds"], False, False, now)
                 plinth.assert_called_once_with(driver.camera, checkpoint, stage.checkpoint_reached, now)
                 doorway.assert_called_once_with(driver.camera, stage.section["boss_door"]["bounds"], stage.door_reached)
@@ -221,6 +246,10 @@ class AscentTests(unittest.TestCase):
                    (pier_right, pier_bottom, right, arm_bottom),
                    (arm_right, arm_bottom, right, pier_top),
                    (left, pier_top, right, top))
+        impacts = ((left, bottom, pier_bottom), (pier_right, pier_bottom, arm_bottom),
+                   (arm_right, arm_bottom, pier_top), (left, pier_top, top))
+        self.assertEqual(stage.laser_field, (exposed, impacts))
+        self.assertEqual(clip_laser_field(stage.laser["bounds"], stage.sealed_terrain), stage.laser_field)
         for now, phase, expected in (
             (charge - .001, "off", ()),
             (charge, "warning", exposed),

@@ -25,6 +25,28 @@ def contains_point(bounds, x, y):
     return bounds[0] <= x < bounds[2] and bounds[1] <= y < bounds[3]
 
 
+def clip_laser_field(bounds, terrain):
+    """Clip the leftward field to the first solid at each height."""
+    left, bottom, right, top = bounds
+    blockers = [(min(right, x2), max(bottom, y1), min(top, y2))
+                for x1, y1, x2, y2 in terrain
+                if x1 < x2 and y1 < y2 and x1 < right and x2 >= left and y1 < top and y2 > bottom]
+    cuts = sorted({bottom, top, *(y for _, low, high in blockers for y in (low, high))})
+    spans = []
+    for low, high in zip(cuts, cuts[1:]):
+        wall = max((x for x, wall_bottom, wall_top in blockers
+                    if wall_bottom < high and low < wall_top), default=None)
+        if wall == right:
+            continue
+        if spans and spans[-1][0] == wall and spans[-1][2] == low:
+            spans[-1] = (wall, spans[-1][1], high)
+        else:
+            spans.append((wall, low, high))
+    regions = tuple((left if wall is None else wall, low, right, high) for wall, low, high in spans)
+    impacts = tuple((wall, low, high) for wall, low, high in spans if wall is not None)
+    return regions, impacts
+
+
 def ceiling_join_bounds(bounds, walls, overlap):
     left, bottom, right, top = bounds
     joined_left, joined_right = left, right
@@ -75,7 +97,8 @@ class Map2Ascent:
         self.sealed_terrain = (*self.terrain, tuple(self.gate["bounds"]))
         self.laser = next(marker for marker in self.section["markers"] if marker["id"] == "upper-laser")
         self.laser_cover = objects[self.laser["cover"]]
-        self.laser_regions = self._laser_exposed_regions()
+        self._open_laser_field = clip_laser_field(self.laser["bounds"], self.terrain)
+        self._sealed_laser_field = clip_laser_field(self.laser["bounds"], self.sealed_terrain)
         self.base = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-base-v1.png"))
         self.body = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-body-v1.png"))
         self.font = pico.load_font(str(ui_font_path()), 13)
@@ -179,16 +202,9 @@ class Map2Ascent:
             raise ValueError("맵 2 복구 지점이 지형에 겹칩니다.")
         self.safe_pose = health.safe_pose = pose
 
-    def _laser_exposed_regions(self):
-        left, bottom, right, top = self.laser["bounds"]
-        _, cover_bottom, cover_right, cover_top = self.laser_cover
-        if self.cover_gallery_arm is not None:
-            _, arm_bottom, arm_right, _ = self.cover_gallery_arm
-        else:
-            arm_bottom, arm_right = cover_top, cover_right
-        slices = ((left, bottom, right, cover_bottom), (cover_right, cover_bottom, right, arm_bottom),
-                  (arm_right, arm_bottom, right, cover_top), (left, cover_top, right, top))
-        return tuple(rect for rect in slices if rect[1] < rect[3])
+    @property
+    def laser_field(self):
+        return self._open_laser_field if self.gate_open else self._sealed_laser_field
 
     def laser_frame(self, now):
         """Use the same exposed region for the warning, flash, and hit test."""
@@ -198,7 +214,7 @@ class Map2Ascent:
         elapsed = now % (fire + timing["active"])
         if not self.laser["implemented"] or elapsed < charge:
             return "off", ()
-        return ("warning" if elapsed < fire else "active"), self.laser_regions
+        return ("warning" if elapsed < fire else "active"), self.laser_field[0]
 
     def update(self, player, camera, dt, now, health, travel, *, pressed_keys, direction,
                running, crouching, jump_held, relic_view_held=False, aim_elevation=None):
@@ -529,7 +545,7 @@ class Map2Ascent:
         self._draw_gate_machinery(player, camera, travel, can_use, free_relic, now)
         phase, beam = self.laser_frame(now)
         if self.laser["implemented"]:
-            self.art.laser.draw(camera, self.laser, phase, beam, now)
+            self.art.laser.draw(camera, self.laser, phase, beam, now, impacts=self.laser_field[1])
         summit = self.art.summit
         checkpoint = self.section["checkpoint"]["bounds"]
         summit.draw_doorway(camera, self.section["boss_door"]["bounds"], self.door_reached)

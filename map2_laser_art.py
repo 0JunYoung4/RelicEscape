@@ -1,7 +1,7 @@
 """Render the ascent's emitter and the beam slices used by its collision check."""
 
 from ctypes import byref
-from math import exp, sin, tau
+from math import ceil, exp, sin, tau
 
 from pico2d import pico2d as pico
 
@@ -17,9 +17,12 @@ LENS_HEIGHTS = (.087, .187, .288, .388, .488, .590, .692, .794, .895)
 COVER_FACING_FRACTION = .25
 FIELD_EDGE_WIDTH = 3
 APERTURE_GLOW_RANGE = 146
+CONTACT_GLOW_WIDTH = 18
+CONTACT_RIM_WIDTH = 5
+EMBER_SPACING = 72
 
 
-def _fill_strip(camera, left, right, rows, *, hot_aperture=False):
+def _fill_strip(camera, left, right, rows, *, hot_aperture=False, fade_right=False):
     if (right <= camera.x or left >= camera.x + camera.view_width or rows[-1][0] <= camera.y
             or rows[0][0] >= camera.y + pico.canvas_height / camera.zoom):
         return
@@ -32,8 +35,11 @@ def _fill_strip(camera, left, right, rows, *, hot_aperture=False):
         for column, x in enumerate(columns):
             sx, sy = camera.world_to_screen(x, y)
             light = color
-            if hot_aperture and column == stride - 1:
-                light = (255, min(255, color[1] + 40), min(255, color[2] + 18), min(255, color[3] + 56))
+            if column == stride - 1:
+                if hot_aperture:
+                    light = (255, min(255, color[1] + 40), min(255, color[2] + 18), min(255, color[3] + 56))
+                elif fade_right:
+                    light = (*color[:3], 0)
             pack_vertex(vertices, (row * stride + column) * VERTEX_SIZE,
                         sx, pico.canvas_height - sy, *light, 0, 0)
     triangles = grid_indices(stride - 1, len(rows) - 1)
@@ -65,10 +71,10 @@ class Map2LaserArt:
         steel_left = left + (right - left) * start
         draw_layer(self.cover, camera, (steel_left, bottom, right, top), crop=(start, 0, 1, 1))
 
-    def draw(self, camera, laser, phase, beam, now):
+    def draw(self, camera, laser, phase, beam, now, *, impacts=()):
         _, bottom, right, top = laser["bounds"]
         emitter_bounds = (right, bottom, right + EMITTER_WIDTH, top)
-        if phase == "off" or not beam:
+        if phase == "off":
             draw_layer(self.emitter, camera, emitter_bounds)
             return
 
@@ -81,7 +87,9 @@ class Map2LaserArt:
                 fire = timing["off"] + timing["warning"]
                 elapsed = now % (fire + timing["active"])
                 burst = exp(-8 * max(0, elapsed - fire))
-                self._draw_beam(camera, beam, burst)
+                if beam:
+                    self._draw_beam(camera, beam, burst, field_span=(bottom, top))
+                    self._draw_impacts(camera, beam, impacts, now, burst)
                 lens_color = (255, 173, 132)
                 lens_strength = round(184 + 58 * burst)
             else:
@@ -90,7 +98,7 @@ class Map2LaserArt:
                 lens_color = (255, 175, 74)
                 lens_strength = round(106 + 75 * pulse)
             draw_layer(self.emitter, camera, emitter_bounds)
-            if phase == "active":
+            if phase == "active" and beam:
                 _fill(camera, right, bottom, right + 6, top, (*lens_color, lens_strength))
             for fraction in LENS_HEIGHTS:
                 y = bottom + (top - bottom) * fraction
@@ -99,9 +107,9 @@ class Map2LaserArt:
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, blend)
 
     @staticmethod
-    def _draw_beam(camera, beam, burst):
+    def _draw_beam(camera, beam, burst, *, field_span=None):
         # The whole field ignites together. The stationary ribs line up with the lenses.
-        field_bottom, field_top = beam[0][1], beam[-1][3]
+        field_bottom, field_top = field_span or (beam[0][1], beam[-1][3])
         height = field_top - field_bottom
         field = (233, 43, 51, round(73 + 30 * burst))
         rib = (255, 147, 105, round(42 + 23 * burst))
@@ -119,7 +127,35 @@ class Map2LaserArt:
                     *((y, color) for y, color in profile if bottom < y < top),
                     (top, _color_at(profile, top))]
             _fill_strip(camera, left, right, rows)
-        Map2LaserArt._draw_limits(camera, beam, (255, 165, 132, round(160 + 65 * burst)))
+        Map2LaserArt._draw_limits(camera, beam, (255, 165, 132, round(160 + 65 * burst)),
+                                  outline_stops=False)
+
+    @staticmethod
+    def _draw_impacts(camera, beam, impacts, now, burst):
+        for face, impact_bottom, impact_top in impacts:
+            for left, beam_bottom, right, beam_top in beam:
+                if face != left:
+                    continue
+                bottom, top = max(impact_bottom, beam_bottom), min(impact_top, beam_top)
+                if bottom >= top:
+                    continue
+                glow = (255, 142, 101, round(119 + 56 * burst))
+                rim = (255, 224, 171, round(177 + 52 * burst))
+                for width, color in ((CONTACT_GLOW_WIDTH, glow), (CONTACT_RIM_WIDTH, rim)):
+                    _fill_strip(camera, face, min(face + width, right),
+                                ((bottom, color), (top, color)), fade_right=True)
+                count = ceil((top - bottom) / EMBER_SPACING)
+                spacing = (top - bottom) / count
+                for index in range(count):
+                    age = (now * 5 + index * .618 + face * .013) % 1
+                    y = bottom + (index + .5) * spacing + (age - .5) * min(24, spacing)
+                    ember_bottom, ember_top = max(bottom, y - 2), min(top, y + 2)
+                    ember_left = face + 4 + age * 21
+                    ember_right = min(right, ember_left + 7 + (1 - age) * 19)
+                    if ember_left < ember_right and ember_bottom < ember_top:
+                        ember = (255, 206, 137, round(210 * (1 - age)))
+                        _fill_strip(camera, ember_left, ember_right,
+                                    ((ember_bottom, ember), (ember_top, ember)), fade_right=True)
 
     @staticmethod
     def _draw_warning(camera, beam, pulse):
@@ -128,15 +164,18 @@ class Map2LaserArt:
         Map2LaserArt._draw_limits(camera, beam, (255, 190, 91, round(105 + 70 * pulse)))
 
     @staticmethod
-    def _draw_limits(camera, beam, color):
+    def _draw_limits(camera, beam, color, *, outline_stops=True):
         for index, (left, bottom, right, top) in enumerate(beam):
             width = min(FIELD_EDGE_WIDTH, top - bottom)
-            _fill(camera, left, bottom, min(left + FIELD_EDGE_WIDTH, right), top, color)
-            if index == 0:
+            meets_previous = index > 0 and beam[index - 1][3] == bottom
+            meets_next = index + 1 < len(beam) and top == beam[index + 1][1]
+            if outline_stops:
+                _fill(camera, left, bottom, min(left + FIELD_EDGE_WIDTH, right), top, color)
+            if not meets_previous:
                 _fill(camera, left, bottom, right, bottom + width, color)
-            if index == len(beam) - 1:
+            if not meets_next:
                 _fill(camera, left, top - width, right, top, color)
-            if index:
+            if outline_stops and meets_previous:
                 previous_left, previous_bottom, _, _ = beam[index - 1]
                 if left < previous_left:
                     _fill(camera, left, bottom, previous_left, bottom + width, color)
