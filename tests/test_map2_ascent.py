@@ -239,15 +239,15 @@ class AscentTests(unittest.TestCase):
         left, bottom, right, top = stage.laser["bounds"]
         _, pier_bottom, pier_right, pier_top = stage.laser_cover
         _, arm_bottom, arm_right, _ = stage.cover_gallery_arm
+        self.assertEqual(top, pier_top)
         timing = stage.laser["timing"]
         charge, fire = timing["off"], timing["off"] + timing["warning"]
         cycle = fire + timing["active"]
         exposed = ((left, bottom, right, pier_bottom),
                    (pier_right, pier_bottom, right, arm_bottom),
-                   (arm_right, arm_bottom, right, pier_top),
-                   (left, pier_top, right, top))
+                   (arm_right, arm_bottom, right, top))
         impacts = ((left, bottom, pier_bottom), (pier_right, pier_bottom, arm_bottom),
-                   (arm_right, arm_bottom, pier_top), (left, pier_top, top))
+                   (arm_right, arm_bottom, top))
         self.assertEqual(stage.laser_field, (exposed, impacts))
         self.assertEqual(clip_laser_field(stage.laser["bounds"], stage.sealed_terrain), stage.laser_field)
         for now, phase, expected in (
@@ -268,7 +268,8 @@ class AscentTests(unittest.TestCase):
             (fire + .001, 140, 2400, False),
             (fire + .001, 550, 2400, True),
             (fire + .001, 920, 2742, True),
-            (fire + .001, 140, 2770, True),
+            (fire + .001, 140, 2770, False),
+            (fire + .001, 550, pier_top, False),
             (cycle - .001, 550, 2400, True),
         ):
             with self.subTest(now=now, x=x, feet=feet):
@@ -286,7 +287,7 @@ class AscentTests(unittest.TestCase):
         driver.stage.enter(driver.player, driver.camera)
         driver.now = fire - DT / 2
         health_before = driver.health.current
-        self.assertTrue(driver.player.recover_at(550, pier_top, 0))
+        self.assertTrue(driver.player.recover_at(550, driver.platforms["upper-entry-ceiling"][3], 0))
         driver.step()
         self.assertTrue(driver.health.awaiting_return)
         while driver.now < cycle:

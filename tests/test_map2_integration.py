@@ -26,6 +26,12 @@ from section_layout import collision_bounds
 from tools.verify_map2_ascent import AscentDriver, DT
 
 
+def laser_exposure_pose(stage):
+    ceiling = next(obj for obj in stage.section["objects"] if obj["id"] == "upper-entry-ceiling")
+    cover_right = stage.laser_cover[2]
+    return cover_right + STANDING_HITBOX_WIDTH, collision_bounds(ceiling)[3]
+
+
 class PositionPlayer:
     def __init__(self):
         self.world_left, self.world_width = 0, 1120
@@ -223,8 +229,7 @@ class AscentIntegrationTests(unittest.TestCase):
             self.assertTrue(store.read(1)["progress"]["map2_gate_completed"])
 
             # Start an exposed save at one hit of health and let the normal loop retry on death.
-            left, _, right, top = driver.stage.laser_cover
-            completed["player"].update(pose=[(left + right) / 2, top, 0], health=20)
+            completed["player"].update(pose=[*laser_exposure_pose(driver.stage), 0], health=20)
             store.write(1, completed)
             ticks = count(0, DT)
             states = []
@@ -248,11 +253,9 @@ class AscentIntegrationTests(unittest.TestCase):
         pico.open_canvas(960, 540)
         self.addCleanup(pico.close_canvas)
         stage = Map2Ascent(art=Mock())
-        left, _, right, top = stage.laser_cover
-        exposed_pose = ((left + right) / 2, top)
+        exposed_pose = laser_exposure_pose(stage)
         approach = next(obj for obj in stage.section["objects"] if obj["id"] == "cover-approach")
-        approach_pose = (exposed_pose[0], collision_bounds(approach)[3], 0)
-        checkpoint_pose = tuple(stage.section["checkpoint"]["spawn"])
+        safe_pose = (exposed_pose[0], collision_bounds(approach)[3], 0)
         fire = stage.laser["timing"]["off"] + stage.laser["timing"]["warning"]
 
         def play(checkpoint, session):
@@ -290,7 +293,7 @@ class AscentIntegrationTests(unittest.TestCase):
                 main.run_opening_cave(False, initial_state=state, save_session=session)
             return frames
 
-        for checkpoint, safe_pose in ((False, approach_pose), (True, checkpoint_pose)):
+        for checkpoint in (False, True):
             with self.subTest(checkpoint=checkpoint), TemporaryDirectory() as directory:
                 store = SaveStore(directory)
                 frames = play(checkpoint, AutosaveSession(store, 1))

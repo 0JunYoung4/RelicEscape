@@ -9,7 +9,7 @@ from map2_laser_art import Map2LaserArt, _band_edges, _draw_flow, _draw_volume
 
 
 FIELD = ((0, 2084, 1120, 2180), (364, 2180, 1120, 2738),
-         (830, 2738, 1120, 2850), (0, 2850, 1120, 2886))
+         (830, 2738, 1120, 2850))
 IMPACTS = tuple((x, bottom, top) for x, bottom, _, top in FIELD)
 
 
@@ -32,7 +32,7 @@ class Map2LaserArtTests(unittest.TestCase):
                 self.assertTrue(all(bounds in spans for bounds in FIELD))
 
     def test_fixed_emitter_covers_the_same_height_in_all_phases(self):
-        laser = {"bounds": (0, 2084, 1120, 2886), "timing": {"off": 3.6, "warning": .8, "active": .6}}
+        laser = {"bounds": (0, 2084, 1120, 2850), "timing": {"off": 3.6, "warning": .8, "active": .6}}
         art = object.__new__(Map2LaserArt)
         art.emitter = object()
         camera = object()
@@ -49,7 +49,7 @@ class Map2LaserArtTests(unittest.TestCase):
             for phase, beam, now in phases:
                 with self.subTest(phase=phase, exposed=bool(beam)):
                     art.draw(camera, laser, phase, beam, now, impacts=IMPACTS)
-                    emitter.assert_called_once_with(art.emitter, camera, (1120, 2084, 1300, 2886))
+                    emitter.assert_called_once_with(art.emitter, camera, (1120, 2084, 1300, 2850))
                     if phase == "warning":
                         warning.assert_called_once()
                         self.assertEqual(warning.call_args.args[:2], (camera, beam))
@@ -59,7 +59,7 @@ class Map2LaserArtTests(unittest.TestCase):
                     if phase == "active" and beam:
                         active.assert_called_once()
                         self.assertEqual(active.call_args.args[:2], (camera, FIELD))
-                        self.assertEqual(active.call_args.kwargs["field_span"], (2084, 2886))
+                        self.assertEqual(active.call_args.kwargs["field_span"], (2084, 2850))
                         self.assertEqual(active.call_args.kwargs["now"], now)
                         impacts.assert_called_once()
                         self.assertEqual(impacts.call_args.args[:4], (camera, FIELD, IMPACTS, now))
@@ -68,16 +68,16 @@ class Map2LaserArtTests(unittest.TestCase):
                         impacts.assert_not_called()
                     lenses = [call.args[1] for call in light.call_args_list]
                     self.assertEqual(len(lenses), 0 if phase == "off" else 9)
-                    self.assertTrue(all(x == 1154 and 2084 < y < 2886 for x, y in lenses))
+                    self.assertTrue(all(x == 1154 and 2084 < y < 2850 for x, y in lenses))
                     self.assertEqual([y for _, y in lenses], sorted({y for _, y in lenses}))
                     for mock in (emitter, warning, active, impacts, light):
                         mock.reset_mock()
 
     def test_impacts_stay_on_the_exposed_side_of_the_facing_wall(self):
         camera = object()
-        partial = ((364, 2140, 2320), (830, 2738, 2750), (0, 2830, 2895),
+        partial = ((364, 2140, 2320), (830, 2738, 2750), (0, 2830, 2895), (0, 2140, 2220),
                    (100, 2180, 2320))
-        clipped = ((364, 2180, 2320), (830, 2738, 2750), (0, 2850, 2886))
+        clipped = ((364, 2180, 2320), (830, 2738, 2750), (0, 2140, 2180))
         contacts = set()
         embers = False
         with patch("map2_laser_art._fill_strip") as strip:

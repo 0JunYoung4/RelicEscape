@@ -177,7 +177,7 @@ class Map2LayoutTests(unittest.TestCase):
             lambda section: section.update(platform_supports=[{"platform": "entry-floor",
                                                                "bounds": [2, 3, 1, 4]}]),
             lambda section: section["render_palette"].pop("wall_core"),
-            lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(bounds=[0, 2084, 1120, 2850]),
+            lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(bounds=[0, 2084, 1120, 2851]),
             lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(damage=0),
             lambda section: next(m for m in section["markers"] if m["id"] == "upper-laser").update(
                 recovery_platforms=["upper-cover"]),
