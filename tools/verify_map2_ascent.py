@@ -261,9 +261,9 @@ class AscentDriver:
     def wait_for_cover_opening(self):
         timing = self.stage.laser["timing"]
         cycle = timing["off"] + timing["warning"] + timing["active"]
-        # Start in the off interval so the sweep is still below the gallery when we cross it.
+        # Enter just after the discharge and climb behind the cover between pulses.
         for _ in range(ceil(cycle / DT) + 1):
-            if timing["off"] * .64 <= self.now % cycle <= timing["off"] * .68:
+            if self.now % cycle < timing["off"] * .10:
                 return
             self.step()
         raise AssertionError(("Upper laser cycle has no replay start frame", timing))
@@ -514,7 +514,7 @@ def capture(output):
         driver.wait_for_cover_opening()
         kicks = driver.climb_cover()
         still("cover-top")
-        # Capture an active mid-wall beam from the same camera without advancing the run.
+        # Capture the full discharge from the same camera without advancing the run.
         still("cover-beam", at=timing["off"] + timing["warning"] + timing["active"] / 2)
         driver.finish_upper()
         still("boss-door")

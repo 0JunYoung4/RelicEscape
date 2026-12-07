@@ -209,54 +209,57 @@ class AscentTests(unittest.TestCase):
             stage._draw_gate_machinery(player, camera, driver.travel, True, True, driver.now)
             self.assertEqual(gate.call_args.args[2:4], (True, False))
 
-    def test_upper_beam_damage_matches_clipped_segments_in_all_phases(self):
+    def test_upper_laser_warns_and_fires_the_same_whole_clipped_field(self):
         stage = self.driver.stage
-        _, bottom, right, top = stage.laser["bounds"]
-        _, cover_bottom, cover_right, cover_top = stage.laser_cover
+        left, bottom, right, top = stage.laser["bounds"]
+        _, pier_bottom, pier_right, pier_top = stage.laser_cover
         _, arm_bottom, arm_right, _ = stage.cover_gallery_arm
         timing = stage.laser["timing"]
-        beam_height = stage.laser["beam_height"]
-        active_start = timing["off"] + timing["warning"]
-        sweep = top - bottom - beam_height
-        shadow_y = (cover_bottom + cover_top) / 2
-        for beam_bottom, x, expect_hit in (
-                (bottom + 4, 140, True), (shadow_y, 140, False), (shadow_y, 550, True),
-                (arm_bottom + 10, 140, False), (arm_bottom + 10, 920, True),
-                (cover_top + 10, 140, True), (cover_bottom - beam_height / 2, 140, True)):
-            with self.subTest(beam_bottom=beam_bottom, x=x):
+        charge, fire = timing["off"], timing["off"] + timing["warning"]
+        cycle = fire + timing["active"]
+        exposed = ((left, bottom, right, pier_bottom),
+                   (pier_right, pier_bottom, right, arm_bottom),
+                   (arm_right, arm_bottom, right, pier_top),
+                   (left, pier_top, right, top))
+        for now, phase, expected in (
+            (charge - .001, "off", ()),
+            (charge, "warning", exposed),
+            (fire - .001, "warning", exposed),
+            (fire, "active", exposed),
+            (cycle - .001, "active", exposed),
+            (cycle, "off", ()),
+        ):
+            with self.subTest(now=now, phase=phase):
+                self.assertEqual(stage.laser_frame(now), (phase, expected))
+
+        for now, x, feet, expect_hit in (
+            (charge + .1, 550, 2400, False),
+            (fire + .001, 140, 2020, True),
+            (fire + .001, 140, 2400, False),
+            (fire + .001, 550, 2400, True),
+            (fire + .001, 920, 2742, True),
+            (fire + .001, 140, 2770, True),
+            (cycle - .001, 550, 2400, True),
+        ):
+            with self.subTest(now=now, x=x, feet=feet):
                 driver = AscentDriver()
                 driver.stage.gate_completed = True
                 driver.stage.enter(driver.player, driver.camera)
-                now = active_start + (beam_bottom - bottom) * timing["active"] / sweep
                 driver.now = now - DT
-                feet = beam_bottom - STANDING_HITBOX_HEIGHT / 2
                 self.assertTrue(driver.player.recover_at(x, feet, 0))
                 health_before = driver.health.current
                 driver.step()
                 self.assertEqual(health_before - driver.health.current, stage.laser["damage"] if expect_hit else 0)
-        phase, pieces = stage.laser_frame(active_start + (shadow_y - bottom) * timing["active"] / sweep)
-        self.assertEqual(phase, "active")
-        self.assertEqual(len(pieces), 1)
-        self.assertEqual((pieces[0][0], pieces[0][2]), (cover_right, right))
-        _, split = stage.laser_frame(active_start + (cover_bottom - beam_height / 2 - bottom)
-                                    * timing["active"] / sweep)
-        self.assertEqual(len(split), 2)
-        self.assertAlmostEqual(split[0][3], split[1][1])
-        _, elbow = stage.laser_frame(active_start + (arm_bottom - beam_height / 2 - bottom)
-                                    * timing["active"] / sweep)
-        self.assertEqual([piece[0] for piece in elbow], [cover_right, arm_right])
-        self.assertAlmostEqual(elbow[0][3], elbow[1][1])
-        for now, phase in ((0, "off"), (timing["off"] + timing["warning"] / 2, "warning")):
-            driver = AscentDriver()
-            driver.stage.gate_completed = True
-            driver.stage.enter(driver.player, driver.camera)
-            driver.now = now - DT
-            self.assertTrue(driver.player.recover_at(140, bottom - 50, 0))
-            self.assertEqual(stage.laser_frame(now)[0], phase)
-            self.assertEqual(len(stage.laser_frame(now)[1]), 2 if phase == "warning" else 0)
-            health_before = driver.health.current
+
+        driver = AscentDriver()
+        driver.stage.gate_completed = True
+        driver.stage.enter(driver.player, driver.camera)
+        driver.now = fire - DT / 2
+        health_before = driver.health.current
+        while driver.now < cycle:
+            self.assertTrue(driver.player.recover_at(550, pier_top, 0))
             driver.step()
-            self.assertEqual(driver.health.current, health_before)
+        self.assertEqual(health_before - driver.health.current, stage.laser["damage"])
 
     def test_default_shot_lands_and_teleports_with_standing_headroom(self):
         driver = self.driver

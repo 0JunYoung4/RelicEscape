@@ -213,9 +213,7 @@ def validate_ascent(section):
             if upper_laser:
                 left, bottom, right, top = marker["bounds"]
                 x1, y1, x2, y2 = collision_bounds(objects[marker["cover"]])
-                beam_height = marker.setdefault("beam_height", 12)
-                _require(marker["facing"] == -1 and left < x1 < x2 < right
-                         and _number(beam_height) and 0 < beam_height <= min(y1 - bottom, top - y2),
+                _require(marker["facing"] == -1 and left < x1 < x2 < right and bottom < y1 < y2 < top,
                          label, "오른쪽 발사대와 엄폐벽 위아래에 빔이 통과할 틈이 필요합니다.")
                 damage = marker.setdefault("damage", 25)
                 _require(type(damage) is int and damage > 0,

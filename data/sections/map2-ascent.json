@@ -941,11 +941,10 @@
           "facing": -1,
           "timing": {
             "warning": 0.8,
-            "active": 1.2,
-            "off": 3.0
+            "active": 0.6,
+            "off": 3.6
           },
           "implemented": true,
-          "beam_height": 12,
           "damage": 25
         },
         {

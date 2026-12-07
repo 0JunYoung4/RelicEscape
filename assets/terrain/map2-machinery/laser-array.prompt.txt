@@ -1,0 +1,23 @@
+# 고정형 세로 레이저 발사기
+
+내장 ImageGen으로 신규 제작한 뒤 같은 도구에서 투명 가장자리를 정리했다.
+
+실제 성채 상승로 화면의 청회색 계조, RelicEscape 다리 에너지 장치의 석재 모서리와 금속 띠, 상승로 벽 텍스처의 조도를 참고했다. 참고 자료 SS-CK-06에서는 장치의 큰 외곽을 먼저 읽히게 하고 금속 세부를 절제하는 방향만 확인했다.
+
+생성 입력은 상승로 SDL 화면, ../../concepts/map2-fortress-bridge-v1/energy-device-v5.png, ../map2-wall-masonry/wall-course.png 순서다.
+
+## 생성 프롬프트
+
+Use case: stylized-concept
+Asset type: one production 2D side-view sprite for the existing RelicEscape platform game.
+Create an entirely new ancient fortress wall-mounted vertical energy emitter. Isolated full-height sprite on genuine alpha transparency, no scene. This is one long uninterrupted installation. Extremely slender body with width about 22 percent of its height (4.45:1 tall). Compose in the center of a portrait canvas, full object visible with generous transparent space on both sides, above and below. Its strict side profile faces LEFT; its leftmost straight edge is a vertical bank of recessed charcoal glass apertures. Align all apertures in ONE straight narrow vertical channel at the far-left face: approximately 8 low-profile slate-metal segments inside one enclosing spine. Dim muted ochre bronze tint within the glass only; the sprite is fully powered off, with NO visible light or beam. The visible main body extends to the RIGHT from that linear face and is distinctly wider than the optics, showing masonry-anchored tiered riveted dark blue-grey iron casing, a sculpted deep rear housing and two subtle matching attachment collars near the ends. The ends taper slightly into flat masonry feet. Readably continuous and steeply vertical, cohesive rather than several individual devices. Ground the forms in an ancient handmade fortress, not contemporary weapons or science-fiction props. Match the RelicEscape source wall texture's dark cyan-blue-gray stone, the machine references' worn matte metal reinforcement geometry, and the game image's restrained low contrast. Add cohesive chipped edges, subtle seams, understated asymmetry and medium-scale broad shapes, with controlled fine detail. Flat orthodox side-view with no perspective convergence; readable at about 90 by 401 game-screen pixels.
+Input images: image 1 is the current RelicEscape gameplay environment and material/palette guide only; ignore the tiny rail device in it, the sprite replaces it. Image 2 is a RelicEscape hardware material/framing reference only; disregard its bright blue effects and different shape. Image 3 is the RelicEscape stone wall material and value reference only.
+Constraints: no energy, no rays, no laser effects, no glow, no bloom, no cast shadow, no scenery or wall panel behind the machine, no human, no text, no HUD, no labels, no border. Keep the recessed lens channel and front edge straight across practically the full height. Isolated clean alpha background with all mechanical elements connected into the long silhouette.
+
+## 배경 정리 프롬프트
+
+Use case: background-extraction. Image 1 is the exact edit target. Preserve every existing design detail, dark cool colors, aspect ratio, straight left front face and nine muted glass apertures of the single upright machine. Remove all white/gray haze, all shadow, every pixel outside its hard silhouette. Re-render the same machine as an opaque object cut out on true RGBA alpha-zero transparency. There must be NO background color, colored matte, checkerboard, haze, backdrop or cast shadow. Nothing except the machine with crisp antialiased edges. Keep its proportions, direction, size, material and entire silhouette fixed. The object is long and slender, centered, orthographic 2D side-scroller sprite, isolated. Do not add lighting, beam or other effects.
+
+## 내보내기
+
+투명도 6을 넘는 본체의 경계로 자르고 RGBA를 보존해 360×1604픽셀로 맞췄다. 게임에서는 오른쪽 벽 면에서 안으로 180월드 단위를 차지하고 실제 발사 높이 802월드 단위에 맞춘다. 발사 효과와 렌즈 상태광은 런타임에서 그린다.

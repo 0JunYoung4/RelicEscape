@@ -75,6 +75,7 @@ class Map2Ascent:
         self.sealed_terrain = (*self.terrain, tuple(self.gate["bounds"]))
         self.laser = next(marker for marker in self.section["markers"] if marker["id"] == "upper-laser")
         self.laser_cover = objects[self.laser["cover"]]
+        self.laser_regions = self._laser_exposed_regions()
         self.base = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-base-v1.png"))
         self.body = pico.load_image(str(ASSET_ROOT / "sprites/launcher/crossbow-body-v1.png"))
         self.font = pico.load_font(str(ui_font_path()), 13)
@@ -178,29 +179,26 @@ class Map2Ascent:
             raise ValueError("맵 2 복구 지점이 지형에 겹칩니다.")
         self.safe_pose = health.safe_pose = pose
 
-    def laser_frame(self, now):
-        """Use the same clipped rectangles for the beam and its hit test."""
+    def _laser_exposed_regions(self):
         left, bottom, right, top = self.laser["bounds"]
-        height = self.laser["beam_height"]
-        timing = self.laser["timing"]
-        time = now % sum(timing[key] for key in ("off", "warning", "active"))
-        if not self.laser["implemented"] or time < timing["off"]:
-            return "off", ()
-        time -= timing["off"]
-        if time < timing["warning"]:
-            return "warning", ((left, bottom, right, bottom + height), (left, top - height, right, top))
-        bottom += (top - bottom - height) * (time - timing["warning"]) / timing["active"]
         _, cover_bottom, cover_right, cover_top = self.laser_cover
         if self.cover_gallery_arm is not None:
             _, arm_bottom, arm_right, _ = self.cover_gallery_arm
         else:
             arm_bottom, arm_right = cover_top, cover_right
-        beam_top = bottom + height
-        slices = ((left, bottom, right, min(beam_top, cover_bottom)),
-                  (cover_right, max(bottom, cover_bottom), right, min(beam_top, arm_bottom)),
-                  (arm_right, max(bottom, arm_bottom), right, min(beam_top, cover_top)),
-                  (left, max(bottom, cover_top), right, beam_top))
-        return "active", tuple(rect for rect in slices if rect[1] < rect[3])
+        slices = ((left, bottom, right, cover_bottom), (cover_right, cover_bottom, right, arm_bottom),
+                  (arm_right, arm_bottom, right, cover_top), (left, cover_top, right, top))
+        return tuple(rect for rect in slices if rect[1] < rect[3])
+
+    def laser_frame(self, now):
+        """Use the same exposed region for the warning, flash, and hit test."""
+        timing = self.laser["timing"]
+        charge = timing["off"]
+        fire = charge + timing["warning"]
+        elapsed = now % (fire + timing["active"])
+        if not self.laser["implemented"] or elapsed < charge:
+            return "off", ()
+        return ("warning" if elapsed < fire else "active"), self.laser_regions
 
     def update(self, player, camera, dt, now, health, travel, *, pressed_keys, direction,
                running, crouching, jump_held, relic_view_held=False, aim_elevation=None):
@@ -570,9 +568,11 @@ class Map2Ascent:
         if self.arrival_reached and not self.gate_completed:
             hint = "하차대에 유물 설치 → 아래 레버로 차폐문 열기 → 유물로 복귀"
         if self.gate_completed:
-            hint = "왼쪽 입구로 · Space로 양쪽 벽을 번갈아 차고 윗틈으로"
+            hint = "레이저가 꺼지면 왼쪽 엄폐로 · Space로 양쪽 벽 차기"
             if player.grounded and self.arrival[0] <= player.x <= self.arrival[2] and player.y == self.arrival[3]:
                 hint = "하차대 왼쪽 끝에서 짧게 점프 · 열린 입구로 이동"
+            elif player.y >= self.laser_cover[3] - STANDING_HITBOX_HEIGHT:
+                hint = "레이저가 꺼지면 윗틈을 지나 정상 왼쪽으로"
         if player.y >= checkpoint[1]:
             hint = "정상 왼쪽 문으로 이동"
         if self.door_reached:
