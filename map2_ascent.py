@@ -486,10 +486,7 @@ class Map2Ascent:
         art = self.art.machinery
         gate = self.gate
         opened = self.gate_open
-        color = GATE_OPEN if opened else GATE_AMBER
-        left, _, _, top = gate["bounds"]
         art.draw_gate(camera, gate["bounds"], opened, self.gate_pending, now)
-        self._label(camera, (left + 12, top + 22), "차폐문 열림" if opened else "차폐문 잠김", color)
 
         marked = travel.anchor is not None and travel.anchor is self.marked_anchor
         finished = self.gate_completed or self.checkpoint_reached
@@ -518,7 +515,7 @@ class Map2Ascent:
             self._label(camera, (switch[0] - 28, switch[1] + 159), "E 차폐문 열기", GATE_AMBER)
         elif can_use and self.in_chamber and self.gate_pending:
             text = "E 유물로 복귀" if marked else "왼쪽 장치로 복구"
-            self._label(camera, (switch[0] - 28, switch[1] + 159), text, color)
+            self._label(camera, (switch[0] - 28, switch[1] + 159), text, GATE_OPEN)
 
     def _draw_device_hitboxes(self, camera, colors, beam):
         self._draw_planned_markers(camera, colors)
@@ -584,14 +581,13 @@ class Map2Ascent:
         if self.arrival_reached and not self.gate_completed:
             hint = "하차대에 유물 설치 → 아래 레버로 차폐문 열기 → 유물로 복귀"
         if self.gate_completed:
-            hint = "레이저가 꺼지면 왼쪽 엄폐로 · Space로 양쪽 벽 차기"
+            hint = ""
             if player.grounded and self.arrival[0] <= player.x <= self.arrival[2] and player.y == self.arrival[3]:
                 hint = "하차대 왼쪽 끝에서 짧게 점프 · 열린 입구로 이동"
-            elif player.y >= self.laser_cover[3] - STANDING_HITBOX_HEIGHT:
-                hint = "레이저가 꺼지면 윗틈을 지나 정상 왼쪽으로"
         if player.y >= checkpoint[1]:
             hint = "정상 왼쪽 문으로 이동"
         if self.door_reached:
             hint = "정상 도착"
-        self.font.draw(18, 23, hint, (218, 230, 237))
+        if hint:
+            self.font.draw(18, 23, hint, (218, 230, 237))
         return relic_center
