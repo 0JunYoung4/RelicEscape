@@ -167,6 +167,22 @@ def validate_ascent(section):
     outer = section["bounds"]
     _require(outer[0] <= corridor[0] < corridor[1] <= outer[0] + outer[2],
              "corridor", "통로의 좌우 경계는 구간 범위 안에서 증가해야 합니다.")
+    wall_details = section.setdefault("shaft_wall_details", {})
+    _require(isinstance(wall_details, dict), "shaft_wall_details", "객체가 필요합니다.")
+    for name, details in wall_details.items():
+        label = f"shaft_wall_details.{name}"
+        wall = objects.get(name, {})
+        _require(wall.get("role") == "wall", label, "정상적인 외벽 ID가 필요합니다.")
+        left, bottom, right, top = collision_bounds(wall)
+        _require((right <= corridor[0] or left >= corridor[1]) and isinstance(details, dict),
+                 label, "통로 바깥 벽에만 배치할 수 있습니다.")
+        _require(type(details.get("foot", False)) is bool, label + ".foot", "참 또는 거짓이 필요합니다.")
+        fractures = details.get("fractures", [])
+        _require(isinstance(fractures, list), label + ".fractures", "배열이 필요합니다.")
+        for fracture in fractures:
+            x1, y1, x2, y2 = _bounds(fracture, label + ".fractures")
+            _require(left <= x1 < x2 <= right and bottom <= y1 < y2 <= top,
+                     label + ".fractures", "파손 장식은 외벽의 충돌 면 안에 있어야 합니다.")
     for key in ("checkpoint", "boss_door", "entry_return"):
         _require(isinstance(section.get(key), dict), key, "객체가 필요합니다.")
         _bounds(section[key].get("bounds"), key + ".bounds")

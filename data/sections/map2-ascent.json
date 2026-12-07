@@ -968,7 +968,7 @@
         },
         "first-landing": {
           "form": "balcony",
-          "support": {"asset": "wall-bracket", "span": [0.22, 1], "depth": 74}
+          "support": {"asset": "wall-bracket", "span": [0.22, 1], "depth": 74, "wall": "right-wall"}
         },
         "lower-step-a": {
           "form": "step",
@@ -985,7 +985,7 @@
         },
         "lower-landing": {
           "form": "balcony",
-          "support": {"asset": "wall-bracket", "span": [0.23, 1], "depth": 76}
+          "support": {"asset": "wall-bracket", "span": [0.23, 1], "depth": 76, "wall": "right-wall"}
         },
         "rail-dock": {
           "form": "gallery",
@@ -1009,6 +1009,13 @@
         }
       },
       "cover_gallery": {"wall": "upper-cover", "overhang": [466, 112]},
+      "shaft_wall_details": {
+        "left-wall-lower": {
+          "foot": true,
+          "fractures": [[-136, 982, -24, 1060], [-118, 2306, -18, 2376]]
+        },
+        "right-wall": {"fractures": [[1152, 1316, 1272, 1400]]}
+      },
       "platform_supports": [],
       "render_palette": {
         "background": [

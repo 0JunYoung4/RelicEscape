@@ -85,6 +85,7 @@ class Map2LayoutTests(unittest.TestCase):
         section = deepcopy(SECTION)
         self.assertEqual(set(section["platform_art"]) | {section["cover_gallery"]["wall"]}, set(section["route"]))
         balcony = section["platform_art"]["first-landing"]
+        unanchored = section["platform_art"]["lower-step-a"]["support"]
         for name, placement in (
             ("upper-cover", balcony), ("first-landing", {"form": "missing"}),
             ("first-landing", {**balcony, "mirror": 1}),
@@ -93,7 +94,7 @@ class Map2LayoutTests(unittest.TestCase):
             ("first-landing", {**balcony, "support": {**balcony["support"], "depth": 0}}),
             ("first-landing", {**balcony, "support": {**balcony["support"], "wall": "entry-floor"}}),
             ("first-landing", {**balcony, "support": {**balcony["support"], "wall": "upper-cover"}}),
-            ("first-landing", {**balcony, "support": {**balcony["support"], "collar": True}}),
+            ("first-landing", {**balcony, "support": {**unanchored, "collar": True}}),
         ):
             with self.subTest(name=name, placement=placement), self.assertRaisesRegex(ValueError, "platform_art"):
                 validate_ascent({**section, "platform_art": {name: placement}})

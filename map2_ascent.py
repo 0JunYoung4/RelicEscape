@@ -387,7 +387,11 @@ class Map2Ascent:
         left, right = self.section["corridor"]
         x1, bottom, x2, _ = bounds
         if x2 <= left or x1 >= right:
-            terrain_art.draw_shaft_wall(camera, bounds, mirrored=x1 >= right)
+            mirrored = x1 >= right
+            terrain_art.draw_shaft_wall(camera, bounds, mirrored=mirrored)
+            details = self.section["shaft_wall_details"].get(name)
+            if details:
+                terrain_art.draw_shaft_details(camera, bounds, details, mirrored=mirrored)
         else:
             chamber_left, chamber_bottom, chamber_right, chamber_top = self.gate["chamber_bounds"]
             if chamber_left <= x1 and x2 <= chamber_right and chamber_bottom <= bottom < chamber_top:

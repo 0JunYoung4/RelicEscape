@@ -25,6 +25,10 @@ MASONRY_PIXELS_PER_UNIT = 2
 SUPPORT_TINT = (168, 188, 202)
 SUPPORT_OVERLAP = 4
 OUTER_SEAL_TINT = (104, 122, 140)
+ROOT_TINT = (184, 201, 214)
+ROOT_SHADOW_DEPTH = 28
+FOOT_DEPTH = 44
+FOOT_TINT = (168, 190, 204)
 
 
 class Map2AscentBackground:
@@ -109,6 +113,7 @@ class Map2TerrainArt:
             raise ValueError("The map 2 platform image must contain two ends and a repeating center.")
         self.wall_face = load_image(WALL_DIRECTORY / "wall-course.png")
         self.shaft_wall = load_image(WALL_DIRECTORY / "shaft-wall.png")
+        self.shaft_fracture = load_image(WALL_DIRECTORY / "shaft-fracture.png")
         self.ceiling_face = load_image(WALL_DIRECTORY / "ceiling-course.png")
         self.stone_collar = load_image(SUMMIT_ASSETS / "stone-collar.png")
         self.wall_joint = (
@@ -116,7 +121,7 @@ class Map2TerrainArt:
             if any("wall" in (item.get("support") or {}) for item in placements.values()) else None
         )
         for image in (*self.platforms.values(), *self.supports.values(),
-                      self.wall_face, self.shaft_wall, self.ceiling_face, self.stone_collar):
+                      self.wall_face, self.shaft_wall, self.shaft_fracture, self.ceiling_face, self.stone_collar):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         if self.wall_joint is not None:
             pico.SDL_SetTextureBlendMode(self.wall_joint.texture, pico.SDL_BLENDMODE_BLEND)
@@ -176,22 +181,44 @@ class Map2TerrainArt:
                    tint=SUPPORT_TINT, crop=crop)
 
     def draw_wall_joint(self, name, camera, bounds, wall, face_width):
-        # Overlay the joint on the existing wall face, without widening the playable wall.
+        # Recess a continuation of the slab and its support inside the wall face.
         placement = self.placements[name]
         _, bottom, _, top = bounds
         left, wall_bottom, right, wall_top = wall
         mirrored = placement.get("mirror", False)
+        joint_width = min(face_width, self.wall_joint.w / MASONRY_PIXELS_PER_UNIT)
         if mirrored:
-            left = max(left, right - face_width)
+            left = max(left, right - joint_width)
         else:
-            right = min(right, left + face_width)
+            right = min(right, left + joint_width)
         crop = None if mirrored else (1, 0, 0, 1)
         low = max(wall_bottom, bottom - placement["support"]["depth"])
         high = min(wall_top, top)
-        draw_layer(self.wall_joint, camera, (left, low, right, high), crop=crop)
+        fade = (left, right) if mirrored else (right, left)
+        draw_layer(self.wall_joint, camera, (left, low, right, high), crop=crop,
+                   tint=ROOT_TINT, fade_range=fade)
         if placement["support"].get("collar", False):
             collar_top = min(high, bottom + self.stone_collar.h / (2 * MASONRY_PIXELS_PER_UNIT))
             self.draw_stone_collar(camera, (left, low, right, collar_top), mirrored=not mirrored)
+
+        root_width = min(right - left, PLATFORM_END_PIXELS / MASONRY_PIXELS_PER_UNIT)
+        root_left, root_right = (right - root_width, right) if mirrored else (left, left + root_width)
+        root_fade = (root_left, root_right) if mirrored else (root_right, root_left)
+        shadow_bottom = max(low, bottom - ROOT_SHADOW_DEPTH)
+        if shadow_bottom < bottom:
+            draw_layer(self.wall_joint, camera, (root_left, shadow_bottom, root_right, bottom),
+                       crop=crop, tint=(14, 22, 30), opacity=154, fade_range=root_fade,
+                       fade_bottom=bottom - shadow_bottom)
+
+        slab_bottom = max(bottom, wall_bottom)
+        if slab_bottom < high:
+            image = self.platforms[placement["form"]]
+            end_u = 1 - PLATFORM_END_PIXELS / image.w
+            u0, u1 = (end_u, 1) if mirrored else (1, end_u)
+            depth = top - bottom
+            draw_layer(image, camera, (root_left, slab_bottom, root_right, high),
+                       crop=(u0, (top - high) / depth, u1, (top - slab_bottom) / depth),
+                       tint=ROOT_TINT, fade_range=root_fade)
 
     def draw_stone_collar(self, camera, bounds, *, mirrored):
         left, bottom, right, top = bounds
@@ -240,6 +267,29 @@ class Map2TerrainArt:
         if outside[0] < outside[1]:
             # Widen the darkest texel from the same artwork for views beyond the tile's width.
             self._draw_wall_courses(image, camera, (outside[0], bottom, outside[1], top), (0, 0), phase=phase)
+
+    def draw_shaft_details(self, camera, bounds, details, *, mirrored):
+        crop = (1, 0, 0, 1) if mirrored else None
+        for fracture in details.get("fractures", ()):
+            draw_layer(self.shaft_fracture, camera, fracture, crop=crop,
+                       tint=SUPPORT_TINT, opacity=140, fade_edges=19)
+        if details.get("foot", False):
+            self._draw_shaft_foot(camera, bounds, mirrored=mirrored)
+
+    def _draw_shaft_foot(self, camera, bounds, *, mirrored):
+        left, bottom, right, top = bounds
+        image = self.ceiling_face
+        width = image.w / MASONRY_PIXELS_PER_UNIT
+        depth = min(FOOT_DEPTH, top - bottom)
+        v0 = 1 - depth * MASONRY_PIXELS_PER_UNIT / image.h
+        if mirrored:
+            right = min(right, left + width)
+            u0, u1, fade = 1, 1 - (right - left) / width, (right, left + (right - left) / 2)
+        else:
+            left = max(left, right - width)
+            u0, u1, fade = 1 - (right - left) / width, 1, (left, left + (right - left) / 2)
+        draw_layer(image, camera, (left, bottom, right, bottom + depth),
+                   crop=(u0, v0, u1, 1), tint=FOOT_TINT, fade_range=fade)
 
     def draw_ceiling(self, camera, bounds, *, outside):
         left, bottom, right, top = bounds

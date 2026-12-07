@@ -102,6 +102,7 @@ class AscentTerrainArtTests(unittest.TestCase):
             "wall-bracket": (384, 160),
             "wall-course": (240, 320),
             "shaft-wall": (896, 1280),
+            "shaft-fracture": (240, 168),
             "ceiling-course": (256, 144),
             "wall-joint": (128, 192),
             "stone-collar": (128, 52),
@@ -177,10 +178,14 @@ class AscentTerrainArtTests(unittest.TestCase):
         with patch("map2_ascent_art.draw_layer") as draw:
             self.art.draw_platform_support("left-balcony", self.camera, bounds, wall)
             self.art.draw_wall_joint("left-balcony", self.camera, bounds, wall, 120)
-        support, joint = draw.call_args_list
+        support, joint, shadow, root = draw.call_args_list
         self.assertEqual(support.args[2], (364, 2708, 644, 2776))
-        self.assertEqual(joint.args, (self.images["wall-joint"], self.camera, (280, 2708, 364, 2780)))
+        self.assertEqual(joint.args, (self.images["wall-joint"], self.camera, (300, 2708, 364, 2780)))
         self.assertIsNone(joint.kwargs["crop"])
+        self.assertEqual(shadow.args[2], (332, 2744, 364, 2772))
+        self.assertEqual(shadow.kwargs["fade_bottom"], 28)
+        self.assertEqual(root.args, (self.images["balcony"], self.camera, (332, 2772, 364, 2780)))
+        self.assertEqual(root.kwargs["crop"], (1 - 64 / 384, 80 / 88, 1, 1))
 
     def test_collar_stays_on_existing_masonry_of_the_right_lintel_joint(self):
         with patch("map2_ascent_art.draw_layer") as draw:
@@ -220,6 +225,16 @@ class AscentTerrainArtTests(unittest.TestCase):
             call(image, self.camera, (1120, -50, 1568, 20), crop=(1, 220 / 640, 0, 290 / 640)),
             call(image, self.camera, (1568, -50, 1720, 20), crop=(0, 220 / 640, 0, 290 / 640)),
         ])
+
+    def test_left_shaft_details_end_at_the_bottom_of_the_wall(self):
+        fracture = (-136, 982, -24, 1060)
+        with patch("map2_ascent_art.draw_layer") as draw:
+            self.art.draw_shaft_details(self.camera, (-252, 440, 0, 3038),
+                                        {"foot": True, "fractures": [fracture]}, mirrored=False)
+        chip, foot = draw.call_args_list
+        self.assertEqual(chip.args, (self.images["shaft-fracture"], self.camera, fracture))
+        self.assertEqual(foot.args, (self.images["ceiling-course"], self.camera, (-128, 440, 0, 484)))
+        self.assertEqual(foot.kwargs["crop"], (0, 1 - 88 / 144, 1, 1))
 
     def test_ceiling_course_keeps_exact_band_height_and_crops_the_pattern_at_ends(self):
         with patch("map2_ascent_art.draw_layer") as draw:

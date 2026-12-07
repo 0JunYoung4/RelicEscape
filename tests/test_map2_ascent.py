@@ -89,6 +89,12 @@ class AscentTests(unittest.TestCase):
             call(camera, (-252, 3300, 0, 3580), mirrored=False),
             call(camera, (1120, -420, 1372, 3580), mirrored=True),
         ])
+        self.assertEqual(art.draw_shaft_details.call_args_list, [
+            call(camera, (-252, 440, 0, 3038), stage.section["shaft_wall_details"]["left-wall-lower"],
+                 mirrored=False),
+            call(camera, (1120, -420, 1372, 3580), stage.section["shaft_wall_details"]["right-wall"],
+                 mirrored=True),
+        ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (660, 880, 710, 1048), mirrored=True),
             call(camera, (275, 1498, 305, 1580), mirrored=False),
