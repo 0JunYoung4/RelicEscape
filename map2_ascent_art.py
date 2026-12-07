@@ -108,6 +108,7 @@ class Map2TerrainArt:
         if any(image.w <= 2 * PLATFORM_END_PIXELS for image in self.platforms.values()):
             raise ValueError("The map 2 platform image must contain two ends and a repeating center.")
         self.wall_face = load_image(WALL_DIRECTORY / "wall-course.png")
+        self.shaft_wall = load_image(WALL_DIRECTORY / "shaft-wall.png")
         self.ceiling_face = load_image(WALL_DIRECTORY / "ceiling-course.png")
         self.stone_collar = load_image(SUMMIT_ASSETS / "stone-collar.png")
         self.wall_joint = (
@@ -115,7 +116,7 @@ class Map2TerrainArt:
             if any("wall" in (item.get("support") or {}) for item in placements.values()) else None
         )
         for image in (*self.platforms.values(), *self.supports.values(),
-                      self.wall_face, self.ceiling_face, self.stone_collar):
+                      self.wall_face, self.shaft_wall, self.ceiling_face, self.stone_collar):
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         if self.wall_joint is not None:
             pico.SDL_SetTextureBlendMode(self.wall_joint.texture, pico.SDL_BLENDMODE_BLEND)
@@ -200,22 +201,45 @@ class Map2TerrainArt:
         crop = (1, 0, 0, 1) if mirrored else None
         draw_layer(self.stone_collar, camera, (x1, max(bottom, top - height), x2, top), crop=crop)
 
-    def draw_wall_face(self, camera, bounds, *, mirrored):
+    @staticmethod
+    def _draw_wall_courses(image, camera, bounds, u_span, *, phase=0):
         left, bottom, right, top = bounds
         visible_bottom = max(bottom, camera.y)
         visible_top = min(top, camera.y + pico.canvas_height / camera.zoom)
         if visible_bottom >= visible_top:
             return
-        image = self.wall_face
         course = image.h / MASONRY_PIXELS_PER_UNIT
-        trim = max(0, 1 - (right - left) * MASONRY_PIXELS_PER_UNIT / image.w)
-        u0, u1 = (1, trim) if mirrored else (trim, 1)
         # Use world height as the phase so openings and viewport clipping keep the same courses.
-        for tile in range(floor(visible_bottom / course), ceil(visible_top / course)):
-            tile_top = (tile + 1) * course
-            low, high = max(bottom, tile * course), min(top, tile_top)
-            crop = (u0, (tile_top - high) / course, u1, (tile_top - low) / course)
+        for tile in range(floor((visible_bottom - phase) / course), ceil((visible_top - phase) / course)):
+            tile_bottom = phase + tile * course
+            tile_top = tile_bottom + course
+            low, high = max(bottom, tile_bottom), min(top, tile_top)
+            crop = (u_span[0], (tile_top - high) / course, u_span[1], (tile_top - low) / course)
             draw_layer(image, camera, (left, low, right, high), crop=crop)
+
+    def draw_wall_face(self, camera, bounds, *, mirrored):
+        left, _, right, _ = bounds
+        image = self.wall_face
+        trim = max(0, 1 - (right - left) * MASONRY_PIXELS_PER_UNIT / image.w)
+        self._draw_wall_courses(image, camera, bounds, (1, trim) if mirrored else (trim, 1))
+
+    def draw_shaft_wall(self, camera, bounds, *, mirrored):
+        left, bottom, right, top = bounds
+        image = self.shaft_wall
+        width = image.w / MASONRY_PIXELS_PER_UNIT
+        # Offset the mirrored course so the two walls do not repeat the same stones at the same height.
+        phase = (image.h * 3 // 8) / MASONRY_PIXELS_PER_UNIT if mirrored else 0
+        if mirrored:
+            right = left + width
+            outside = (right, camera.x + camera.view_width)
+        else:
+            left = right - width
+            outside = (camera.x, left)
+        self._draw_wall_courses(image, camera, (left, bottom, right, top), (1, 0) if mirrored else (0, 1),
+                                phase=phase)
+        if outside[0] < outside[1]:
+            # Widen the darkest texel from the same artwork for views beyond the tile's width.
+            self._draw_wall_courses(image, camera, (outside[0], bottom, outside[1], top), (0, 0), phase=phase)
 
     def draw_ceiling(self, camera, bounds, *, outside):
         left, bottom, right, top = bounds

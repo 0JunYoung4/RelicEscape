@@ -84,10 +84,12 @@ class AscentTests(unittest.TestCase):
             call.draw_platform_support(name, camera, slab, stage.platform_walls.get(name, (None, None))[1])
             for name, slab in slabs
         ])
+        self.assertEqual(art.draw_shaft_wall.call_args_list, [
+            call(camera, (-252, 440, 0, 3038), mirrored=False),
+            call(camera, (-252, 3300, 0, 3580), mirrored=False),
+            call(camera, (1120, -420, 1372, 3580), mirrored=True),
+        ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
-            call(camera, (-120, 440, 0, 3038), mirrored=False),
-            call(camera, (-120, 3300, 0, 3580), mirrored=False),
-            call(camera, (1120, -420, 1240, 3580), mirrored=True),
             call(camera, (660, 880, 710, 1048), mirrored=True),
             call(camera, (275, 1498, 305, 1580), mirrored=False),
             call(camera, (505, 1498, 530, 1520), mirrored=True),

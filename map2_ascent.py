@@ -382,22 +382,12 @@ class Map2Ascent:
         if -30 < x < self.width and -15 < y < self.height - 45:
             self.font.draw(x, y, text, color)
 
-    def _draw_wall(self, name, camera, bounds, colors):
+    def _draw_wall(self, name, camera, bounds):
         terrain_art = self.art.terrain
         left, right = self.section["corridor"]
-        x1, bottom, x2, top = bounds
-        width = self.section["wall_face_width"]
-        if x2 <= left:
-            rim = (max(x1, x2 - width), bottom, x2, top)
-            if camera.x < rim[0]:
-                self._rectangle(camera, (camera.x, bottom, rim[0], top), colors["wall_core"])
-            terrain_art.draw_wall_face(camera, rim, mirrored=False)
-        elif x1 >= right:
-            rim = (x1, bottom, min(x2, x1 + width), top)
-            view_right = camera.x + camera.view_width
-            if rim[2] < view_right:
-                self._rectangle(camera, (rim[2], bottom, view_right, top), colors["wall_core"])
-            terrain_art.draw_wall_face(camera, rim, mirrored=True)
+        x1, bottom, x2, _ = bounds
+        if x2 <= left or x1 >= right:
+            terrain_art.draw_shaft_wall(camera, bounds, mirrored=x1 >= right)
         else:
             chamber_left, chamber_bottom, chamber_right, chamber_top = self.gate["chamber_bounds"]
             if chamber_left <= x1 and x2 <= chamber_right and chamber_bottom <= bottom < chamber_top:
@@ -422,7 +412,7 @@ class Map2Ascent:
             if role in ("platform", "floor"):
                 terrain_art.draw_platform(obj["id"], camera, bounds)
             elif role == "wall":
-                self._draw_wall(obj["id"], camera, bounds, colors)
+                self._draw_wall(obj["id"], camera, bounds)
             elif role != "ceiling":
                 self._rectangle(camera, bounds, colors["platform"])
                 x1, y = map(round, camera.world_to_screen(bounds[0], bounds[3]))

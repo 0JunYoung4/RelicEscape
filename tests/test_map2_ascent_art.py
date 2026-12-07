@@ -101,6 +101,7 @@ class AscentTerrainArtTests(unittest.TestCase):
             "balcony": (384, 96),
             "wall-bracket": (384, 160),
             "wall-course": (240, 320),
+            "shaft-wall": (896, 1280),
             "ceiling-course": (256, 144),
             "wall-joint": (128, 192),
             "stone-collar": (128, 52),
@@ -200,6 +201,24 @@ class AscentTerrainArtTests(unittest.TestCase):
             call(image, self.camera, (1120, 0, 1240, 20), crop=(1, 140 / 160, 0, 1)),
             call(image, self.camera, (-120, -50, 0, -10), crop=(0, 10 / 160, 1, 50 / 160)),
             call(image, self.camera, (-120, 12, 0, 90), crop=(0, 70 / 160, 1, 148 / 160)),
+        ])
+
+    def test_shaft_wall_extends_its_own_dark_texels_and_preserves_openings(self):
+        self.camera.x, self.camera.view_width = -600, 2320
+        with (patch("map2_ascent_art.draw_layer") as draw,
+              patch.object(pico, "canvas_height", 540, create=True)):
+            self.art.draw_shaft_wall(self.camera, (-252, -50, 0, -10), mirrored=False)
+            self.art.draw_shaft_wall(self.camera, (-252, 12, 0, 90), mirrored=False)
+            self.art.draw_shaft_wall(self.camera, (1120, -50, 1372, 20), mirrored=True)
+
+        image = self.images["shaft-wall"]
+        self.assertEqual(draw.call_args_list, [
+            call(image, self.camera, (-448, -50, 0, -10), crop=(0, 10 / 640, 1, 50 / 640)),
+            call(image, self.camera, (-600, -50, -448, -10), crop=(0, 10 / 640, 0, 50 / 640)),
+            call(image, self.camera, (-448, 12, 0, 90), crop=(0, 550 / 640, 1, 628 / 640)),
+            call(image, self.camera, (-600, 12, -448, 90), crop=(0, 550 / 640, 0, 628 / 640)),
+            call(image, self.camera, (1120, -50, 1568, 20), crop=(1, 220 / 640, 0, 290 / 640)),
+            call(image, self.camera, (1568, -50, 1720, 20), crop=(0, 220 / 640, 0, 290 / 640)),
         ])
 
     def test_ceiling_course_keeps_exact_band_height_and_crops_the_pattern_at_ends(self):

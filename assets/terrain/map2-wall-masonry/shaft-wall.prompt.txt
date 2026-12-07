@@ -1,0 +1,18 @@
+# 맵 2 상승로의 외벽
+
+내장 ImageGen에 기존 벽 원화와 성채 상승로 실행 화면을 참고 이미지로 넣어 제작했다. 빛을 받는 안쪽 면, 어두운 바깥 석재와 후퇴하는 돌단을 한 장 안에 그렸다.
+
+- RelicEscape `wall-course.png`의 석재 크기와 청회색 팔레트
+- RelicEscape 성채 상승로의 상단 회랑 카메라 화면
+- `HK-CT-05`와 `HK-FC-04`에서 관찰한 어두운 근경 덩어리와 좁은 보행 면의 대비. 참고는 명암 구조와 실루엣에 한정했다.
+
+## 생성 프롬프트
+
+Use case: stylized-concept
+Asset type: one production texture for the left shaft wall of the original RelicEscape 2D side-scroller, mirrored for the right shaft wall. Create a rectangular fully OPAQUE image of one continuous old fortress wall, proportion roughly 7:10 portrait, edge to edge with NO blank bars or margins. Straight orthographic front elevation. All pixels are part of its solid form. The open shaft and light source are to the RIGHT but are completely outside the image. RIGHT edge is the collision-aligned inner masonry face with a subtle readable dark rim. Rightmost 25 percent has large staggered rough ashlar blocks in matte blue-grey slate (approx RGB 33–62, 54–79, 65–95). Show occasional deep chipped corners and rounded weathered noses in the stone shading while keeping the vertical play edge entirely inside the rectangular tile. There is a single fitted depth transition IN the same wall image: around the middle, irregular protruding courses and angled dark rock/buttress forms swallow the lit masonry in broad jagged staggered shadows. Stagger these transitions at different horizontal depths as you move up the tile, with subdued dark outlines and some still-identifiable blue-grey stone mass beyond the first readable layer. Avoid a simple soft gradient or perfectly vertical seam between the two areas. The leftmost ten percent stays a flat nearly black charcoal shadow (#070A0E) across the full tile height, with the remainder of the left half very dark and barely eye-readable, giving a natural opaque exterior beyond the play area. Main right edge moderately lit, never pale or contrasty enough to look climbable as small ledges. Dense weathered hand-painted detail but broad recognizable chunks; atmosphere of old shadowed ruins. The physical shape is still a single opaque wall. TOP AND BOTTOM MUST MEET SEAMLESSLY: keep the same width, profile and tone distribution of joints and shadow forms near both exact top and bottom edges, no frame or vignette, tile vertically. Fill the whole image.
+Inputs: the first reference is RelicEscape's original wall-course PNG for the familiar color and ashlar material. The second reference is RelicEscape's live level for the desired material lighting only; draw no scene, character, props, HUD or recognizable scenery.
+No scenery, pathways, floor, ledges, characters, roots, signs, letters, lamps, fog, light-effect overlay, glow, perspective depth, borders, cutout transparency, checkerboard or separate patches. This is one bespoke layered stone wall texture with a naturally irregular light-to-dark masonry boundary.
+
+## 내보내기
+
+896×1280픽셀로 맞추고 가장 밝은 우측을 통로 쪽으로 배치한다. 좌측 40픽셀을 바깥 암부 색 (7, 10, 14)에 맞추고 이웃 석재에 농도가 부드럽게 이어지게 했다. 세로 반복은 72픽셀 연결 구간을 두고 첫 행과 마지막 행이 일치하게 내보냈다. 같은 원화를 좌우 벽에 사용한다.
