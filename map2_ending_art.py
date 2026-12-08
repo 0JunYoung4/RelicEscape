@@ -1,5 +1,6 @@
 """Upper fortress masonry and its monumental rear sigil wall."""
 
+from copy import copy
 from math import ceil, floor
 
 from pico2d import pico2d as pico
@@ -13,12 +14,17 @@ from section_layout import collision_bounds
 
 TERRAIN = ASSET_ROOT / "terrain"
 FORTRESS = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
+MIDGROUND_DIRECTORY = TERRAIN / "map2-ending-midground-v1"
+MIDGROUND_ASSETS = ("fallen-column", "shattered-statue")
+BACK_PARALLAX = .32
+MIDGROUND_PARALLAX = .60
 MASONRY_CROP = (0, 0, .85, 1)
 BASEBOARD_CROP = (0, 0, 1, .43)
 PAVER_SAMPLES = ((5, 9, 91, 42), (102, 8, 181, 43), (283, 8, 362, 43))
-REAR_WALL_TINT = (86, 99, 111)
-PILASTER_TINT = (106, 122, 136)
-WINDOW_TINT = (37, 59, 72)
+REAR_WALL_TINT = (79, 95, 108)
+PILASTER_TINT = (93, 112, 126)
+WINDOW_TINT = (32, 49, 65)
+MIDGROUND_TINT = (173, 192, 204)
 OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
 # The feathered contour follows irregular stone edges and fades into the rock at its crown.
 FACE_CONTOUR = (
@@ -53,6 +59,16 @@ def _tile(image, camera, bounds, size, tint, screen_height, *, crop=(0, 0, 1, 1)
 def _wall_depth(x, y, tint):
     intensity = 1 - min(.48, max(0, (y - 120) * .00058))
     return tuple(round(channel * intensity) for channel in tint)
+
+
+def _layer_view(camera, room_bounds, camera_floor, factor):
+    view = copy(camera)
+    left, _, right, _ = room_bounds
+    # Keep the projection stable at the room center and aligned at the normal foot line.
+    anchor_x = left + max(0, (right - left - camera.view_width) / 2)
+    view.x = anchor_x + (camera.x - anchor_x) * factor
+    view.y = camera_floor + (camera.y - camera_floor) * factor
+    return view
 
 
 def _draw_paver_quad(image, camera, bounds, crop, tint, room_left, room_right, back):
@@ -96,6 +112,7 @@ class Map2EndingArt:
         self.floor_y = section["spawn"][1]
         self.wall_bounds = next(collision_bounds(obj) for obj in section["objects"] if obj.get("role") == "wall")
         self.recess = section["recess_bounds"]
+        self.camera_floor = section.get("camera", (0, -220, .55))[1]
         self.lights = section.get("exit_lights", ())
         self.bays = section.get("wall_bays", ())
         self.pilasters = section.get("wall_pilasters", ())
@@ -110,15 +127,30 @@ class Map2EndingArt:
         self.floor_samples = tuple((x0 / self.floor.w, y0 / self.floor.h,
                                     x1 / self.floor.w, y1 / self.floor.h)
                                    for x0, y0, x1, y1 in PAVER_SAMPLES)
+        self.midground = self._load_midground(section.get("midground", ()))
         self.slab = load_image(BACKDROP_IMAGE)
         self.sigil_light = load_image(TERRAIN / "opening-sigil-emission.png")
         pico.SDL_SetTextureBlendMode(self.window.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.slab.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.sigil_light.texture, pico.SDL_BLENDMODE_ADD)
 
+    def _load_midground(self, placements):
+        names = dict.fromkeys(item["asset"] for item in placements)
+        images = {name: load_image(MIDGROUND_DIRECTORY / f"{name}.png") for name in names}
+        for image in images.values():
+            pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
+        art = []
+        for item in placements:
+            image = images[item["asset"]]
+            left, bottom, right, top = item["bounds"]
+            scale = min((right - left) / image.w, (top - bottom) / image.h)
+            center = (left + right) / 2
+            half_width = image.w * scale / 2
+            art.append((image, (center - half_width, bottom, center + half_width, bottom + image.h * scale)))
+        return art
+
     def _draw_back_wall(self, camera, screen_height):
-        _, _, right, top = self.bounds
-        left = self.wall_bounds[2]
+        left, _, right, top = self.bounds
         floor_y = self.floor_y
         _tile(self.masonry, camera, (left, floor_y, right, top), (372, 540),
               REAR_WALL_TINT, screen_height, crop=MASONRY_CROP, shade=_wall_depth)
@@ -133,6 +165,19 @@ class Map2EndingArt:
                   PILASTER_TINT, screen_height, crop=(.74, 0, 1, 1), shade=_wall_depth)
             _tile(self.trim, camera, (x0 - 14, floor_y + 10, x1 + 14, floor_y + 62),
                   (width + 28, 52), PILASTER_TINT, screen_height, crop=BASEBOARD_CROP)
+        for center, width in self.debris:
+            bottom = self.floor_y + 23
+            half_width = width / 2
+            height = width * self.stone_chips.h / self.stone_chips.w
+            draw_layer(self.stone_chips, camera, (center - half_width, bottom, center + half_width, bottom + height),
+                       tint=(83, 106, 123), opacity=142)
+
+    def _draw_midground(self, camera):
+        for image, bounds in self.midground:
+            left, bottom, right, _ = bounds
+            width = right - left
+            draw_soft_light(camera, ((left + right) / 2, bottom + 3), (width * .52, 11), (7, 15, 23), 140)
+            draw_layer(image, camera, bounds, tint=MIDGROUND_TINT)
 
     def _draw_pavers(self, camera, left, bottom, right, top, shift, tint):
         stride = 252
@@ -200,10 +245,14 @@ class Map2EndingArt:
 
     def draw(self, camera, screen_height):
         pico.draw_rectangle(0, 0, camera.screen_width, screen_height, 10, 19, 27, filled=True)
-        self._draw_back_wall(camera, screen_height)
+        rear = _layer_view(camera, self.bounds, self.camera_floor, BACK_PARALLAX)
+        self._draw_back_wall(rear, screen_height)
         for light in self.lights:
             if light["layer"] == "background":
-                draw_soft_light(camera, light["center"], light["radius"], light["color"], light["opacity"])
+                draw_soft_light(rear, light["center"], light["radius"], light["color"], light["opacity"])
+        if self.midground:
+            middle = _layer_view(camera, self.bounds, self.camera_floor, MIDGROUND_PARALLAX)
+            self._draw_midground(middle)
 
         wall_left, wall_bottom, wall_right, wall_top = self.wall_bounds
         _tile(self.wall, camera, self.wall_bounds, (wall_right - wall_left, 845),
@@ -215,13 +264,6 @@ class Map2EndingArt:
         self._draw_recess(camera)
 
         self._draw_floor(camera, screen_height)
-        for center, width in self.debris:
-            bottom = self.floor_y + 23
-            half_width = width / 2
-            height = width * self.stone_chips.h / self.stone_chips.w
-            draw_soft_light(camera, (center, bottom + 1), (half_width, 4), (12, 19, 24), 52)
-            draw_layer(self.stone_chips, camera, (center - half_width, bottom, center + half_width, bottom + height),
-                       tint=(105, 117, 133), opacity=155)
         for light in self.lights:
             if light["layer"] == "play":
                 draw_soft_light(camera, light["center"], light["radius"], light["color"], light["opacity"])

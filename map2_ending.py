@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pico2d import pico2d as pico
 
-from map2_ending_art import Map2EndingArt
+from map2_ending_art import MIDGROUND_ASSETS, Map2EndingArt
 from player import WORLD_MARGIN
 from render_frame import clear_frame
 from save_menu import ui_font_path
@@ -60,6 +60,16 @@ def load_ending(path=PATH):
                 and wall[2] + span[1] / 2 <= span[0] <= right - span[1] / 2
                 for span in spans):
             raise ValueError(f"문양 전당의 {label}은 뒷벽 안에 양수 폭으로 배치해야 합니다.")
+    midground = section.setdefault("midground", [])
+    if not isinstance(midground, list):
+        raise ValueError("문양 전당의 중경은 석재 배치 목록이어야 합니다.")
+    for placement in midground:
+        if not isinstance(placement, dict) or placement.get("asset") not in MIDGROUND_ASSETS:
+            raise ValueError("문양 전당의 중경에는 등록된 석재 이미지가 필요합니다.")
+        bounds = placement.get("bounds")
+        if (not _numbers(bounds, 4)
+                or not (wall[2] <= bounds[0] < bounds[2] <= right and y <= bounds[1] < bounds[3] <= top)):
+            raise ValueError("문양 전당의 중경 범위는 바닥 위에 있고 폭과 높이가 양수여야 합니다.")
     section.setdefault("camera", [left, -220, .55])
     return section
 

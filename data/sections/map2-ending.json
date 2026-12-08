@@ -25,6 +25,16 @@
         [820, 52],
         [2315, 62]
       ],
+      "midground": [
+        {
+          "asset": "fallen-column",
+          "bounds": [1120, 31, 1770, 365]
+        },
+        {
+          "asset": "shattered-statue",
+          "bounds": [2470, 37, 3130, 535]
+        }
+      ],
       "objects": [
         {
           "id": "ending-floor",
