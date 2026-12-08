@@ -857,6 +857,48 @@
         "fall_line": 0.16,
         "response": 10
       },
+      "city_midground": {
+        "air_color": [30, 65, 76],
+        "air_mix": 0.40,
+        "anchor": [
+          -400,
+          -220
+        ],
+        "parallax": [
+          0.6,
+          0.6
+        ],
+        "placements": [
+          {
+            "asset": "facade",
+            "position": [
+              -130,
+              -560
+            ],
+            "width": 1000,
+            "tint": [
+              220,
+              230,
+              236
+            ],
+            "opacity": 255
+          },
+          {
+            "asset": "tower",
+            "position": [
+              1190,
+              -560
+            ],
+            "width": 1050,
+            "tint": [
+              213,
+              225,
+              233
+            ],
+            "opacity": 255
+          }
+        ]
+      },
       "lower_midground": {
         "anchor": [
           -400,

@@ -13,6 +13,8 @@ PATH = Path(__file__).resolve().parent / "data/sections/map2-ascent.json"
 H = STANDING_HITBOX_HEIGHT
 SECTION_ID = "map2-ascent"
 MIDGROUND_ASSETS = ("broken-arch", "broken-pillar", "collapsed-arch")
+CITY_MIDGROUND_ASSETS = ("facade", "tower")
+MIDGROUND_AIR_COLOR = (30, 65, 76)
 PLATFORM_FORMS = ("balcony", "step", "gallery", "gallery-band", "gallery-broken")
 PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches", "broken-spring", "broken-piers")
 EXTERIOR_ROOF_DEFAULTS = {
@@ -56,13 +58,18 @@ def _bounds(value, label):
     return values
 
 
-def _validate_lower_midground(settings, entry_origin):
-    label = "lower_midground"
+def _validate_midground(settings, entry_origin, *, label, assets):
     _require(isinstance(settings, dict), label, "객체가 필요합니다.")
-    settings = {"anchor": entry_origin, "parallax": [.60, .60], "placements": [], **settings}
+    settings = {"anchor": entry_origin, "parallax": [.60, .60], "placements": [],
+                "air_color": list(MIDGROUND_AIR_COLOR), "air_mix": 0, **settings}
     _vector(settings["anchor"], label + ".anchor")
     parallax = _vector(settings["parallax"], label + ".parallax")
     _require(all(0 <= factor <= 1 for factor in parallax), label + ".parallax", "0~1 범위가 필요합니다.")
+    air_color = _vector(settings["air_color"], label + ".air_color", 3)
+    _require(all(type(value) is int and 0 <= value <= 255 for value in air_color),
+             label + ".air_color", "RGB 0~255 정수가 필요합니다.")
+    _require(_number(settings["air_mix"]) and 0 <= settings["air_mix"] <= 1,
+             label + ".air_mix", "0~1 범위가 필요합니다.")
     placements = settings["placements"]
     _require(isinstance(placements, list), label + ".placements", "배열이 필요합니다.")
     validated = []
@@ -70,7 +77,7 @@ def _validate_lower_midground(settings, entry_origin):
         field = f"{label}.placements[{index}]"
         _require(isinstance(placement, dict), field, "객체가 필요합니다.")
         placement = {"tint": [255, 255, 255], "opacity": 255, "mirror": False, **placement}
-        _require(placement.get("asset") in MIDGROUND_ASSETS, field + ".asset", "등록된 중경 이미지가 필요합니다.")
+        _require(placement.get("asset") in assets, field + ".asset", "등록된 중경 이미지가 필요합니다.")
         _vector(placement.get("position"), field + ".position")
         width = placement.get("width")
         _require(_number(width) and width > 0, field + ".width", "양수가 필요합니다.")
@@ -183,8 +190,12 @@ def validate_ascent(section):
              "camera_settings", "0 < fall < foot < rise < 1 순서가 필요합니다.")
     _require(_number(camera["response"]) and camera["response"] > 0,
              "camera_settings.response", "양수가 필요합니다.")
-    section["lower_midground"] = _validate_lower_midground(
-        section.get("lower_midground", {}), camera["bounds"][:2])
+    section["lower_midground"] = _validate_midground(
+        section.get("lower_midground", {}), camera["bounds"][:2],
+        label="lower_midground", assets=MIDGROUND_ASSETS)
+    section["city_midground"] = _validate_midground(
+        section.get("city_midground", {}), camera["bounds"][:2],
+        label="city_midground", assets=CITY_MIDGROUND_ASSETS)
     face_width = section.setdefault("wall_face_width", H * .5)
     _require(_number(face_width) and face_width > 0, "wall_face_width", "양수가 필요합니다.")
     corridor = _vector(section.setdefault("corridor", [0, H * 8]), "corridor")

@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-08 맵2 원경경로는 map2-ascent-background-v3, city_midground는 facade/tower 두 투명 자산이다. 기존 Map2LowerMidground를 디렉터리별 재사용하며 city→기존ruins 순서로 렌더한다. air_mix0 기본은기존로딩, .40은최초SDL텍스처생성때RGB만혼합/원alpha유지. 구간JSON에서city_midground만추가했고기존모든키동일. preview_map2_exterior가원경단독/중경합성/숨김/복사카메라시차webp도출력. 63검사와1501프레임검수완료. [현재](../docs/map2-underground-city/README.md)
+
 - 2026-12-08 맵2 후경은 map2-ascent-background-v2, 오른쪽 돔은 exterior_roof 미술 설정이다. 오른벽 top2900, 돔은 비충돌 테라스 뒤쪽에 배치. 정상 문 PNG는 미사용이며 Map2SummitArt가 왼쪽 회랑을 렌더한다. 기존 발판·장치·카메라 유지, 회랑 끝 낙하 방지 바닥108 추가. tools/preview_map2_exterior.py로 입력1501프레임·전체/대표 카메라 재현. 다음 방은 기존처럼 미구현이며 수동 전체화면·성능은 미측정. [결과](../docs/map2-underground-city/README.md)
 
 - 2026-12-01 방패불꽃은 shield_block_effect.ShieldBlockImpact를기존hit_impacts에추가. ShieldSoldier생성때시트미리읽음, frames.duration/pivot으로221ms·좌우정렬, scale은GAMEPLAY.shield.block_spark_scale2.0. 새정면block분기에서body정면x/겹침중간y로1회생성, 좌표/방향고정. HitImpact.duration=.23추가·공통목록은각duration으로소멸. enter는기존clear, 주인공다음/전경이전에그림. 관련61검사·SDL좌우22프레임/반동4상태17프레임확인, 전체화면장시간/성능미측정. [재현·자산](../docs/shield-block-sparks.md)

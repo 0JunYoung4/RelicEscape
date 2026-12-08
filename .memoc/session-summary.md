@@ -13,6 +13,6 @@ tags:
 # Session Summary
 2026-12-08 (Asia/Seoul)
 
-- 맵2: 하늘 없는 지하 도시, 높이가 다른 두 건물. 낮은 오른쪽 돔·옥상, 왼쪽 정상은 문/아치 없는 회랑. docs/map2-underground-city/README.md
-- 기존 발판·장치 유지. 오른벽 top2900·회랑 바닥108 추가. SDL1501프레임 검수.
-- 발표 잠금 presentation.block_map2_entry, 개발 --map2-blockout.
+- 맵2 원경 v3(시차.25)와 도시 중경(.60) 분리. city_midground 공기색40%, 원alpha 유지. docs/map2-underground-city/README.md
+- 하늘 없는 두 건물, 오른쪽 낮은 돔, 왼쪽 문/아치 없는 회랑 유지. 이번 지형·장치 변경 없음.
+- SDL1501프레임·63검사·레이어 숨김/시차 확인. 개발 --map2-blockout, 발표 진입 잠금 유지.

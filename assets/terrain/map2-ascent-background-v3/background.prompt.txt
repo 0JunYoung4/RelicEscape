@@ -1,0 +1,13 @@
+맵 2 원경 분리 · 2026-12-08
+
+내장 image_gen으로 기존 background-v2에서 중간 거리의 큰 외벽·돔·회랑을 제거하고, 먼 도시의 낮은 대비 실루엣과 자연 암반 천장만 남겼다. 중경은 별도 투명 PNG로 제작했다.
+참고: 기존 지하 도시 원화와 SS-CC-04의 거리별 대비·공기층. 하늘·구름·햇빛은 없다.
+
+실제 생성 지시문:
+Use case: precise-object-edit.
+Asset type: opaque FAR BACKGROUND ONLY for RelicEscape 2D side-view game. Portrait 1024x1536.
+Edit target: Image 1, approved underground fortress city background. Image 2 is a depth/contrast study only (SS-CC-04); retain RelicEscape's own blue-grey/deep teal stone design.
+Primary request: separate the visual distances. Remove the large sharp nearer buildings currently occupying both edges, the prominent central domed building and the projecting broken bridge in the upper left. Those closer buildings will be independently drawn as transparent midground sprites in the game. In this far-only canvas leave the immense NATURAL CAVERN VAULT at the top, deep enclosed air and distant small city silhouettes in the lower/middle depths.
+Composition: same portrait orientation, orthographic side view. Broad quiet central negative space throughout. Distant fortress buildings vary in height but are relatively small, soft, desaturated and overlapping as quiet silhouettes, with only sparse tiny warm window points. No distinct large foreground facade, no crisp nearby arches, no black outlines around far buildings. The top 35% clearly shows massive dark craggy natural rock shelves and stalactite masses, not a masonry ceiling, with restrained weak mineral-reflected teal light from within rock. Lower depth recedes into bluish-teal subterranean haze. Preserve a coherent overall cave-city composition.
+Distance treatment: far buildings are reduced to large low-detail shapes, lower internal contrast, closer to the atmospheric color. No transparent buildings: this asset is fully opaque, its depth is in RGB contrast and material simplification. Far rocks remain recognizable but do not overpower future midground silhouettes.
+Critical invariants: fully underground, ABSOLUTELY NO SKY, clouds, moon, stars, sunlight, surface holes or outdoor horizon. No gameplay platforms, close side walls, actors, devices, UI, lettering or watermarks. No new doors or arch frames in the playable plane. This image is drawn behind separate medium-depth buildings and all existing gameplay art.

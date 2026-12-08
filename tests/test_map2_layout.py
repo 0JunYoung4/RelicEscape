@@ -38,7 +38,36 @@ class Map2LayoutTests(unittest.TestCase):
         self.assertEqual(section["platform_art"], {})
         self.assertEqual(section["lower_midground"], {
             "anchor": section["camera_settings"]["bounds"][:2], "parallax": [.60, .60], "placements": [],
+            "air_color": [30, 65, 76], "air_mix": 0,
         })
+
+    def test_city_midground_defaults_are_independent_of_geometry_and_ruin_assets(self):
+        section = deepcopy(SECTION)
+        original_objects = deepcopy(section["objects"])
+        section.pop("city_midground", None)
+        validate_ascent(section)
+        self.assertEqual(section["city_midground"], {
+            "anchor": section["camera_settings"]["bounds"][:2], "parallax": [.60, .60], "placements": [],
+            "air_color": [30, 65, 76], "air_mix": 0,
+        })
+        tower = {"asset": "tower", "position": [100, 400], "width": 300}
+        section["city_midground"] = {"placements": [tower]}
+        validate_ascent(section)
+        self.assertEqual(section["city_midground"]["placements"], [
+            {**tower, "tint": [255, 255, 255], "opacity": 255, "mirror": False},
+        ])
+        self.assertEqual(section["objects"], original_objects)
+        for grade in ({"air_mix": float("nan")}, {"air_mix": 1.1}, {"air_mix": True},
+                      {"air_color": [256, 50, 60]}, {"air_color": [30, 60]}):
+            invalid = deepcopy(section)
+            invalid["city_midground"].update(grade)
+            with self.subTest(grade=grade), self.assertRaisesRegex(ValueError, "city_midground"):
+                validate_ascent(invalid)
+        for asset in ("broken-pillar", "../background", None):
+            invalid = deepcopy(section)
+            invalid["city_midground"]["placements"][0]["asset"] = asset
+            with self.subTest(asset=asset), self.assertRaisesRegex(ValueError, "city_midground"):
+                validate_ascent(invalid)
 
     def test_lower_midground_defaults_and_validate_render_only_properties(self):
         prop = {"asset": "broken-arch", "position": [150, 40], "width": 300}

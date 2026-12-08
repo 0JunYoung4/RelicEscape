@@ -562,6 +562,7 @@ class Map2Ascent:
         colors = self.section["render_palette"]
         self.art.background.draw(camera, self.width, self.height, self.section["camera_settings"]["bounds"])
         if show_midground:
+            self.art.city_midground.draw(camera)
             self.art.midground.draw(camera)
         self.art.machinery.draw_track(camera, self.carriage.segments[0], self.carriage.direction, now)
         self._draw_terrain(camera, colors, show_hitboxes)

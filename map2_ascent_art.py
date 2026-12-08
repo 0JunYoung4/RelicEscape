@@ -3,18 +3,20 @@
 from copy import copy
 from math import ceil, floor
 
+from PIL import Image
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, load_image
 from map2_laser_art import Map2LaserArt
-from map2_layout import SECTION
+from map2_layout import MIDGROUND_AIR_COLOR, SECTION
 from map2_machinery import Map2MachineryArt
 from map2_summit_art import ASSET_DIRECTORY as SUMMIT_ASSETS, Map2SummitArt
 from player import ASSET_ROOT
 
 
-ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v2"
+ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v3"
 MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-lower-midground-v1"
+CITY_MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-city-midground-v1"
 PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-masonry"
 WALL_DIRECTORY = ASSET_ROOT / "terrain/map2-wall-masonry"
 EXTERIOR_ROOF_PATH = ASSET_ROOT / "terrain/map2-exterior-roof-v1/dome-spikes.png"
@@ -75,12 +77,43 @@ class Map2AscentBackground:
             draw_bottom = draw_top
 
 
+def _grade_midground_pixels(source, air_color, air_mix):
+    """Mix only RGB with the cavern air; keep every original coverage value."""
+    source = source.convert("RGBA")
+    air = Image.new("RGB", source.size, tuple(air_color))
+    graded = Image.blend(source.convert("RGB"), air, air_mix)
+    graded.putalpha(source.getchannel("A"))
+    return graded
+
+
+def _load_midground_image(path, air_color, air_mix):
+    if air_mix == 0:
+        return load_image(path)
+    with Image.open(path) as source:
+        pixels = _grade_midground_pixels(source, air_color, air_mix)
+    width, height = pixels.size
+    texture = pico.SDL_CreateTexture(pico.renderer, pico.SDL_PIXELFORMAT_RGBA32,
+                                     pico.SDL_TEXTUREACCESS_STATIC, width, height)
+    if not texture:
+        raise RuntimeError(pico.SDL_GetError())
+    if pico.SDL_UpdateTexture(texture, None, pixels.tobytes(), width * 4) != 0:
+        error = pico.SDL_GetError()
+        pico.SDL_DestroyTexture(texture)
+        raise RuntimeError(error)
+    image = pico.Image(texture)
+    pico.SDL_SetTextureScaleMode(texture, pico.SDL_ScaleModeLinear)
+    return image
+
+
 class Map2LowerMidground:
-    def __init__(self, settings):
+    def __init__(self, settings, *, directory=MIDGROUND_DIRECTORY):
         self.anchor = settings["anchor"]
         self.parallax = settings["parallax"]
         names = dict.fromkeys(placement["asset"] for placement in settings["placements"])
-        images = {name: load_image(MIDGROUND_DIRECTORY / f"{name}.png") for name in names}
+        air_color = settings.get("air_color", MIDGROUND_AIR_COLOR)
+        air_mix = settings.get("air_mix", 0)
+        images = {name: _load_midground_image(directory / f"{name}.png", air_color, air_mix)
+                  for name in names}
         for image in images.values():
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
         self.placements = []
@@ -328,6 +361,7 @@ class Map2TerrainArt:
 class Map2AscentArt:
     def __init__(self, section=SECTION):
         self.background = Map2AscentBackground()
+        self.city_midground = Map2LowerMidground(section["city_midground"], directory=CITY_MIDGROUND_DIRECTORY)
         self.midground = Map2LowerMidground(section["lower_midground"])
         self.terrain = Map2TerrainArt(section["platform_art"], cover_gallery=section.get("cover_gallery") is not None,
                                      exterior_roof=section.get("exterior_roof"))

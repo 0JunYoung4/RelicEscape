@@ -1,6 +1,7 @@
 """Render the underground city after replaying the unchanged ascent inputs."""
 
 from argparse import ArgumentParser
+from copy import copy
 import json
 import os
 from pathlib import Path
@@ -19,16 +20,43 @@ from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
 from map2_ascent import Map2Ascent
 from map2_layout import load_ascent
 from player import Player, WORLD_MARGIN
+from render_frame import clear_frame
 from tools.preview_lower_route_a import read_render
 from tools.verify_map2_ascent import AscentDriver
 
 
 OVERVIEW_ZOOM = .75
+DEPTH_PAN_DISTANCE = 320
+DEPTH_PAN_STEPS = 16
+DEPTH_FRAME_DURATION_MS = 80
 
 
 def discharge_time(stage):
     timing = stage.laser["timing"]
     return timing["off"] + timing["warning"] + timing["active"] / 2
+
+
+def depth_samples(driver, relic, output):
+    """Inspect independent layers and camera translation without advancing the replay."""
+    stage, camera = driver.stage, driver.camera
+    clear_frame()
+    stage.art.background.draw(camera, stage.width, stage.height, stage.section["camera_settings"]["bounds"])
+    read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).save(output / "far-only.png")
+    stage.art.city_midground.draw(camera)
+    stage.art.midground.draw(camera)
+    read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).save(output / "far-and-midground.png")
+    stage.draw(driver.player, camera, driver.health, driver.travel, relic, driver.now, show_midground=False)
+    read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).save(output / "without-midground.png")
+
+    view = copy(camera)
+    frames = []
+    for step in range(DEPTH_PAN_STEPS + 1):
+        view.y = camera.y + DEPTH_PAN_DISTANCE * (step / DEPTH_PAN_STEPS - .5)
+        stage.draw(driver.player, view, driver.health, driver.travel, relic, driver.now)
+        frames.append(read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
+    sequence = frames + frames[-2:0:-1]
+    sequence[0].save(output / "depth-parallax.webp", save_all=True, append_images=sequence[1:],
+                     duration=DEPTH_FRAME_DURATION_MS, loop=0, quality=85, method=4)
 
 
 def replay(output):
@@ -48,6 +76,7 @@ def replay(output):
         still("entry")
         driver.reach_dock()
         still("rail-dock")
+        depth_samples(driver, relic, output)
         driver.ride_rail()
         still("rail-arrival", active_laser=True)
         driver.place_relic()

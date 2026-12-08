@@ -133,10 +133,11 @@ class AscentTests(unittest.TestCase):
         stage = driver.stage
         layers = Mock()
         with (patch.object(stage.art.background, "draw", layers.far),
+              patch.object(stage.art.city_midground, "draw", layers.city),
               patch.object(stage.art.midground, "draw", layers.middle),
               patch.object(stage, "_draw_terrain", layers.terrain)):
             stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, driver.now)
-            self.assertEqual([item[0] for item in layers.mock_calls], ["far", "middle", "terrain"])
+            self.assertEqual([item[0] for item in layers.mock_calls], ["far", "city", "middle", "terrain"])
             layers.reset_mock()
             stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, driver.now,
                        show_midground=False)

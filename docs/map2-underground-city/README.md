@@ -4,6 +4,21 @@
 
 ![현재 맵 2 전체](overview.png)
 
+## 원경과 중경 분리
+
+먼 도시의 실루엣과 암반 천장은 원경 원화 v3, 중간 거리의 외벽과 둥근 탑은 독립 투명 PNG 두 장으로 분리했다. 원경의 작은 형태·낮은 대비와 중경의 읽히는 창·띠장·겹침이 서로 다른 거리를 나타낸다. 실제 지형은 기존의 선명한 접촉면을 유지한다.
+
+| 거리 | 표현과 움직임 |
+| --- | --- |
+| 원경 | 안개 속 먼 도시와 암반 천장, 시차0.25 |
+| 도시 중경 | 독립 건물 두 종류, RGB 공기색40% 혼합·원알파 보존, 시차0.60 |
+| 기존 유적 중경 | 입구 주변 부서진 아치와 기둥, 시차0.60 |
+| 플레이 영역 | 벽·발판·장치·캐릭터, 시차1.00 |
+
+[원경 단독](far-only.png) · [원경+중경](far-and-midground.png) · [중경 숨김](without-midground.png) · [움직이는 시차 비교](depth-parallax.webp)
+
+시차 비교는 레일 출발대 상태에서 카메라만 위아래로 이동한 검수용 화면이다. 입력 재생 중 캐릭터 위치나 카메라 설정을 바꾸지 않고 별도 카메라 복사본으로 만들었다. 중경의 배치와 공기색은 구간 JSON에서 조절하며, 이번 거리 분리 작업에서 지형·충돌·장치·카메라·기존 돔·정상 회랑은 바꾸지 않았다.
+
 ## 배치와 판정
 
 - 기존 점프 발판들의 좌표·크기·충돌, 석궁·레일·장치실·레이저·체크포인트·도착 트리거와 카메라 설정은 유지했다.
@@ -15,7 +30,7 @@
 
 기존 `AscentDriver`의 키 입력을 재생했다. 경로 중 캐릭터 위치를 강제로 옮기지 않고 석궁 발사·유물 이동, 발판 상승, 레일 이동, 유물 설치·장치실·차폐문 개방·복귀, 엄폐 벽점프와 체크포인트를 거쳐 정상 왼쪽 회랑까지 1,501프레임 동안 이동했다. 정상과 체크포인트 도달을 확인했고 피해는 없었다. [재생 기록](verification.json)
 
-관련 자동 검사 60개를 통과했다. 후경의 여러 화면비·이음새·시차, 기존 장치·충돌·복구, 낮아진 옥상과 회랑 끝 보행을 검증했다.
+관련 자동 검사 63개를 통과했다. 후경의 여러 화면비·이음새·시차, 중경의 설정·합성 순서·공기색과 원알파 보존, 기존 장치·충돌·복구와 회랑 끝 보행을 검증했다.
 
 ![정상 왼쪽으로 계속되는 회랑과 낮은 오른쪽 건물](left-passage.png)
 
@@ -30,4 +45,4 @@
 .\.venv\Scripts\python.exe -m unittest tests.test_map2_layout tests.test_map2_ascent_art tests.test_map2_ascent tests.test_map2_integration tests.test_map2_laser_art
 ```
 
-[후경 원화·제작 지시문](../../assets/terrain/map2-ascent-background-v2/README.md) · [돔 원화·배치](../../assets/terrain/map2-exterior-roof-v1/README.md) · [정상 회랑 렌더](../../assets/terrain/map2-summit/README.md)
+[원경 원화·제작 지시문](../../assets/terrain/map2-ascent-background-v3/README.md) · [도시 중경·제작 지시문](../../assets/terrain/map2-city-midground-v1/README.md) · [돔 원화·배치](../../assets/terrain/map2-exterior-roof-v1/README.md) · [정상 회랑 렌더](../../assets/terrain/map2-summit/README.md)

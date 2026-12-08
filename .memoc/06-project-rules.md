@@ -17,6 +17,8 @@ Durable user and project preferences live here. Update when the user gives a rul
 
 ## Operating Rules
 
+- 2026-12-08 사용자 지정: 맵 2의 먼 도시 원경과 중간 거리 건물을 구분해 표현한다. 독립 자산과 배치·대비·시차로 거리를 나누며, 단일 원화에 가까운 건물까지 합쳐 두지 않는다. [현재 분리](../docs/map2-underground-city/README.md#원경과-중경-분리)
+
 - 2026-12-08 사용자 지정: 맵 2는 하늘 없는 지하 도시에서 높이가 다른 두 건물이 마주 보는 통로다. 한쪽 건물은 돔 지붕과 가시에서 끝나며 지붕 위로 벽을 이어 세우지 않는다. 돔 전체를 보이게 카메라를 바꿀 필요는 없다. 정상 왼쪽은 문·아치를 세우지 않고 시작점처럼 왼쪽으로 쭉 이어지는 회랑으로 표현한다. [현재 구현](../docs/map2-underground-city/README.md)
 
 - 새 코드는 변경 가능한 값과 동작을 분리하고 불필요한 하드코딩을 피한다. 기존 설정과 데이터 구조를 우선 재사용한다. [프로젝트 기본 원칙](../AGENTS.md#data-driven-code) · [설정 구조](../docs/data-driven-gameplay.md)

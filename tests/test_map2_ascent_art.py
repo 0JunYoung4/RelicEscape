@@ -4,10 +4,14 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
 
+from PIL import Image
 from pico2d import pico2d as pico
 
 from main import Camera
-from map2_ascent_art import Map2AscentBackground, Map2LowerMidground, Map2TerrainArt
+from map2_ascent_art import (
+    CITY_MIDGROUND_DIRECTORY, Map2AscentBackground, Map2LowerMidground, Map2TerrainArt,
+    _grade_midground_pixels,
+)
 
 
 class AscentBackgroundTests(unittest.TestCase):
@@ -59,6 +63,41 @@ class AscentBackgroundTests(unittest.TestCase):
 
 
 class AscentMidgroundArtTests(unittest.TestCase):
+    def test_air_color_lifts_dark_pixels_without_changing_cutout_coverage(self):
+        source = Image.new("RGBA", (3, 1))
+        samples = [(0, 0, 0, 255), (255, 255, 255, 128), (100, 40, 200, 0)]
+        source.putdata(samples)
+        graded = _grade_midground_pixels(source, (30, 65, 76), .4)
+        self.assertEqual([graded.getpixel((x, 0)) for x in range(3)], [
+            (12, 26, 30, 255), (165, 179, 183, 128), (72, 50, 150, 0),
+        ])
+        self.assertEqual(source.getchannel("A").tobytes(), graded.getchannel("A").tobytes())
+        self.assertEqual([source.getpixel((x, 0)) for x in range(3)], samples)
+
+    def test_city_buildings_keep_full_opacity_and_use_middle_distance_motion(self):
+        image = SimpleNamespace(w=200, h=400, texture=object())
+        settings = {"anchor": [-400, -220], "parallax": [.60, .60], "placements": [
+            {"asset": "tower", "position": [100, 40], "width": 100,
+             "tint": [160, 180, 190], "opacity": 255, "mirror": False},
+        ]}
+        with (patch("map2_ascent_art.load_image", return_value=image) as load,
+              patch.object(pico, "SDL_SetTextureBlendMode")):
+            layer = Map2LowerMidground(settings, directory=CITY_MIDGROUND_DIRECTORY)
+        self.assertEqual(load.call_args.args[0], CITY_MIDGROUND_DIRECTORY / "tower.png")
+        camera = Camera(960, 1920, zoom=.5, y=-220)
+        camera.x = -400
+        with patch("map2_ascent_art.draw_layer") as draw:
+            layer.draw(camera)
+            camera.x += 100
+            camera.y += 80
+            layer.draw(camera)
+        before, after = draw.call_args_list
+        before_x, before_y = before.args[1].world_to_screen(100, 40)
+        after_x, after_y = after.args[1].world_to_screen(100, 40)
+        self.assertEqual((before_x - after_x, before_y - after_y), (30, 24))
+        self.assertEqual(after.kwargs["opacity"], 255)
+        self.assertEqual((camera.x, camera.y), (-300, -140))
+
     def test_layer_loads_unique_textures_and_preserves_the_entry_anchor(self):
         image = SimpleNamespace(w=200, h=400, texture=object())
         settings = {"anchor": [-400, -220], "parallax": [.60, .60], "placements": [
