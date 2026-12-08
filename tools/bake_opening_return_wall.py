@@ -1,7 +1,7 @@
 """Bake the opening wall's painted face and exposed stone edge into sprite poses."""
 
 import json
-from math import ceil, cos, floor, pi, sin
+from math import ceil, cos, floor, radians, sin
 from pathlib import Path
 import sys
 
@@ -17,6 +17,8 @@ from opening_return_art import BRIDGE_EDGE, BRIDGE_LEFT, ORIGINAL_WALL_LENGTH
 SOURCE = ROOT / "assets/terrain/opening-return-wall-fall-v2.png"
 OUTPUT = SOURCE.with_stem("opening-return-wall-fall-v3")
 POSE_ANGLES = (0, 2, 5, 9, 14, 20, 27, 34, 42, 50, 58, 66, 73, 79, 84, 88, 90)
+FALL_HEADING = radians(40)  # From screen left toward the viewer, in the XZ plane.
+CAMERA_ELEVATION = .29
 GUTTER = 6
 ROW_LIMIT = 1664
 
@@ -45,12 +47,11 @@ def wall_materials(reference, first):
     return lit_face, toned(painted_face, (.53, .55, .59)), cut_stone
 
 
-def build_profile(lit, painted, stone, turn, progress, landing_pixels):
-    # As the face turns up toward the ground plane, more of the stone's thickness becomes visible.
-    thickness = round((landing_pixels - 26) * turn ** 1.15)
+def build_profile(lit, painted, stone, turn, forward, progress, landing_pixels):
+    # The perspective from the near edge exposes more of the rough side during the fall.
+    thickness = round((landing_pixels - 26) * turn ** 1.15 + 34 * forward)
     face_width = round(lit.width + (26 - lit.width) * turn ** 1.55)
-    exposure = min(1.0, progress / .60)
-    exposure = exposure * exposure * (3 - 2 * exposure)
+    exposure = ease(progress / .60)
     # Dim the light where the wall detaches, retaining a little light in the original central seam.
     blend_row = [
         round(255 * exposure * min(1, .77 + abs(x / lit.width - .54) * 1.28))
@@ -70,39 +71,65 @@ def build_profile(lit, painted, stone, turn, progress, landing_pixels):
             first = next((x for x in range(face_width) if mask[x, y] >= 128), None)
             if first is None:
                 continue
+            near_light = round(34 * forward * (1 - y / lit.height))
             # The side meets the cut-out silhouette row by row, including the original rock chips.
             for x, gain in enumerate(shade):
-                color = tuple(channel * gain // 255 for channel in edge_pixels[x, y])
+                color = tuple(channel * (gain + near_light) // 255 for channel in edge_pixels[x, y])
                 profile.putpixel((first + x, y), (*color, min(255, 75 + x * 87)))
     profile.alpha_composite(face, (thickness, 0))
     return profile, thickness + face_width / 2
 
 
+def ease(value):
+    value = min(1.0, max(0.0, value))
+    return value * value * (3 - 2 * value)
+
+
 def sprite_pose(lit, painted, stone, first, final, angle, progress):
     units = first["size"][1] / lit.height
     thickness_pixels = round(final["size"][1] / units)
-    s, c = (1, 0) if angle == 90 else (sin(angle * pi / 180), cos(angle * pi / 180))
-    profile, hinge = build_profile(lit, painted, stone, s, progress, thickness_pixels)
-    # The wall's long axis rotates around its foot. Keep both axis vectors at unit length.
-    # The lowest edge stays on the cave floor, so the whole slab lands above it.
-    hinge_offset = -s * hinge
-    corners = [
-        (c * (x - hinge) + s * (y - profile.height),
-         -s * (x - hinge) + c * (y - profile.height) + hinge_offset)
-        for x in (0, profile.width) for y in (0, profile.height)
-    ]
+    turn, rise = (1, 0) if angle == 90 else (sin(radians(angle)), cos(radians(angle)))
+    # Pitch the long axis around the foot into (-X, +Z). Bring the grounded pose
+    # onto the side-view floor line as the perspective closes at the end of the fall.
+    settle = ease((angle - 63) / (90 - 63))
+    leftward = turn * (cos(FALL_HEADING) + settle * (1 - cos(FALL_HEADING)))
+    forward = turn * sin(FALL_HEADING) * (1 - settle)
+    # Calibrate the focal distance to keep the projected reach close to the resting length.
+    focal_length = .86 * lit.height * sin(FALL_HEADING) / (1 - cos(FALL_HEADING))
+    depth = forward * ease(angle / 27) / focal_length
+    profile, hinge = build_profile(lit, painted, stone, turn, forward, progress, thickness_pixels)
+    hinge_offset = -turn * hinge
+    # Leave the low edge level with the floor even when the near end is magnified.
+    vertical = max(rise - forward * CAMERA_ELEVATION, -hinge_offset * depth)
+
+    def project(u, v):
+        # v is negative toward the crown, so its positive Z makes it larger.
+        scale = 1 / (1 + depth * v)
+        return ((rise * u + leftward * v) * scale,
+                (-turn * u + vertical * v) * scale + hinge_offset)
+
+    corners = [project(x - hinge, y - profile.height)
+               for x in (0, profile.width) for y in (0, profile.height)]
     left, top = floor(min(x for x, _ in corners)), floor(min(y for _, y in corners))
-    right, bottom = ceil(max(x for x, _ in corners)), ceil(max(y for _, y in corners))
+    right = ceil(max(x for x, _ in corners))
+    # Invert the two projected axes, then undo the shared perspective divide.
+    determinant = rise * vertical + leftward * turn
+    row = top - hinge_offset
+    u = (vertical / determinant, -leftward / determinant,
+         (vertical * left - leftward * row) / determinant)
+    v = (turn / determinant, rise / determinant, (turn * left + rise * row) / determinant)
+    w = (-depth * v[0], -depth * v[1], 1 - depth * v[2])
+    source_u = tuple((value + hinge * weight) / w[2] for value, weight in zip(u, w))
+    source_v = tuple((value + profile.height * weight) / w[2] for value, weight in zip(v, w))
     image = profile.transform(
-        (right - left, bottom - top), Image.Transform.AFFINE,
-        (c, -s, c * left - s * (top - hinge_offset) + hinge,
-         s, c, s * left + c * (top - hinge_offset) + profile.height),
+        (right - left, -top), Image.Transform.PERSPECTIVE,
+        (*source_u, *source_v, w[0] / w[2], w[1] / w[2]),
         resample=Image.Resampling.BICUBIC,
     )
     base = first["position"][0] + first["size"][0] / 2
     rest = final["position"][0] + final["size"][0]
-    base += (rest - base) * s
-    position = [round(base + left * units, 3), -bottom * units]
+    base += (rest - base) * turn
+    position = [round(base + left * units, 3), 0]
     size = [image.width * units, image.height * units]
     return image, {"position": position, "size": size}
 
