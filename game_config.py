@@ -215,7 +215,7 @@ class Map2PassageTuning:
 class OpeningReturnTuning:
     pan_duration: float = .6
     tremor_duration: float = .55
-    emerge_delay: float = 1.35
+    emerge_delay: float = 1.55
     emerge_duration: float = .8
     pan_distance: float = 580.0
     shake_pixels: float = 8.0

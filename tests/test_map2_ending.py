@@ -124,6 +124,7 @@ class EndingRoomTests(unittest.TestCase):
         self.assertTrue(all(sample[3] == visits[4][1][0] for sample in return_frames if sample[0] < 0))
         self.assertTrue(any(active and age >= opening_return.EMERGE_AGE for age, active, *_ in return_frames))
         self.assertTrue(all(bridged == (age >= opening_return.BRIDGE_IMPACT) for age, bridged in bridge_states))
+        self.assertTrue(any(bridged and age < opening_return.EMERGE_AGE for age, bridged in bridge_states))
         self.assertTrue(opening_cave.PIT_LEFT < walk_positions[0][0] < opening_cave.END_WALL_X)
         self.assertLess(walk_positions[-1][0], opening_cave.PIT_LEFT)
         self.assertTrue(all(y == opening_cave.GROUND_Y for _, y in walk_positions))

@@ -14,12 +14,15 @@ from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 
 
 FRACTURE_ATLAS = ASSET_ROOT / "terrain/opening-return-fracture.png"
-WALL_FALL_ATLAS = ASSET_ROOT / "terrain/opening-return-wall-fall.png"
+WALL_FALL_ATLAS = ASSET_ROOT / "terrain/opening-return-wall-fall-v2.png"
 WALL_FALL_LAYOUT = WALL_FALL_ATLAS.with_suffix(".json")
 WALL_SHADOW_TINT = (135, 160, 186)
 GATE_CENTER = END_WALL_X + 51
-BRIDGE_IMPACT = .92
-BRIDGE_EDGE = 88
+BRIDGE_IMPACT = 1.28
+BRIDGE_EDGE = 120
+ORIGINAL_WALL_LENGTH = 744
+IMPACT_DUST_DURATION = .79
+IMPACT_DUST_STAGGER = .026
 # Height above the floor and irregular offsets from the painted gate's center.
 BREACH = (
     (0, -156, 149), (42, -161, 152), (91, -148, 135), (137, -163, 150),
@@ -92,6 +95,10 @@ def _wall_frames(atlas, layout_path):
         raise ValueError("문양벽 애니메이션은 0에서 시작하고 1에서 착지해야 합니다.")
     if left > PIT_LEFT - END_WALL_X or left + width < 0 or not isclose(bottom + height, 0, abs_tol=1e-6):
         raise ValueError("착지한 문양벽 스프라이트는 구덩이 양쪽에 닿고 바닥 높이와 맞아야 합니다.")
+    upright_height = result[0][3][1]
+    if (not isclose(upright_height, ORIGINAL_WALL_LENGTH, rel_tol=.035)
+            or not isclose(width, upright_height, rel_tol=.025)):
+        raise ValueError("문양벽은 서 있을 때와 바닥에 누웠을 때 같은 길이를 유지해야 합니다.")
     return tuple(result)
 
 
@@ -100,6 +107,12 @@ class OpeningReturnArt:
         self.wall_atlas = load_image(WALL_FALL_ATLAS)
         self.wall_frames = _wall_frames(self.wall_atlas, WALL_FALL_LAYOUT)
         self.wall_starts = tuple(frame[0] for frame in self.wall_frames)
+        self.plate_left = END_WALL_X + self.wall_frames[-1][2][0]
+        moving_left = END_WALL_X + min(position[0] for _, _, position, _ in self.wall_frames)
+        moving_right = END_WALL_X + max(position[0] + size[0] for _, _, position, size in self.wall_frames)
+        self.visible_span = (min(GATE_CENTER - 580, moving_left - 300), max(GATE_CENTER + 580, moving_right))
+        self.dust_origins = (self.plate_left + 18, self.plate_left + 56, self.plate_left + 108,
+                             PIT_LEFT - 55, PIT_LEFT - 18, PIT_LEFT + 35, PIT_LEFT + 94, END_WALL_X - 35)
         self.shards = load_image(FRACTURE_ATLAS)
         pico.SDL_SetTextureBlendMode(self.wall_atlas.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.shards.texture, pico.SDL_BLENDMODE_BLEND)
@@ -109,7 +122,8 @@ class OpeningReturnArt:
                            for row in (1, 0) for column in range(3))
 
     def _visible(self, camera):
-        return camera.x - 580 < GATE_CENTER < camera.x + camera.view_width + 580
+        left, right = self.visible_span
+        return camera.x < right and camera.x + camera.view_width > left
 
     def _draw_breach(self, camera, amount):
         vertices = vertex_buffer(len(BREACH) * 10)
@@ -146,8 +160,11 @@ class OpeningReturnArt:
         index = bisect_right(self.wall_starts, progress) - 1
         _, source, (left, bottom), (width, height) = self.wall_frames[index]
         x, y = camera.world_to_screen(END_WALL_X + left, GROUND_Y + bottom)
-        exposure = _ease(progress / .48)
-        tint = tuple(round(channel + (255 - channel) * exposure) for channel in WALL_SHADOW_TINT)
+        # The first frame is cut from the already lit cave wall. Only the authored poses emerge from shadow.
+        tint = (255, 255, 255)
+        if index != 0:
+            exposure = _ease(progress / .48)
+            tint = tuple(round(channel + (255 - channel) * exposure) for channel in WALL_SHADOW_TINT)
         pico.SDL_SetTextureColorMod(self.wall_atlas.texture, *tint)
         self.wall_atlas.clip_draw_to_origin(*source, x, y, width * camera.zoom, height * camera.zoom)
 
@@ -181,13 +198,14 @@ class OpeningReturnArt:
             for cell, x, width, angle in SETTLED_STONES:
                 self._draw_stone(camera, cell, GATE_CENTER + x, GROUND_Y, width, angle,
                                  (102, 122, 141), round(239 * settle), clip_floor=True)
-            for cell, x, width, angle in ((3, -9, 49, -.16), (0, 17, 35, .12)):
-                self._draw_stone(camera, cell, PIT_LEFT + x, GROUND_Y, width, angle,
+            for cell, x, width, angle in ((3, self.plate_left + 12, 49, -.16), (0, PIT_LEFT + 17, 35, .12)):
+                self._draw_stone(camera, cell, x, GROUND_Y, width, angle,
                                  (84, 104, 123), round(196 * settle), clip_floor=True)
 
     def draw_rubble(self, camera, elapsed):
         """Cast small edge chips and impact dust in front of the silhouettes."""
-        if not 0 < elapsed < 1.72 or not self._visible(camera):
+        dust_end = BRIDGE_IMPACT + IMPACT_DUST_DURATION + (len(self.dust_origins) - 1) * IMPACT_DUST_STAGGER
+        if not 0 < elapsed < dust_end or not self._visible(camera):
             return
         for cell, x, height, width, delay, velocity_x, velocity_y, spin in FALLING_STONES:
             age = elapsed - delay
@@ -200,12 +218,12 @@ class OpeningReturnArt:
             fade = _ease(age / .12) * (1 - _ease((age - .76) / .36))
             self._draw_stone(camera, cell, GATE_CENTER + x + velocity_x * age,
                              y, width * growth, spin * age, (150, 172, 193), round(238 * fade))
-        for index in range(8):
-            age = elapsed - BRIDGE_IMPACT - index * .026
-            if not 0 < age < .79:
+        for index, origin in enumerate(self.dust_origins):
+            age = elapsed - BRIDGE_IMPACT - index * IMPACT_DUST_STAGGER
+            if not 0 < age < IMPACT_DUST_DURATION:
                 continue
-            spread = _ease(age / .11) * (1 - _ease((age - .24) / .55))
-            center = (PIT_LEFT + 27 * index - age * (42 + index * 13),
+            spread = _ease(age / .11) * (1 - _ease((age - .24) / (IMPACT_DUST_DURATION - .24)))
+            center = (origin - age * (42 + index * 13),
                       GROUND_Y + 12 + age * (37 + index * 11))
             draw_soft_light(camera, center, (48 + 115 * age, 19 + 68 * age),
                             (67, 82, 94), round((117 - 8 * index) * spread))
