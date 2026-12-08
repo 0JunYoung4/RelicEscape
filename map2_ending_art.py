@@ -7,7 +7,6 @@ from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from map2_ascent_art import _load_midground_image
-from opening_cave import BACKDROP_IMAGE, GROUND_Y as OPENING_GROUND_Y, WORLD_WIDTH as OPENING_WORLD_WIDTH
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 from section_layout import collision_bounds
@@ -17,6 +16,7 @@ TERRAIN = ASSET_ROOT / "terrain"
 FORTRESS = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
 MIDGROUND_DIRECTORY = TERRAIN / "map2-ending-midground-v1"
 MIDGROUND_ASSETS = ("fallen-column", "shattered-statue", "fractured-arcade", "pillar-fragments", "broken-effigy")
+SIGIL_WALL_IMAGE = MIDGROUND_DIRECTORY / "sigil-wall.png"
 BACK_PARALLAX = .20
 RUIN_PARALLAX = {"far": .31, "near": .46, "floor": 1.0}
 MASONRY_CROP = (0, 0, .85, 1)
@@ -48,15 +48,6 @@ RUIN_MISTS = {
         (.90, 170, 540, 87, (12, 24, 37), 85),
     ),
 }
-OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
-# The feathered contour follows the carved slab edge and blends into the wall at its crown.
-FACE_CONTOUR = (
-    (0, .03, .10, .62), (.09, .08, .06, 1), (.23, .04, .04, 1),
-    (.43, .01, .06, 1), (.63, .06, .01, 1), (.80, .03, .06, 1),
-    (.91, .10, .11, .66), (1, .19, .20, 0),
-)
-FACE_COLUMNS = ((0, 0), (.035, .24), (.10, 1), (-.10, 1), (-.035, .26), (0, 0))
-FACE_INDICES = grid_indices(len(FACE_COLUMNS) - 1, len(FACE_CONTOUR) - 1)
 PAVER_INDICES = grid_indices(1, 1)
 PAVER_BACK_EDGE = 33
 PAVER_FRONT_EDGE = -47
@@ -117,38 +108,17 @@ def _draw_paving_mortar(camera, front, rear):
     pico.SDL_RenderGeometry(pico.renderer, None, vertices, 4, PAVER_INDICES, len(PAVER_INDICES))
 
 
-def _draw_sigil_surface(image, camera, bounds, crop, tint, opacity):
-    left, bottom, right, top = bounds
-    u0, v0, u1, v1 = crop
-    width, height = right - left, top - bottom
-    count = len(FACE_COLUMNS) * len(FACE_CONTOUR)
-    vertices = vertex_buffer(count)
-    offset = 0
-    for fraction, inset_left, inset_right, vertical in FACE_CONTOUR:
-        y = bottom + fraction * height
-        v = max(0, min(1, v1 + fraction * (v0 - v1)))
-        edge_left, edge_right = left + inset_left * width, right - inset_right * width
-        for column, (margin, feather) in enumerate(FACE_COLUMNS):
-            x = (edge_left if column < len(FACE_COLUMNS) // 2 else edge_right) + margin * width
-            u = max(0, min(1, u0 + (x - left) / width * (u1 - u0)))
-            sx, sy = camera.world_to_screen(x, y)
-            alpha = round(opacity * feather * vertical)
-            pack_vertex(vertices, offset, sx, pico.canvas_height - sy, *tint, alpha, u, v)
-            offset += VERTEX_SIZE
-    pico.SDL_RenderGeometry(pico.renderer, image.texture, vertices, count, FACE_INDICES, len(FACE_INDICES))
-
-
 class Map2EndingArt:
     def __init__(self, section):
         left, bottom, width, height = section["bounds"]
         self.bounds = left, bottom, left + width, bottom + height
         self.floor_y = section["spawn"][1]
         self.wall_bounds = next(collision_bounds(obj) for obj in section["objects"] if obj.get("role") == "wall")
-        self.recess = section["recess_bounds"]
         self.lights = section.get("exit_lights", ())
         self.bays = section.get("wall_bays", ())
         self.pilasters = section.get("wall_pilasters", ())
         self.debris = section.get("wall_debris", ())
+        self.sigil_wall = load_image(SIGIL_WALL_IMAGE)
         self.masonry = load_image(TERRAIN / "map2-wall-masonry/wall-course.png")
         self.trim = load_image(TERRAIN / "map2-wall-masonry/ceiling-course.png")
         self.window = load_image(FORTRESS / "bridge-window-bay-v1.png")
@@ -159,12 +129,8 @@ class Map2EndingArt:
                                     x1 / self.floor.w, y1 / self.floor.h)
                                    for x0, y0, x1, y1 in PAVER_SAMPLES)
         self.midground = self._load_midground(section.get("midground", ()))
-        self.slab = load_image(BACKDROP_IMAGE)
-        self.sigil_light = load_image(TERRAIN / "opening-sigil-emission.png")
         pico.SDL_SetTextureBlendMode(self.masonry.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.window.texture, pico.SDL_BLENDMODE_BLEND)
-        pico.SDL_SetTextureBlendMode(self.slab.texture, pico.SDL_BLENDMODE_BLEND)
-        pico.SDL_SetTextureBlendMode(self.sigil_light.texture, pico.SDL_BLENDMODE_ADD)
 
     def _load_midground(self, placements):
         names = dict.fromkeys((item.get("layer", "near"), item["asset"]) for item in placements)
@@ -271,43 +237,6 @@ class Map2EndingArt:
         _tile(self.floor, camera, (left, front_edge - 27, right, front_edge), (640, 27),
               (164, 179, 186), screen_height)
 
-    def _draw_sigil_wall(self, camera, screen_height):
-        left, bottom, right, top = self.wall_bounds
-        joint_y = self.floor_y + PAVER_BACK_EDGE
-        # The opaque return stays fixed with the door; its courses line up with the rear masonry.
-        _tile(self.masonry, camera, (left, joint_y, right, top), WALL_COURSE_SIZE,
-              REAR_WALL_TINT, screen_height, crop=MASONRY_CROP, shade=_wall_depth)
-        _tile(self.masonry, camera, (left, bottom, right, joint_y), WALL_COURSE_SIZE,
-              (64, 79, 90), screen_height, crop=MASONRY_CROP)
-        self._draw_baseboard(camera, screen_height, left, right, joint_y)
-        self._draw_recess(camera)
-
-    def _draw_recess(self, camera):
-        left, bottom, right, top = self.recess
-        if right <= camera.x or left >= camera.x + camera.view_width:
-            return
-        x0, y0, x1, y1 = OPENING_SLAB_PATCH
-        scale = OPENING_WORLD_WIDTH / self.slab.w
-        source_floor = self.slab.h - OPENING_GROUND_Y / scale
-        source_top = source_floor - (top - self.floor_y) / scale
-        source_bottom = source_floor - (bottom - self.floor_y) / scale
-        center = (left + right) / 2
-        source_center = (x0 + x1) / 2
-        source_left = source_center + (center - left) / scale
-        source_right = source_center - (right - center) / scale
-        # Use the same world units per texel as the first cave, with mirrored horizontal samples.
-        bounds = self.recess
-        draw_soft_light(camera, (center, bottom + (top - bottom) * .48),
-                        ((right - left) * .61, (top - bottom) * .66), (12, 23, 31), 32)
-        _draw_sigil_surface(self.slab, camera, bounds,
-                            (source_left / self.slab.w, source_top / self.slab.h,
-                             source_right / self.slab.w, source_bottom / self.slab.h),
-                            (156, 183, 194), 215)
-        _draw_sigil_surface(self.sigil_light, camera, bounds,
-                            ((source_left - x0) / (x1 - x0), (source_top - y0) / (y1 - y0),
-                             (source_right - x0) / (x1 - x0), (source_bottom - y0) / (y1 - y0)),
-                            (153, 203, 233), 100)
-
     def draw(self, camera, screen_height, now=0):
         pico.draw_rectangle(0, 0, camera.screen_width, screen_height, 10, 19, 27, filled=True)
         rear = _layer_view(camera, self.bounds, BACK_PARALLAX)
@@ -331,7 +260,7 @@ class Map2EndingArt:
 
         draw_soft_light(camera, (corner, self.floor_y + 146),
                         (132, 147), (9, 17, 25), 156)
-        self._draw_sigil_wall(camera, screen_height)
+        draw_layer(self.sigil_wall, camera, self.wall_bounds)
         self._draw_floor_edge(camera, screen_height)
         self._draw_floor_ruins(camera)
         for light in self.lights:
