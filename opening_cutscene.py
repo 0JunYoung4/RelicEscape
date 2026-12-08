@@ -6,6 +6,7 @@ from math import inf, pi, sin
 import json
 
 from opening_cave import BROKEN_TERRAIN, END_WALL_X, GROUND_Y, SHAFT_FLOOR, SHAFT_TOP, TERRAIN
+from game_sfx import SFX
 from player import ASSET_ROOT, Animation, STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH
 
 
@@ -153,6 +154,8 @@ class SigilApproach:
         self.phase_time = 0.0
 
     def update(self, player, delta_time):
+        previous_contact = (COLLAPSE_START if self.phase in ("descent", "impact")
+                            else self.contact_time)
         remaining = max(0.0, delta_time)
         while remaining > 0 and self.active:
             if self.phase == "observe":
@@ -225,6 +228,12 @@ class SigilApproach:
             else:
                 self.phase_time = min(GET_UP_START + self.rise.duration, self.phase_time + remaining)
                 break
+        contact = self.contact_time if self.phase not in ("descent", "impact") else COLLAPSE_START
+        for onset in TREMORS:
+            if previous_contact < onset <= contact:
+                SFX.play("opening_tremor")
+        if previous_contact < QUAKE_START <= contact:
+            SFX.play("opening_quake")
 
     def draw(self, player, camera):
         if not self.active:

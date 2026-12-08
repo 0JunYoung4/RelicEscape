@@ -1,3 +1,4 @@
+import json
 import struct
 import tempfile
 import unittest
@@ -14,7 +15,8 @@ class SoundRecipeTests(unittest.TestCase):
             args = ["build", "all", "--out", tmp]
             self.assertEqual(sfx.main(args), 0)
             first = {p.name: p.read_bytes() for p in output.glob("*.wav")}
-            self.assertEqual(len(first), 7)
+            recipes = json.loads(sfx.DEFAULT_RECIPES.read_text(encoding="utf-8"))["effects"]
+            self.assertEqual(set(first), {f"{key}.wav" for key in recipes})
             self.assertEqual(sfx.main(args), 2)
             self.assertEqual(sfx.main([*args, "--force"]), 0)
             self.assertEqual(first, {p.name: p.read_bytes() for p in output.glob("*.wav")})
@@ -39,6 +41,15 @@ class SoundRecipeTests(unittest.TestCase):
             pcm = sfx.render({"layers": [layer]}, rate, base)
             self.assertEqual(pcm[:16], bytes(16))
             self.assertNotEqual(pcm[16:], bytes(4))
+
+    def test_loop_overlap_has_a_continuous_seam(self):
+        rate = 8000
+        layer = {"type": "tone", "hz": 120, "duration": 1, "gain": 0.5}
+        pcm = sfx.render({"layers": [layer], "loop_overlap": 0.2}, rate, Path.cwd())
+        samples = struct.unpack(f"<{len(pcm) // 2}h", pcm)
+        self.assertEqual(len(samples), 6400)
+        self.assertLessEqual(abs(samples[0] - samples[-1]),
+                             max(abs(b - a) for a, b in zip(samples, samples[1:])))
 
     def test_rejects_invalid_tone_and_silent_output(self):
         with self.assertRaisesRegex(ValueError, "hz"):

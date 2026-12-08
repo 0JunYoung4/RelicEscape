@@ -35,3 +35,13 @@
 - 검과 포효: [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack)
 - 낙석과 껍질: [75 Breaking / Falling / Hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx)
 - 배경: [Loopable Dungeon Ambience](https://opengameart.org/content/loopable-dungeon-ambience)
+
+## 맵 2 상승 통로
+
+- 바람: relicescape-map2-wind.wav. 8초 루프의 경계를 크로스페이드했다.
+- 레이저: dpren의 [SciFi Gun - Mega Charge Cannon](https://freesound.org/people/dpren/sounds/440147/) (CC0 1.0). 공개 미리듣기에서 충전과 첫 발사만 잘라 모노 44.1 kHz WAV 두 개로 분리하고 잔향을 짧게 정리했다. 각각 경고 시작과 빔 발사에 맞춰 한 번 재생한다.
+- 바람은 자체 합성했으며 기존 sfx.cmd 레시피로 재생성한다. 볼륨과 가청 거리는 [믹스 설정](../data/sfx-mix.json)에서 조절한다.
+
+## 화면 진동
+
+[1번 Rumble 1 (Freesound, _--Q--_, CC0 1.0)](https://freesound.org/people/_--Q--_/sounds/719865/)의 공개 미리듣기로 길이별 WAV를 만들었다. 오프닝의 문양 진동과 바닥 붕괴, B1의 조사 직후 진동·낙석·포효·격파 연출에만 재생한다. 일반 피격에는 추가하지 않는다. 오프닝 조사 연출은 시작할 때 배경 음악을 낮추고 연출을 벗어나면 원래 볼륨으로 돌아온다. 진동과 BGM의 밸런스는 data/sfx-mix.json에서 조절한다.

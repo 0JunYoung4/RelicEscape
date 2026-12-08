@@ -79,6 +79,15 @@ def render(recipe, rate, base):
         output.extend([0.0] * max(0, start + len(samples) - len(output)))
         for i, value in enumerate(samples, start):
             output[i] += gain * value
+    overlap = round(rate * number(recipe, "loop_overlap", 0, 5, 0))
+    if overlap:
+        if overlap < 2 or overlap * 2 >= len(output):
+            raise ValueError("loop_overlap must be shorter than half the render")
+        head = []
+        for i in range(overlap):
+            blend = (1 - math.cos(math.pi * i / (overlap - 1))) / 2
+            head.append(output[i - overlap] * (1 - blend) + output[i] * blend)
+        output = head + output[overlap:-overlap]
     peak = max(map(abs, output), default=0)
     if not peak:
         raise ValueError("recipe produced silence")

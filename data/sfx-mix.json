@@ -5,7 +5,17 @@
   "player_hurt": 26,
   "boss_rock_impact": 48,
   "barrier_hum": 18,
+  "map2_wind": 19,
+  "opening_tremor": 56,
+  "opening_quake": 56,
+  "boss_tremor": 29,
+  "boss_shake_burst": 27,
+  "map2_laser_charge": 18,
+  "map2_laser_fire": 22,
+  "map2_laser_audible_distance": 600,
   "barrier_audible_distance": 670,
   "map1_music": 48,
+  "opening_music": 6,
+  "opening_music_blend_ms": 350,
   "music_fade_ms": 350
 }

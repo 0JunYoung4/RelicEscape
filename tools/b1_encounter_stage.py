@@ -23,7 +23,7 @@ from slash_effect import FORWARD_SLASH_REACH, downward_slash_bounds
 from tools.b1_boulder_fx import B1BoulderImpact
 from tools.b1_combat_tree import Attack, B1CombatTree, Status
 from tools.b1_combat_terrain import GATE_LEFT, LEDGES
-from tools.b1_defeat_sequence import B1DefeatSequence, DURATION as DEFEAT_DURATION, HITSTOP_SECONDS
+from tools.b1_defeat_sequence import B1DefeatSequence, DURATION as DEFEAT_DURATION, HITSTOP_SECONDS, SHAKE_ONSETS
 from tools.b1_puzzle_rails import B1PuzzleRails
 from tools.b1_opening import (ROCK_RELEASE, ROCK_IMPACT, OPENING_END,
                               opening_particles, wake_pose)
@@ -354,6 +354,8 @@ class B1EncounterStage(B1RoarStage):
                 self.roar_stun_applied = False
         self.state = state
         self.age = 0.0
+        if state == "tremor":
+            SFX.play("boss_tremor")
         if state == "roar":
             self.player.world_left = 0
             gate_wall = (GATE_LEFT * SCALE, 0, (GATE_LEFT + self.gate.w) * SCALE, GROUND * SCALE)
@@ -374,6 +376,9 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "dying":
             before = self.age
             self.age = min(DEFEAT_DURATION, self.age + dt)
+            for onset in SHAKE_ONSETS:
+                if before < onset <= self.age:
+                    SFX.play("boss_shake_burst")
             if before < HITSTOP_SECONDS <= self.age:
                 self.player.attack_time = self.player.slash = None
                 self.sword_impact = None
@@ -405,7 +410,10 @@ class B1EncounterStage(B1RoarStage):
             self.player.update(direction, running, dt, jump_pressed, crouching,
                                attack_pressed=attack_pressed, jump_held=jump_held)
         if self.state == "tremor":
+            before = self.age
             self.age += dt
+            if before < ROCK_IMPACT <= self.age:
+                SFX.play("boss_shake_burst")
             self.gate_progress = clamp((self.age - ROCK_IMPACT) / GATE_DURATION, 0, 1)
             if self.age >= OPENING_END:
                 self.intro_camera.elapsed = LAST_TREMOR
@@ -416,6 +424,7 @@ class B1EncounterStage(B1RoarStage):
             self.age += dt
             if before < self.apex_ms / 1000 <= self.age:
                 self.guardian_audio.play(ROAR)
+                SFX.play("boss_shake_burst")
             self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
                                       self.health, self.health_time)
             self.health.apply_hit_reaction(self.player)
@@ -460,6 +469,7 @@ class B1EncounterStage(B1RoarStage):
         if self.state == "combat_roar":
             if before < self.apex_ms / 1000 <= self.age:
                 self.guardian_audio.play(ROAR)
+                SFX.play("boss_shake_burst")
             self.roar_rocks.check_hit(before, self.age, self.player.get_hitbox(),
                                       self.health, self.health_time)
             self.health.apply_hit_reaction(self.player)

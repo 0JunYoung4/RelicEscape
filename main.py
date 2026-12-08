@@ -949,12 +949,15 @@ def prepare_main_rooms(cave, *, progress):
     return lower, stage
 
 
-def sync_gameplay_audio(lower, player):
+def sync_gameplay_audio(lower, player, now=None, *, opening_cutscene=False, dt=0.0):
     room = lower.room if lower is not None else None
     in_map2 = room in MAP2_ROOMS or (
         room == "right_bridge" and player.x >= right_bridge.WORLD_WIDTH
     )
-    SFX.set_exploring(room != "b1" and not in_map2)
+    SFX.set_exploring(room != "b1" and not in_map2,
+                      opening_cutscene=room is None and opening_cutscene, dt=dt)
+    ascent = getattr(lower, "ascent", None) if room == "map2_ascent" else None
+    SFX.update_map2(ascent, player, now)
     if not in_map2 and lower is not None and lower.in_bridge_span and lower.bridge_sealed:
         distance = abs(player.x - right_bridge.BARRIER[0])
         release = (lower.bridge_release_age or 0.0) / right_bridge.RELEASE_DURATION
@@ -1270,7 +1273,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
                 crouch_held=crouching, attack_pressed=pico.SDLK_x in pressed_keys,
             )
         health.apply_hit_reaction(player)
-        sync_gameplay_audio(lower, player)
+        sync_gameplay_audio(lower, player, now,
+                            opening_cutscene=lower is None and approach.active, dt=delta_time)
         if save_session is not None:
             save_session.update(active_delta if has_focus else 0,
                                 capture_state(player, health, lower, approach))
