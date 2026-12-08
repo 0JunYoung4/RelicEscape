@@ -1,18 +1,25 @@
-"""The torn entrance and falling sigil stones on the final cave return."""
+"""The sigil slab, torn passage, and rubble on the final cave return."""
 
+from bisect import bisect_right
 from ctypes import byref
-from math import cos, sin
+import json
+from math import isclose, isfinite
 
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_soft_light, load_image
-from opening_cave import BACKDROP_IMAGE, END_WALL_X, GROUND_Y, WORLD_WIDTH
+from opening_cave import END_WALL_X, GROUND_Y, PIT_LEFT
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 
 
 FRACTURE_ATLAS = ASSET_ROOT / "terrain/opening-return-fracture.png"
+WALL_FALL_ATLAS = ASSET_ROOT / "terrain/opening-return-wall-fall.png"
+WALL_FALL_LAYOUT = WALL_FALL_ATLAS.with_suffix(".json")
+WALL_SHADOW_TINT = (135, 160, 186)
 GATE_CENTER = END_WALL_X + 51
+BRIDGE_IMPACT = .92
+BRIDGE_EDGE = 88
 # Height above the floor and irregular offsets from the painted gate's center.
 BREACH = (
     (0, -156, 149), (42, -161, 152), (91, -148, 135), (137, -163, 150),
@@ -21,17 +28,14 @@ BREACH = (
     (706, -138, 135), (744, -115, 110),
 )
 BREACH_MESH = grid_indices(9, len(BREACH) - 1)
-SLAB_MESH = grid_indices(3, len(BREACH) - 1)
 # Atlas cell, start offset, height, width, delay, velocity (x, y), and spin.
 FALLING_STONES = (
-    (4, 62, 651, 129, .115, 42, 46, 1.4),
-    (1, -64, 548, 182, .105, -240, 80, -1.9),
-    (2, 27, 471, 165, .145, 80, 35, 2.4),
-    (5, -42, 345, 196, .185, -285, 68, -2.4),
-    (0, 54, 262, 160, .220, -110, 8, 1.7),
-    (3, -58, 163, 171, .255, -205, 45, -3.1),
-    (0, 43, 79, 108, .290, 123, 76, 3.3),
-    (4, -91, 68, 83, .315, -300, 56, -4.2),
+    (4, 114, 651, 49, .25, 44, 40, 1.4),
+    (1, -134, 548, 70, .23, -164, 64, -1.9),
+    (2, 107, 471, 57, .29, 74, 35, 2.4),
+    (5, -132, 345, 64, .34, -171, 63, -2.4),
+    (0, 124, 250, 52, .38, -76, 24, 1.7),
+    (3, -135, 139, 64, .43, -107, 45, -3.1),
 )
 # Atlas cell, floor offset, width, and final angle of the low fragments along the jambs.
 SETTLED_STONES = (
@@ -51,12 +55,53 @@ def _ease(progress):
     return progress * progress * (3 - 2 * progress)
 
 
+def _finite_number(value):
+    return type(value) in (int, float) and isfinite(value)
+
+
+def _wall_frames(atlas, layout_path):
+    layout = json.loads(layout_path.read_text(encoding="utf-8"))
+    frames = layout.get("frames") if isinstance(layout, dict) else None
+    if not isinstance(frames, list) or len(frames) < 2:
+        raise ValueError("문양벽 스프라이트에는 넘어지는 자세와 착지 자세가 필요합니다.")
+
+    result = []
+    previous_start = -1
+    for frame in frames:
+        if not isinstance(frame, dict):
+            raise ValueError("문양벽 스프라이트의 프레임 형식이 올바르지 않습니다.")
+        start, source = frame.get("start"), frame.get("source")
+        position, size = frame.get("position"), frame.get("size")
+        if not _finite_number(start) or not 0 <= start <= 1 or start <= previous_start:
+            raise ValueError("문양벽 스프라이트의 시작 시간은 0에서 1까지 순서대로 배치해야 합니다.")
+        if (not isinstance(source, list) or len(source) != 4
+                or not all(type(value) is int for value in source)):
+            raise ValueError("문양벽 스프라이트의 원본 범위에는 정수 좌표 네 개가 필요합니다.")
+        left, top, width, height = source
+        if not (0 <= left < left + width <= atlas.w and 0 <= top < top + height <= atlas.h):
+            raise ValueError("문양벽 스프라이트의 원본 범위가 이미지 안에 있어야 합니다.")
+        if not all(isinstance(pair, list) and len(pair) == 2 and all(map(_finite_number, pair))
+                   for pair in (position, size)) or min(size) <= 0:
+            raise ValueError("문양벽 스프라이트의 위치와 크기가 올바르지 않습니다.")
+        clip = left, atlas.h - top - height, width, height
+        result.append((start, clip, tuple(position), tuple(size)))
+        previous_start = start
+
+    last_start, _, (left, bottom), (width, height) = result[-1]
+    if result[0][0] != 0 or last_start != 1:
+        raise ValueError("문양벽 애니메이션은 0에서 시작하고 1에서 착지해야 합니다.")
+    if left > PIT_LEFT - END_WALL_X or left + width < 0 or not isclose(bottom + height, 0, abs_tol=1e-6):
+        raise ValueError("착지한 문양벽 스프라이트는 구덩이 양쪽에 닿고 바닥 높이와 맞아야 합니다.")
+    return tuple(result)
+
+
 class OpeningReturnArt:
     def __init__(self):
-        self.slab = load_image(BACKDROP_IMAGE)
-        self.slab_height = WORLD_WIDTH * self.slab.h / self.slab.w
+        self.wall_atlas = load_image(WALL_FALL_ATLAS)
+        self.wall_frames = _wall_frames(self.wall_atlas, WALL_FALL_LAYOUT)
+        self.wall_starts = tuple(frame[0] for frame in self.wall_frames)
         self.shards = load_image(FRACTURE_ATLAS)
-        pico.SDL_SetTextureBlendMode(self.slab.texture, pico.SDL_BLENDMODE_BLEND)
+        pico.SDL_SetTextureBlendMode(self.wall_atlas.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.shards.texture, pico.SDL_BLENDMODE_BLEND)
         cell_width, cell_height = self.shards.w // 3, self.shards.h // 2
         # The atlas reads left to right, top to bottom; pico2d clip y is measured from the bottom.
@@ -96,27 +141,15 @@ class OpeningReturnArt:
         finally:
             pico.SDL_SetRenderDrawBlendMode(pico.renderer, previous)
 
-    def _draw_detaching_slab(self, camera, elapsed):
-        progress = elapsed / .39
-        if not 0 < progress < 1:
-            return
-        fade = 1 - _ease((progress - .43) / .57)
-        zoom = 1 + progress * .30
-        tilt = progress * .26
-        c, s = cos(tilt), sin(tilt)
-        tint = (round(72 + 36 * progress), round(86 + 30 * progress), round(102 + 28 * progress))
-        vertices = vertex_buffer(len(BREACH) * 4)
-        offset = 0
-        for height, left, right in BREACH:
-            for x, opacity in ((left + 4, 0), (left + 23, 255), (right - 19, 255), (right - 3, 0)):
-                dx, dy = x * zoom, (height - 362) * zoom
-                sx, sy = camera.world_to_screen(GATE_CENTER + dx * c - dy * s - progress * 68,
-                                                GROUND_Y + 362 + dx * s + dy * c - 96 * progress ** 2)
-                pack_vertex(vertices, offset, sx, pico.canvas_height - sy, *tint, round(opacity * fade),
-                            (GATE_CENTER + x) / WORLD_WIDTH, 1 - (GROUND_Y + height) / self.slab_height)
-                offset += VERTEX_SIZE
-        pico.SDL_RenderGeometry(pico.renderer, self.slab.texture, vertices, len(vertices),
-                                SLAB_MESH, len(SLAB_MESH))
+    def _draw_toppling_slab(self, camera, elapsed):
+        progress = min(1, elapsed / BRIDGE_IMPACT)
+        index = bisect_right(self.wall_starts, progress) - 1
+        _, source, (left, bottom), (width, height) = self.wall_frames[index]
+        x, y = camera.world_to_screen(END_WALL_X + left, GROUND_Y + bottom)
+        exposure = _ease(progress / .48)
+        tint = tuple(round(channel + (255 - channel) * exposure) for channel in WALL_SHADOW_TINT)
+        pico.SDL_SetTextureColorMod(self.wall_atlas.texture, *tint)
+        self.wall_atlas.clip_draw_to_origin(*source, x, y, width * camera.zoom, height * camera.zoom)
 
     def _draw_stone(self, camera, cell, x, y, width, angle, tint, alpha, *, clip_floor=False):
         frame = self.cells[cell]
@@ -130,29 +163,32 @@ class OpeningReturnArt:
                                         width * camera.zoom, height * camera.zoom)
 
     def draw_gate(self, camera, elapsed):
-        """Draw the opened passage behind the actor, leaving the original floor intact."""
+        """Reveal the passage and leave the slab over the pit beneath the player."""
         if elapsed <= 0 or not self._visible(camera):
             return
-        reveal = _ease(elapsed / .35)
+        reveal = _ease(elapsed / .24)
         self._draw_breach(camera, reveal)
         draw_soft_light(camera, (GATE_CENTER, GROUND_Y + 89), (113, 103),
                         (16, 34, 47), round(106 * reveal))
         for cell, x, y, width, angle in JAMB_STONES:
             self._draw_stone(camera, cell, GATE_CENTER + x, GROUND_Y + y, width, angle,
                              (70, 93, 119), round(208 * reveal))
-        settle = _ease((elapsed - .54) / .44)
+        self._draw_toppling_slab(camera, elapsed)
+        settle = _ease((elapsed - BRIDGE_IMPACT) / .43)
         if settle:
             draw_soft_light(camera, (GATE_CENTER - 30, GROUND_Y + 3), (237, 16),
                             (4, 10, 16), round(139 * settle))
             for cell, x, width, angle in SETTLED_STONES:
                 self._draw_stone(camera, cell, GATE_CENTER + x, GROUND_Y, width, angle,
                                  (102, 122, 141), round(239 * settle), clip_floor=True)
+            for cell, x, width, angle in ((3, -9, 49, -.16), (0, 17, 35, .12)):
+                self._draw_stone(camera, cell, PIT_LEFT + x, GROUND_Y, width, angle,
+                                 (84, 104, 123), round(196 * settle), clip_floor=True)
 
     def draw_rubble(self, camera, elapsed):
-        """Throw the slab and dust forward during the collapse, in front of the silhouettes."""
+        """Cast small edge chips and impact dust in front of the silhouettes."""
         if not 0 < elapsed < 1.72 or not self._visible(camera):
             return
-        self._draw_detaching_slab(camera, elapsed)
         for cell, x, height, width, delay, velocity_x, velocity_y, spin in FALLING_STONES:
             age = elapsed - delay
             if not 0 < age < 1.12:
@@ -160,16 +196,16 @@ class OpeningReturnArt:
             y = GROUND_Y + height + velocity_y * age - 710 * age ** 2
             if y <= GROUND_Y - 75:
                 continue
-            growth = 1 + 1.05 * _ease(age / .65)
+            growth = 1 + .50 * _ease(age / .65)
             fade = _ease(age / .12) * (1 - _ease((age - .76) / .36))
             self._draw_stone(camera, cell, GATE_CENTER + x + velocity_x * age,
                              y, width * growth, spin * age, (150, 172, 193), round(238 * fade))
         for index in range(8):
-            age = elapsed - .15 - index * .054
-            if not 0 < age < 1.23:
+            age = elapsed - BRIDGE_IMPACT - index * .026
+            if not 0 < age < .79:
                 continue
-            spread = _ease(age / .26) * (1 - _ease((age - .40) / .83))
-            center = (GATE_CENTER + (78 - index * 35) - age * (68 + index * 19),
-                      GROUND_Y + (37 + 29 * (index % 3)) + age * (15 + index * 8))
-            draw_soft_light(camera, center, (87 + 131 * age, 42 + 39 * age),
-                            (56, 69, 80), round((83 - 4 * index) * spread))
+            spread = _ease(age / .11) * (1 - _ease((age - .24) / .55))
+            center = (PIT_LEFT + 27 * index - age * (42 + index * 13),
+                      GROUND_Y + 12 + age * (37 + index * 11))
+            draw_soft_light(camera, center, (48 + 115 * age, 19 + 68 * age),
+                            (67, 82, 94), round((117 - 8 * index) * spread))

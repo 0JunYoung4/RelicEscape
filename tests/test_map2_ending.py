@@ -1,5 +1,6 @@
 """Walk from the summit through the separate room and back to the opening cave."""
 
+from copy import copy
 from itertools import count
 import os
 from tempfile import TemporaryDirectory
@@ -36,6 +37,8 @@ class EndingRoomTests(unittest.TestCase):
                                  map2_checkpoint=True, map2_gate_completed=True)
         visits = []
         return_frames = []
+        bridge_states = []
+        walk_positions = []
         at_sigil = False
         frames = count(1)
         ticks = count(0, 1 / 60)
@@ -50,10 +53,22 @@ class EndingRoomTests(unittest.TestCase):
                 visits.append(("map2_ending", (player.x, player.y)))
             at_sigil = stage.at_marker(player)
 
-        def observe_return(stage, player, camera, *_args, **_kwargs):
+        def observe_return(stage, player, camera, _health, travel, *_args, **_kwargs):
             if visits[-1][0] != "opening_return":
                 visits.append(("opening_return", (player.x, player.y)))
+                probe = copy(player)
+                center = (opening_cave.PIT_LEFT + opening_cave.END_WALL_X) / 2
+                self.assertTrue(probe.recover_at(center, opening_cave.GROUND_Y, 0))
+                self.assertFalse(probe.grounded)
             return_frames.append((stage.collapse_elapsed, stage.collapse_active, camera.x, player.x))
+            bridge_states.append((stage.collapse_elapsed, opening_return.BRIDGE_SLAB in player.terrain))
+            if stage.collapse_active:
+                self.assertIsNone(travel.anchor)
+                self.assertIsNone(player.attack_time)
+                self.assertEqual(player.y, opening_cave.GROUND_Y)
+            if stage.collapse_elapsed >= opening_return.EMERGE_AGE:
+                self.assertTrue(player.grounded)
+                walk_positions.append((player.x, player.y))
 
         def move():
             returning = len(visits) == 2
@@ -63,10 +78,17 @@ class EndingRoomTests(unittest.TestCase):
         def poll():
             self.assertLess(next(frames), 2400, visits)
             if at_sigil and visits[-1][0] == "map2_ending":
+                keys = (pico.SDLK_e,)
+            elif return_frames and return_frames[-1][1]:
+                keys = (pico.SDLK_e, pico.SDLK_q, pico.SDLK_x, pico.SDLK_SPACE)
+            else:
+                keys = ()
+            events = []
+            for key in keys:
                 event = pico.Event(pico.SDL_KEYDOWN)
-                event.key = pico.SDLK_e
-                return [event]
-            return []
+                event.key = key
+                events.append(event)
+            return events
 
         pico.open_canvas(main.SCREEN_WIDTH, main.SCREEN_HEIGHT)
         self.addCleanup(pico.close_canvas)
@@ -100,7 +122,11 @@ class EndingRoomTests(unittest.TestCase):
         self.assertTrue(tremor_frames)
         self.assertAlmostEqual(tremor_frames[0][2] - return_frames[0][2], tuning.pan_distance)
         self.assertTrue(all(sample[3] == visits[4][1][0] for sample in return_frames if sample[0] < 0))
-        self.assertTrue(any(active and age >= tuning.emerge_delay for age, active, *_ in return_frames))
+        self.assertTrue(any(active and age >= opening_return.EMERGE_AGE for age, active, *_ in return_frames))
+        self.assertTrue(all(bridged == (age >= opening_return.BRIDGE_IMPACT) for age, bridged in bridge_states))
+        self.assertTrue(opening_cave.PIT_LEFT < walk_positions[0][0] < opening_cave.END_WALL_X)
+        self.assertLess(walk_positions[-1][0], opening_cave.PIT_LEFT)
+        self.assertTrue(all(y == opening_cave.GROUND_Y for _, y in walk_positions))
         self.assertFalse(return_frames[-1][1])
         self.assertEqual([call.args[0] for call in sounds.call_args_list
                           if call.args[0] in ("opening_tremor", "opening_quake")],

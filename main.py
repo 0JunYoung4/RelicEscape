@@ -1187,11 +1187,11 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
                     "opening_return": ("opening_return", False),
                 }[transition]
                 lower.enter(player, camera, from_right=from_right)
-                health.safe_pose = player.x, player.y, player.crouch_time
                 travel.reset()
                 if transition == "opening_return":
                     clock.clear_keys()
                     lower.opening_return.start_collapse(player, camera)
+                health.safe_pose = player.x, player.y, player.crouch_time
         elif lower is not None and lower.room == "b1":
             previous_state = b1_stage.state
             update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,

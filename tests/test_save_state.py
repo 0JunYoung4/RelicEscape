@@ -15,7 +15,7 @@ from health import Health, MAX_HEALTH
 from lower_caves import LowerCaves
 from lower_route_a import BUTTON_LEFT, BUTTON_RIGHT
 from main import Camera, SCREEN_HEIGHT, SCREEN_WIDTH
-from opening_cave import GROUND_Y, SPAWN, TERRAIN, WORLD_WIDTH, OpeningCave
+from opening_cave import END_WALL_X, GROUND_Y, PIT_LEFT, SPAWN, TERRAIN, WORLD_WIDTH, OpeningCave
 from opening_cutscene import SigilApproach
 from player import Player
 from save_state import capture_state, new_state, restore_state, validate_state
@@ -291,6 +291,15 @@ class SaveStateTests(unittest.TestCase):
         self.assertTrue(stage.collapse_active)
         self.restore(capture_state(self.player, self.health, self.rooms, self.approach))
         self.assertFalse(self.rooms.opening_return.collapse_active)
+        bridge_center = (PIT_LEFT + END_WALL_X) / 2
+        self.assertTrue(self.player.recover_at(bridge_center, GROUND_Y, 0))
+        self.restore(capture_state(self.player, self.health, self.rooms, self.approach))
+        self.assertEqual((self.player.x, self.player.y), (bridge_center, GROUND_Y))
+        for _ in range(60):
+            self.player.update(-1, False, 1 / 60)
+            self.assertTrue(self.player.grounded)
+        self.assertLess(self.player.x, PIT_LEFT)
+        self.assertEqual(self.player.y, GROUND_Y)
         self.assertTrue(self.player.recover_at(3820, GROUND_Y, 0))
         self.health.current = 62
         self.rooms.b1_cleared = self.rooms.bridge_release_seen = True

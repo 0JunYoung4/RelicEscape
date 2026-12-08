@@ -210,7 +210,8 @@ class OpeningCave:
                 )
         self.depth_art.draw_near(camera)
 
-    def draw(self, camera, *, show_hitboxes=False, sigil_light=0.0, collapse_time=None, elapsed=0):
+    def draw(self, camera, *, show_hitboxes=False, sigil_light=0.0, collapse_time=None, elapsed=0,
+             expose_return_pit=False):
         clear_frame()
         self.depth_art.draw_far(camera)
         self.depth_art.draw_fog(camera, elapsed)
@@ -245,12 +246,14 @@ class OpeningCave:
                                     (pico.SDL_Vertex * 6)(*vertices), 6, triangles, 12)
         surface = round(camera.world_to_screen(0, GROUND_Y)[1])
         pico.draw_rectangle(0, 0, self.width - 1, surface - 1, 0, 0, 0, filled=True)
-        if collapse_time is None:
+        open_pit = expose_return_pit or collapse_time is not None
+        if not open_pit:
             self._draw_rock(camera, 0, WORLD_WIDTH, GROUND_Y, GROUND_Y)
         else:
             self._draw_rock(camera, 0, PIT_LEFT, GROUND_Y, GROUND_Y)
             self._draw_rock(camera, END_WALL_X, WORLD_WIDTH, GROUND_Y, GROUND_Y)
             self._draw_shaft(camera)
+        if collapse_time is not None:
             left = PIT_LEFT
             for i, (width, delay, acceleration) in enumerate(FLOOR_SLABS):
                 elapsed = collapse_time - delay
@@ -275,7 +278,7 @@ class OpeningCave:
             pico.draw_rectangle(round(x1), round(y), round(x2) - 1, self.height - 1, 0, 0, 0, filled=True)
 
         if show_hitboxes:
-            for left, bottom, right, top in (TERRAIN if collapse_time is None else BROKEN_TERRAIN):
+            for left, bottom, right, top in (BROKEN_TERRAIN if open_pit else TERRAIN):
                 if right <= camera.x or left >= camera.x + camera.view_width:
                     continue
                 x1, y1 = camera.world_to_screen(left, bottom)
