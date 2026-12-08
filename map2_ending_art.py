@@ -1,11 +1,12 @@
 """Upper fortress masonry and its monumental rear sigil wall."""
 
 from copy import copy
-from math import ceil, floor
+from math import ceil, floor, sin
 
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
+from map2_ascent_art import _load_midground_image
 from opening_cave import BACKDROP_IMAGE, GROUND_Y as OPENING_GROUND_Y, WORLD_WIDTH as OPENING_WORLD_WIDTH
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
@@ -15,16 +16,33 @@ from section_layout import collision_bounds
 TERRAIN = ASSET_ROOT / "terrain"
 FORTRESS = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
 MIDGROUND_DIRECTORY = TERRAIN / "map2-ending-midground-v1"
-MIDGROUND_ASSETS = ("fallen-column", "shattered-statue")
-BACK_PARALLAX = .32
-MIDGROUND_PARALLAX = .60
+MIDGROUND_ASSETS = ("fallen-column", "shattered-statue", "fractured-arcade", "pillar-fragments", "broken-effigy")
+BACK_PARALLAX = .20
+RUIN_PARALLAX = {"far": .31, "near": .46}
 MASONRY_CROP = (0, 0, .85, 1)
 BASEBOARD_CROP = (0, 0, 1, .43)
 PAVER_SAMPLES = ((5, 9, 91, 42), (102, 8, 181, 43), (283, 8, 362, 43))
 REAR_WALL_TINT = (79, 95, 108)
 PILASTER_TINT = (93, 112, 126)
 WINDOW_TINT = (32, 49, 65)
-MIDGROUND_TINT = (173, 192, 204)
+RUIN_AIR = (22, 39, 55)
+RUIN_AIR_MIX = {"far": .61, "near": .19}
+FAR_RUIN_TINT = (149, 168, 186)
+NEAR_RUIN_TINT = (140, 162, 181)
+RUIN_MISTS = {
+    "far": (
+        (.26, 214, 620, 168, (24, 39, 58), 122),
+        (.48, 182, 495, 122, (16, 29, 46), 138),
+        (.74, 225, 642, 186, (22, 37, 54), 119),
+        (.94, 170, 480, 106, (14, 28, 44), 128),
+    ),
+    "near": (
+        (.17, 100, 465, 82, (12, 22, 34), 151),
+        (.43, 107, 545, 109, (16, 28, 42), 138),
+        (.67, 98, 510, 86, (12, 23, 36), 151),
+        (.90, 119, 540, 109, (12, 24, 37), 139),
+    ),
+}
 OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
 # The feathered contour follows irregular stone edges and fades into the rock at its crown.
 FACE_CONTOUR = (
@@ -130,23 +148,31 @@ class Map2EndingArt:
         self.midground = self._load_midground(section.get("midground", ()))
         self.slab = load_image(BACKDROP_IMAGE)
         self.sigil_light = load_image(TERRAIN / "opening-sigil-emission.png")
+        pico.SDL_SetTextureBlendMode(self.masonry.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.window.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.slab.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.sigil_light.texture, pico.SDL_BLENDMODE_ADD)
 
     def _load_midground(self, placements):
-        names = dict.fromkeys(item["asset"] for item in placements)
-        images = {name: load_image(MIDGROUND_DIRECTORY / f"{name}.png") for name in names}
+        names = dict.fromkeys((item.get("layer", "near"), item["asset"]) for item in placements)
+        images = {(layer, name): _load_midground_image(MIDGROUND_DIRECTORY / f"{name}.png",
+                                                        RUIN_AIR, RUIN_AIR_MIX[layer])
+                  for layer, name in names}
         for image in images.values():
             pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
-        art = []
+        art = {layer: [] for layer in RUIN_PARALLAX}
         for item in placements:
-            image = images[item["asset"]]
+            layer = item.get("layer", "near")
+            image = images[layer, item["asset"]]
             left, bottom, right, top = item["bounds"]
             scale = min((right - left) / image.w, (top - bottom) / image.h)
             center = (left + right) / 2
             half_width = image.w * scale / 2
-            art.append((image, (center - half_width, bottom, center + half_width, bottom + image.h * scale)))
+            bounds = (center - half_width, bottom, center + half_width, bottom + image.h * scale)
+            crop = (1, 0, 0, 1) if item.get("mirror", False) else None
+            art[layer].append((image, bounds, crop))
+        for row in art.values():
+            row.sort(key=lambda item: item[1][1], reverse=True)
         return art
 
     def _draw_back_wall(self, camera, screen_height):
@@ -172,12 +198,24 @@ class Map2EndingArt:
             draw_layer(self.stone_chips, camera, (center - half_width, bottom, center + half_width, bottom + height),
                        tint=(83, 106, 123), opacity=142)
 
-    def _draw_midground(self, camera):
-        for image, bounds in self.midground:
-            left, bottom, right, _ = bounds
+    def _draw_ruin_row(self, camera, layer, tint):
+        row = self.midground[layer]
+        for _, (left, bottom, right, _), _ in row:
             width = right - left
-            draw_soft_light(camera, ((left + right) / 2, bottom + 3), (width * .52, 11), (7, 15, 23), 140)
-            draw_layer(image, camera, bounds, tint=MIDGROUND_TINT)
+            # Set the stones into recessed ledges with edges lost in shadow.
+            draw_layer(self.masonry, camera, (left - 16, bottom - 53, right + 14, bottom + 7),
+                       tint=(43, 60, 78), crop=MASONRY_CROP, opacity=120,
+                       fade_edges=width * .19, fade_bottom=26)
+            draw_soft_light(camera, ((left + right) / 2, bottom - 2), (width * .55, 17), (7, 15, 23), 134)
+        for image, bounds, crop in row:
+            draw_layer(image, camera, bounds, tint=tint, crop=crop, fade_bottom=38)
+
+    def _draw_ruin_haze(self, camera, layer, now):
+        left, _, right, _ = self.bounds
+        for index, (position, height, width, spread, color, opacity) in enumerate(RUIN_MISTS[layer]):
+            shift = sin(now * .30 + index * 1.74)
+            draw_soft_light(camera, (left + (right - left) * position + shift * 29, self.floor_y + height),
+                            (width, spread), color, opacity)
 
     def _draw_pavers(self, camera, left, bottom, right, top, shift, tint):
         stride = 252
@@ -243,16 +281,21 @@ class Map2EndingArt:
                              (source_right - x0) / (x1 - x0), (source_bottom - y0) / (y1 - y0)),
                             (153, 203, 233), 100)
 
-    def draw(self, camera, screen_height):
+    def draw(self, camera, screen_height, now=0):
         pico.draw_rectangle(0, 0, camera.screen_width, screen_height, 10, 19, 27, filled=True)
         rear = _layer_view(camera, self.bounds, self.camera_floor, BACK_PARALLAX)
         self._draw_back_wall(rear, screen_height)
         for light in self.lights:
             if light["layer"] == "background":
                 draw_soft_light(rear, light["center"], light["radius"], light["color"], light["opacity"])
-        if self.midground:
-            middle = _layer_view(camera, self.bounds, self.camera_floor, MIDGROUND_PARALLAX)
-            self._draw_midground(middle)
+        if self.midground["far"]:
+            far = _layer_view(camera, self.bounds, self.camera_floor, RUIN_PARALLAX["far"])
+            self._draw_ruin_row(far, "far", FAR_RUIN_TINT)
+            self._draw_ruin_haze(far, "far", now)
+        if self.midground["near"]:
+            near = _layer_view(camera, self.bounds, self.camera_floor, RUIN_PARALLAX["near"])
+            self._draw_ruin_row(near, "near", NEAR_RUIN_TINT)
+            self._draw_ruin_haze(near, "near", now)
 
         wall_left, wall_bottom, wall_right, wall_top = self.wall_bounds
         _tile(self.wall, camera, self.wall_bounds, (wall_right - wall_left, 845),

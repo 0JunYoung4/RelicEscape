@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pico2d import pico2d as pico
 
-from map2_ending_art import MIDGROUND_ASSETS, Map2EndingArt
+from map2_ending_art import MIDGROUND_ASSETS, RUIN_PARALLAX, Map2EndingArt
 from player import WORLD_MARGIN
 from render_frame import clear_frame
 from save_menu import ui_font_path
@@ -66,6 +66,11 @@ def load_ending(path=PATH):
     for placement in midground:
         if not isinstance(placement, dict) or placement.get("asset") not in MIDGROUND_ASSETS:
             raise ValueError("문양 전당의 중경에는 등록된 석재 이미지가 필요합니다.")
+        layer = placement.setdefault("layer", "near")
+        if not isinstance(layer, str) or layer not in RUIN_PARALLAX:
+            raise ValueError("문양 전당의 폐허는 먼 중경 또는 가까운 중경에 배치해야 합니다.")
+        if type(placement.setdefault("mirror", False)) is not bool:
+            raise ValueError("문양 전당 중경 이미지의 좌우 반전은 참 또는 거짓이어야 합니다.")
         bounds = placement.get("bounds")
         if (not _numbers(bounds, 4)
                 or not (wall[2] <= bounds[0] < bounds[2] <= right and y <= bounds[1] < bounds[3] <= top)):
@@ -142,7 +147,7 @@ class Map2Ending:
         from main import draw_relic, relic_screen_center
 
         clear_frame()
-        self.art.draw(camera, self.height)
+        self.art.draw(camera, self.height, now)
         relic_center = None
         if travel.anchor is not None:
             anchor = travel.anchor
