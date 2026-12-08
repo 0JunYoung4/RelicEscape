@@ -339,13 +339,19 @@ class RelicTests(unittest.TestCase):
         right = main.TEST_RAIL_PATH[-1].end[0]
         carriage = RailCarriage(main.TEST_RAIL_PATH, 72, 63)
         player = Player(100, main.GROUND_Y, main.WORLD_WIDTH)
+        dt = 1 / 60
+
+        def step(attack_pressed=False):
+            player.update(0, False, dt, attack_pressed=attack_pressed)
+            carriage.check_attack(player)
+            carriage.move(dt)
 
         def swing(facing):
+            while player.attack_cooldown_remaining > 0:
+                step()
             player.facing = facing
             for frame in range(15):
-                player.update(0, False, 1 / 60, attack_pressed=frame == 0)
-                carriage.check_attack(player)
-                carriage.move(1 / 60)
+                step(attack_pressed=frame == 0)
 
         swing(1)
         self.assertEqual((carriage.position[0], carriage.direction), (left, 0))

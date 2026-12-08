@@ -39,6 +39,8 @@ class LandingChamberConfigTests(unittest.TestCase):
 
 class LandingChamberArtTests(unittest.TestCase):
     def test_landing_planes_cover_both_camera_edges_and_restore_sdl_state(self):
+        # Finalize textures from closed test canvases before SDL can reuse their addresses.
+        gc.collect()
         pico.open_canvas(960, 540)
         art = LandingChamberArt(960, 540, 4096)
         camera = Camera(960, 4096, zoom=LANDING_ZOOM, y=-108 / LANDING_ZOOM)

@@ -57,7 +57,7 @@ class RelicStartTests(unittest.TestCase):
                 patch.object(main, "read_movement", return_value=(0, False, False)), \
                 patch.object(main, "perf_counter", side_effect=count(step=1 / 60)), \
                 patch.object(main, "sleep"), patch.object(LowerCaves, "draw", new=record):
-            main.main(combat=True)
+            main.main(combat=True, preload_regions=False)
 
         self.assertEqual(frames[0], ("combat", True, 130, False, 0))
         self.assertTrue(frames[1][3])
@@ -104,7 +104,7 @@ class RelicStartTests(unittest.TestCase):
                 patch.object(main, "perf_counter", side_effect=count(step=1 / 60)), \
                 patch.object(main, "sleep"), \
                 patch.object(LowerCaves, "draw", new=record):
-            main.main(after_relic=True)
+            main.main(after_relic=True, preload_regions=False)
             self.assertEqual(frames[0][0], "gallery")
             self.assertGreaterEqual(frames[0][1], RELIC_X)
             self.assertTrue(all(frame[2] for frame in frames))

@@ -131,6 +131,7 @@ class PreparedRestoreTests(unittest.TestCase):
         for room in (prepared, retry):
             room.room, room.route = "route_c", None
             room.in_lower_route, room.has_relic = True, True
+            room.in_bridge_span = False
             room.b1_cleared = False
             room.enemies = ()
             room.take_hitstop.return_value = 0
