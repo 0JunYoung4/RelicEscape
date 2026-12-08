@@ -16,11 +16,11 @@ from opening_return_art import BRIDGE_EDGE, BRIDGE_LEFT, ORIGINAL_WALL_LENGTH
 
 SOURCE = ROOT / "assets/terrain/opening-return-wall-fall-v2.png"
 OUTPUT = SOURCE.with_stem("opening-return-wall-fall-v3")
-POSE_ANGLES = (0, 2, 5, 9, 14, 20, 27, 34, 42, 50, 58, 66, 73, 79, 84, 88, 90)
+POSE_COUNT = 33
 FALL_HEADING = radians(40)  # From screen left toward the viewer, in the XZ plane.
 CAMERA_ELEVATION = .29
 GUTTER = 6
-ROW_LIMIT = 1664
+ROW_LIMIT = 2048
 
 
 def toned(image, gains):
@@ -135,15 +135,17 @@ def sprite_pose(lit, painted, stone, first, final, angle, progress):
 
 
 def bake():
-    entries = json.loads(SOURCE.with_suffix(".json").read_text(encoding="utf-8"))["frames"]
-    first = entries[0]
+    first = json.loads(SOURCE.with_suffix(".json").read_text(encoding="utf-8"))["frames"][0]
     final = {"position": [BRIDGE_LEFT - END_WALL_X, 0], "size": [ORIGINAL_WALL_LENGTH, BRIDGE_EDGE]}
     with Image.open(SOURCE) as reference:
         lit, painted, stone = wall_materials(reference, first)
     poses = [(lit, {key: first[key] for key in ("start", "position", "size")})]
-    for entry, angle in zip(entries[1:], POSE_ANGLES[1:], strict=True):
-        image, metadata = sprite_pose(lit, painted, stone, first, final, angle, entry["start"])
-        poses.append((image, {"start": entry["start"], **metadata}))
+    for index in range(1, POSE_COUNT):
+        progress = index / (POSE_COUNT - 1)
+        # Sample at equal times. The small release speed builds into a fast impact.
+        angle = 90 * progress * (10 + progress * (18 + 72 * progress)) / 100
+        image, metadata = sprite_pose(lit, painted, stone, first, final, angle, progress)
+        poses.append((image, {"start": progress, **metadata}))
     assert poses[-1][1]["position"] == final["position"]
     assert poses[-1][1]["size"] == final["size"]
 
