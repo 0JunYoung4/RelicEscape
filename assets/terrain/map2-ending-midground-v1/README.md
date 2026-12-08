@@ -16,6 +16,16 @@
 
 추가한 아치·기둥 조각·좌상은 이 폴더의 기존 기둥과 석상 PNG를 각각 재질 참고로 사용했다. 할로우 나이트 눈물의 도시 `HK-CT-04`의 반복되는 회랑 구조와 `HK-CT-05`의 안개 속 낮은 대비를 두 줄의 잔해 배치와 명암에 적용했다. [회랑 참고 화면](../../../docs/references/hollow-knight-silksong/images/hk-ct-04.png) · [깊이 참고 화면](../../../docs/references/hollow-knight-silksong/images/hk-ct-05.png)
 
+## 문양 돌문
+
+[sigil-door.png](sigil-door.png)는 내장 ImageGen으로 만든 810×1345 투명 PNG다. 기존 [문양 벽](sigil-wall.png) 하단의 문양과 균열을 편집 입력으로, [전당 석재](../map2-wall-masonry/wall-course.png)를 재질 참고로 사용했다. `SS-ME-01`의 낮은 대비 속에서 읽히는 아치 윤곽과 `SS-WV-05`의 국소적인 문양 발광을 참고했다. [아치형 문 참고](../../../docs/references/hollow-knight-silksong/images/ss-me-01.png) · [문양 조명 참고](../../../docs/references/hollow-knight-silksong/images/ss-wv-05.png)
+
+도구가 생성한 알파를 유지하고 바깥 투명 여백을 잘라 축소했다. [전당 데이터](../../../data/sections/map2-ending.json)의 `door_bounds`에 맞추어 뒷벽과 같은 시차로 그린다.
+
+```text
+Use case: compositing. Asset type: one transparent RGBA in-game sealed stone doorway sprite, for the original side-view fortress game RelicEscape. The FIRST supplied image is the edit target and source of the exact carved rune and blue glowing crack. The SECOND supplied image is this project's rear-wall stone material and ambient palette reference. Build a narrow, tall, perfectly front-on door inset into ancient block masonry around that EXACT existing rune. Preserve the blue fissure path and ALL engraved rune shapes, relative scale and arrangement of the glyph as shown, using the old central slab as the door panel. Do not redraw the motif or add lettering. Give the door an unmistakable but understated shallow semicircular arch of about seven wedge blocks with a worn keystone, narrow jambs barely proud of the surrounding masonry, dark inner contact reveal, a single low dark sill flush with the room floor. It is a sealed door cut into an existing wall. No thick freestanding posts, pedestal, deep extrusion, glowing surround, portal, metal or bright highlights. A few staggered short stones partly surround the frame at the sides and above; at the extreme edges their broken, uneven silhouette gives way to true transparency so it breaks up against the repeating wall. Cool charcoal and slate blue-gray 2D painted stone from the reference. Preserve the dark surrounding value, let the original fine cyan crack remain the only small bright focal point. Front elevation, compact vertical silhouette around 0.55 width to height, entire arch and flat foundation comfortably in frame with small transparent margins. Transparent RGBA outside the irregular outer masonry silhouette on EVERY side; no rectangular wall, fading fabric, fog plane, backdrop, ground or characters. Deliver a single sprite.
+```
+
 ## 제작 프롬프트
 
 ### 쓰러진 기둥

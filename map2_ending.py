@@ -43,11 +43,12 @@ def load_ending(path=PATH):
                     and y < marker[3] <= top)):
         raise ValueError("문양의 조사 범위는 전당 왼쪽의 바닥에서 시작해야 합니다.")
     wall = next((collision_bounds(obj) for obj in section["objects"] if obj.get("role") == "wall"), None)
-    recess = section.get("recess_bounds")
-    if (wall is None or not _numbers(recess, 4) or wall[2] != marker[0]
-            or not (wall[0] <= recess[0] < recess[2] < wall[2]
-                    and recess[1] == y < recess[3] <= wall[3])):
-        raise ValueError("문양의 홈과 조사 범위는 왼쪽 벽과 이어져야 합니다.")
+    if wall is None or wall[2] != marker[0]:
+        raise ValueError("문양의 조사 범위는 왼쪽 경계에서 시작해야 합니다.")
+    door = section.get("door_bounds")
+    if (not _numbers(door, 4)
+            or not (wall[2] <= door[0] < door[2] <= right and door[1] == y + PAVER_BACK_EDGE < door[3] <= top)):
+        raise ValueError("문양 돌문은 뒷벽에 배치하고 바닥 이음선에서 시작해야 합니다.")
     bays = section.setdefault("wall_bays", [])
     if not isinstance(bays, list) or not all(
             _numbers(bay, 4) and wall[2] <= bay[0] < bay[2] <= right and y <= bay[1] < bay[3] <= top

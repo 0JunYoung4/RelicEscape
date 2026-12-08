@@ -11,13 +11,13 @@
       "locked": false,
       "return_x": 3920,
       "marker_bounds": [510, 0, 770, 490],
-      "recess_bounds": [126, 0, 474, 760],
+      "door_bounds": [994, 33, 1478, 730],
       "wall_bays": [
-        [1360, 232, 1780, 1040],
+        [1450, 232, 1810, 1040],
         [2740, 302, 3100, 1100]
       ],
       "wall_pilasters": [
-        [1030, 65],
+        [919, 65],
         [2250, 83],
         [3550, 64]
       ],
@@ -26,9 +26,9 @@
         [2315, 62]
       ],
       "midground": [
-        {"asset": "fractured-arcade", "layer": "far", "bounds": [520, 9, 1405, 557]},
-        {"asset": "pillar-fragments", "layer": "far", "bounds": [884, 15, 1494, 563], "mirror": true},
-        {"asset": "broken-effigy", "layer": "far", "bounds": [1229, 10, 1609, 537]},
+        {"asset": "fractured-arcade", "layer": "far", "bounds": [2578, 9, 3048, 300]},
+        {"asset": "pillar-fragments", "layer": "far", "bounds": [1388, 15, 1858, 360], "mirror": true},
+        {"asset": "broken-effigy", "layer": "far", "bounds": [1335, 10, 1715, 537]},
         {"asset": "fractured-arcade", "layer": "far", "bounds": [1438, 13, 2258, 623], "mirror": true},
         {"asset": "fallen-column", "layer": "far", "bounds": [1905, 7, 2655, 339], "mirror": true},
         {"asset": "pillar-fragments", "layer": "far", "bounds": [2242, 11, 2775, 621]},

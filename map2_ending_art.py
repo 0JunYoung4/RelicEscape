@@ -9,14 +9,13 @@ from lower_route_atmosphere import draw_layer, draw_soft_light, load_image
 from map2_ascent_art import _load_midground_image
 from player import ASSET_ROOT
 from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
-from section_layout import collision_bounds
 
 
 TERRAIN = ASSET_ROOT / "terrain"
 FORTRESS = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
 MIDGROUND_DIRECTORY = TERRAIN / "map2-ending-midground-v1"
 MIDGROUND_ASSETS = ("fallen-column", "shattered-statue", "fractured-arcade", "pillar-fragments", "broken-effigy")
-SIGIL_WALL_IMAGE = MIDGROUND_DIRECTORY / "sigil-wall.png"
+SIGIL_DOOR_IMAGE = MIDGROUND_DIRECTORY / "sigil-door.png"
 BACK_PARALLAX = .20
 RUIN_PARALLAX = {"far": .31, "near": .46, "floor": 1.0}
 MASONRY_CROP = (0, 0, .85, 1)
@@ -29,6 +28,7 @@ REAR_WALL_TINT = (79, 95, 108)
 BASEBOARD_TINT = (97, 112, 122)
 PILASTER_TINT = (93, 112, 126)
 WINDOW_TINT = (32, 49, 65)
+SIGIL_DOOR_TINT = (152, 170, 192)
 RUIN_AIR = (22, 39, 55)
 RUIN_AIR_MIX = {"far": .61, "near": .19, "floor": .05}
 FAR_RUIN_TINT = (133, 151, 169)
@@ -113,12 +113,16 @@ class Map2EndingArt:
         left, bottom, width, height = section["bounds"]
         self.bounds = left, bottom, left + width, bottom + height
         self.floor_y = section["spawn"][1]
-        self.wall_bounds = next(collision_bounds(obj) for obj in section["objects"] if obj.get("role") == "wall")
+        self.sigil_door = load_image(SIGIL_DOOR_IMAGE)
+        left, bottom, right, top = section["door_bounds"]
+        scale = min((right - left) / self.sigil_door.w, (top - bottom) / self.sigil_door.h)
+        center = (left + right) / 2
+        half_width = self.sigil_door.w * scale / 2
+        self.door_bounds = center - half_width, bottom, center + half_width, bottom + self.sigil_door.h * scale
         self.lights = section.get("exit_lights", ())
         self.bays = section.get("wall_bays", ())
         self.pilasters = section.get("wall_pilasters", ())
         self.debris = section.get("wall_debris", ())
-        self.sigil_wall = load_image(SIGIL_WALL_IMAGE)
         self.masonry = load_image(TERRAIN / "map2-wall-masonry/wall-course.png")
         self.trim = load_image(TERRAIN / "map2-wall-masonry/ceiling-course.png")
         self.window = load_image(FORTRESS / "bridge-window-bay-v1.png")
@@ -131,6 +135,7 @@ class Map2EndingArt:
         self.midground = self._load_midground(section.get("midground", ()))
         pico.SDL_SetTextureBlendMode(self.masonry.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.window.texture, pico.SDL_BLENDMODE_BLEND)
+        pico.SDL_SetTextureBlendMode(self.sigil_door.texture, pico.SDL_BLENDMODE_BLEND)
 
     def _load_midground(self, placements):
         names = dict.fromkeys((item.get("layer", "near"), item["asset"]) for item in placements)
@@ -241,13 +246,10 @@ class Map2EndingArt:
         pico.draw_rectangle(0, 0, camera.screen_width, screen_height, 10, 19, 27, filled=True)
         rear = _layer_view(camera, self.bounds, BACK_PARALLAX)
         self._draw_back_wall(rear, screen_height)
+        draw_layer(self.sigil_door, rear, self.door_bounds, tint=SIGIL_DOOR_TINT, fade_edges=68)
         for light in self.lights:
             if light["layer"] == "background":
                 draw_soft_light(rear, light["center"], light["radius"], light["color"], light["opacity"])
-        corner = self.wall_bounds[2] + 12
-        # The corner casts onto the rear wall while staying in step with the opaque return.
-        draw_soft_light(camera, (corner, self.floor_y + 480),
-                        (118, 820), (8, 15, 22), 76)
         self._draw_paving(camera, screen_height)
         if self.midground["far"]:
             far = _layer_view(camera, self.bounds, RUIN_PARALLAX["far"])
@@ -258,9 +260,6 @@ class Map2EndingArt:
             self._draw_ruin_haze(near, "near", now)
             self._draw_ruin_row(near, "near", NEAR_RUIN_TINT)
 
-        draw_soft_light(camera, (corner, self.floor_y + 146),
-                        (132, 147), (9, 17, 25), 156)
-        draw_layer(self.sigil_wall, camera, self.wall_bounds)
         self._draw_floor_edge(camera, screen_height)
         self._draw_floor_ruins(camera)
         for light in self.lights:
