@@ -92,6 +92,20 @@
   ],
   "checkpoint_reached": true,
   "door_reached": true,
+  "additional_views": [
+    {
+      "name": "entry-jump",
+      "method": "Separate start, walk and real jump"
+    },
+    {
+      "name": "summit-jump",
+      "method": "Peak of the main route's final jump"
+    },
+    {
+      "name": "entrance-interior-jump",
+      "method": "Local entrance pose, then real ceiling jump"
+    }
+  ],
   "not_verified": [
     "Physical keyboard/fullscreen play",
     "Hardware performance"

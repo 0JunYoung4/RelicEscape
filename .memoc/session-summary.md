@@ -13,6 +13,6 @@ tags:
 # Session Summary
 2026-12-08 (Asia/Seoul)
 
-- 맵2 원경 v3(시차.25)와 도시 중경(.60) 분리. city_midground 공기색40%, 원alpha 유지. docs/map2-underground-city/README.md
-- 하늘 없는 두 건물, 오른쪽 낮은 돔, 왼쪽 문/아치 없는 회랑 유지. 이번 지형·장치 변경 없음.
-- SDL1501프레임·63검사·레이어 숨김/시차 확인. 개발 --map2-blockout, 발표 진입 잠금 유지.
+- 맵2 외벽: 부조 기둥·비대칭 몰딩·창·하단 아치 지지. 최신 보스 입구는 두 겹 아치+맵1 석주+발코니, 뒤쪽 회랑 유지. docs/map2-facade-architecture.md
+- 배경/지형/충돌/동선/장치 동일. facade_architecture·정상 받침 미술만 변경. 68검사·SDL1501프레임·점프 검수.
+- 원경.25/중경.60·하늘 없는 지하 도시 유지. 개발 --map2-blockout, 발표 진입 잠금.

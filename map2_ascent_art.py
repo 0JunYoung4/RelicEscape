@@ -7,6 +7,7 @@ from PIL import Image
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, load_image
+from map2_facade_art import Map2FacadeArt
 from map2_laser_art import Map2LaserArt
 from map2_layout import MIDGROUND_AIR_COLOR, SECTION
 from map2_machinery import Map2MachineryArt
@@ -365,6 +366,7 @@ class Map2AscentArt:
         self.midground = Map2LowerMidground(section["lower_midground"])
         self.terrain = Map2TerrainArt(section["platform_art"], cover_gallery=section.get("cover_gallery") is not None,
                                      exterior_roof=section.get("exterior_roof"))
+        self.facade = Map2FacadeArt(section, terrain=self.terrain)
         self.machinery = Map2MachineryArt()
         self.laser = Map2LaserArt()
         self.summit = Map2SummitArt(section, terrain=self.terrain)

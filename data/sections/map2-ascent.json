@@ -16,6 +16,126 @@
         0
       ],
       "locked": false,
+      "facade_architecture": {
+        "walls": {
+          "left-wall-lower": {
+            "pilaster_width": 82,
+            "projection": 14,
+            "moldings": [
+              {
+                "y": 744,
+                "width": 200,
+                "depth": 36,
+                "support_depth": 58
+              },
+              {
+                "y": 1328,
+                "width": 230,
+                "depth": 40,
+                "support_depth": 76
+              },
+              {
+                "y": 1978,
+                "width": 188,
+                "depth": 32,
+                "support_depth": 74
+              },
+              {
+                "y": 2600,
+                "width": 216,
+                "depth": 36,
+                "support_depth": 80
+              },
+              {
+                "y": 2960,
+                "width": 172,
+                "depth": 32,
+                "support_depth": 56
+              }
+            ],
+            "windows": [
+              {
+                "y": 1030,
+                "width": 90,
+                "height": 230,
+                "inset": 166
+              },
+              {
+                "y": 2250,
+                "width": 78,
+                "height": 220,
+                "inset": 172
+              }
+            ],
+            "foundation": {
+              "width": 360,
+              "depth": 90
+            }
+          },
+          "left-wall-above-door": {
+            "pilaster_width": 82,
+            "projection": 10,
+            "moldings": [
+              {
+                "y": 3500,
+                "width": 150,
+                "depth": 34,
+                "support_depth": 65
+              }
+            ]
+          },
+          "right-wall": {
+            "pilaster_width": 92,
+            "projection": 16,
+            "moldings": [
+              {
+                "y": 400,
+                "width": 188,
+                "depth": 36,
+                "support_depth": 60
+              },
+              {
+                "y": 1030,
+                "width": 212,
+                "depth": 38,
+                "support_depth": 72
+              },
+              {
+                "y": 1560,
+                "width": 230,
+                "depth": 42,
+                "support_depth": 78
+              },
+              {
+                "y": 1950,
+                "width": 180,
+                "depth": 30,
+                "support_depth": 60
+              },
+              {
+                "y": 2894,
+                "width": 182,
+                "depth": 28,
+                "support_depth": 8
+              }
+            ],
+            "windows": [
+              {
+                "y": 740,
+                "width": 82,
+                "height": 200,
+                "inset": 176
+              },
+              {
+                "y": 1770,
+                "width": 94,
+                "height": 238,
+                "inset": 174
+              }
+            ]
+          }
+        }
+      },
       "exterior_roof": {
         "wall": "right-wall",
         "width": 800,
@@ -1083,7 +1203,7 @@
         "summit-platform": {
           "form": "gallery",
           "mirror": true,
-          "support": {"asset": "wall-bracket", "span": [0.31, 0.86], "depth": 66}
+          "support": {"asset": "gallery-arches", "span": [0, 0.50], "depth": 75}
         },
         "device-room-floor": {"form": "step", "mirror": true},
         "cover-approach": {

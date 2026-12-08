@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 for device in ("VIDEODRIVER", "AUDIODRIVER"):
     os.environ.setdefault("SDL_" + device, "dummy")
@@ -19,7 +20,7 @@ from health import Health
 from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
 from map2_ascent import Map2Ascent
 from map2_layout import load_ascent
-from player import Player, WORLD_MARGIN
+from player import Player, STANDING_HITBOX_WIDTH, WORLD_MARGIN
 from render_frame import clear_frame
 from tools.preview_lower_route_a import read_render
 from tools.verify_map2_ascent import AscentDriver
@@ -59,6 +60,41 @@ def depth_samples(driver, relic, output):
                      duration=DEPTH_FRAME_DURATION_MS, loop=0, quality=85, method=4)
 
 
+def jump_peak_sample(driver, relic, output):
+    driver.step(jump=True, keys=(pico.SDLK_SPACE,))
+    peak = driver.player.y
+    frame = None
+    while not driver.player.grounded:
+        if driver.player.y >= peak:
+            peak = driver.player.y
+            driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel, relic, driver.now)
+            frame = read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+        driver.step(jump=True)
+    frame.save(output)
+
+
+def entry_jump_sample(output):
+    """Inspect the hanging foundation with a real jump below the left building."""
+    driver = AscentDriver()
+    relic = pico.load_image(str(RELIC_IMAGE))
+    driver.walk_to(-STANDING_HITBOX_WIDTH * 2)
+    jump_peak_sample(driver, relic, output / "entry-jump.png")
+    del driver, relic
+
+
+def interior_jump_sample(output):
+    """Start a separate local review pose, then jump against the real corridor ceiling."""
+    driver = AscentDriver()
+    relic = pico.load_image(str(RELIC_IMAGE))
+    stage = driver.stage
+    left, floor, right, _ = stage.section["boss_door"]["bounds"]
+    stage.checkpoint_reached = stage.gate_completed = True
+    assert driver.player.recover_at((left + right) / 2, floor, 0)
+    stage.follow_camera(driver.player, driver.camera)
+    jump_peak_sample(driver, relic, output / "entrance-interior-jump.png")
+    del driver, relic
+
+
 def replay(output):
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     try:
@@ -87,7 +123,22 @@ def replay(output):
         driver.wait_for_cover_opening()
         driver.climb_cover()
         still("upper-cover", active_laser=True)
-        driver.finish_upper()
+        original_step = driver.step
+        jump_frame, jump_peak = None, driver.player.y
+
+        def record_jump(*args, **kwargs):
+            nonlocal jump_frame, jump_peak
+            result = original_step(*args, **kwargs)
+            if not driver.player.grounded and driver.player.y > jump_peak:
+                jump_peak = driver.player.y
+                driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel, relic, driver.now)
+                jump_frame = read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+            return result
+
+        with patch.object(driver, "step", side_effect=record_jump):
+            driver.finish_upper()
+        if jump_frame is not None:
+            jump_frame.save(output / "summit-jump.png")
         still("summit")
         driver.walk_to(driver.stage.section["bounds"][0] + WORLD_MARGIN)
         still("left-passage")
@@ -97,8 +148,15 @@ def replay(output):
                   "frames": driver.frames, "visits": driver.visits, "captures": captures,
                   "checkpoint_reached": driver.stage.checkpoint_reached,
                   "door_reached": driver.stage.door_reached,
+                  "additional_views": [
+                      {"name": "entry-jump", "method": "Separate start, walk and real jump"},
+                      {"name": "summit-jump", "method": "Peak of the main route's final jump"},
+                      {"name": "entrance-interior-jump", "method": "Local entrance pose, then real ceiling jump"},
+                  ],
                   "not_verified": ["Physical keyboard/fullscreen play", "Hardware performance"]}
-        del driver, relic
+        del original_step, record_jump, driver, relic
+        entry_jump_sample(output)
+        interior_jump_sample(output)
         return result
     finally:
         pico.close_canvas()

@@ -4,7 +4,7 @@
 
 ## 프로젝트 상태
 
-- 맵 2 성채 상승로는 `main.py --map2-blockout`으로 바로 실행합니다. [먼 도시 원경](assets/terrain/map2-ascent-background-v3/README.md)과 [독립 도시 중경](assets/terrain/map2-city-midground-v1/README.md)을 다른 대비·시차로 표현한 지하 도시입니다. 높이가 다른 두 건물 사이를 오르며, 오른쪽은 낮은 옥상과 [돔 지붕](assets/terrain/map2-exterior-roof-v1/README.md)에서 끝나고 정상 왼쪽은 문틀 없이 이어지는 통로입니다. [전체 이미지와 검수](docs/map2-underground-city/README.md) · [발판과 기존 동선](docs/map2-blockout-implementation.md)
+- 맵 2 성채 상승로는 `main.py --map2-blockout`으로 바로 실행합니다. [먼 도시 원경](assets/terrain/map2-ascent-background-v3/README.md)과 [독립 도시 중경](assets/terrain/map2-city-midground-v1/README.md)을 다른 대비·시차로 표현한 지하 도시입니다. 높이가 다른 두 건물의 [석조 모서리·층몰딩·창과 하단 받침](docs/map2-facade-architecture.md)이 통로를 감싸고, 오른쪽은 낮은 [돔 지붕](assets/terrain/map2-exterior-roof-v1/README.md)에서 끝납니다. 정상은 아치 출입구와 발코니 뒤로 왼쪽 회랑이 이어집니다. [전체 이미지와 검수](docs/map2-underground-city/README.md) · [발판과 기존 동선](docs/map2-blockout-implementation.md)
 
 - 기획 버전: v1.2 (2026-11-23, 2개 맵 구조 재설계)
 - 제목: RelicEscape (가칭)

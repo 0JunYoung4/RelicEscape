@@ -1,8 +1,16 @@
 # 맵 2 지하 도시의 두 건물 사이 통로
 
-2026-12-08. 큰 실내 기둥이 반복되던 후경을 자연 암반 천장과 안개 속 도시 외벽으로 바꿨다. 하늘이나 구름은 보이지 않는다. 왼쪽 건물은 높게 남고 오른쪽 건물은 낮은 옥상과 돔 지붕에서 끝난다. 정상에서는 문이나 독립 아치 없이 바닥·천장이 왼쪽 화면 밖으로 이어진다.
+2026-12-08. 자연 암반 천장과 안개 속 도시 외벽을 뒤에 두고 높이가 다른 두 건물 사이를 오른다. 하늘이나 구름은 보이지 않는다. 왼쪽 건물은 높게 남고 오른쪽 건물은 낮은 옥상과 돔 지붕에서 끝난다. 양쪽 모서리에는 석조 기둥과 비대칭 층몰딩이 있으며, 정상은 석조 아치 출입구 뒤로 왼쪽 회랑이 이어진다.
 
 ![현재 맵 2 전체](overview.png)
+
+## 외벽과 보스방 연결부
+
+기존 벽돌 원화와 청회색 계열을 유지하면서, 첫 맵의 부조 석주를 모서리에 반복하고 얕은 옆면·서로 다른 높이의 몰딩과 받침으로 두께를 보강했다. 외벽의 어두운 아치창 네 곳은 벽 안쪽에 후퇴시키고, 몰딩의 통로 방향 돌출은 주인공 폭의 절반 이하로 제한했다. 왼쪽 하단은 y350..440의 아치 받침과 두꺼운 띠장, 밑면 그림자로 갑작스러운 절단을 마감했다. [자산·배치·광원 기준](../map2-facade-architecture.md)
+
+정상 출입구는 기존 아치 원화 두 겹과 첫 맵 석주 두 개를 재사용한다. 안쪽 회랑은 어둡게 후퇴하고, 진입 발판은 건물에 연결된 아치 받침 발코니로 표현했다. 실제 천장 y3300에 닿는 점프가 아치 왕관과 겹치지 않도록 아치의 곡선 어깨를 천장 위에 두었다. 새 발광은 넣지 않았다. [정상 파츠](../../assets/terrain/map2-summit/README.md)
+
+이번 외벽 개선에서 원경·중경 원화와 설정, 지형·충돌·이동 동선·장치·레이저·유물·석궁·카메라는 그대로다. 추가된 `facade_architecture`와 정상 받침은 렌더 전용이며 장식에 새 충돌을 추가하지 않는다.
 
 ## 원경과 중경 분리
 
@@ -30,11 +38,15 @@
 
 기존 `AscentDriver`의 키 입력을 재생했다. 경로 중 캐릭터 위치를 강제로 옮기지 않고 석궁 발사·유물 이동, 발판 상승, 레일 이동, 유물 설치·장치실·차폐문 개방·복귀, 엄폐 벽점프와 체크포인트를 거쳐 정상 왼쪽 회랑까지 1,501프레임 동안 이동했다. 정상과 체크포인트 도달을 확인했고 피해는 없었다. [재생 기록](verification.json)
 
-관련 자동 검사 63개를 통과했다. 후경의 여러 화면비·이음새·시차, 중경의 설정·합성 순서·공기색과 원알파 보존, 기존 장치·충돌·복구와 회랑 끝 보행을 검증했다.
+관련 자동 검사 68개를 통과했다. 후경의 여러 화면비·이음새·시차, 중경의 설정·합성 순서·공기색과 원알파 보존, 외벽 장식의 비충돌·레이저 여유, 아치 내부 머리 공간, 기존 장치·충돌·복구와 회랑 끝 보행을 검증했다. 원경 단독과 원경+중경 캡처 파일은 이번 외벽 작업 전과 바이트 단위로 같았다.
 
 ![정상 왼쪽으로 계속되는 회랑과 낮은 오른쪽 건물](left-passage.png)
 
 [석궁 입구](entry.png) · [레일 출발대](rail-dock.png) · [레일 하차대](rail-arrival.png) · [상단 엄폐](upper-cover.png) · [정상 진입](summit.png)
+
+[왼쪽 하단 점프](entry-jump.png) · [정상 진입 점프](summit-jump.png) · [아치 안쪽 천장 점프](entrance-interior-jump.png)
+
+정상 진입 점프는 주 동선 입력 재생에서 최고점을 기록했다. 하단 받침 검수는 별도 시작 상태에서 왼쪽으로 걸은 뒤 실제 점프했다. 아치 내부 검수는 기존 도착 영역 가운데로 검수용 초기 위치를 잡고 실제 점프로 기존 천장에 닿게 한 별도 화면이다.
 
 전체 이미지는 맵 범위를 한 번에 그린 조감도이며, 실제 카메라의 후경 비례와 시차는 위 카메라 캡처에서 확인한다. 원화 3조각은 픽셀 단위로 다시 연결해 원본과 같은지 확인했다. 물리 키보드 전체화면 장시간 플레이와 하드웨어 성능은 이번에 측정하지 않았다.
 
@@ -42,7 +54,7 @@
 
 ```powershell
 .\.venv\Scripts\python.exe tools/preview_map2_exterior.py
-.\.venv\Scripts\python.exe -m unittest tests.test_map2_layout tests.test_map2_ascent_art tests.test_map2_ascent tests.test_map2_integration tests.test_map2_laser_art
+.\.venv\Scripts\python.exe -m unittest tests.test_map2_layout tests.test_map2_ascent_art tests.test_map2_ascent tests.test_map2_integration tests.test_map2_laser_art tests.test_map2_facade_art tests.test_map2_summit_art
 ```
 
 [원경 원화·제작 지시문](../../assets/terrain/map2-ascent-background-v3/README.md) · [도시 중경·제작 지시문](../../assets/terrain/map2-city-midground-v1/README.md) · [돔 원화·배치](../../assets/terrain/map2-exterior-roof-v1/README.md) · [정상 회랑 렌더](../../assets/terrain/map2-summit/README.md)

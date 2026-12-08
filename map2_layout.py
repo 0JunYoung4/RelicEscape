@@ -20,6 +20,10 @@ PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches", "
 EXTERIOR_ROOF_DEFAULTS = {
     "width": 800, "height": 416, "tint": [192, 207, 216],
 }
+FACADE_WALL_DEFAULTS = {
+    "pilaster_width": 78, "projection": 14, "moldings": [], "windows": [], "foundation": None,
+}
+FACADE_SHADOW_OFFSET = 8
 DEFAULTS = {
     "crossbow": {"angle_degrees": 50.0, "facing": 1},
     "rail": {"carriage_size": [72, 63]},
@@ -56,6 +60,57 @@ def _bounds(value, label):
     _require(values[2] > values[0] and values[3] > values[1], label,
              "오른쪽/위쪽 경계는 왼쪽/아래쪽보다 커야 합니다.")
     return values
+
+
+def _validate_facade_architecture(settings, objects, corridor, markers):
+    """Validate render-only relief while keeping the original contact faces readable."""
+    label = "facade_architecture"
+    _require(isinstance(settings, dict), label, "객체가 필요합니다.")
+    walls = settings.get("walls", {})
+    _require(isinstance(walls, dict), label + ".walls", "외벽별 설정 객체가 필요합니다.")
+    result = {}
+    laser = next((item["bounds"] for item in markers if item.get("id") == "upper-laser"), None)
+    for name, properties in walls.items():
+        field = label + ".walls." + name
+        obj = objects.get(name, {})
+        _require(obj.get("role") == "wall", field, "기존 외벽 ID가 필요합니다.")
+        left, bottom, right, top = collision_bounds(obj)
+        _require(right <= corridor[0] or left >= corridor[1], field, "통로 바깥 외벽이 필요합니다.")
+        _require(isinstance(properties, dict), field, "객체가 필요합니다.")
+        properties = {**deepcopy(FACADE_WALL_DEFAULTS), **properties}
+        width, projection = properties["pilaster_width"], properties["projection"]
+        _require(_number(width) and 0 < width <= right - left,
+                 field + ".pilaster_width", "기둥 폭은 기존 벽의 폭 안에 있어야 합니다.")
+        _require(_number(projection) and 0 <= projection <= STANDING_HITBOX_WIDTH / 2,
+                 field + ".projection", "장식 돌출은 주인공 폭의 절반 이하여야 합니다.")
+        _require(isinstance(properties["moldings"], list), field + ".moldings", "배열이 필요합니다.")
+        for index, band in enumerate(properties["moldings"]):
+            part = f"{field}.moldings[{index}]"
+            _require(isinstance(band, dict), part, "객체가 필요합니다.")
+            _require(all(_number(band.get(key)) and band[key] > 0
+                         for key in ("y", "width", "depth", "support_depth")), part, "유한한 양수 규격이 필요합니다.")
+            _require(bottom <= band["y"] - band["depth"] - band["support_depth"] < band["y"] <= top,
+                     part, "몰딩과 받침은 해당 외벽 높이 안에 있어야 합니다.")
+            _require(band["width"] >= width, part + ".width", "몰딩은 기둥보다 넓어야 합니다.")
+            if left >= corridor[1] and laser is not None and projection:
+                low = band["y"] - band["depth"] - band["support_depth"] - FACADE_SHADOW_OFFSET
+                _require(band["y"] <= laser[1] or low >= laser[3], part,
+                         "레이저 발사면 높이에는 통로 쪽 장식을 돌출하지 않습니다.")
+        _require(isinstance(properties["windows"], list), field + ".windows", "배열이 필요합니다.")
+        for index, window in enumerate(properties["windows"]):
+            part = f"{field}.windows[{index}]"
+            _require(isinstance(window, dict) and all(_number(window.get(key)) and window[key] > 0
+                     for key in ("y", "width", "height", "inset")), part, "유한한 양수 규격이 필요합니다.")
+            _require(window["width"] / 2 <= window["inset"] <= right - left - window["width"] / 2
+                     and bottom <= window["y"] - window["height"] / 2
+                     and window["y"] + window["height"] / 2 <= top,
+                     part, "창은 기존 외벽 안에 후퇴해서 배치해야 합니다.")
+        foundation = properties["foundation"]
+        if foundation is not None:
+            _require(isinstance(foundation, dict) and all(_number(foundation.get(key)) and foundation[key] > 0
+                     for key in ("width", "depth")), field + ".foundation", "양수 규격이 필요합니다.")
+        result[name] = properties
+    return {"walls": result}
 
 
 def _validate_midground(settings, entry_origin, *, label, assets):
@@ -323,6 +378,8 @@ def validate_ascent(section):
     route = section.get("route", [])
     _require(isinstance(route, list) and all(item in objects for item in route),
              "route", "실제 지형 ID의 순서가 필요합니다.")
+    section["facade_architecture"] = _validate_facade_architecture(
+        section.get("facade_architecture", {}), objects, corridor, markers)
     return section
 
 
