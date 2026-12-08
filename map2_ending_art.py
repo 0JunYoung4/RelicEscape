@@ -21,9 +21,12 @@ BACK_PARALLAX = .20
 RUIN_PARALLAX = {"far": .31, "near": .46, "floor": 1.0}
 MASONRY_CROP = (0, 0, .85, 1)
 BASEBOARD_CROP = (0, 0, 1, .43)
+WALL_COURSE_SIZE = (372, 540)
+BASEBOARD_SIZE = (194, 47)
 # Only the quieter slate faces. The cap's bright upper bevel belongs to the front edge.
 PAVER_SAMPLES = ((5, 20, 91, 43), (102, 20, 181, 43), (283, 20, 362, 43))
 REAR_WALL_TINT = (79, 95, 108)
+BASEBOARD_TINT = (97, 112, 122)
 PILASTER_TINT = (93, 112, 126)
 WINDOW_TINT = (32, 49, 65)
 RUIN_AIR = (22, 39, 55)
@@ -46,7 +49,7 @@ RUIN_MISTS = {
     ),
 }
 OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
-# The feathered contour follows irregular stone edges and fades into the rock at its crown.
+# The feathered contour follows the carved slab edge and blends into the wall at its crown.
 FACE_CONTOUR = (
     (0, .03, .10, .62), (.09, .08, .06, 1), (.23, .04, .04, 1),
     (.43, .01, .06, 1), (.63, .06, .01, 1), (.80, .03, .06, 1),
@@ -146,7 +149,6 @@ class Map2EndingArt:
         self.bays = section.get("wall_bays", ())
         self.pilasters = section.get("wall_pilasters", ())
         self.debris = section.get("wall_debris", ())
-        self.wall = load_image(TERRAIN / "map2-wall-masonry/shaft-wall.png")
         self.masonry = load_image(TERRAIN / "map2-wall-masonry/wall-course.png")
         self.trim = load_image(TERRAIN / "map2-wall-masonry/ceiling-course.png")
         self.window = load_image(FORTRESS / "bridge-window-bay-v1.png")
@@ -189,14 +191,13 @@ class Map2EndingArt:
     def _draw_back_wall(self, camera, screen_height):
         left, _, right, top = self.bounds
         floor_y = self.floor_y + PAVER_BACK_EDGE
-        _tile(self.masonry, camera, (left, floor_y, right, top), (372, 540),
+        _tile(self.masonry, camera, (left, floor_y, right, top), WALL_COURSE_SIZE,
               REAR_WALL_TINT, screen_height, crop=MASONRY_CROP, shade=_wall_depth)
         for x0, sill, x1, head in self.bays:
             draw_layer(self.window, camera, (x0, sill, x1, head),
                        tint=WINDOW_TINT, opacity=208,
                        fade_edges=(x1 - x0) * .22, fade_bottom=120, shade=_wall_depth)
-        _tile(self.trim, camera, (left, floor_y, right, floor_y + 47), (194, 47),
-              (97, 112, 122), screen_height, crop=BASEBOARD_CROP)
+        self._draw_baseboard(camera, screen_height, left, right, floor_y)
         for center, width in self.pilasters:
             x0, x1 = center - width / 2, center + width / 2
             _tile(self.masonry, camera, (x0, floor_y + 41, x1, top), (width, 260),
@@ -209,6 +210,10 @@ class Map2EndingArt:
             height = width * self.stone_chips.h / self.stone_chips.w
             draw_layer(self.stone_chips, camera, (center - half_width, bottom, center + half_width, bottom + height),
                        tint=(83, 106, 123), opacity=142)
+
+    def _draw_baseboard(self, camera, screen_height, left, right, y):
+        _tile(self.trim, camera, (left, y, right, y + BASEBOARD_SIZE[1]), BASEBOARD_SIZE,
+              BASEBOARD_TINT, screen_height, crop=BASEBOARD_CROP)
 
     def _draw_ruin_row(self, camera, layer, tint):
         row = self.midground[layer]
@@ -266,6 +271,17 @@ class Map2EndingArt:
         _tile(self.floor, camera, (left, front_edge - 27, right, front_edge), (640, 27),
               (164, 179, 186), screen_height)
 
+    def _draw_sigil_wall(self, camera, screen_height):
+        left, bottom, right, top = self.wall_bounds
+        joint_y = self.floor_y + PAVER_BACK_EDGE
+        # The opaque return stays fixed with the door; its courses line up with the rear masonry.
+        _tile(self.masonry, camera, (left, joint_y, right, top), WALL_COURSE_SIZE,
+              REAR_WALL_TINT, screen_height, crop=MASONRY_CROP, shade=_wall_depth)
+        _tile(self.masonry, camera, (left, bottom, right, joint_y), WALL_COURSE_SIZE,
+              (64, 79, 90), screen_height, crop=MASONRY_CROP)
+        self._draw_baseboard(camera, screen_height, left, right, joint_y)
+        self._draw_recess(camera)
+
     def _draw_recess(self, camera):
         left, bottom, right, top = self.recess
         if right <= camera.x or left >= camera.x + camera.view_width:
@@ -282,11 +298,11 @@ class Map2EndingArt:
         # Use the same world units per texel as the first cave, with mirrored horizontal samples.
         bounds = self.recess
         draw_soft_light(camera, (center, bottom + (top - bottom) * .48),
-                        ((right - left) * .61, (top - bottom) * .66), (3, 11, 16), 49)
+                        ((right - left) * .61, (top - bottom) * .66), (12, 23, 31), 32)
         _draw_sigil_surface(self.slab, camera, bounds,
                             (source_left / self.slab.w, source_top / self.slab.h,
                              source_right / self.slab.w, source_bottom / self.slab.h),
-                            (156, 183, 194), 240)
+                            (156, 183, 194), 215)
         _draw_sigil_surface(self.sigil_light, camera, bounds,
                             ((source_left - x0) / (x1 - x0), (source_top - y0) / (y1 - y0),
                              (source_right - x0) / (x1 - x0), (source_bottom - y0) / (y1 - y0)),
@@ -299,6 +315,10 @@ class Map2EndingArt:
         for light in self.lights:
             if light["layer"] == "background":
                 draw_soft_light(rear, light["center"], light["radius"], light["color"], light["opacity"])
+        corner = self.wall_bounds[2] + 12
+        # The corner casts onto the rear wall while staying in step with the opaque return.
+        draw_soft_light(camera, (corner, self.floor_y + 480),
+                        (118, 820), (8, 15, 22), 76)
         self._draw_paving(camera, screen_height)
         if self.midground["far"]:
             far = _layer_view(camera, self.bounds, RUIN_PARALLAX["far"])
@@ -309,15 +329,9 @@ class Map2EndingArt:
             self._draw_ruin_haze(near, "near", now)
             self._draw_ruin_row(near, "near", NEAR_RUIN_TINT)
 
-        wall_left, wall_bottom, wall_right, wall_top = self.wall_bounds
-        _tile(self.wall, camera, self.wall_bounds, (wall_right - wall_left, 845),
-              (175, 196, 207), screen_height)
-        x, y = camera.world_to_screen(wall_right, max(wall_bottom, camera.y))
-        _, y2 = camera.world_to_screen(wall_right, wall_top)
-        if 0 <= x <= camera.screen_width:
-            pico.draw_line(round(x) - 1, round(y), round(x) - 1, min(round(y2), screen_height), 50, 70, 82)
-        self._draw_recess(camera)
-
+        draw_soft_light(camera, (corner, self.floor_y + 146),
+                        (132, 147), (9, 17, 25), 156)
+        self._draw_sigil_wall(camera, screen_height)
         self._draw_floor_edge(camera, screen_height)
         self._draw_floor_ruins(camera)
         for light in self.lights:
