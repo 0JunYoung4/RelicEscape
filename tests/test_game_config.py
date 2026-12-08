@@ -68,6 +68,8 @@ class GameplayConfigTests(unittest.TestCase):
                     self.load()
 
     def test_presentation_toggle_is_optional_and_requires_a_boolean(self):
+        self.assertFalse(self.load().presentation.block_map2_entry)
+        self.raw["presentation"]["block_map2_entry"] = True
         self.assertTrue(self.load().presentation.block_map2_entry)
         del self.raw["presentation"]
         self.assertFalse(self.load().presentation.block_map2_entry)

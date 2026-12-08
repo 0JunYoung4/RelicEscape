@@ -99,9 +99,12 @@ def interior_jump_sample(output):
     driver = AscentDriver()
     relic = pico.load_image(str(RELIC_IMAGE))
     stage = driver.stage
-    left, floor, right, _ = stage.section["boss_door"]["bounds"]
+    left, floor, right, _ = stage.passage["marker_bounds"]
     stage.checkpoint_reached = stage.gate_completed = True
-    assert driver.player.recover_at((left + right) / 2, floor, 0)
+    pose = ((left + right) / 2, floor, 0)
+    stage.apply_player_bounds(driver.player, pose)
+    assert driver.player.recover_at(*pose)
+    stage.passage_reveal.reset(driver.player.get_hitbox())
     stage.follow_camera(driver.player, driver.camera)
     jump_peak_sample(driver, relic, output / "entrance-interior-jump.png")
     del driver, relic
@@ -192,9 +195,10 @@ def replay(output):
             jump_frame.save(output / "summit-jump.png")
         end = driver.stage.passage["bounds"][0] + STANDING_HITBOX_WIDTH / 2
         driver.walk_to(end)
-        still("left-passage")
-        assert driver.stage.checkpoint_reached and driver.stage.door_reached
+        still("ending-sigil")
+        assert driver.stage.checkpoint_reached and driver.stage.at_ending_marker(driver.player)
         assert driver.health.hit_at is None
+        assert driver.step(keys=(pico.SDLK_e,)) == "ending"
         route_frames = driver.frames
         # Return while recording a real direction reversal and outside restoration.
         driver.walk_to(85)
@@ -206,7 +210,7 @@ def replay(output):
                   "frames": route_frames, "frames_with_passage_return": driver.frames,
                   "visits": driver.visits, "captures": captures,
                   "checkpoint_reached": driver.stage.checkpoint_reached,
-                  "door_reached": driver.stage.door_reached,
+                  "ending_transition": "ending",
                   "additional_views": [
                       {"name": "entry-jump", "method": "Separate start, walk and real jump"},
                       {"name": "summit-jump", "method": "Peak of the main route's final jump"},
@@ -227,8 +231,8 @@ def overview(output):
     section = load_ascent()
     left, bottom, world_width, world_height = section["bounds"]
     right = left + world_width
-    if section.get("boss_passage") is not None:
-        end = next(obj for obj in section["objects"] if obj["id"] == section["boss_passage"]["end_wall"])
+    if section.get("ending_passage") is not None:
+        end = next(obj for obj in section["objects"] if obj["id"] == section["ending_passage"]["end_wall"])
         left = min(left, end["position"][0])
         world_width = right - left
     width, height = round(world_width * OVERVIEW_ZOOM), round(world_height * OVERVIEW_ZOOM)
@@ -250,7 +254,7 @@ def overview(output):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/map2-underground-city")
+    parser.add_argument("--output", type=Path, default=ROOT / ".cache/map2-ending-preview")
     output = parser.parse_args().output
     output.mkdir(parents=True, exist_ok=True)
     report = replay(output)

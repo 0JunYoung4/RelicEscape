@@ -212,7 +212,6 @@ class Map2LayoutTests(unittest.TestCase):
         for change in (
             lambda section: section["markers"][0].update(implemented=True),
             lambda section: section["markers"][0].update(kind="flying-enemy"),
-            lambda section: section["boss_door"].update(implemented=True),
             lambda section: section["objects"][0].update(resource="hall-floor"),
         ):
             section = deepcopy(SECTION)
@@ -220,18 +219,19 @@ class Map2LayoutTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_ascent(section)
 
-    def test_passage_requires_a_connected_floor_ceiling_end_wall_and_hysteresis(self):
+    def test_ending_passage_requires_connected_solids_hysteresis_and_a_reachable_marker(self):
         for changes in ({"reset_margin": 10}, {"floor": "missing"},
                         {"ceiling": "summit-platform"}, {"depth": 0},
-                        {"bounds": [-720, 3039, 0, 3300]},
-                        {"entrance_bounds": [-150, 3038, 10, 3300]}):
+                        {"bounds": [-2160, 3039, 0, 3300]},
+                        {"entrance_bounds": [-150, 3038, 10, 3300]},
+                        {"marker_bounds": [10, 3038, 100, 3300]}):
             section = deepcopy(SECTION)
-            section["boss_passage"].update(changes)
-            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "boss_passage"):
+            section["ending_passage"].update(changes)
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "ending_passage"):
                 validate_ascent(section)
         section = deepcopy(SECTION)
-        section.pop("boss_passage")
-        self.assertIsNone(validate_ascent(section)["boss_passage"])
+        section.pop("ending_passage")
+        self.assertIsNone(validate_ascent(section)["ending_passage"])
 
     def test_marker_links_and_laser_timing_are_checked(self):
         for change in (

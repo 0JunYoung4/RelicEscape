@@ -601,6 +601,37 @@ def run_title(fullscreen):
             pico.SDL_DestroyTexture(texture)
 
 
+def run_ending(fullscreen):
+    path = str(ui_font_path())
+    title = pico.load_font(path, 30)
+    try:
+        hint = pico.load_font(path, 15)
+        try:
+            title_text, hint_text = "끝", "Enter / Esc  계속"
+            title_width, hint_width, height = c_int(), c_int(), c_int()
+            pico.TTF_SizeUTF8(title.font, title_text.encode("utf-8"), byref(title_width), byref(height))
+            pico.TTF_SizeUTF8(hint.font, hint_text.encode("utf-8"), byref(hint_width), byref(height))
+            while True:
+                frame_start = perf_counter()
+                events = poll_events()
+                if quit_requested(events):
+                    return None
+                keys = {event.key for event in events if event.type == pico.SDL_KEYDOWN}
+                if keys & {pico.SDLK_RETURN, pico.SDLK_KP_ENTER, pico.SDLK_ESCAPE}:
+                    return fullscreen
+                if pico.SDLK_F11 in keys:
+                    fullscreen = set_fullscreen(not fullscreen)
+                clear_frame()
+                title.draw((SCREEN_WIDTH - title_width.value) / 2, SCREEN_HEIGHT / 2, title_text, (218, 230, 237))
+                hint.draw((SCREEN_WIDTH - hint_width.value) / 2, SCREEN_HEIGHT / 2 - 52, hint_text, (157, 180, 187))
+                pico.update_canvas()
+                sleep(max(0, 1 / 60 - (perf_counter() - frame_start)))
+        finally:
+            pico.TTF_CloseFont(hint.font)
+    finally:
+        pico.TTF_CloseFont(title.font)
+
+
 def run_game(fullscreen):
     ground_image = pico.load_image(str(GROUND_IMAGE))
     pillar_image = pico.load_image(str(PILLAR_IMAGE))
@@ -1144,6 +1175,8 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
                 lower.room = "right_bridge"
                 lower.enter(player, camera, from_right=True)
                 travel.reset()
+            elif transition == "ending":
+                return run_ending(finish_game(fullscreen))
         elif lower is not None and lower.room == "b1":
             previous_state = b1_stage.state
             update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,

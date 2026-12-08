@@ -30,10 +30,10 @@
 
 ## 배치와 확인
 
-### 3차 발표용: 맵 2 진입 잠금
+### 맵 2 진입과 발표용 잠금
 
-- 첫 보스를 격파하면 기존 봉인이 해제되고 긴 다리를 건널 수 있다. 다리 끝의 맵 2 입구홀 경계에서 이동이 멈추며, 점프나 유물 이동으로도 넘어갈 수 없다.
-- 발표가 끝나면 `data/gameplay.json`의 `presentation.block_map2_entry`를 `false`로 바꾸고 게임을 다시 실행한다. 맵 2 데이터와 `--map2-blockout` 개발 실행은 그대로 유지하며, 기존 맵 2 저장을 삭제하거나 이전 맵으로 옮기지 않는다.
+- 기본 설정은 `presentation.block_map2_entry: false`다. 첫 보스 격파 후 봉인이 해제되면 긴 다리와 입구홀을 지나 [맵 2 상승로와 엔딩 통로](map2-passage-reveal.md)로 진행할 수 있다.
+- 다리 끝에서 이동을 막는 3차 발표용 동선은 `data/gameplay.json`의 `presentation.block_map2_entry`를 `true`로 설정한 뒤 게임을 다시 실행하면 사용할 수 있다.
 
 ### 구간 데이터와 테스트
 

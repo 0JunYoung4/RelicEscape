@@ -64,7 +64,6 @@ class AscentTests(unittest.TestCase):
         self.assertEqual([marker["id"] for marker in stage.section["markers"] if marker["implemented"]],
                          ["upper-laser"])
         self.assertEqual(sum(marker["kind"] == "laser" for marker in stage.section["markers"]), 2)
-        self.assertFalse(stage.section["boss_door"]["implemented"])
         self.assertFalse(self.driver.player._overlaps_terrain())
         self.assertEqual(self.driver.player.get_hitbox()[3] - self.driver.player.y, STANDING_HITBOX_HEIGHT)
 
@@ -74,12 +73,12 @@ class AscentTests(unittest.TestCase):
         stage.checkpoint_reached = stage.gate_completed = True
         x, floor, crouch = stage.section["checkpoint"]["spawn"]
         self.assertTrue(driver.player.recover_at(x, floor, crouch))
-        for _ in range(240):
+        for _ in range(600):
             driver.step(-1)
             self.assertTrue(driver.player.grounded)
             self.assertEqual(driver.player.y, floor)
         self.assertEqual(driver.player.x, stage.passage["bounds"][0] + STANDING_HITBOX_WIDTH / 2)
-        self.assertTrue(stage.door_reached)
+        self.assertTrue(stage.at_ending_marker(driver.player))
 
     def test_each_walkable_platform_draws_one_full_collision_slab(self):
         stage, camera = self.driver.stage, self.driver.camera
@@ -113,10 +112,11 @@ class AscentTests(unittest.TestCase):
             call(camera, (505, 1498, 530, 1520), mirrored=True),
         ])
         art.draw_cover_gallery.assert_called_once_with(camera, (280, 2180, 830, 2850))
+        corridor_ceiling = self.driver.platforms[stage.passage["ceiling"]]
         self.assertEqual(art.draw_ceiling.call_args_list, [
             call(camera, (280, 2011, 1180, 2083), outside=False),
             call(camera, (-360, 2011, -192, 2083), outside=True),
-            call(camera, (-760, 3300, -192, 3328), outside=True),
+            call(camera, (corridor_ceiling[0], 3300, -192, 3328), outside=True),
         ])
         art.draw_stone_collar.assert_called_once_with(camera, (1120, 2011, 1180, 2083), mirrored=True)
         self.assertEqual(art.draw_wall_joint.call_args_list, [
@@ -184,7 +184,7 @@ class AscentTests(unittest.TestCase):
         timing = stage.laser["timing"]
         now = timing["off"] + timing["warning"] + timing["active"] / 2
         planned = [marker["bounds"] for marker in stage.section["markers"] if marker is not stage.laser]
-        planned.append(stage.section["boss_door"]["bounds"])
+        planned.append(stage.passage["marker_bounds"])
         beam = stage.laser_frame(now)[1]
         self.assertTrue(beam)
         checkpoint = stage.section["checkpoint"]["bounds"]
@@ -195,7 +195,7 @@ class AscentTests(unittest.TestCase):
                   patch.object(stage.art.laser, "draw") as laser,
                   patch.object(stage.art.machinery, "draw_gate") as gate,
                   patch.object(stage.art.summit, "draw_checkpoint") as plinth,
-                  patch.object(stage.art.summit, "draw_doorway") as doorway):
+                  patch.object(stage.art.summit, "draw_ending_passage") as passage):
                 stage.draw(driver.player, driver.camera, driver.health, driver.travel, None, now,
                            show_hitboxes=show_hitboxes)
                 drawn = [item.args[1] for item in rectangle.call_args_list]
@@ -205,8 +205,8 @@ class AscentTests(unittest.TestCase):
                                               impacts=stage.laser_field[1])
                 gate.assert_called_once_with(driver.camera, stage.gate["bounds"], False, False, now)
                 plinth.assert_called_once_with(driver.camera, checkpoint, stage.checkpoint_reached, now)
-                doorway.assert_called_once_with(driver.camera, stage.passage["entrance_bounds"], stage.door_reached,
-                                                corridor_bounds=stage.passage["bounds"])
+                passage.assert_called_once_with(driver.camera, stage.passage["entrance_bounds"],
+                                                stage.passage["bounds"], stage.passage["marker_bounds"])
 
     def test_rail_socket_feedback_follows_mount_motion_and_arrival(self):
         driver = self.driver
@@ -469,10 +469,10 @@ class AscentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_ascent(broken)
 
-    def test_checkpoint_and_door_only_activate_on_the_summit(self):
+    def test_checkpoint_and_ending_marker_only_activate_on_the_summit(self):
         driver = self.driver
         self.assertFalse(driver.stage.checkpoint_reached)
-        self.assertFalse(driver.stage.door_reached)
+        self.assertFalse(driver.stage.at_ending_marker(driver.player))
         checkpoint = driver.stage.section["checkpoint"]
         driver.stage.gate_completed = True
         driver.stage.enter(driver.player, driver.camera)
@@ -481,11 +481,11 @@ class AscentTests(unittest.TestCase):
         driver.step()
         self.assertTrue(driver.stage.checkpoint_reached)
         self.assertEqual(driver.stage.spawn_pose, tuple(checkpoint["spawn"]))
-        door = driver.stage.section["boss_door"]["bounds"]
-        self.assertTrue(driver.player.recover_at((door[0] + door[2]) / 2,
+        marker = driver.stage.passage["marker_bounds"]
+        self.assertTrue(driver.player.recover_at((marker[0] + marker[2]) / 2,
                                                  driver.platforms["summit-platform"][3], 0))
         driver.step()
-        self.assertTrue(driver.stage.door_reached)
+        self.assertTrue(driver.stage.at_ending_marker(driver.player))
 
 
 if __name__ == "__main__":

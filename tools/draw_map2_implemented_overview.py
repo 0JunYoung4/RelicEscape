@@ -17,7 +17,8 @@ from save_menu import ui_font_path
 from section_layout import SEED, collision_bounds, load
 
 
-OUT = ROOT / "docs/map2-blockout-verification/implemented-overview.png"
+OUT = ROOT / ".cache/map2-ending-overview.png"
+ASCENT_RECORD = ROOT / "docs/map2-blockout-verification/verification.json"
 INK, MUTED = "#e2edf4", "#9aaebc"
 PANEL, EDGE, BLUE = "#15242f", "#314957", "#80b7ef"
 GOLD, GREEN, PINK = "#e6bd72", "#85deae", "#dc6b91"
@@ -28,7 +29,8 @@ def render(output):
     section = load_ascent()
     hall = next(item for item in load(SEED)["sections"] if item["id"] == "map2-a")
     bounds = {obj["id"]: collision_bounds(obj) for obj in section["objects"]}
-    report = json.loads((OUT.parent / "verification.json").read_text(encoding="utf-8"))
+    passage = section["ending_passage"]
+    report = json.loads(ASCENT_RECORD.read_text(encoding="utf-8"))
     image = Image.new("RGB", (WIDTH, HEIGHT), "#0b151e")
     draw = ImageDraw.Draw(image)
     font_path = ui_font_path()
@@ -60,7 +62,7 @@ def render(output):
 
     text(48, 33, "MAP 02 / IMPLEMENTED STRUCTURE", 23, BLUE)
     text(48, 76, "맵 2 · 현재 구현된 전체 구조", 49)
-    text(51, 143, "실제 배치 데이터 기준  ·  A 입구홀 + 성채 상승로  ·  2026-12-01", 24, MUTED)
+    text(51, 143, "실제 배치 데이터 기준  ·  A 입구홀, 성채 상승로, 엔딩 회랑", 24, MUTED)
     panel((40, 203, 1030, 1517))
     panel((1060, 203, 1640, 624))
     panel((1060, 650, 1640, 1090))
@@ -86,8 +88,12 @@ def render(output):
     rectangle((-360, bottom, right + 300, top), colors["background"])
     for support in section["platform_supports"]:
         rectangle(support["bounds"], colors["support"])
+    ascent_left = section["bounds"][0]
     for obj in section["objects"]:
         rect = bounds[obj["id"]]
+        if rect[2] <= ascent_left:
+            continue
+        rect = (max(rect[0], ascent_left), *rect[1:])
         wall = obj.get("role") == "wall"
         rectangle(rect, colors["wall"] if wall else colors["platform"])
         if wall and (rect[2] <= left or rect[0] >= right):
@@ -140,8 +146,7 @@ def render(output):
         x, y = point((rect[0] + rect[2]) / 2, rect[3])
         draw.rounded_rectangle((x - 16, y - 26, x + 16, y - 2), radius=7, fill="#27475d")
         text(x, y - 14, str(index), 17, INK, "mm")
-    for name, color in (("checkpoint", GREEN), ("boss_door", GOLD)):
-        rectangle(section[name]["bounds"], outline=color, width=3)
+    rectangle(section["checkpoint"]["bounds"], outline=GREEN, width=3)
 
     # Thin callouts leave all collision edges visible.
     def callout(position, title, subtitle, y, color=INK):
@@ -152,7 +157,7 @@ def render(output):
             text(810, y + 35 + 28 * line, value, 19, MUTED)
 
     summit = bounds[section["checkpoint"]["platform"]]
-    callout((section["checkpoint"]["spawn"][0], summit[3]), "⑤ 정상", ("체크포인트", "← 왼쪽 문", "보스방 미연결"), 357, GREEN)
+    callout((section["checkpoint"]["spawn"][0], summit[3]), "⑤ 정상", ("체크포인트", "← 엔딩 회랑"), 357, GREEN)
     upper_laser = next(item["bounds"] for item in section["markers"] if item["id"] == "upper-laser")
     callout(((upper_laser[0] + upper_laser[2]) / 2, upper_laser[1]), "④ 상단", ("왼쪽 엄폐", "계단·벽점프", "함정은 표식"), 604)
     mid = ((rail["start"][0] + rail["end"][0]) / 2, (rail["start"][1] + rail["end"][1]) / 2)
@@ -163,7 +168,6 @@ def render(output):
     first = bounds["first-landing"]
     callout((first[0] + 100, first[3]), "① 첫 행동", ("석궁 발사", "E 순간이동", f"첫 착지 +{first[3]:g}"), 1259, GOLD)
 
-    # Mark the entrance and boss doorway without inventing a boss-room footprint.
     x, y = point(section["entry_return"]["bounds"][0], 0)
     arrow((x - 108, y - 22), (x + 22, y - 22), BLUE, dashed=True)
     text(x - 112, y - 66, "A 홀에서", 21, BLUE)
@@ -189,17 +193,24 @@ def render(output):
         draw.ellipse((1095, 747 + index * 46, 1105, 757 + index * 46), fill=GREEN)
         text(1124, 734 + index * 46, value, 25)
     draw.line((1093, 908, 1605, 908), fill=EDGE, width=2)
-    text(1093, 933, "분홍색 칼날·레이저 = 위치 표식만", 24, PINK)
-    text(1093, 978, "피해·켜짐/꺼짐 동작 없음", 24, MUTED)
-    text(1093, 1023, "몬스터·새 텍스처·보스방 없음", 24, MUTED)
+    text(1093, 933, "분홍색은 함정 위치", 24, PINK)
+    text(1093, 978, "상단 레이저와 엄폐 구간", 24, MUTED)
+    text(1093, 1023, "정상 회랑은 아래 별도 축척으로 표시", 24, MUTED)
 
-    text(1093, 1143, "확인된 전체 동선", 30)
-    text(1093, 1207, f"{len(section['route'])}개 발판 / {len(bounds)}개 충돌 지형", 29, INK)
-    text(1093, 1257, f"실제 입력 {report['frames']:,}프레임", 28, BLUE)
-    text(1093, 1303, "입구 석궁부터 정상 왼쪽 문까지 도달", 23)
-    text(1093, 1360, "벽점프로 일부 높이 우회 가능", 23, GOLD)
-    text(1093, 1397, "함정이 꺼진 구조 검토용 블록아웃", 23, MUTED)
-    text(1093, 1454, "보스방은 아직 연결되지 않았음", 23, MUTED)
+    text(1093, 1143, "정상 왼쪽 엔딩 회랑", 30)
+    if passage is not None:
+        end, _, entrance, _ = passage["bounds"]
+        marker_left, _, marker_right, _ = passage["marker_bounds"]
+        strip_left, strip_right = 1105, 1589
+        marker_scale = (strip_right - strip_left) / (entrance - end)
+        marker_range = tuple(strip_left + (x - end) * marker_scale for x in (marker_left, marker_right))
+        draw.rectangle((strip_left, 1230, strip_right, 1314), fill=colors["background"], outline=colors["edge"], width=2)
+        draw.rectangle((marker_range[0], 1230, marker_range[1], 1314), outline=GOLD, width=3)
+        arrow((strip_right - 16, 1272), (marker_range[1] + 12, 1272))
+        text(strip_left, 1324, "문양 벽 · E 조사", 22, GOLD)
+        text(strip_right, 1324, "정상 입구", 22, GREEN, "ra")
+        text(1093, 1376, f"회랑 길이 {entrance - end:,.0f} 월드 단위", 23)
+    text(1093, 1432, f"초기 상승로 입력 기록 {report['frames']:,}프레임", 20, MUTED)
     text(49, 1540, "자료: map2-ascent.json · bridge.json · verification.json / 지형 형상과 높이는 실제 구현값", 22, MUTED)
     output.parent.mkdir(parents=True, exist_ok=True)
     image.save(output)

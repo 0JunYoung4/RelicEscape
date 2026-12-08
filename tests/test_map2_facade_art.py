@@ -75,7 +75,7 @@ class FacadeProjectionTests(unittest.TestCase):
         with patch("map2_facade_art.draw_layer") as draw:
             self.art.draw_wall("left-wall-lower", self.camera, self.bounds["left-wall-lower"])
             self.art.draw_wall("left-wall-above-door", self.camera, self.bounds["left-wall-above-door"])
-            self.art.draw_region("left", self.camera, *self.section["boss_passage"]["entrance_bounds"][1::2])
+            self.art.draw_region("left", self.camera, *self.section["ending_passage"]["entrance_bounds"][1::2])
         self.assertEqual(draw.call_count, 6)
         lower, upper, entrance = (draw.call_args_list[index:index + 2] for index in (0, 2, 4))
         self.assertTrue(all(item.args[0] is self.images[self.settings["left"]["asset"]]
@@ -101,7 +101,7 @@ class FacadeProjectionTests(unittest.TestCase):
         self.assertEqual(left_front[2], left_return[0])
         self.assertEqual(right_return[2], right_front[0])
         self.assertEqual(self.art.return_width("left"), 24)
-        self.assertEqual(self.section["boss_passage"]["depth"], 96)
+        self.assertEqual(self.section["ending_passage"]["depth"], 96)
         self.assertEqual(self.section, self.before)
         self.assertEqual(vars(self.camera), before_camera)
 
@@ -128,8 +128,9 @@ class FacadeProjectionTests(unittest.TestCase):
 
     def test_entrance_foreground_crops_the_original_front_face_without_stretching(self):
         source_left, source_bottom, source_right, source_top = self.art.surfaces["left"]["bounds"]
-        opening_left = self.section["boss_passage"]["entrance_bounds"][0] - self.section["boss_passage"]["depth"]
-        bottom, top = self.section["boss_passage"]["entrance_bounds"][1::2]
+        passage = self.section["ending_passage"]
+        opening_left = passage["entrance_bounds"][0] - passage["depth"]
+        bottom, top = passage["entrance_bounds"][1::2]
         with patch("map2_facade_art.draw_layer") as draw:
             self.art.draw_region("left", self.camera, bottom, top, right=opening_left, opacity=127)
         draw.assert_called_once()

@@ -1,4 +1,4 @@
-"""A passage cut through the left building and the summit checkpoint beacon."""
+"""The summit checkpoint and the ending passage through the left building."""
 
 from math import ceil, cos, exp, floor, tau
 
@@ -11,6 +11,11 @@ from section_layout import collision_bounds
 
 
 ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-summit"
+OPENING_SLAB_IMAGE = ASSET_ROOT / "terrain/opening-cave-backdrop-rune-v7.png"
+OPENING_SIGIL_LIGHT = ASSET_ROOT / "terrain/opening-sigil-emission.png"
+# Match the opening's authored emission patch in the engraved wall painting.
+OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
+ENDING_WALL_LIGHT = (63, 130, 153)
 CHECKPOINT_TEAL = (119, 228, 191)
 PLINTH_LAMP_Y = 34.5
 PASSAGE_DARK = (6, 12, 18)
@@ -34,29 +39,36 @@ class Map2SummitArt:
         self.facade = facade
         self.passage_floor_name = None
         self.passage_depth = None
+        self.ending_slab = self.ending_sigil_light = None
         if section is not None:
-            self.passage_depth = section.get("boss_passage", {}).get("depth")
+            ending_passage = section.get("ending_passage")
             self.passage_floor_name = section["checkpoint"]["platform"]
             platform = next(obj for obj in section["objects"] if obj["id"] == self.passage_floor_name)
             _, bottom, _, top = collision_bounds(platform)
             self.passage_floor_depth = top - bottom
             self.wall_course_width = section["wall_face_width"]
+            if ending_passage is not None:
+                self.passage_depth = ending_passage["depth"]
+                self.ending_slab = load_image(OPENING_SLAB_IMAGE)
+                self.ending_sigil_light = load_image(OPENING_SIGIL_LIGHT)
+                pico.SDL_SetTextureBlendMode(self.ending_sigil_light.texture, pico.SDL_BLENDMODE_ADD)
         pico.SDL_SetTextureBlendMode(self.plinth.texture, pico.SDL_BLENDMODE_BLEND)
 
-    def draw_doorway(self, camera, bounds, reached, *, corridor_bounds=None):
-        left, bottom, right, top = bounds
-        passage = (min(left, camera.x), bottom, right, top) if corridor_bounds is None else corridor_bounds
+    def draw_ending_passage(self, camera, entrance, passage, marker):
         if not _visible(camera, passage):
             return
+        facade_left = self._draw_extended_facade(camera, passage)
         facade_drawn = False
+        facade_crop = {} if facade_left is None else {"left": facade_left}
+        _, bottom, _, top = entrance
         if self.facade is not None and self.passage_floor_name is not None:
             facade_drawn = self.facade.draw_region("left", camera, bottom - self.passage_floor_depth,
-                                                  top + self.wall_course_width)
+                                                  top + self.wall_course_width, **facade_crop)
         _draw_passage_backdrop(camera, passage)
         if self.terrain is None or self.passage_floor_name is None:
             return
         self._draw_passage_wall(camera, passage)
-        self._draw_entrance_reveal(camera, bounds)
+        self._draw_entrance_reveal(camera, entrance)
         depth = self.passage_floor_depth
         passage_left, passage_bottom, passage_right, passage_top = passage
         # Both visible walking/ceiling lines remain on the existing collision edges.
@@ -65,11 +77,44 @@ class Map2SummitArt:
         self.terrain.draw_ceiling(camera, (passage_left, passage_top, passage_right, passage_top + depth),
                                   outside=False)
         if facade_drawn:
-            opening_left = _passage_aperture(bounds, self._return_depth(bounds))[0]
-            # The floor and ceiling belong to the fixed building mass, never the fading cover.
-            self.facade.draw_region("left", camera, bottom - depth, bottom, right=opening_left)
-            self.facade.draw_region("left", camera, top, top + self.wall_course_width, right=opening_left)
+            opening_left = _passage_aperture(entrance, self._return_depth(entrance))[0]
             _draw_floor_rim(camera, passage_left, opening_left, passage_bottom)
+        if self.ending_slab is not None and _visible(camera, marker):
+            self._draw_ending_sigil(camera, marker)
+
+    def _draw_extended_facade(self, camera, corridor):
+        """Use a continuous masonry face where the corridor scrolls past the original building."""
+        surface = getattr(self.facade, "surfaces", {}).get("left")
+        if surface is None:
+            return None
+        edge = surface["bounds"][0]
+        join = edge + self.wall_course_width
+        if camera.x >= edge:
+            return None
+        left, floor_y, _, ceiling_y = corridor
+        corridor_height = ceiling_y - floor_y
+        fill_left = left - 2 * corridor_height
+        middle_y = (floor_y + ceiling_y) / 2
+        image = self.terrain.shaft_wall
+        half_height = (join - fill_left) * image.h / image.w / 2
+        draw_layer(image, camera, (fill_left, middle_y - half_height, join, middle_y + half_height),
+                   fade_range=(join, edge))
+        return join
+
+    def _draw_ending_sigil(self, camera, bounds):
+        left, bottom, right, top = bounds
+        x0, y0, x1, y1 = OPENING_SLAB_PATCH
+        aspect = (x1 - x0) / (y1 - y0)
+        center = (left + right) / 2
+        height = min(top - bottom, (right - left) / aspect)
+        half_width = height * aspect / 2
+        slab = (center - half_width, bottom, center + half_width, bottom + height)
+        image = self.ending_slab
+        crop = (x0 / image.w, y0 / image.h, x1 / image.w, y1 / image.h)
+        draw_soft_light(camera, (center, bottom + height * .5),
+                        ((right - left) * .49, height * .48), ENDING_WALL_LIGHT, 48)
+        draw_layer(image, camera, slab, crop=crop)
+        draw_layer(self.ending_sigil_light, camera, slab, opacity=206)
 
     def draw_passage_foreground(self, camera, bounds, opacity=1.0, *, corridor_bounds=None):
         """Fade only the cover between the fixed floor and ceiling, leaving the interior intact."""
@@ -111,11 +156,13 @@ class Map2SummitArt:
         image = self.terrain.wall_face
         course_width = self.wall_course_width
         course_height = image.h * course_width / image.w
+        visible_left = max(left, camera.x)
+        visible_right = min(right, camera.x + camera.view_width)
 
         def shade(x, y, tint):
             return _passage_shade(x, right, top - bottom, tint)
 
-        for column in range(floor(left / course_width), ceil(right / course_width)):
+        for column in range(floor(visible_left / course_width), ceil(visible_right / course_width)):
             x0, x1 = column * course_width, (column + 1) * course_width
             low_x, high_x = max(left, x0), min(right, x1)
             for row in range(floor(bottom / course_height), ceil(top / course_height)):

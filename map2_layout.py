@@ -203,10 +203,10 @@ def _validate_exterior_roof(settings, objects, corridor):
     return settings
 
 
-def _validate_boss_passage(settings, objects):
+def _validate_ending_passage(settings, objects):
     if settings is None:
         return None
-    label = "boss_passage"
+    label = "ending_passage"
     _require(isinstance(settings, dict), label, "객체가 필요합니다.")
     settings = {"depth": 96, "reveal_margin": 16, "reset_margin": 40, **settings}
     left, bottom, right, top = _bounds(settings.get("bounds"), label + ".bounds")
@@ -214,6 +214,10 @@ def _validate_boss_passage(settings, objects):
         settings.get("entrance_bounds"), label + ".entrance_bounds")
     _require(left < entry_left < right == entry_right and (bottom, top) == (entry_bottom, entry_top),
              label, "내부 통로와 입구는 같은 바닥·천장·진입 면에서 이어져야 합니다.")
+    marker_left, marker_bottom, marker_right, marker_top = _bounds(
+        settings.get("marker_bounds"), label + ".marker_bounds")
+    _require(marker_left == left < marker_right <= entry_left and marker_bottom == bottom and marker_top <= top,
+             label + ".marker_bounds", "문양 조사 범위는 통로 끝의 보행면에서 시작해야 합니다.")
     _require(_number(settings["depth"]) and 0 < settings["depth"] < right - left,
              label + ".depth", "통로 안의 양수 단면 깊이가 필요합니다.")
     _require(all(_number(settings[key]) for key in ("reveal_margin", "reset_margin"))
@@ -243,7 +247,7 @@ def validate_ascent(section):
                             for item in objects.values()), "objects",
              "상승로의 지형은 solid 충돌로 정의하며 미술은 별도로 렌더링합니다.")
     section["platform_art"] = _validate_platform_art(section.get("platform_art", {}), objects)
-    section["boss_passage"] = _validate_boss_passage(section.get("boss_passage"), objects)
+    section["ending_passage"] = _validate_ending_passage(section.get("ending_passage"), objects)
     for key, defaults in DEFAULTS.items():
         _require(isinstance(section.get(key, {}), dict), key, "객체가 필요합니다.")
         section[key] = {**deepcopy(defaults), **section.get(key, {})}
@@ -305,14 +309,12 @@ def validate_ascent(section):
             x1, y1, x2, y2 = _bounds(fracture, label + ".fractures")
             _require(left <= x1 < x2 <= right and bottom <= y1 < y2 <= top,
                      label + ".fractures", "파손 장식은 외벽의 충돌 면 안에 있어야 합니다.")
-    for key in ("checkpoint", "boss_door", "entry_return"):
+    for key in ("checkpoint", "entry_return"):
         _require(isinstance(section.get(key), dict), key, "객체가 필요합니다.")
         _bounds(section[key].get("bounds"), key + ".bounds")
     _vector(section["checkpoint"].get("spawn"), "checkpoint.spawn", 3)
     _require(section["checkpoint"].get("platform") in objects,
              "checkpoint.platform", "존재하는 발판 ID가 필요합니다.")
-    _require(section["boss_door"].get("implemented") is False,
-             "boss_door.implemented", "보스방은 1단계 범위에 포함하지 않습니다.")
     gate = section.get("relic_gate")
     _require(isinstance(gate, dict), "relic_gate", "객체가 필요합니다.")
     for key in ("bounds", "anchor_bounds", "chamber_bounds", "device_bounds", "recovery_bounds"):

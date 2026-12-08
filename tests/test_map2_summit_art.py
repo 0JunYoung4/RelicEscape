@@ -14,7 +14,7 @@ from map2_summit_art import Map2SummitArt, _entrance_faces, _passage_shade
 
 
 def entrance_bounds(section):
-    return section.get("boss_passage", {}).get("entrance_bounds", section["boss_door"]["bounds"])
+    return section["ending_passage"]["entrance_bounds"]
 
 
 class SummitEntranceArtTests(unittest.TestCase):
@@ -31,38 +31,36 @@ class SummitEntranceArtTests(unittest.TestCase):
         with (patch("map2_summit_art.load_image", return_value=image) as load,
               patch.object(pico, "SDL_SetTextureBlendMode")):
             art = Map2SummitArt(section, terrain=terrain, facade=facade)
-        self.assertEqual([call.args[0].name for call in load.call_args_list], ["checkpoint-plinth.png"])
+        self.assertEqual([call.args[0].name for call in load.call_args_list], [
+            "checkpoint-plinth.png", "opening-cave-backdrop-rune-v7.png", "opening-sigil-emission.png",
+        ])
 
         camera = Camera(960, 1120, zoom=.5, y=2500)
         camera.x = -400
-        bounds = entrance_bounds(section)
+        passage = section["ending_passage"]
+        bounds = passage["entrance_bounds"]
         with (patch("map2_summit_art.draw_soft_light") as light,
               patch("map2_summit_art._draw_passage_backdrop") as backdrop,
               patch("map2_summit_art._draw_floor_rim") as rim,
               patch("map2_summit_art._draw_material_quad") as face,
               patch.object(art, "_draw_passage_wall"),
               patch.object(pico, "canvas_height", 540, create=True)):
-            art.draw_doorway(camera, bounds, False)
+            art.draw_ending_passage(camera, bounds, passage["bounds"], passage["marker_bounds"])
 
         self.assertEqual(face.call_count, 2)
         self.assertTrue(all(call.args[0] is terrain.ceiling_face for call in face.call_args_list))
-        self.assertEqual(facade.draw_region.call_count, 3)
-        shell_regions = facade.draw_region.call_args_list[1:]
-        self.assertEqual([call.args[2:4] for call in shell_regions], [
-            (bounds[1] - art.passage_floor_depth, bounds[1]),
-            (bounds[3], bounds[3] + art.wall_course_width),
-        ])
-        self.assertTrue(all("opacity" not in call.kwargs for call in shell_regions))
+        facade.draw_region.assert_called_once_with(
+            "left", camera, bounds[1] - art.passage_floor_depth, bounds[3] + art.wall_course_width)
         self.assertTrue(all(call.args == ("left",) for call in facade.return_width.call_args_list))
-        self.assertEqual(backdrop.call_args.args[1], (camera.x, bounds[1], bounds[2], bounds[3]))
+        self.assertEqual(backdrop.call_args.args[1], passage["bounds"])
         floor = terrain.draw_platform.call_args.args[2]
         ceiling = terrain.draw_ceiling.call_args.args[1]
         self.assertEqual(floor[3], bounds[1])
         self.assertEqual(ceiling[1], bounds[3])
         self.assertEqual(floor[2], bounds[2])
         self.assertEqual(ceiling[2], bounds[2])
-        self.assertEqual(floor[0], camera.x)
-        rim.assert_called_once_with(camera, camera.x, bounds[0] - 96, bounds[1])
+        self.assertEqual(floor[0], passage["bounds"][0])
+        rim.assert_called_once_with(camera, passage["bounds"][0], bounds[0] - 96, bounds[1])
         facade.draw_region.reset_mock()
         art.draw_passage_foreground(camera, bounds)
         self.assertEqual(facade.draw_region.call_args.args[2:4], (bounds[1], bounds[3]))
@@ -117,33 +115,36 @@ class SummitEntranceArtTests(unittest.TestCase):
             art = Map2SummitArt(section, terrain=terrain, facade=facade)
         camera = Camera(960, 1120, zoom=.5, y=2500)
         camera.x = -400
-        bounds = entrance_bounds(section)
-        expected_depth = section.get("boss_passage", {}).get(
+        passage = section["ending_passage"]
+        bounds = passage["entrance_bounds"]
+        expected_depth = passage.get(
             "depth", min(section["wall_face_width"], bounds[2] - bounds[0]))
         with (patch("map2_summit_art._draw_passage_backdrop") as backdrop,
               patch("map2_summit_art._draw_material_quad") as face,
               patch.object(art, "_draw_passage_wall"),
               patch.object(pico, "canvas_height", 540, create=True)):
-            art.draw_doorway(camera, bounds, False)
+            art.draw_ending_passage(camera, bounds, passage["bounds"], passage["marker_bounds"])
             art.draw_passage_foreground(camera, bounds)
         self.assertEqual(art._return_depth(bounds), expected_depth)
-        self.assertEqual(backdrop.call_args.args[1], (camera.x, bounds[1], bounds[2], bounds[3]))
-        self.assertEqual(terrain.draw_platform.call_args.args[2][0], camera.x)
-        self.assertEqual(terrain.draw_ceiling.call_args.args[1][0], camera.x)
+        self.assertEqual(backdrop.call_args.args[1], passage["bounds"])
+        self.assertEqual(terrain.draw_platform.call_args.args[2][0], passage["bounds"][0])
+        self.assertEqual(terrain.draw_ceiling.call_args.args[1][0], passage["bounds"][0])
         self.assertEqual(face.call_count, 2)
         for call in face.call_args_list:
             points = call.args[2]
             self.assertEqual(max(x for x, _ in points) - min(x for x, _ in points), expected_depth)
 
-        corridor = (-720, bounds[1], bounds[2], bounds[3])
+        camera.x = passage["bounds"][0] - 160
         with (patch("map2_summit_art._draw_passage_backdrop") as backdrop,
               patch("map2_summit_art._draw_material_quad"),
               patch.object(art, "_draw_passage_wall"),
+              patch.object(art, "_draw_ending_sigil") as sigil,
               patch.object(pico, "canvas_height", 540, create=True)):
-            art.draw_doorway(camera, bounds, False, corridor_bounds=corridor)
-        self.assertEqual(backdrop.call_args.args[1], corridor)
-        self.assertEqual(terrain.draw_platform.call_args.args[2][0], corridor[0])
-        self.assertEqual(terrain.draw_ceiling.call_args.args[1][0], corridor[0])
+            art.draw_ending_passage(camera, bounds, passage["bounds"], passage["marker_bounds"])
+        self.assertEqual(backdrop.call_args.args[1], passage["bounds"])
+        self.assertEqual(terrain.draw_platform.call_args.args[2][0], passage["bounds"][0])
+        self.assertEqual(terrain.draw_ceiling.call_args.args[1][0], passage["bounds"][0])
+        sigil.assert_called_once_with(camera, passage["marker_bounds"])
 
     def test_passage_depth_is_independent_of_the_exterior_shade_width(self):
         art = Map2SummitArt.__new__(Map2SummitArt)

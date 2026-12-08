@@ -1,7 +1,7 @@
 {
   "version": 1,
   "presentation": {
-    "block_map2_entry": true
+    "block_map2_entry": false
   },
   "player": {
     "idle_flourish_delay": 5.0,
