@@ -28,5 +28,22 @@
       "mode": "RGB",
       "postprocess": "생성 원본을 그대로 복사; 재도색·반복·비율 변경 없음"
     }
-  ]
+  ],
+  "orthographic_revision": {
+    "created": "2026-12-08",
+    "provider": "OpenAI built-in image_gen",
+    "file": "left-facade-orthographic-v2.png",
+    "width": 724,
+    "height": 2172,
+    "mode": "RGB",
+    "sha256": "d736da88bbeff76e9ef437714a9f6efd285e450ea85842d97ab0626f83d74557",
+    "edit_target": "left-facade.png",
+    "reference_ids": [
+      "HK-CT-05"
+    ],
+    "screenshot_input": "docs/map2-passage-reveal/before-entry-jump.png",
+    "decision": "하단8%의 넓은 사선/검은 사다리꼴을 수직 정면과 수평 하단선으로 변경. 기존 두 창과 석재 구성 유지. 오른쪽 원화 재사용. 측면 축소는 원화 재도색 대신96→24월드 UV잘라그리기.",
+    "prompt": "left-facade-orthographic-v2.prompt.txt",
+    "postprocess": "생성 원본 그대로 복사"
+  }
 }

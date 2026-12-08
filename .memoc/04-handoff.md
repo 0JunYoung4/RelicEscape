@@ -15,7 +15,7 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
-- 2026-12-08 Map2FacadeArt는 facade_architecture.buildings의 좌우 통합 PNG를 전체 높이에서 한 번 사용한다. left350..3580/right−420..2900, 같은 UV로 왼쪽 분할벽·입구·앞면을 연결. 반복 장식 엔진 제거. Summit은 aperture 폭=도착150+return96, y3038..3300 고정, 같은 원화 앞면이 깊은 actor를 가린다. 원경/중경 형태·배치는 유지하고 city RGB mix.67/[32,54,62]만 보정(원알파 유지). JSON은 facade_architecture/city RGB 이외 모든 키가 HEAD2329281과 동일. 선택 설정 생략 시 기존 회랑/단면 기본값 복구. 71검사·SDL1501프레임과 전체/점프/실내 캡처 확인. 다음 보스방·물리 키보드 전체화면·하드웨어 성능은 기존처럼 미구현/미측정. [재현·검수](../docs/map2-underground-city/README.md)
+- 2026-12-08 Map2FacadeArt는 source_return96/return24 UV분리, left-orthographic-v2 기단을사용. Summit은 boss_passage.entrance_bounds와 depth96으로기존개구유지, bounds[-720,3038,0,3300] 불투명내부·상면선+앞벽만fade. PassageReveal(dt/GAMEPLAY.map2_passage.fade_duration=.3) 여유16/40·현재값반전. apply_player_bounds는내부에서만왼쪽확장; follow_camera snap에서reveal위치초기화. save_state는savedpose검사전에국소경계설정. 원본20objects/기믹/camera config/bg동일, 연결floor연장+ceiling/end2개. boss trigger끝으로이동·implementedFalse. 96검사·입력1581/왕복1761·저장/R/2축접합확인. 보스방·전체화면수동/실기기성능미구현/미측정. [재현](../docs/map2-passage-reveal.md)
 
 - 2026-12-08 맵2 원경경로는 map2-ascent-background-v3, city_midground는 facade/tower 두 투명 자산이다. 기존 Map2LowerMidground를 디렉터리별 재사용하며 city→기존ruins 순서로 렌더한다. air_mix0 기본은기존로딩, .40은최초SDL텍스처생성때RGB만혼합/원alpha유지. 구간JSON에서city_midground만추가했고기존모든키동일. preview_map2_exterior가원경단독/중경합성/숨김/복사카메라시차webp도출력. 63검사와1501프레임검수완료. [현재](../docs/map2-underground-city/README.md)
 

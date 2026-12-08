@@ -14,7 +14,7 @@ from pico2d import pico2d as pico
 from launcher import FLIGHT_RADIUS
 from map2_ascent import clip_laser_field
 from map2_layout import load_ascent, validate_ascent
-from player import CROUCH_HITBOX_WIDTH, CROUCH_SPEED, STANDING_HITBOX_HEIGHT, WORLD_MARGIN
+from player import CROUCH_HITBOX_WIDTH, CROUCH_SPEED, STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH, WORLD_MARGIN
 from section_layout import collision_bounds
 from tools.verify_map2_ascent import AscentDriver, DT, on_platform
 
@@ -68,17 +68,17 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(self.driver.player._overlaps_terrain())
         self.assertEqual(self.driver.player.get_hitbox()[3] - self.driver.player.y, STANDING_HITBOX_HEIGHT)
 
-    def test_summit_passage_reaches_the_left_world_edge_without_a_hidden_floor_gap(self):
+    def test_summit_passage_reaches_its_end_wall_without_a_hidden_floor_gap(self):
         driver = self.driver
         stage = driver.stage
         stage.checkpoint_reached = stage.gate_completed = True
         x, floor, crouch = stage.section["checkpoint"]["spawn"]
         self.assertTrue(driver.player.recover_at(x, floor, crouch))
-        for _ in range(180):
+        for _ in range(240):
             driver.step(-1)
             self.assertTrue(driver.player.grounded)
             self.assertEqual(driver.player.y, floor)
-        self.assertEqual(driver.player.x, stage.section["bounds"][0] + WORLD_MARGIN)
+        self.assertEqual(driver.player.x, stage.passage["bounds"][0] + STANDING_HITBOX_WIDTH / 2)
         self.assertTrue(stage.door_reached)
 
     def test_each_walkable_platform_draws_one_full_collision_slab(self):
@@ -98,7 +98,7 @@ class AscentTests(unittest.TestCase):
             call.draw_platform_support(name, camera, slab, stage.platform_walls.get(name, (None, None))[1])
             for name, slab in slabs
         ])
-        art.draw_shaft_wall.assert_not_called()
+        art.draw_shaft_wall.assert_called_once()
         art.draw_shaft_details.assert_not_called()
         art.draw_exterior_roof.assert_called_once_with(camera, (1120, -420, 1372, 2900))
         art.draw_roof_terrace.assert_called_once_with(camera, (1120, -420, 1372, 2900))
@@ -116,6 +116,7 @@ class AscentTests(unittest.TestCase):
         self.assertEqual(art.draw_ceiling.call_args_list, [
             call(camera, (280, 2011, 1180, 2083), outside=False),
             call(camera, (-360, 2011, -192, 2083), outside=True),
+            call(camera, (-760, 3300, -192, 3328), outside=True),
         ])
         art.draw_stone_collar.assert_called_once_with(camera, (1120, 2011, 1180, 2083), mirrored=True)
         self.assertEqual(art.draw_wall_joint.call_args_list, [
@@ -204,7 +205,8 @@ class AscentTests(unittest.TestCase):
                                               impacts=stage.laser_field[1])
                 gate.assert_called_once_with(driver.camera, stage.gate["bounds"], False, False, now)
                 plinth.assert_called_once_with(driver.camera, checkpoint, stage.checkpoint_reached, now)
-                doorway.assert_called_once_with(driver.camera, stage.section["boss_door"]["bounds"], stage.door_reached)
+                doorway.assert_called_once_with(driver.camera, stage.passage["entrance_bounds"], stage.door_reached,
+                                                corridor_bounds=stage.passage["bounds"])
 
     def test_rail_socket_feedback_follows_mount_motion_and_arrival(self):
         driver = self.driver

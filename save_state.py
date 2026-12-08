@@ -271,6 +271,8 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
     if lower is not None and lower.in_bridge_span and lower.bridge_sealed:
         # An interrupted release restarts at the front, never beyond the sealed field.
         use_pose = use_pose and lower.allows_relic_destination(pose)
+    if room == "map2_ascent":
+        lower.ascent.apply_player_bounds(player, pose if use_pose else None)
     if use_pose and player.world_left + WORLD_MARGIN <= pose[0] <= player.world_width - WORLD_MARGIN:
         if not player.recover_at(*pose) or not player.grounded:
             if room != "map2_ascent" or not _restore_ascent_legacy_pose(lower.ascent, player, pose):

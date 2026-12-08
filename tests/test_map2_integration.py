@@ -108,7 +108,7 @@ class AscentIntegrationTests(unittest.TestCase):
         player, camera = PositionPlayer(), Camera(960, 1120)
         ascent = SimpleNamespace(checkpoint_reached=True, gate_completed=True, in_chamber=False,
                                  carriage=SimpleNamespace(relic_mounted=True),
-                                 crossbow=SimpleNamespace(flight=None))
+                                 crossbow=SimpleNamespace(flight=None), apply_player_bounds=Mock())
         lower = SimpleNamespace(ascent=ascent, route=None, route_a=None, route_b=None, route_c=None,
                                 room="map2_ascent", has_relic=True, combat_phase="cleared", b1_cleared=True,
                                 bridge_release_seen=True, approach_return_room="route_a", pillbugs=(),
@@ -132,6 +132,7 @@ class AscentIntegrationTests(unittest.TestCase):
         self.assertIs(restored, lower)
         self.assertEqual(health.spawn_pose, (560, 2800, 0))
         self.assertEqual((player.x, player.y), health.spawn_pose[:2])
+        ascent.apply_player_bounds.assert_called_once_with(player, None)
 
     def test_legacy_grounded_saves_resume_on_corresponding_platforms(self):
         pico.open_canvas(960, 540)

@@ -1,6 +1,7 @@
 {
   "method": "Existing AscentDriver keyboard-input replay; no route pose injection",
-  "frames": 1501,
+  "frames": 1581,
+  "frames_with_passage_return": 1761,
   "visits": [
     "entry-floor",
     "first-landing",
@@ -27,7 +28,8 @@
         -400.0,
         -220,
         0.5
-      ]
+      ],
+      "front_opacity": 1.0
     },
     {
       "name": "rail-dock",
@@ -39,7 +41,8 @@
         -400.0,
         847.6690456438595,
         0.5
-      ]
+      ],
+      "front_opacity": 1.0
     },
     {
       "name": "rail-arrival",
@@ -51,7 +54,8 @@
         -400.0,
         1540.4,
         0.5
-      ]
+      ],
+      "front_opacity": 1.0
     },
     {
       "name": "upper-cover",
@@ -63,43 +67,73 @@
         -400.0,
         2398.5547329633932,
         0.5
-      ]
+      ],
+      "front_opacity": 1.0
     },
     {
       "name": "summit",
       "pose": [
-        14.6,
+        64.6,
         3038
       ],
       "camera": [
         -400.0,
-        2499.9999958002295,
+        2499.999977764355,
         0.5
-      ]
+      ],
+      "front_opacity": 1.0
+    },
+    {
+      "name": "passage-fading",
+      "pose": [
+        -0.4,
+        3038
+      ],
+      "camera": [
+        -400.06140731004376,
+        2499.9999974527104,
+        0.5
+      ],
+      "front_opacity": 0.5555555555555554
     },
     {
       "name": "entrance-interior",
       "pose": [
-        -75.4,
+        -480.4,
         3038
       ],
       "camera": [
-        -400.0,
-        2499.999999790906,
+        -852.8305907489377,
+        2499.9999999999986,
         0.5
-      ]
+      ],
+      "front_opacity": 0.0
     },
     {
       "name": "left-passage",
       "pose": [
-        -295.4,
+        -695.4,
         3038
       ],
       "camera": [
-        -400.0,
-        2499.999999999863,
+        -1067.8305876868778,
+        2499.9999999999986,
         0.5
-      ]
+      ],
+      "front_opacity": 0.0
+    },
+    {
+      "name": "passage-returned",
+      "pose": [
+        84.6,
+        3038
+      ],
+      "camera": [
+        -400.03013036421623,
+        2499.9999999999986,
+        0.5
+      ],
+      "front_opacity": 1.0
     }
   ],
   "checkpoint_reached": true,
@@ -116,6 +150,10 @@
     {
       "name": "entrance-interior-jump",
       "method": "Local entrance pose, then real ceiling jump"
+    },
+    {
+      "name": "passage-reversal",
+      "method": "Checkpoint start; reverse real input mid-fade"
     }
   ],
   "not_verified": [

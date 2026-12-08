@@ -160,5 +160,8 @@
     "aim_radius": 90,
     "launch_speed": 1500,
     "flight_gravity": 950
+  },
+  "map2_passage": {
+    "fade_duration": 0.3
   }
 }

@@ -207,6 +207,11 @@ class PresentationTuning:
 
 
 @dataclass(frozen=True)
+class Map2PassageTuning:
+    fade_duration: float = .3
+
+
+@dataclass(frozen=True)
 class GameplayConfig:
     player: PlayerTuning
     health: HealthTuning
@@ -226,6 +231,7 @@ class GameplayConfig:
     launcher: LauncherTuning
     save: SaveTuning
     presentation: PresentationTuning
+    map2_passage: Map2PassageTuning
 
 class ConfigError(ValueError):
     """A shipped configuration is missing or invalid."""
@@ -290,7 +296,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
         for name, defaults in (("save", SaveTuning()), ("relic_tutorial", RelicTutorialTuning()),
                                ("title_cards", TitleCardTuning()),
                                ("player_hit", PlayerHitTuning()),
-                               ("presentation", PresentationTuning())):
+                               ("presentation", PresentationTuning()),
+                               ("map2_passage", Map2PassageTuning())):
             section = data.get(name, {})
             if isinstance(section, dict):
                 data = {**data, name: {**asdict(defaults), **section}}

@@ -24,11 +24,27 @@ class Map2FacadeArt:
             top = max(bounds[3] for bounds in walls)
             source_bottom = bottom - settings["base_depth"]
             width = settings["width"] or (top - source_bottom) * image.w / image.h
+            source_return = settings["source_return_width"]
+            return_width = settings["return_width"]
+            front_width = width - source_return
             edge = walls[0][2] if name == "left" else walls[0][0]
-            left, right = (edge - width, edge) if name == "left" else (edge, edge + width)
+            if name == "left":
+                corner = edge - return_width
+                left, right = corner - front_width, edge
+                split = 1 - source_return / width
+                planes = ((left, corner, 0, split),
+                          (corner, right, split, split + return_width / width))
+            else:
+                corner = edge + return_width
+                left, right = edge, corner + front_width
+                split = source_return / width
+                planes = ((left, corner, split - return_width / width, split),
+                          (corner, right, split, 1))
             self.surfaces[name] = {
                 "image": image, "bounds": (left, source_bottom, right, top),
-                "wall_bottom": bottom, "tint": settings["tint"],
+                "wall_bottom": bottom, "tint": settings["tint"], "planes": planes,
+                "solid_bands": tuple((source_bottom if wall[1] == bottom else wall[1], wall[3])
+                                     for wall in walls),
             }
             self.wall_buildings.update((wall, name) for wall in settings["walls"])
 
@@ -37,6 +53,16 @@ class Map2FacadeArt:
 
     def return_width(self, building):
         return self.buildings.get(building, {}).get("return_width")
+
+    def restore_solid_face(self, camera, bounds):
+        """Bury an exterior ceiling face only when the elevation already encloses it."""
+        left, bottom, right, top = bounds
+        for name, surface in self.surfaces.items():
+            face_left, _, face_right, _ = surface["bounds"]
+            if (face_left <= left and right <= face_right
+                    and any(low <= bottom and top <= high for low, high in surface["solid_bands"])):
+                return self.draw_region(name, camera, bottom, top, left=left, right=right)
+        return False
 
     def draw_wall(self, wall, camera, bounds):
         """Draw one collision segment from a single, non-repeating building image."""
@@ -50,8 +76,8 @@ class Map2FacadeArt:
         self.draw_region(name, camera, bottom, top)
         return True
 
-    def draw_region(self, building, camera, bottom, top, *, left=None, right=None):
-        """Crop the same elevation around an opening without changing its UV origin."""
+    def draw_region(self, building, camera, bottom, top, *, left=None, right=None, opacity=255):
+        """Keep native stone scale while cropping away the return's deep outer portion."""
         surface = self.surfaces.get(building)
         if surface is None:
             return False
@@ -59,16 +85,21 @@ class Map2FacadeArt:
         low, high = max(bottom, source_bottom), min(top, source_top)
         if low >= high:
             return False
-        draw_left = source_left if left is None else max(left, source_left)
-        draw_right = source_right if right is None else min(right, source_right)
-        width = source_right - source_left
         height = source_top - source_bottom
         v0, v1 = (source_top - high) / height, (source_top - low) / height
         image, tint = surface["image"], surface["tint"]
-        if draw_left < draw_right:
-            u0, u1 = (draw_left - source_left) / width, (draw_right - source_left) / width
+        drawn = False
+        for plane_left, plane_right, u0, u1 in surface["planes"]:
+            draw_left = plane_left if left is None else max(left, plane_left)
+            draw_right = plane_right if right is None else min(right, plane_right)
+            if draw_left >= draw_right:
+                continue
+            uv_per_world = (u1 - u0) / (plane_right - plane_left)
+            crop_left = u0 + (draw_left - plane_left) * uv_per_world
+            crop_right = u1 - (plane_right - draw_right) * uv_per_world
             draw_layer(image, camera, (draw_left, low, draw_right, high),
-                       crop=(u0, v0, u1, v1), tint=tint)
+                       crop=(crop_left, v0, crop_right, v1), tint=tint, opacity=opacity)
+            drawn = True
         # Extend only the outward edge texel if an unusually wide view exposes it.
         # This never repeats windows or storey bands along the height.
         if building == "left":
@@ -76,7 +107,7 @@ class Map2FacadeArt:
             outer_right = source_left if right is None else min(source_left, right)
             if outer_left < outer_right:
                 draw_layer(image, camera, (outer_left, low, outer_right, high),
-                           crop=(0, v0, 0, v1), tint=tint)
+                           crop=(0, v0, 0, v1), tint=tint, opacity=opacity)
         else:
             outer_left = source_right if left is None else max(source_right, left)
             outer_right = camera.x + camera.view_width
@@ -84,5 +115,5 @@ class Map2FacadeArt:
                 outer_right = min(outer_right, right)
             if outer_left < outer_right:
                 draw_layer(image, camera, (outer_left, low, outer_right, high),
-                           crop=(1, v0, 1, v1), tint=tint)
-        return draw_left < draw_right or outer_left < outer_right
+                           crop=(1, v0, 1, v1), tint=tint, opacity=opacity)
+        return drawn or outer_left < outer_right

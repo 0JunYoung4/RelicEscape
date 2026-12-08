@@ -20,9 +20,12 @@ PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches", "
 EXTERIOR_ROOF_DEFAULTS = {
     "width": 800, "height": 416, "tint": [192, 207, 216],
 }
-FACADE_BUILDING_ASSETS = {"left": "left-facade", "right": "right-facade"}
+FACADE_BUILDING_ASSETS = {
+    "left": ("left-facade-orthographic-v2", "left-facade"), "right": ("right-facade",),
+}
 FACADE_BUILDING_DEFAULTS = {
-    "width": None, "base_depth": 0, "return_width": 96, "tint": [255, 255, 255],
+    "width": None, "base_depth": 0, "source_return_width": 96, "return_width": 96,
+    "tint": [255, 255, 255],
 }
 DEFAULTS = {
     "crossbow": {"angle_degrees": 50.0, "facing": 1},
@@ -74,8 +77,8 @@ def _validate_facade_architecture(settings, objects, corridor, markers):
         _require(name in FACADE_BUILDING_ASSETS and isinstance(properties, dict),
                  field, "등록된 왼쪽 또는 오른쪽 건물이 필요합니다.")
         properties = {**deepcopy(FACADE_BUILDING_DEFAULTS),
-                      "asset": FACADE_BUILDING_ASSETS[name], **properties}
-        _require(properties["asset"] == FACADE_BUILDING_ASSETS[name],
+                      "asset": FACADE_BUILDING_ASSETS[name][0], **properties}
+        _require(properties["asset"] in FACADE_BUILDING_ASSETS[name],
                  field + ".asset", "건물 방향에 맞는 등록 원화가 필요합니다.")
         walls = properties.get("walls")
         _require(isinstance(walls, list) and walls and all(isinstance(wall, str) for wall in walls)
@@ -96,8 +99,11 @@ def _validate_facade_architecture(settings, objects, corridor, markers):
                  field + ".width", "원화 폭은 생략하거나 기존 벽 폭 이상의 유한한 수여야 합니다.")
         _require(_number(properties["base_depth"]) and properties["base_depth"] >= 0,
                  field + ".base_depth", "기단 깊이는 유한한 0 이상 수여야 합니다.")
-        _require(_number(properties["return_width"]) and 0 < properties["return_width"] <= wall_width,
-                 field + ".return_width", "측면 폭은 기존 벽 폭 안의 양수여야 합니다.")
+        source_return = properties["source_return_width"]
+        _require(_number(source_return) and 0 < source_return < wall_width,
+                 field + ".source_return_width", "원화 측면 폭은 기존 벽 폭보다 작은 양수여야 합니다.")
+        _require(_number(properties["return_width"]) and 0 < properties["return_width"] <= source_return,
+                 field + ".return_width", "측면 폭은 원화 측면 폭 이하의 양수여야 합니다.")
         tint = _vector(properties["tint"], field + ".tint", 3)
         _require(all(type(value) is int and 0 <= value <= 255 for value in tint),
                  field + ".tint", "RGB 0~255 정수가 필요합니다.")
@@ -197,6 +203,38 @@ def _validate_exterior_roof(settings, objects, corridor):
     return settings
 
 
+def _validate_boss_passage(settings, objects):
+    if settings is None:
+        return None
+    label = "boss_passage"
+    _require(isinstance(settings, dict), label, "객체가 필요합니다.")
+    settings = {"depth": 96, "reveal_margin": 16, "reset_margin": 40, **settings}
+    left, bottom, right, top = _bounds(settings.get("bounds"), label + ".bounds")
+    entry_left, entry_bottom, entry_right, entry_top = _bounds(
+        settings.get("entrance_bounds"), label + ".entrance_bounds")
+    _require(left < entry_left < right == entry_right and (bottom, top) == (entry_bottom, entry_top),
+             label, "내부 통로와 입구는 같은 바닥·천장·진입 면에서 이어져야 합니다.")
+    _require(_number(settings["depth"]) and 0 < settings["depth"] < right - left,
+             label + ".depth", "통로 안의 양수 단면 깊이가 필요합니다.")
+    _require(all(_number(settings[key]) for key in ("reveal_margin", "reset_margin"))
+             and 0 <= settings["reveal_margin"] < settings["reset_margin"],
+             label, "공개 여유보다 큰 외부 복원 여유가 필요합니다.")
+    expected = {"floor": "floor", "ceiling": "ceiling", "end_wall": "wall"}
+    for key, role in expected.items():
+        _require(settings.get(key) in objects and objects[settings[key]].get("role") == role,
+                 label + "." + key, "실제 통로 고체의 ID가 필요합니다.")
+    floor = collision_bounds(objects[settings["floor"]])
+    ceiling = collision_bounds(objects[settings["ceiling"]])
+    end = collision_bounds(objects[settings["end_wall"]])
+    _require(floor[0] <= left < floor[2] and floor[3] == bottom,
+             label + ".floor", "내부 바닥과 보행선이 일치해야 합니다.")
+    _require(ceiling[0] <= left < ceiling[2] and ceiling[1] == top,
+             label + ".ceiling", "내부 천장과 머리 공간이 일치해야 합니다.")
+    _require(end[2] == left and end[1] <= bottom < top <= end[3],
+             label + ".end_wall", "통로 끝을 막는 고체 벽이 필요합니다.")
+    return settings
+
+
 def validate_ascent(section):
     """Validate gameplay metadata after the shared section format is checked."""
     _require(section.get("id") == SECTION_ID, "id", "상승로 구간 ID가 필요합니다.")
@@ -205,6 +243,7 @@ def validate_ascent(section):
                             for item in objects.values()), "objects",
              "상승로의 지형은 solid 충돌로 정의하며 미술은 별도로 렌더링합니다.")
     section["platform_art"] = _validate_platform_art(section.get("platform_art", {}), objects)
+    section["boss_passage"] = _validate_boss_passage(section.get("boss_passage"), objects)
     for key, defaults in DEFAULTS.items():
         _require(isinstance(section.get(key, {}), dict), key, "객체가 필요합니다.")
         section[key] = {**deepcopy(defaults), **section.get(key, {})}

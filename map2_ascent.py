@@ -8,9 +8,10 @@ from pico2d import pico2d as pico
 from launcher import Crossbow
 from map2_ascent_art import Map2AscentArt
 from map2_layout import cover_gallery_overhang, load_ascent
+from map2_passage import PassageReveal
 from map2_machinery import GATE_AMBER, GATE_OPEN, RELIC_BLUE
 from map2_summit_art import CHECKPOINT_TEAL
-from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH
+from player import ASSET_ROOT, STANDING_HITBOX_HEIGHT, STANDING_HITBOX_WIDTH, WORLD_MARGIN
 from rail import RAIL_MOUNT_RADIUS, RailCarriage, RailSegment
 from render_frame import clear_frame
 from save_menu import ui_font_path
@@ -108,6 +109,8 @@ class Map2Ascent:
         self.gate_completed = False
         self.arrival_reached = False
         self.door_reached = False
+        self.passage = self.section.get("boss_passage")
+        self.passage_reveal = PassageReveal(self.passage)
         self.safe_pose = self.spawn_pose
         self.fall_recoveries = 0
         self._camera_target_y = None
@@ -157,6 +160,9 @@ class Map2Ascent:
         self.follow_camera(player, camera)
 
     def follow_camera(self, player, camera, dt=None):
+        self.apply_player_bounds(player)
+        if dt is None:
+            self.passage_reveal.reset(player.get_hitbox())
         config = self.section["camera_settings"]
         left, bottom, width, height = config["bounds"]
         camera.world_left, camera.world_width = left, left + width
@@ -168,6 +174,10 @@ class Map2Ascent:
         # The shaft is narrower than the screen; its solid black sides fill the spare width.
         if width <= camera.view_width:
             target_x = left + (width - camera.view_width) / 2
+        if self.in_passage(player.x, player.y):
+            # Only this connection can scroll beyond the original shaft view.
+            target_x += min(0, player.x - self.passage["bounds"][2])
+            camera.world_left = min(left, target_x)
         if dt is None or self._camera_target_y is None:
             self._camera_target_y = max(bottom, min(ceiling, player.y - view_height * config["foot_line"]))
             camera.x, camera.y = target_x, self._camera_target_y
@@ -182,6 +192,20 @@ class Map2Ascent:
         camera.x += (target_x - camera.x) * blend
         camera.y += (self._camera_target_y - camera.y) * blend
         camera.y = max(bottom, min(ceiling, camera.y))
+
+    def in_passage(self, x, y):
+        if self.passage is None:
+            return False
+        left, floor, right, ceiling = self.passage["bounds"]
+        return left <= x <= right and floor <= y < ceiling
+
+    def apply_player_bounds(self, player, pose=None):
+        """Open the connection locally, leaving every lower floor's old boundary intact."""
+        x, y = (player.x, player.y) if pose is None else pose[:2]
+        left, _, width, _ = self.section["bounds"]
+        player.world_left, player.world_width = left, left + width
+        if self.in_passage(x, y):
+            player.world_left = min(left, self.passage["bounds"][0] - WORLD_MARGIN)
 
     def _near_dock(self, player):
         if not player.grounded:
@@ -240,6 +264,7 @@ class Map2Ascent:
 
     def update(self, player, camera, dt, now, health, travel, *, pressed_keys, direction,
                running, crouching, jump_held, relic_view_held=False, aim_elevation=None):
+        self.apply_player_bounds(player)
         if health.recovering(now):
             if health.return_to_safety(player, now):
                 self._reset_attempt(player, travel)
@@ -360,6 +385,7 @@ class Map2Ascent:
             self.door_reached = True
         if direction < 0 and player.grounded and overlaps(player.get_hitbox(), self.section["entry_return"]["bounds"]):
             return "hall"
+        self.passage_reveal.update(player.get_hitbox(), dt)
         self.follow_camera(player, camera, None if teleported or recovered else dt)
         if relic_view_held:
             target = (self.carriage.position if self.carriage.relic_mounted else
@@ -440,6 +466,8 @@ class Map2Ascent:
         shaft_left, shaft_right = self.section["corridor"]
         for bounds, outside in self.ceiling_faces:
             terrain_art.draw_ceiling(camera, bounds, outside=outside)
+            if outside:
+                self.art.facade.restore_solid_face(camera, bounds)
             if not outside:
                 left, bottom, right, top = bounds
                 if left < shaft_left:
@@ -583,7 +611,10 @@ class Map2Ascent:
             self.art.laser.draw(camera, self.laser, phase, beam, now, impacts=self.laser_field[1])
         summit = self.art.summit
         checkpoint = self.section["checkpoint"]["bounds"]
-        summit.draw_doorway(camera, self.section["boss_door"]["bounds"], self.door_reached)
+        entrance = (self.passage["entrance_bounds"] if self.passage is not None
+                    else self.section["boss_door"]["bounds"])
+        summit.draw_doorway(camera, entrance, self.door_reached,
+                            corridor_bounds=self.passage["bounds"] if self.passage is not None else None)
         summit.draw_checkpoint(camera, checkpoint, self.checkpoint_reached, now)
         if show_hitboxes:
             self._draw_device_hitboxes(camera, colors, beam)
@@ -609,7 +640,8 @@ class Map2Ascent:
             player.draw(camera, **health.player_draw_options(now))
         health.draw_hit(camera, now)
         travel.draw_marks(player, camera, relic_center, now)
-        summit.draw_passage_foreground(camera, self.section["boss_door"]["bounds"])
+        summit.draw_passage_foreground(camera, entrance, self.passage_reveal.opacity,
+                                        corridor_bounds=self.passage["bounds"] if self.passage is not None else None)
         if show_hitboxes:
             player.draw_hitbox(camera)
         if not self.crossbow.aiming and position is None and travel.anchor is None:

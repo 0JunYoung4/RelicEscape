@@ -1,0 +1,16 @@
+맵2 왼쪽 외벽 기단 부분 편집 · 내장 image_gen · 2026-12-08
+
+편집 대상: left-facade.png. 현재 entry-jump 화면을 실제 시점·색상 기준으로 사용.
+HK-CT-05는 수평·수직 실루엣의 참고이며 새로운 건물/장식을 복사하지 않음.
+상단 두 창·석재·문양·비율은 보존하고 하단의 넓은 사선/검은 사다리꼴을 수직 석재 정면과 수평 하단선으로 변경.
+생성 파일을 픽셀 재편집 없이 복사. 오른쪽 외벽 원화는 재사용.
+
+실제 지시문:
+Use case: precise-object-edit.
+EDIT TARGET: first image, the approved tall blue-grey left building masonry surface for RelicEscape. Keep its 1:3 portrait canvas and existing stone style.
+REFERENCE ROLES: second image is current actual game screenshot, only to match the orthographic horizontal/vertical platform viewpoint and palette. Third image HK-CT-05 is study only of crisp horizontal/vertical solid terrain silhouettes, not a source of new architecture or motifs.
+TASK: change ONLY the lowest approximately 8 percent of the first wall surface, where the current bottom stones form a broad diagonal bevel and a large almost black trapezoid underside. Replace that bottom with a heavy but ORTHOGRAPHIC RECTILINEAR stone foundation.
+Preserve the rest of the first image: same weathered blue-grey block faces, all mortar courses and cracks, exactly two recessed arched windows at their existing positions, their scale and surrounding relief. Preserve the narrow right-hand return face above the bottom; the renderer handles narrowing that separately. Do not create a new building, a scene or a new theme.
+At the bottom, carry the vertical front masonry downward. Finish with one low horizontal rectangular stone course whose front face faces straight toward the viewer, aligned with the wall's existing vertical and horizontal grid. The lower edge is a single straight horizontal line. Retain only a THIN contact shadow/ambient shaded lower edge, approximately the lowest 1 percent of canvas height, to show weight. Stones are old and irregular internally but the overall foundation has no large sloped face, perspective wedge, chamfered extrusion, downward trapezoid or deep exposed black underside. Do not add projecting shelves, corbels, repetitive brackets, pilasters, extra windows, supports, new arch frames, stairs or fake platforms.
+Keep the canvas edge-to-edge opaque stone, no surrounding cavern, sky, alpha gaps, labels, UI, characters or text. Match source darkness/color/contrast, avoid new bright highlights. Production-ready hand-painted original game stone material.
+This is a restrained bottom-only repair: original material and upper composition are invariants.

@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from copy import copy
 import json
+from math import cos, sin, tau
 import os
 from pathlib import Path
 import sys
@@ -16,14 +17,15 @@ sys.path.insert(0, str(ROOT))
 
 from pico2d import pico2d as pico
 
+from game_config import GAMEPLAY
 from health import Health
 from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
 from map2_ascent import Map2Ascent
 from map2_layout import load_ascent
-from player import Player, STANDING_HITBOX_WIDTH, WORLD_MARGIN
+from player import Player, STANDING_HITBOX_WIDTH
 from render_frame import clear_frame
 from tools.preview_lower_route_a import read_render
-from tools.verify_map2_ascent import AscentDriver
+from tools.verify_map2_ascent import AscentDriver, DT
 
 
 OVERVIEW_ZOOM = .75
@@ -58,6 +60,16 @@ def depth_samples(driver, relic, output):
     sequence = frames + frames[-2:0:-1]
     sequence[0].save(output / "depth-parallax.webp", save_all=True, append_images=sequence[1:],
                      duration=DEPTH_FRAME_DURATION_MS, loop=0, quality=85, method=4)
+    frames = []
+    for step in range(DEPTH_PAN_STEPS * 2):
+        angle = tau * step / (DEPTH_PAN_STEPS * 2)
+        view.x = camera.x + DEPTH_PAN_DISTANCE / 4 * sin(angle)
+        view.y = camera.y + DEPTH_PAN_DISTANCE / 4 * cos(angle)
+        stage.draw(driver.player, view, driver.health, driver.travel, relic, driver.now)
+        frames.append(read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
+    frames[0].save(output / "attachment-camera-motion.webp", save_all=True,
+                   append_images=frames[1:], duration=DEPTH_FRAME_DURATION_MS,
+                   loop=0, quality=85, method=4)
 
 
 def jump_peak_sample(driver, relic, output):
@@ -95,19 +107,50 @@ def interior_jump_sample(output):
     del driver, relic
 
 
+def passage_reversal_sample(output):
+    """Turn back mid-fade using real inputs from the existing summit checkpoint."""
+    driver = AscentDriver()
+    driver.stage.checkpoint_reached = driver.stage.gate_completed = True
+    driver.stage.enter(driver.player, driver.camera)
+    driver.walk_to(60)
+    relic = pico.load_image(str(RELIC_IMAGE))
+    records, frames = [], []
+    for index, direction in enumerate([-1] * 8 + [1] * 28 + [0] * 6):
+        before = driver.stage.passage_reveal.opacity
+        driver.step(direction)
+        opacity = driver.stage.passage_reveal.opacity
+        assert abs(opacity - before) <= DT / GAMEPLAY.map2_passage.fade_duration + 1e-9
+        records.append({"frame": index, "x": driver.player.x, "opacity": opacity,
+                        "revealed": driver.stage.passage_reveal.inside})
+        if index % 2 == 0:
+            driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel, relic, driver.now)
+            frames.append(read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
+    assert 0 < records[7]["opacity"] < 1
+    assert records[-1]["opacity"] == 1
+    frames[0].save(output / "passage-reversal.webp", save_all=True, append_images=frames[1:],
+                   duration=33, loop=0, quality=85, method=4)
+    (output / "passage-reversal.json").write_text(
+        json.dumps({"method": "Checkpoint start and real input; turn after eight walking frames",
+                    "records": records}, indent=2) + "\n", encoding="utf-8")
+    del driver, relic
+
+
 def replay(output):
     pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     try:
         driver = AscentDriver()
         relic = pico.load_image(str(RELIC_IMAGE))
         captures = []
+        captured = set()
 
         def still(name, *, active_laser=False):
             now = discharge_time(driver.stage) if active_laser else driver.now
             driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel, relic, now)
             read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).save(output / f"{name}.png")
             captures.append({"name": name, "pose": driver.pose,
-                             "camera": [driver.camera.x, driver.camera.y, driver.camera.zoom]})
+                             "camera": [driver.camera.x, driver.camera.y, driver.camera.zoom],
+                             "front_opacity": driver.stage.passage_reveal.opacity})
+            captured.add(name)
 
         still("entry")
         driver.reach_dock()
@@ -133,42 +176,48 @@ def replay(output):
                 jump_peak = driver.player.y
                 driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel, relic, driver.now)
                 jump_frame = read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+            if driver.stage.checkpoint_reached and driver.player.grounded:
+                opacity = driver.stage.passage_reveal.opacity
+                if "summit" not in captured and driver.player.x <= 65:
+                    still("summit")
+                if "passage-fading" not in captured and .4 <= opacity <= .6:
+                    still("passage-fading")
+                if "entrance-interior" not in captured and driver.player.x <= -480:
+                    still("entrance-interior")
             return result
 
         with patch.object(driver, "step", side_effect=record_jump):
             driver.finish_upper()
         if jump_frame is not None:
             jump_frame.save(output / "summit-jump.png")
-        still("summit")
-        door_left, _, door_right, _ = driver.stage.section["boss_door"]["bounds"]
-        entrance_recorded = False
-
-        def record_passage(*args, **kwargs):
-            nonlocal entrance_recorded
-            result = original_step(*args, **kwargs)
-            if not entrance_recorded and driver.player.x <= (door_left + door_right) / 2:
-                still("entrance-interior")
-                entrance_recorded = True
-            return result
-
-        with patch.object(driver, "step", side_effect=record_passage):
-            driver.walk_to(driver.stage.section["bounds"][0] + WORLD_MARGIN)
+        end = driver.stage.passage["bounds"][0] + STANDING_HITBOX_WIDTH / 2
+        driver.walk_to(end)
         still("left-passage")
         assert driver.stage.checkpoint_reached and driver.stage.door_reached
         assert driver.health.hit_at is None
+        route_frames = driver.frames
+        # Return while recording a real direction reversal and outside restoration.
+        driver.walk_to(85)
+        for _ in range(24):
+            driver.step()
+        still("passage-returned")
+        assert driver.stage.passage_reveal.opacity == 1
         result = {"method": "Existing AscentDriver keyboard-input replay; no route pose injection",
-                  "frames": driver.frames, "visits": driver.visits, "captures": captures,
+                  "frames": route_frames, "frames_with_passage_return": driver.frames,
+                  "visits": driver.visits, "captures": captures,
                   "checkpoint_reached": driver.stage.checkpoint_reached,
                   "door_reached": driver.stage.door_reached,
                   "additional_views": [
                       {"name": "entry-jump", "method": "Separate start, walk and real jump"},
                       {"name": "summit-jump", "method": "Peak of the main route's final jump"},
                       {"name": "entrance-interior-jump", "method": "Local entrance pose, then real ceiling jump"},
+                      {"name": "passage-reversal", "method": "Checkpoint start; reverse real input mid-fade"},
                   ],
                   "not_verified": ["Physical keyboard/fullscreen play", "Hardware performance"]}
-        del original_step, record_jump, record_passage, driver, relic
+        del original_step, record_jump, driver, relic
         entry_jump_sample(output)
         interior_jump_sample(output)
+        passage_reversal_sample(output)
         return result
     finally:
         pico.close_canvas()
@@ -177,6 +226,11 @@ def replay(output):
 def overview(output):
     section = load_ascent()
     left, bottom, world_width, world_height = section["bounds"]
+    right = left + world_width
+    if section.get("boss_passage") is not None:
+        end = next(obj for obj in section["objects"] if obj["id"] == section["boss_passage"]["end_wall"])
+        left = min(left, end["position"][0])
+        world_width = right - left
     width, height = round(world_width * OVERVIEW_ZOOM), round(world_height * OVERVIEW_ZOOM)
     pico.open_canvas(width, height)
     try:

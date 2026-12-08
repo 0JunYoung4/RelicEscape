@@ -58,6 +58,15 @@ class GameplayConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigError, "duplicate key"):
             load_gameplay(self.path)
 
+    def test_map2_passage_timing_defaults_and_rejects_invalid_durations(self):
+        self.raw.pop("map2_passage", None)
+        self.assertEqual(self.load().map2_passage.fade_duration, .3)
+        for value in (0, -1, True, float("nan")):
+            with self.subTest(value=value):
+                self.raw["map2_passage"] = {"fade_duration": value}
+                with self.assertRaisesRegex(ConfigError, "map2_passage.fade_duration"):
+                    self.load()
+
     def test_presentation_toggle_is_optional_and_requires_a_boolean(self):
         self.assertTrue(self.load().presentation.block_map2_entry)
         del self.raw["presentation"]
