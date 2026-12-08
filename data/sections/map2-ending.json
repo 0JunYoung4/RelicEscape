@@ -35,13 +35,13 @@
         {"asset": "shattered-statue", "layer": "far", "bounds": [2460, 184, 2710, 541], "mirror": true},
         {"asset": "fractured-arcade", "layer": "far", "bounds": [3015, 189, 3800, 710]},
         {"asset": "broken-effigy", "layer": "far", "bounds": [3695, 205, 3974, 726], "mirror": true},
-        {"asset": "pillar-fragments", "layer": "near", "bounds": [789, 128, 1269, 511]},
-        {"asset": "fallen-column", "layer": "near", "bounds": [1098, 115, 1722, 395]},
-        {"asset": "broken-effigy", "layer": "near", "bounds": [1760, 142, 2065, 562], "mirror": true},
         {"asset": "pillar-fragments", "layer": "near", "bounds": [2080, 122, 2530, 565], "mirror": true},
         {"asset": "fractured-arcade", "layer": "near", "bounds": [2390, 136, 3023, 480]},
         {"asset": "shattered-statue", "layer": "near", "bounds": [2784, 127, 3297, 662]},
-        {"asset": "fallen-column", "layer": "near", "bounds": [3260, 112, 3885, 437], "mirror": true}
+        {"asset": "fallen-column", "layer": "near", "bounds": [3260, 112, 3885, 437], "mirror": true},
+        {"asset": "pillar-fragments", "layer": "floor", "bounds": [865, 24, 1076, 162], "mirror": true},
+        {"asset": "fallen-column", "layer": "floor", "bounds": [1710, 17, 2045, 180], "mirror": true},
+        {"asset": "broken-effigy", "layer": "floor", "bounds": [3360, 22, 3568, 181]}
       ],
       "objects": [
         {

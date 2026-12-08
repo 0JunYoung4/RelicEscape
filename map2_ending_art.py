@@ -18,7 +18,7 @@ FORTRESS = ASSET_ROOT / "concepts/map2-fortress-bridge-v1"
 MIDGROUND_DIRECTORY = TERRAIN / "map2-ending-midground-v1"
 MIDGROUND_ASSETS = ("fallen-column", "shattered-statue", "fractured-arcade", "pillar-fragments", "broken-effigy")
 BACK_PARALLAX = .20
-RUIN_PARALLAX = {"far": .31, "near": .46}
+RUIN_PARALLAX = {"far": .31, "near": .46, "floor": 1.0}
 MASONRY_CROP = (0, 0, .85, 1)
 BASEBOARD_CROP = (0, 0, 1, .43)
 PAVER_SAMPLES = ((5, 9, 91, 42), (102, 8, 181, 43), (283, 8, 362, 43))
@@ -26,9 +26,10 @@ REAR_WALL_TINT = (79, 95, 108)
 PILASTER_TINT = (93, 112, 126)
 WINDOW_TINT = (32, 49, 65)
 RUIN_AIR = (22, 39, 55)
-RUIN_AIR_MIX = {"far": .61, "near": .19}
-FAR_RUIN_TINT = (149, 168, 186)
-NEAR_RUIN_TINT = (140, 162, 181)
+RUIN_AIR_MIX = {"far": .61, "near": .19, "floor": .05}
+FAR_RUIN_TINT = (133, 151, 169)
+NEAR_RUIN_TINT = (124, 145, 165)
+FLOOR_RUIN_TINT = (176, 193, 205)
 RUIN_MISTS = {
     "far": (
         (.26, 214, 620, 168, (24, 39, 58), 122),
@@ -53,6 +54,7 @@ FACE_CONTOUR = (
 FACE_COLUMNS = ((0, 0), (.035, .24), (.10, 1), (-.10, 1), (-.035, .26), (0, 0))
 FACE_INDICES = grid_indices(len(FACE_COLUMNS) - 1, len(FACE_CONTOUR) - 1)
 PAVER_INDICES = grid_indices(1, 1)
+PAVER_BACK_EDGE = 33
 
 
 def _tile(image, camera, bounds, size, tint, screen_height, *, crop=(0, 0, 1, 1), shade=None):
@@ -217,6 +219,13 @@ class Map2EndingArt:
             draw_soft_light(camera, (left + (right - left) * position + shift * 29, self.floor_y + height),
                             (width, spread), color, opacity)
 
+    def _draw_floor_ruins(self, camera):
+        for image, bounds, crop in self.midground["floor"]:
+            left, bottom, right, _ = bounds
+            center = (left + right) / 2
+            draw_soft_light(camera, (center, bottom - 1), ((right - left) * .47, 9), (6, 13, 21), 182)
+            draw_layer(image, camera, bounds, tint=FLOOR_RUIN_TINT, crop=crop)
+
     def _draw_pavers(self, camera, left, bottom, right, top, shift, tint):
         stride = 252
         start = left + shift
@@ -234,7 +243,7 @@ class Map2EndingArt:
             tone = (index % 4 - 2) * 7
             sample = self.floor_samples[index % len(self.floor_samples)]
             _draw_paver_quad(self.floor, camera, (lo, bottom + 1.5, hi, top - 1.5), sample,
-                             tuple(value + tone for value in tint), left, right, self.floor_y + 33)
+                             tuple(value + tone for value in tint), left, right, self.floor_y + PAVER_BACK_EDGE)
 
     def _draw_floor(self, camera, screen_height):
         left, bottom, right, _ = self.bounds
@@ -247,12 +256,12 @@ class Map2EndingArt:
         _tile(self.floor, camera, (left, front_edge - 27, right, front_edge), (640, 27),
               (164, 179, 186), screen_height)
 
-        _, surface_top = camera.world_to_screen(left, floor_y + 33)
+        _, surface_top = camera.world_to_screen(left, floor_y + PAVER_BACK_EDGE)
         _, surface_front = camera.world_to_screen(left, front_edge)
         y0, y1 = max(0, round(surface_front)), min(screen_height, round(surface_top))
         if y0 < y1:
             pico.draw_rectangle(0, y0, camera.screen_width, y1, 21, 28, 33, filled=True)
-        self._draw_pavers(camera, left, floor_y + 4, right, floor_y + 33, 0, (137, 159, 172))
+        self._draw_pavers(camera, left, floor_y + 4, right, floor_y + PAVER_BACK_EDGE, 0, (137, 159, 172))
         self._draw_pavers(camera, left, front_edge, right, floor_y + 4, 117, (176, 191, 201))
 
     def _draw_recess(self, camera):
@@ -307,6 +316,7 @@ class Map2EndingArt:
         self._draw_recess(camera)
 
         self._draw_floor(camera, screen_height)
+        self._draw_floor_ruins(camera)
         for light in self.lights:
             if light["layer"] == "play":
                 draw_soft_light(camera, light["center"], light["radius"], light["color"], light["opacity"])
