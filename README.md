@@ -134,6 +134,19 @@ python -m venv .venv
 
 가상환경 활성화 없이 위 명령으로 실행할 수 있습니다. VS Code에서 실행할 때는 `Python: Select Interpreter`에서 `.venv\Scripts\python.exe`를 선택합니다. `No module named 'PIL'` 오류가 나면 실행에 사용한 Python에 Pillow가 설치되지 않은 것이므로 위 설치 명령과 인터프리터 선택을 확인합니다. 실행하면 동굴 타이틀 애니메이션과 “Press Enter” 문구가 보이고, Enter를 누르면 세이브 파일 선택 화면으로 이동합니다. 자산은 코드 파일 기준 경로로 읽으며, 가상환경은 컴퓨터마다 생성합니다.
 
+### Windows 배포본 빌드
+
+게임을 배포할 Windows 환경에서 가상환경을 만든 뒤 다음 명령을 실행합니다. 빌드 결과는 `dist/RelicEscape`에 생성됩니다. 새로 빌드할 때는 `--output`에 다른 출력 경로를 지정할 수 있습니다.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-win-build.txt
+.\.venv\Scripts\python.exe tools/package_windows.py --output dist
+```
+
+배포할 때는 `RelicEscape` 폴더 전체를 ZIP으로 묶습니다. 압축을 푼 뒤 폴더 안의 `RelicEscape.exe`로 게임을 시작합니다. [플레이어용 실행·조작 안내](docs/windows-player-readme.txt)
+
+### 조작
+
 | 입력 | 동작 |
 | --- | --- |
 | 타이틀 화면에서 Enter | 세이브 파일 선택 |
