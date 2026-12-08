@@ -48,6 +48,18 @@ def load_ending(path=PATH):
             or not (wall[0] <= recess[0] < recess[2] < wall[2]
                     and recess[1] == y < recess[3] <= wall[3])):
         raise ValueError("문양의 홈과 조사 범위는 왼쪽 벽과 이어져야 합니다.")
+    bays = section.setdefault("wall_bays", [])
+    if not isinstance(bays, list) or not all(
+            _numbers(bay, 4) and wall[2] <= bay[0] < bay[2] <= right and y <= bay[1] < bay[3] <= top
+            for bay in bays):
+        raise ValueError("문양 전당의 창 범위는 뒷벽 안에 있어야 합니다.")
+    for key, label in (("wall_pilasters", "벽기둥"), ("wall_debris", "석재 파편")):
+        spans = section.setdefault(key, [])
+        if not isinstance(spans, list) or not all(
+                _numbers(span, 2) and span[1] > 0
+                and wall[2] + span[1] / 2 <= span[0] <= right - span[1] / 2
+                for span in spans):
+            raise ValueError(f"문양 전당의 {label}은 뒷벽 안에 양수 폭으로 배치해야 합니다.")
     section.setdefault("camera", [left, -220, .55])
     return section
 

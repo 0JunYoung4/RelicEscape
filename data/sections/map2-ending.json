@@ -12,6 +12,19 @@
       "return_x": 3920,
       "marker_bounds": [510, 0, 770, 490],
       "recess_bounds": [126, 0, 474, 760],
+      "wall_bays": [
+        [1360, 232, 1780, 1040],
+        [2740, 302, 3100, 1100]
+      ],
+      "wall_pilasters": [
+        [1030, 65],
+        [2250, 83],
+        [3550, 64]
+      ],
+      "wall_debris": [
+        [820, 52],
+        [2315, 62]
+      ],
       "objects": [
         {
           "id": "ending-floor",
@@ -53,31 +66,31 @@
       "exit_lights": [
         {
           "layer": "background",
-          "center": [1010, 300],
-          "radius": [1000, 445],
-          "color": [31, 74, 96],
-          "opacity": 70
+          "center": [1460, 360],
+          "radius": [490, 500],
+          "color": [37, 66, 88],
+          "opacity": 44
         },
         {
           "layer": "background",
-          "center": [2590, 230],
-          "radius": [880, 405],
-          "color": [26, 58, 78],
-          "opacity": 54
+          "center": [2860, 400],
+          "radius": [530, 508],
+          "color": [30, 64, 84],
+          "opacity": 41
         },
         {
           "layer": "background",
-          "center": [4130, 150],
-          "radius": [365, 290],
+          "center": [3950, 145],
+          "radius": [300, 230],
           "color": [46, 75, 86],
-          "opacity": 45
+          "opacity": 28
         },
         {
           "layer": "play",
-          "center": [489, 14],
-          "radius": [206, 42],
+          "center": [489, -7],
+          "radius": [206, 43],
           "color": [79, 132, 156],
-          "opacity": 52
+          "opacity": 43
         }
       ]
     }
