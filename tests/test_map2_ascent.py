@@ -189,7 +189,7 @@ class AscentTests(unittest.TestCase):
         self.assertTrue(beam)
         checkpoint = stage.section["checkpoint"]["bounds"]
         diagnostic = (*planned, *beam, stage._carriage_bounds(), checkpoint,
-                      *(stage.gate[name] for name in ("bounds", "anchor_bounds", "device_bounds", "recovery_bounds")))
+                      *(stage.gate[name] for name in ("bounds", "anchor_bounds", "device_bounds")))
         for show_hitboxes in (False, True):
             with (self.subTest(debug=show_hitboxes), patch.object(stage, "_rectangle") as rectangle,
                   patch.object(stage.art.laser, "draw") as laser,
@@ -241,21 +241,29 @@ class AscentTests(unittest.TestCase):
         left, bottom, right, _ = stage.gate["device_bounds"]
         self.assertTrue(player.recover_at((left + right) / 2, bottom, 0))
         driver.step()
-        with (patch.object(stage.art.machinery, "draw_control") as control,
+        with (patch.object(stage.art.machinery, "draw_switch") as switch,
               patch.object(stage.art.machinery, "draw_gate") as gate,
               patch.object(stage, "_label") as label):
             stage._draw_gate_machinery(player, camera, driver.travel, True, False, driver.now)
-            self.assertEqual(control.call_args.args[3], "ready")
+            switch.assert_called_once_with(camera, stage.gate["device_bounds"], "ready", driver.now)
             self.assertEqual(gate.call_args.args[2:4], (False, False))
             self.assertEqual(label.call_args.args[2], "E 차폐문 열기")
             driver.open_gate()
             stage._draw_gate_machinery(player, camera, driver.travel, True, False, driver.now)
-            self.assertEqual(control.call_args.args[3], "active")
+            self.assertEqual(switch.call_args.args[2], "active")
             self.assertEqual(gate.call_args.args[2:4], (True, True))
             self.assertEqual(label.call_args.args[2], "E 유물로 복귀")
+            driver.walk_to(323)  # Former return socket position.
+            self.assertTrue(stage.in_chamber)
             driver.return_to_relic()
             stage._draw_gate_machinery(player, camera, driver.travel, True, True, driver.now)
             self.assertEqual(gate.call_args.args[2:4], (True, False))
+            self.assertIs(player.terrain, stage.terrain)
+            self.assertIsNotNone(driver.travel.return_pose(driver.now))
+            dock_pose = driver.pose
+            driver.step(keys=(pico.SDLK_q,))
+            self.assertEqual(driver.pose, dock_pose)
+            self.assertTrue(stage.gate_open)
 
     def test_upper_laser_warns_and_fires_the_same_whole_clipped_field(self):
         stage = self.driver.stage

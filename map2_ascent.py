@@ -281,7 +281,6 @@ class Map2Ascent:
         jump = pico.SDLK_SPACE in pressed_keys
         was_aiming = self.crossbow.aiming
         destination = None
-        completes_gate = False
         recovered = False
         external = self._relic_is_external(travel)
         if was_aiming:
@@ -296,16 +295,12 @@ class Map2Ascent:
                     self.crossbow.fire()
         elif use:
             if self.in_chamber:
-                hitbox = player.get_hitbox()
-                if player.grounded and overlaps(hitbox, self.gate["recovery_bounds"]):
-                    self._retry(player, health, travel, self.spawn_pose)
-                    recovered = True
-                elif not self.gate_open and player.grounded and overlaps(hitbox, self.gate["device_bounds"]):
-                    self.gate_pending = True
-                    self._set_terrain(player)
-                elif self.gate_pending and travel.anchor is not None and travel.anchor is self.marked_anchor:
-                    destination = travel.place_or_recall(player, now)
-                    completes_gate = True
+                if travel.anchor is not None and travel.anchor is self.marked_anchor:
+                    if self.gate_open:
+                        destination = travel.place_or_recall(player, now)
+                    elif player.grounded and overlaps(player.get_hitbox(), self.gate["device_bounds"]):
+                        self.gate_pending = True
+                        self._set_terrain(player)
             elif self.carriage.relic_mounted:
                 x, y = self.carriage.position
                 destination = x, y - STANDING_HITBOX_HEIGHT / 2, 0.0
@@ -330,13 +325,16 @@ class Map2Ascent:
                     self.marked_anchor = travel.anchor
         elif pico.SDLK_q in pressed_keys and not external and not self.in_chamber:
             destination = travel.return_pose(now)
+            if destination is not None and contains_point(self.gate["chamber_bounds"], *destination[:2]):
+                # The departure mark leads back under the ledge without a placed relic.
+                destination = None
         teleported = travel.teleport(player, camera, destination, now, reclaim=use)
         if teleported and use:
             self.crossbow.flight = None
             self.carriage.relic_mounted = False
             self.marked_anchor = None
-            if completes_gate:
-                self.gate_completed = True
+            if self.in_chamber:
+                self.gate_completed = self.gate_completed or self.gate_pending
                 self.gate_pending = self.in_chamber = False
         if was_aiming or self.crossbow.aiming:
             direction, running, crouching, jump_held, jump, attack = 0, False, False, False, False, False
@@ -569,25 +567,18 @@ class Map2Ascent:
         elif guide_plinth:
             self._label(camera, (plinth[0] - 9, self.arrival[3] + 104), "유물 설치 지점", RELIC_BLUE)
 
-        grounded_in_chamber = can_use and self.in_chamber and player.grounded
-        recover, switch = gate["recovery_bounds"], gate["device_bounds"]
-        hitbox = player.get_hitbox()
-        recover_ready = grounded_in_chamber and overlaps(hitbox, recover)
-        switch_ready = grounded_in_chamber and not recover_ready and not opened and overlaps(hitbox, switch)
-        art.draw_control(camera, "return-socket", recover, "ready" if recover_ready else "standby", now)
-        art.draw_control(camera, "gate-switch", switch,
-                         "active" if opened else "ready" if switch_ready else "standby", now)
-        if recover_ready:
-            self._label(camera, (recover[0] - 32, recover[1] + 159), "E 하차대 복구", RELIC_BLUE)
-        elif switch_ready:
+        switch = gate["device_bounds"]
+        switch_ready = (can_use and self.in_chamber and marked and not opened and player.grounded
+                        and overlaps(player.get_hitbox(), switch))
+        art.draw_switch(camera, switch, "active" if opened else "ready" if switch_ready else "standby", now)
+        if switch_ready:
             self._label(camera, (switch[0] - 28, switch[1] + 159), "E 차폐문 열기", GATE_AMBER)
-        elif can_use and self.in_chamber and self.gate_pending:
-            text = "E 유물로 복귀" if marked else "왼쪽 장치로 복구"
-            self._label(camera, (switch[0] - 28, switch[1] + 159), text, GATE_OPEN)
+        elif can_use and self.in_chamber and opened and marked:
+            self._label(camera, (switch[0] - 28, switch[1] + 159), "E 유물로 복귀", GATE_OPEN)
 
     def _draw_device_hitboxes(self, camera, colors, beam):
         self._draw_planned_markers(camera, colors)
-        for name in ("bounds", "anchor_bounds", "device_bounds", "recovery_bounds"):
+        for name in ("bounds", "anchor_bounds", "device_bounds"):
             self._rectangle(camera, self.gate[name], colors["edge"], filled=False)
         self._rectangle(camera, self._carriage_bounds(), colors["edge"], filled=False)
         self._rectangle(camera, self.section["checkpoint"]["bounds"], colors["checkpoint"], filled=False)
@@ -659,6 +650,8 @@ class Map2Ascent:
             hint = ""
             if player.grounded and self.arrival[0] <= player.x <= self.arrival[2] and player.y == self.arrival[3]:
                 hint = "하차대 왼쪽 끝에서 짧게 점프 · 열린 입구로 이동"
+        if self.in_chamber and (travel.anchor is None or travel.anchor is not self.marked_anchor):
+            hint = "R 하차대에서 재시도 · 내려오기 전에 받침에 E로 유물 설치"
         if self.passage is not None and player.y >= checkpoint[1]:
             hint = "" if self.in_passage(player.x, player.y) else "정상 왼쪽 통로로 이동"
         if can_use and self.at_ending_marker(player):

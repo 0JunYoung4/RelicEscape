@@ -317,7 +317,7 @@ def validate_ascent(section):
              "checkpoint.platform", "존재하는 발판 ID가 필요합니다.")
     gate = section.get("relic_gate")
     _require(isinstance(gate, dict), "relic_gate", "객체가 필요합니다.")
-    for key in ("bounds", "anchor_bounds", "chamber_bounds", "device_bounds", "recovery_bounds"):
+    for key in ("bounds", "anchor_bounds", "chamber_bounds", "device_bounds"):
         _bounds(gate.get(key), "relic_gate." + key)
     x, y, crouch = _vector(gate.get("recovery_spawn"), "relic_gate.recovery_spawn", 3)
     dock = collision_bounds(objects[rail["end_platform"]])

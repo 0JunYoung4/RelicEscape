@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-12-08 맵 2 레이저 전 장치실에는 차폐문 레버 하나만 둔다. 하차대 받침에 유물을 두어야 레버가 작동하며, 설치한 유물로 복귀하면 개방을 저장한다. 설치를 빼먹으면 기존 `R`로 하차대에서 재시도한다. [레일 이후 동선](../docs/map2-upper-revision.md)
+
 - 2026-12-08 엔딩 구조는 맵 2 정상 회랑을 길게 이어 첫 동굴과 같은 문양을 조사하는 흐름이다. 첫 보스 이후 맵 2 진입을 본편 기본 경로로 연다. [엔딩 회랑](../docs/map2-passage-reveal.md)
 
 - 2026-12-08 사용자 요청으로 B1 최대 체력을 384로 설정한다. 은신 발동은 최대 체력의 절반인 192다. [게임플레이 설정](../data/gameplay.json)

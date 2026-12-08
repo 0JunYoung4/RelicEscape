@@ -249,13 +249,6 @@ class AscentDriver:
         assert self.stage.gate_completed and self.travel.anchor is None, self.pose
         assert on_platform(self.player, self.platforms["rail-arrival"]), self.pose
 
-    def recover_from_chamber(self):
-        left, _, right, _ = self.stage.gate["recovery_bounds"]
-        self.walk_to((left + right) / 2)
-        self.step(keys=(pico.SDLK_e,))
-        assert self.pose == list(self.stage.gate["recovery_spawn"][:2]), self.pose
-        assert self.travel.anchor is None and not self.stage.gate_pending
-
     def approach_cover(self):
         self.jump_to("cover-approach", running=False)
         self.walk_to(self.stage.section["corridor"][0] + STANDING_HITBOX_WIDTH / 2)
@@ -361,14 +354,13 @@ def diagnose_gate_and_retry():
     driver.ride_rail()
 
     driver.drop_to_device()
-    driver.open_gate()
+    driver.step(keys=(pico.SDLK_e,))
     for _ in range(420):
         driver.step()
-    driver.step(keys=(pico.SDLK_e,))
-    assert driver.stage.gate_pending and driver.stage.in_chamber
-    assert not driver.stage.gate_completed and driver.health.hit_at is None
-    driver.recover_from_chamber()
-    assert not driver.stage.gate_open
+    assert driver.stage.in_chamber and not driver.stage.gate_open and driver.health.hit_at is None
+    driver.stage.enter(driver.player, driver.camera)
+    driver.travel.reset()
+    assert driver.pose == list(driver.stage.gate["recovery_spawn"][:2])
 
     driver.step(jump=True, keys=(pico.SDLK_SPACE,))
     driver.step(jump=True, keys=(pico.SDLK_e,))
@@ -378,12 +370,11 @@ def diagnose_gate_and_retry():
         if driver.player.grounded:
             break
     driver.drop_to_device()
-    driver.open_gate()
     driver.step(keys=(pico.SDLK_q,))
     driver.step(keys=(pico.SDLK_e,))
-    assert driver.stage.in_chamber and not driver.stage.gate_completed
-    driver.recover_from_chamber()
-    assert not driver.stage.gate_open
+    assert driver.stage.in_chamber and not driver.stage.gate_open
+    driver.stage.enter(driver.player, driver.camera)
+    driver.travel.reset()
 
     driver.place_relic()
     driver.drop_to_device()
@@ -417,6 +408,8 @@ def diagnose_gate_and_retry():
     driver.drop_to_device()
     driver.open_gate()
     driver.return_to_relic()
+    driver.step(keys=(pico.SDLK_q,))
+    assert not driver.stage.in_chamber and driver.stage.gate_open
     driver.approach_cover()
     driver.wait_for_cover_opening()
     driver.climb_cover(stop_after=3)
@@ -427,7 +420,8 @@ def diagnose_gate_and_retry():
             break
     assert driver.stage.fall_recoveries == 1 and driver.stage.gate_completed
     assert driver.pose == list(driver.stage.gate["recovery_spawn"][:2])
-    return {"rail_return_pose": lower_dock, "no_relic_recovery": True,
+    return {"rail_return_pose": lower_dock, "missing_relic_requires_retry": True,
+            "chamber_return_mark_blocked": True,
             "unmarked_air_anchor_rejected": True, "chamber_escape_relocked_gate": True,
             "sealed_left_wall_peak_y": round(peak, 3),
             "upper_fall_retry_pose": driver.pose, "gate_open_after_fall": driver.stage.gate_open}
