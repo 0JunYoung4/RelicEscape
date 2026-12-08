@@ -21,7 +21,8 @@ BACK_PARALLAX = .20
 RUIN_PARALLAX = {"far": .31, "near": .46, "floor": 1.0}
 MASONRY_CROP = (0, 0, .85, 1)
 BASEBOARD_CROP = (0, 0, 1, .43)
-PAVER_SAMPLES = ((5, 9, 91, 42), (102, 8, 181, 43), (283, 8, 362, 43))
+# Only the quieter slate faces. The cap's bright upper bevel belongs to the front edge.
+PAVER_SAMPLES = ((5, 20, 91, 43), (102, 20, 181, 43), (283, 20, 362, 43))
 REAR_WALL_TINT = (79, 95, 108)
 PILASTER_TINT = (93, 112, 126)
 WINDOW_TINT = (32, 49, 65)
@@ -32,16 +33,16 @@ NEAR_RUIN_TINT = (124, 145, 165)
 FLOOR_RUIN_TINT = (176, 193, 205)
 RUIN_MISTS = {
     "far": (
-        (.26, 214, 620, 168, (24, 39, 58), 122),
-        (.48, 182, 495, 122, (16, 29, 46), 138),
-        (.74, 225, 642, 186, (22, 37, 54), 119),
-        (.94, 170, 480, 106, (14, 28, 44), 128),
+        (.26, 275, 620, 140, (24, 39, 58), 82),
+        (.48, 248, 495, 115, (16, 29, 46), 92),
+        (.74, 273, 642, 150, (22, 37, 54), 84),
+        (.94, 247, 480, 104, (14, 28, 44), 86),
     ),
     "near": (
-        (.17, 100, 465, 82, (12, 22, 34), 151),
-        (.43, 107, 545, 109, (16, 28, 42), 138),
-        (.67, 98, 510, 86, (12, 23, 36), 151),
-        (.90, 119, 540, 109, (12, 24, 37), 139),
+        (.17, 153, 465, 75, (12, 22, 34), 87),
+        (.43, 164, 545, 91, (16, 28, 42), 83),
+        (.67, 155, 510, 82, (12, 23, 36), 91),
+        (.90, 170, 540, 87, (12, 24, 37), 85),
     ),
 }
 OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
@@ -55,6 +56,7 @@ FACE_COLUMNS = ((0, 0), (.035, .24), (.10, 1), (-.10, 1), (-.035, .26), (0, 0))
 FACE_INDICES = grid_indices(len(FACE_COLUMNS) - 1, len(FACE_CONTOUR) - 1)
 PAVER_INDICES = grid_indices(1, 1)
 PAVER_BACK_EDGE = 33
+PAVER_FRONT_EDGE = -47
 
 
 def _tile(image, camera, bounds, size, tint, screen_height, *, crop=(0, 0, 1, 1), shade=None):
@@ -81,27 +83,35 @@ def _wall_depth(x, y, tint):
     return tuple(round(channel * intensity) for channel in tint)
 
 
-def _layer_view(camera, room_bounds, camera_floor, factor):
+def _layer_view(camera, room_bounds, factor):
     view = copy(camera)
     left, _, right, _ = room_bounds
-    # Keep the projection stable at the room center and aligned at the normal foot line.
+    # Parallax moves horizontally; every layer shares the same vertical floor plane.
     anchor_x = left + max(0, (right - left - camera.view_width) / 2)
     view.x = anchor_x + (camera.x - anchor_x) * factor
-    view.y = camera_floor + (camera.y - camera_floor) * factor
     return view
 
 
-def _draw_paver_quad(image, camera, bounds, crop, tint, room_left, room_right, back):
-    """Skew the joints across both rows in the same fixed ground-plane projection."""
-    left, bottom, right, top = bounds
+def _draw_paver_quad(image, camera, bounds, screen_y, crop, tint, skew, room_left, room_right):
+    left, right = bounds
+    bottom, top = screen_y
     u0, v0, u1, v1 = crop
     vertices = vertex_buffer(4)
-    for index, (x, y, u, v) in enumerate((
+    for index, (x, sy, u, v) in enumerate((
             (left, top, u0, v0), (right, top, u1, v0),
-            (left, bottom, u0, v1), (right, bottom, u1, v1))):
-        sx, sy = camera.world_to_screen(max(room_left, min(room_right, x + (back - y) * .34)), y)
+            (left + skew, bottom, u0, v1), (right + skew, bottom, u1, v1))):
+        sx, _ = camera.world_to_screen(max(room_left, min(room_right, x)), 0)
         pack_vertex(vertices, index * VERTEX_SIZE, sx, pico.canvas_height - sy, *tint, 255, u, v)
     pico.SDL_RenderGeometry(pico.renderer, image.texture, vertices, 4, PAVER_INDICES, len(PAVER_INDICES))
+
+
+def _draw_paving_mortar(camera, front, rear):
+    vertices = vertex_buffer(4)
+    for index, (x, y, tint) in enumerate((
+            (0, rear, (11, 18, 25)), (camera.screen_width, rear, (11, 18, 25)),
+            (0, front, (15, 24, 31)), (camera.screen_width, front, (15, 24, 31)))):
+        pack_vertex(vertices, index * VERTEX_SIZE, x, pico.canvas_height - y, *tint, 255, 0, 0)
+    pico.SDL_RenderGeometry(pico.renderer, None, vertices, 4, PAVER_INDICES, len(PAVER_INDICES))
 
 
 def _draw_sigil_surface(image, camera, bounds, crop, tint, opacity):
@@ -132,7 +142,6 @@ class Map2EndingArt:
         self.floor_y = section["spawn"][1]
         self.wall_bounds = next(collision_bounds(obj) for obj in section["objects"] if obj.get("role") == "wall")
         self.recess = section["recess_bounds"]
-        self.camera_floor = section.get("camera", (0, -220, .55))[1]
         self.lights = section.get("exit_lights", ())
         self.bays = section.get("wall_bays", ())
         self.pilasters = section.get("wall_pilasters", ())
@@ -179,22 +188,23 @@ class Map2EndingArt:
 
     def _draw_back_wall(self, camera, screen_height):
         left, _, right, top = self.bounds
-        floor_y = self.floor_y
+        floor_y = self.floor_y + PAVER_BACK_EDGE
         _tile(self.masonry, camera, (left, floor_y, right, top), (372, 540),
               REAR_WALL_TINT, screen_height, crop=MASONRY_CROP, shade=_wall_depth)
-        for bounds in self.bays:
-            draw_layer(self.window, camera, bounds, tint=WINDOW_TINT, opacity=208,
-                       fade_edges=(bounds[2] - bounds[0]) * .22, fade_bottom=120, shade=_wall_depth)
-        _tile(self.trim, camera, (left, floor_y + 20, right, floor_y + 75), (194, 55),
+        for x0, sill, x1, head in self.bays:
+            draw_layer(self.window, camera, (x0, sill, x1, head),
+                       tint=WINDOW_TINT, opacity=208,
+                       fade_edges=(x1 - x0) * .22, fade_bottom=120, shade=_wall_depth)
+        _tile(self.trim, camera, (left, floor_y, right, floor_y + 47), (194, 47),
               (97, 112, 122), screen_height, crop=BASEBOARD_CROP)
         for center, width in self.pilasters:
             x0, x1 = center - width / 2, center + width / 2
-            _tile(self.masonry, camera, (x0, floor_y + 45, x1, top), (width, 260),
+            _tile(self.masonry, camera, (x0, floor_y + 41, x1, top), (width, 260),
                   PILASTER_TINT, screen_height, crop=(.74, 0, 1, 1), shade=_wall_depth)
-            _tile(self.trim, camera, (x0 - 14, floor_y + 10, x1 + 14, floor_y + 62),
-                  (width + 28, 52), PILASTER_TINT, screen_height, crop=BASEBOARD_CROP)
+            _tile(self.trim, camera, (x0 - 14, floor_y, x1 + 14, floor_y + 50),
+                  (width + 28, 50), PILASTER_TINT, screen_height, crop=BASEBOARD_CROP)
         for center, width in self.debris:
-            bottom = self.floor_y + 23
+            bottom = floor_y + 5
             half_width = width / 2
             height = width * self.stone_chips.h / self.stone_chips.w
             draw_layer(self.stone_chips, camera, (center - half_width, bottom, center + half_width, bottom + height),
@@ -204,13 +214,9 @@ class Map2EndingArt:
         row = self.midground[layer]
         for _, (left, bottom, right, _), _ in row:
             width = right - left
-            # Set the stones into recessed ledges with edges lost in shadow.
-            draw_layer(self.masonry, camera, (left - 16, bottom - 53, right + 14, bottom + 7),
-                       tint=(43, 60, 78), crop=MASONRY_CROP, opacity=120,
-                       fade_edges=width * .19, fade_bottom=26)
-            draw_soft_light(camera, ((left + right) / 2, bottom - 2), (width * .55, 17), (7, 15, 23), 134)
+            draw_soft_light(camera, ((left + right) / 2, bottom - 1), (width * .54, 13), (6, 13, 20), 183)
         for image, bounds, crop in row:
-            draw_layer(image, camera, bounds, tint=tint, crop=crop, fade_bottom=38)
+            draw_layer(image, camera, bounds, tint=tint, crop=crop)
 
     def _draw_ruin_haze(self, camera, layer, now):
         left, _, right, _ = self.bounds
@@ -226,43 +232,39 @@ class Map2EndingArt:
             draw_soft_light(camera, (center, bottom - 1), ((right - left) * .47, 9), (6, 13, 21), 182)
             draw_layer(image, camera, bounds, tint=FLOOR_RUIN_TINT, crop=crop)
 
-    def _draw_pavers(self, camera, left, bottom, right, top, shift, tint):
+    def _draw_paving(self, camera, screen_height):
+        left, _, right, _ = self.bounds
+        _, front = camera.world_to_screen(left, self.floor_y + PAVER_FRONT_EDGE)
+        _, rear = camera.world_to_screen(left, self.floor_y + PAVER_BACK_EDGE)
+        y0, y1 = max(0, round(front)), min(screen_height, round(rear))
+        if y1 <= y0:
+            return
+        _draw_paving_mortar(camera, front, rear)
         stride = 252
-        start = left + shift
-        first = floor((max(camera.x, left) - start) / stride) - 1
-        last = ceil((min(camera.x + camera.view_width, right) - start) / stride)
+        first = floor((max(camera.x, left) - left) / stride) - 1
+        last = ceil((min(right, camera.x + camera.view_width) - left) / stride) + 1
         for index in range(first, last):
-            x0 = start + index * stride
-            x1 = x0 + stride
-            # Keep the seams slightly uneven while both courses remain continuous.
-            seam0 = (index % 5 - 2) * 5
-            seam1 = ((index + 1) % 5 - 2) * 5
-            lo, hi = max(left, x0 + seam0 + 1.6), min(right, x1 + seam1 - 1.6)
+            seam0 = ((index % 5) - 2) * 4
+            seam1 = (((index + 1) % 5) - 2) * 4
+            x = left + index * stride
+            lo = max(left, x + seam0 + 1.25)
+            hi = min(right, x + stride + seam1 - 1.25)
             if hi <= lo:
                 continue
-            tone = (index % 4 - 2) * 7
+            tone = (index % 4 - 2) * 3
+            tint = tuple(channel + tone for channel in (184, 200, 210))
             sample = self.floor_samples[index % len(self.floor_samples)]
-            _draw_paver_quad(self.floor, camera, (lo, bottom + 1.5, hi, top - 1.5), sample,
-                             tuple(value + tone for value in tint), left, right, self.floor_y + PAVER_BACK_EDGE)
+            _draw_paver_quad(self.floor, camera, (lo, hi), (front, rear), sample, tint, 11, left, right)
 
-    def _draw_floor(self, camera, screen_height):
+    def _draw_floor_edge(self, camera, screen_height):
         left, bottom, right, _ = self.bounds
-        floor_y = self.floor_y
-        front_edge = floor_y - 47
+        front_edge = self.floor_y + PAVER_FRONT_EDGE
         _tile(self.masonry, camera, (left, bottom, right, front_edge - 37), (230, 300),
               (59, 74, 87), screen_height, crop=MASONRY_CROP)
         _tile(self.floor_support, camera, (left, front_edge - 56, right, front_edge - 23), (512, 33),
               (132, 148, 162), screen_height)
         _tile(self.floor, camera, (left, front_edge - 27, right, front_edge), (640, 27),
               (164, 179, 186), screen_height)
-
-        _, surface_top = camera.world_to_screen(left, floor_y + PAVER_BACK_EDGE)
-        _, surface_front = camera.world_to_screen(left, front_edge)
-        y0, y1 = max(0, round(surface_front)), min(screen_height, round(surface_top))
-        if y0 < y1:
-            pico.draw_rectangle(0, y0, camera.screen_width, y1, 21, 28, 33, filled=True)
-        self._draw_pavers(camera, left, floor_y + 4, right, floor_y + PAVER_BACK_EDGE, 0, (137, 159, 172))
-        self._draw_pavers(camera, left, front_edge, right, floor_y + 4, 117, (176, 191, 201))
 
     def _draw_recess(self, camera):
         left, bottom, right, top = self.recess
@@ -292,19 +294,20 @@ class Map2EndingArt:
 
     def draw(self, camera, screen_height, now=0):
         pico.draw_rectangle(0, 0, camera.screen_width, screen_height, 10, 19, 27, filled=True)
-        rear = _layer_view(camera, self.bounds, self.camera_floor, BACK_PARALLAX)
+        rear = _layer_view(camera, self.bounds, BACK_PARALLAX)
         self._draw_back_wall(rear, screen_height)
         for light in self.lights:
             if light["layer"] == "background":
                 draw_soft_light(rear, light["center"], light["radius"], light["color"], light["opacity"])
+        self._draw_paving(camera, screen_height)
         if self.midground["far"]:
-            far = _layer_view(camera, self.bounds, self.camera_floor, RUIN_PARALLAX["far"])
-            self._draw_ruin_row(far, "far", FAR_RUIN_TINT)
+            far = _layer_view(camera, self.bounds, RUIN_PARALLAX["far"])
             self._draw_ruin_haze(far, "far", now)
+            self._draw_ruin_row(far, "far", FAR_RUIN_TINT)
         if self.midground["near"]:
-            near = _layer_view(camera, self.bounds, self.camera_floor, RUIN_PARALLAX["near"])
-            self._draw_ruin_row(near, "near", NEAR_RUIN_TINT)
+            near = _layer_view(camera, self.bounds, RUIN_PARALLAX["near"])
             self._draw_ruin_haze(near, "near", now)
+            self._draw_ruin_row(near, "near", NEAR_RUIN_TINT)
 
         wall_left, wall_bottom, wall_right, wall_top = self.wall_bounds
         _tile(self.wall, camera, self.wall_bounds, (wall_right - wall_left, 845),
@@ -315,7 +318,7 @@ class Map2EndingArt:
             pico.draw_line(round(x) - 1, round(y), round(x) - 1, min(round(y2), screen_height), 50, 70, 82)
         self._draw_recess(camera)
 
-        self._draw_floor(camera, screen_height)
+        self._draw_floor_edge(camera, screen_height)
         self._draw_floor_ruins(camera)
         for light in self.lights:
             if light["layer"] == "play":
