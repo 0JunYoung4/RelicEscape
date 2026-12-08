@@ -16,6 +16,12 @@
         0
       ],
       "locked": false,
+      "exterior_roof": {
+        "wall": "right-wall",
+        "width": 800,
+        "height": 416,
+        "tint": [192, 207, 216]
+      },
       "objects": [
         {
           "id": "entry-floor",
@@ -342,6 +348,42 @@
           }
         },
         {
+          "id": "summit-passage-floor",
+          "type": "solid",
+          "resource": null,
+          "position": [
+            -360,
+            3010
+          ],
+          "size": [
+            108,
+            28
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "parallax": [
+            1,
+            1
+          ],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "floor",
+          "collision": {
+            "offset": [
+              0,
+              0
+            ],
+            "size": [
+              108,
+              28
+            ]
+          }
+        },
+        {
           "id": "left-wall-lower",
           "type": "solid",
           "resource": null,
@@ -423,7 +465,7 @@
           ],
           "size": [
             252,
-            4000
+            3320
           ],
           "anchor": [
             0,
@@ -445,7 +487,7 @@
             ],
             "size": [
               252,
-              4000
+              3320
             ]
           }
         },

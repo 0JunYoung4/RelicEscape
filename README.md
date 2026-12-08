@@ -4,7 +4,7 @@
 
 ## 프로젝트 상태
 
-- 맵 2 성채 상승로는 `main.py --map2-blockout`으로 바로 실행합니다. [후경](assets/terrain/map2-ascent-background-v1/README.md)과 [회랑·돌출부·발코니 등 여섯 형태의 석재 발판](assets/terrain/map2-platform-forms-v4/README.md)을 적용했습니다. 석궁 입구부터 레일 도크까지 대각선 발판 뒤로 [무너진 유적 중경](assets/terrain/map2-lower-midground-v1/README.md)이 보입니다. 석궁·레일·상단 레이저가 작동하며 하단 레이저와 칼날은 위치 표식으로 표시합니다. [동선과 검증](docs/map2-blockout-implementation.md)
+- 맵 2 성채 상승로는 `main.py --map2-blockout`으로 바로 실행합니다. [하늘 없는 지하 도시 후경](assets/terrain/map2-ascent-background-v2/README.md)과 높이가 다른 두 건물 사이를 오릅니다. 오른쪽 건물은 낮은 옥상과 [돔 지붕](assets/terrain/map2-exterior-roof-v1/README.md)에서 끝나고, 정상 왼쪽은 문틀 없이 계속되는 통로입니다. [전체 이미지와 검수](docs/map2-underground-city/README.md) · [발판과 기존 동선](docs/map2-blockout-implementation.md)
 
 - 기획 버전: v1.2 (2026-11-23, 2개 맵 구조 재설계)
 - 제목: RelicEscape (가칭)

@@ -15,6 +15,8 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
+- 2026-12-08 맵2 후경은 map2-ascent-background-v2, 오른쪽 돔은 exterior_roof 미술 설정이다. 오른벽 top2900, 돔은 비충돌 테라스 뒤쪽에 배치. 정상 문 PNG는 미사용이며 Map2SummitArt가 왼쪽 회랑을 렌더한다. 기존 발판·장치·카메라 유지, 회랑 끝 낙하 방지 바닥108 추가. tools/preview_map2_exterior.py로 입력1501프레임·전체/대표 카메라 재현. 다음 방은 기존처럼 미구현이며 수동 전체화면·성능은 미측정. [결과](../docs/map2-underground-city/README.md)
+
 - 2026-12-01 방패불꽃은 shield_block_effect.ShieldBlockImpact를기존hit_impacts에추가. ShieldSoldier생성때시트미리읽음, frames.duration/pivot으로221ms·좌우정렬, scale은GAMEPLAY.shield.block_spark_scale2.0. 새정면block분기에서body정면x/겹침중간y로1회생성, 좌표/방향고정. HitImpact.duration=.23추가·공통목록은각duration으로소멸. enter는기존clear, 주인공다음/전경이전에그림. 관련61검사·SDL좌우22프레임/반동4상태17프레임확인, 전체화면장시간/성능미측정. [재현·자산](../docs/shield-block-sparks.md)
 
 - 2026-12-01 방패추가반동: shield.block_recoil_multiplier 기본1.25/1이상검증. LowerCaves는방패check_strike전후last_swing변경+피해False로새정면방어만판별하고 -shield.direction으로반동. Player.recoil_strength는기존이동적분에만곱해지상45/공중135·시간.08/.24유지. 같은swing의active더강한세기만승격/타이머유지, 새swing일반명중은1로복귀. hurt/충돌/벽점프우선정책유지. 관련61검사·SDL4상태17프레임확인. 장시간수동·성능미측정. [설정·재현](../docs/attack-recoil.md)

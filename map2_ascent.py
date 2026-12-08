@@ -388,7 +388,11 @@ class Map2Ascent:
         x1, bottom, x2, _ = bounds
         if x2 <= left or x1 >= right:
             mirrored = x1 >= right
-            terrain_art.draw_shaft_wall(camera, bounds, mirrored=mirrored)
+            roof = self.section.get("exterior_roof")
+            if roof is not None and name == roof["wall"]:
+                terrain_art.draw_exterior_roof_wall(camera, bounds)
+            else:
+                terrain_art.draw_shaft_wall(camera, bounds, mirrored=mirrored)
             details = self.section["shaft_wall_details"].get(name)
             if details:
                 terrain_art.draw_shaft_details(camera, bounds, details, mirrored=mirrored)

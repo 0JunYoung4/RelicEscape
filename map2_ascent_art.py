@@ -13,10 +13,11 @@ from map2_summit_art import ASSET_DIRECTORY as SUMMIT_ASSETS, Map2SummitArt
 from player import ASSET_ROOT
 
 
-ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v1"
+ASSET_DIRECTORY = ASSET_ROOT / "terrain/map2-ascent-background-v2"
 MIDGROUND_DIRECTORY = ASSET_ROOT / "terrain/map2-lower-midground-v1"
 PLATFORM_DIRECTORY = ASSET_ROOT / "terrain/map2-platform-masonry"
 WALL_DIRECTORY = ASSET_ROOT / "terrain/map2-wall-masonry"
+EXTERIOR_ROOF_PATH = ASSET_ROOT / "terrain/map2-exterior-roof-v1/dome-spikes.png"
 COVER_GALLERY_PATH = ASSET_ROOT / "terrain/map2-joined-cover/cover-gallery.png"
 PARALLAX = .25
 DEFAULT_PLATFORM_FORM = "step"
@@ -29,6 +30,7 @@ ROOT_TINT = (184, 201, 214)
 ROOT_SHADOW_DEPTH = 28
 FOOT_DEPTH = 44
 FOOT_TINT = (168, 190, 204)
+ROOF_TERRACE_DEPTH = 18
 
 
 class Map2AscentBackground:
@@ -103,8 +105,12 @@ class Map2LowerMidground:
 
 
 class Map2TerrainArt:
-    def __init__(self, placements, *, cover_gallery=False):
+    def __init__(self, placements, *, cover_gallery=False, exterior_roof=None):
         self.placements = placements
+        self.exterior_roof_settings = exterior_roof
+        self.exterior_roof = load_image(EXTERIOR_ROOF_PATH) if exterior_roof else None
+        if self.exterior_roof is not None:
+            pico.SDL_SetTextureBlendMode(self.exterior_roof.texture, pico.SDL_BLENDMODE_BLEND)
         forms = dict.fromkeys((DEFAULT_PLATFORM_FORM, *(item["form"] for item in placements.values())))
         supports = dict.fromkeys(item["support"]["asset"] for item in placements.values() if item.get("support"))
         self.platforms = {form: load_image(PLATFORM_DIRECTORY / f"{form}.png") for form in forms}
@@ -268,6 +274,18 @@ class Map2TerrainArt:
             # Widen the darkest texel from the same artwork for views beyond the tile's width.
             self._draw_wall_courses(image, camera, (outside[0], bottom, outside[1], top), (0, 0), phase=phase)
 
+    def draw_exterior_roof_wall(self, camera, bounds):
+        """Keep the roof terrace playable and place the dome in the depth behind it."""
+        settings = self.exterior_roof_settings
+        left, bottom, right, top = bounds
+        draw_layer(self.exterior_roof, camera,
+                   (right, top, right + settings["width"], top + settings["height"]),
+                   tint=settings["tint"])
+        self.draw_shaft_wall(camera, bounds, mirrored=True)
+        # The bright terrace edge ends at the collider, before the wall's dark texture extension.
+        depth = min(ROOF_TERRACE_DEPTH, top - bottom)
+        self.draw_ceiling(camera, (left, top - depth, right, top), outside=False)
+
     def draw_shaft_details(self, camera, bounds, details, *, mirrored):
         crop = (1, 0, 0, 1) if mirrored else None
         for fracture in details.get("fractures", ()):
@@ -311,7 +329,8 @@ class Map2AscentArt:
     def __init__(self, section=SECTION):
         self.background = Map2AscentBackground()
         self.midground = Map2LowerMidground(section["lower_midground"])
-        self.terrain = Map2TerrainArt(section["platform_art"], cover_gallery=section.get("cover_gallery") is not None)
+        self.terrain = Map2TerrainArt(section["platform_art"], cover_gallery=section.get("cover_gallery") is not None,
+                                     exterior_roof=section.get("exterior_roof"))
         self.machinery = Map2MachineryArt()
         self.laser = Map2LaserArt()
-        self.summit = Map2SummitArt()
+        self.summit = Map2SummitArt(section, terrain=self.terrain)

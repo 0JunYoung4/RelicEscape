@@ -14,7 +14,7 @@ from pico2d import pico2d as pico
 from launcher import FLIGHT_RADIUS
 from map2_ascent import clip_laser_field
 from map2_layout import load_ascent, validate_ascent
-from player import CROUCH_HITBOX_WIDTH, CROUCH_SPEED, STANDING_HITBOX_HEIGHT
+from player import CROUCH_HITBOX_WIDTH, CROUCH_SPEED, STANDING_HITBOX_HEIGHT, WORLD_MARGIN
 from section_layout import collision_bounds
 from tools.verify_map2_ascent import AscentDriver, DT, on_platform
 
@@ -68,6 +68,19 @@ class AscentTests(unittest.TestCase):
         self.assertFalse(self.driver.player._overlaps_terrain())
         self.assertEqual(self.driver.player.get_hitbox()[3] - self.driver.player.y, STANDING_HITBOX_HEIGHT)
 
+    def test_summit_passage_reaches_the_left_world_edge_without_a_hidden_floor_gap(self):
+        driver = self.driver
+        stage = driver.stage
+        stage.checkpoint_reached = stage.gate_completed = True
+        x, floor, crouch = stage.section["checkpoint"]["spawn"]
+        self.assertTrue(driver.player.recover_at(x, floor, crouch))
+        for _ in range(180):
+            driver.step(-1)
+            self.assertTrue(driver.player.grounded)
+            self.assertEqual(driver.player.y, floor)
+        self.assertEqual(driver.player.x, stage.section["bounds"][0] + WORLD_MARGIN)
+        self.assertTrue(stage.door_reached)
+
     def test_each_walkable_platform_draws_one_full_collision_slab(self):
         stage, camera = self.driver.stage, self.driver.camera
         slabs = [(obj["id"], collision_bounds(obj)) for obj in stage.section["objects"]
@@ -87,12 +100,12 @@ class AscentTests(unittest.TestCase):
         self.assertEqual(art.draw_shaft_wall.call_args_list, [
             call(camera, (-252, 440, 0, 3038), mirrored=False),
             call(camera, (-252, 3300, 0, 3580), mirrored=False),
-            call(camera, (1120, -420, 1372, 3580), mirrored=True),
         ])
+        art.draw_exterior_roof_wall.assert_called_once_with(camera, (1120, -420, 1372, 2900))
         self.assertEqual(art.draw_shaft_details.call_args_list, [
             call(camera, (-252, 440, 0, 3038), stage.section["shaft_wall_details"]["left-wall-lower"],
                  mirrored=False),
-            call(camera, (1120, -420, 1372, 3580), stage.section["shaft_wall_details"]["right-wall"],
+            call(camera, (1120, -420, 1372, 2900), stage.section["shaft_wall_details"]["right-wall"],
                  mirrored=True),
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [

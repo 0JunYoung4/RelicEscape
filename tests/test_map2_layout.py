@@ -81,6 +81,27 @@ class Map2LayoutTests(unittest.TestCase):
                             for before, after in zip(stairs, stairs[1:])))
         self.assertEqual(section["rail"]["start"][1] - stairs[-1][3], H / 2)
 
+    def test_exterior_roof_defaults_and_rejects_invalid_right_building_art(self):
+        section = deepcopy(SECTION)
+        original_objects = deepcopy(section["objects"])
+        section["exterior_roof"] = {"wall": "right-wall"}
+        validate_ascent(section)
+        self.assertEqual(section["objects"], original_objects)
+        self.assertEqual(section["exterior_roof"], {
+            "wall": "right-wall", "width": 800, "height": 416, "tint": [192, 207, 216],
+        })
+        section.pop("exterior_roof")
+        validate_ascent(section)
+        self.assertIsNone(section["exterior_roof"])
+        for change in (
+            {"wall": "left-wall-lower"}, {"wall": []}, {"width": 0},
+            {"width": float("inf")}, {"height": -1}, {"tint": [256, 200, 200]},
+        ):
+            local = deepcopy(SECTION)
+            local["exterior_roof"] = {"wall": "right-wall", **change}
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "exterior_roof"):
+                validate_ascent(local)
+
     def test_platform_art_validates_forms_and_bounds_attached_to_the_collider(self):
         section = deepcopy(SECTION)
         self.assertEqual(set(section["platform_art"]) | {section["cover_gallery"]["wall"]}, set(section["route"]))

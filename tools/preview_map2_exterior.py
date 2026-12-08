@@ -1,0 +1,111 @@
+"""Render the underground city after replaying the unchanged ascent inputs."""
+
+from argparse import ArgumentParser
+import json
+import os
+from pathlib import Path
+import sys
+
+for device in ("VIDEODRIVER", "AUDIODRIVER"):
+    os.environ.setdefault("SDL_" + device, "dummy")
+os.environ.setdefault("SDL_RENDER_DRIVER", "software")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from pico2d import pico2d as pico
+
+from health import Health
+from main import Camera, RELIC_IMAGE, RelicTravel, SCREEN_HEIGHT, SCREEN_WIDTH
+from map2_ascent import Map2Ascent
+from map2_layout import load_ascent
+from player import Player, WORLD_MARGIN
+from tools.preview_lower_route_a import read_render
+from tools.verify_map2_ascent import AscentDriver
+
+
+OVERVIEW_ZOOM = .75
+
+
+def discharge_time(stage):
+    timing = stage.laser["timing"]
+    return timing["off"] + timing["warning"] + timing["active"] / 2
+
+
+def replay(output):
+    pico.open_canvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+    try:
+        driver = AscentDriver()
+        relic = pico.load_image(str(RELIC_IMAGE))
+        captures = []
+
+        def still(name, *, active_laser=False):
+            now = discharge_time(driver.stage) if active_laser else driver.now
+            driver.stage.draw(driver.player, driver.camera, driver.health, driver.travel, relic, now)
+            read_render(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).save(output / f"{name}.png")
+            captures.append({"name": name, "pose": driver.pose,
+                             "camera": [driver.camera.x, driver.camera.y, driver.camera.zoom]})
+
+        still("entry")
+        driver.reach_dock()
+        still("rail-dock")
+        driver.ride_rail()
+        still("rail-arrival", active_laser=True)
+        driver.place_relic()
+        driver.drop_to_device()
+        driver.open_gate()
+        driver.return_to_relic()
+        driver.approach_cover()
+        driver.wait_for_cover_opening()
+        driver.climb_cover()
+        still("upper-cover", active_laser=True)
+        driver.finish_upper()
+        still("summit")
+        driver.walk_to(driver.stage.section["bounds"][0] + WORLD_MARGIN)
+        still("left-passage")
+        assert driver.stage.checkpoint_reached and driver.stage.door_reached
+        assert driver.health.hit_at is None
+        result = {"method": "Existing AscentDriver keyboard-input replay; no route pose injection",
+                  "frames": driver.frames, "visits": driver.visits, "captures": captures,
+                  "checkpoint_reached": driver.stage.checkpoint_reached,
+                  "door_reached": driver.stage.door_reached,
+                  "not_verified": ["Physical keyboard/fullscreen play", "Hardware performance"]}
+        del driver, relic
+        return result
+    finally:
+        pico.close_canvas()
+
+
+def overview(output):
+    section = load_ascent()
+    left, bottom, world_width, world_height = section["bounds"]
+    width, height = round(world_width * OVERVIEW_ZOOM), round(world_height * OVERVIEW_ZOOM)
+    pico.open_canvas(width, height)
+    try:
+        stage = Map2Ascent(width, height)
+        player = Player(0, section["pit"]["bottom"], section["corridor"][1])
+        camera = Camera(width, left + world_width, zoom=OVERVIEW_ZOOM, y=bottom)
+        stage.enter(player, camera)
+        camera.zoom, camera.x, camera.y = OVERVIEW_ZOOM, left, bottom
+        health, travel = Health(stage.spawn_pose), RelicTravel()
+        relic = pico.load_image(str(RELIC_IMAGE))
+        stage.draw(player, camera, health, travel, relic, discharge_time(stage))
+        read_render(0, 0, width, height).save(output / "overview.png")
+        del stage, player, camera, health, travel, relic
+    finally:
+        pico.close_canvas()
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "docs/map2-underground-city")
+    output = parser.parse_args().output
+    output.mkdir(parents=True, exist_ok=True)
+    report = replay(output)
+    overview(output)
+    (output / "verification.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

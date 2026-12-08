@@ -1,0 +1,13 @@
+맵 2 오른쪽 건물 돔 지붕 · 2026-12-08
+
+제작: 내장 image_gen, 투명 배경. 생성한 RGBA와 원래 알파를 그대로 사용했다.
+참고: RelicEscape shaft-wall.png의 청회색 석재와 청록 그림자, HK-CT-05의 곡면 지붕·짧은 가시 실루엣. 원작 지붕을 복제하지 않고 프로젝트의 금속 리브와 석재 띠장으로 구성했다.
+배치: 지하 도시의 낮은 오른쪽 건물 옥상 테라스 뒤. 돔 전체가 화면에 보일 필요는 없다. 지붕 위로 이어지는 부벽은 두지 않으며 오른쪽 벽은 처마 높이에서 끝난다. 가시에 새 위험 판정을 추가하지 않는다.
+
+생성 지시문:
+Use case: stylized-concept.
+Asset type: ONE isolated transparent-background 2D side-view game environment sprite for RelicEscape: a fortified rounded DOME ROOF with short defensive spikes, full roof visible, no surrounding scene.
+Input images: Image 1 is RelicEscape's approved blue-grey fortress wall stone and deep teal shadow material. Image 2 (HK-CT-05) is a study of the rounded roof silhouette plus restrained spike crest only; create original RelicEscape architecture, do not copy its exact roof or ornamental motifs.
+Primary request: a broad low hemispherical slate/aged-metal dome atop a narrow blue-grey masonry cornice, seen straight from the side in a 2D platform game. Whole dome silhouette, roughly width to height 1.9:1 including spikes and cornice. Dome has 6-8 simple curved structural ribs, large quiet dark panels, a row of about 11 short tapered weathered iron defensive spikes following the dome's curved silhouette, and a slightly taller central finial. The bottom is a clean horizontal cornice band made of large blue-grey stone blocks, with a short dark fascia below it. Nothing hangs far below. No doors, windows, arches, pillars, support building body, ropes, lanterns, ground or sky. This sprite will be drawn behind a continuous foreground wall buttress on the right side of the game; its LEFT shoulder needs to read clearly even when the right part is cropped by the camera.
+Style: match the approved original RelicEscape stone, crisp restrained dark outlines, broad rounded forms, deep teal-black shadow, matte desaturated blue-grey metal and stone, faint cool light from upper right, minimal scratches. Lower left shadow stays dark; narrow weak highlights on upward-facing ribs only. Detailed enough to match the wall but readable at half size. Original design rather than a game screenshot.
+Composition: wide landscape sprite, roof fills canvas with a small transparent margin; full finial and every spike tip visible, no cropping. Genuine alpha transparency around the roof and between spike tips, no backdrop, no checkerboard drawn into pixels, no cast shadow below sprite. No text or watermark.

@@ -236,6 +236,26 @@ class AscentTerrainArtTests(unittest.TestCase):
         self.assertEqual(foot.args, (self.images["ceiling-course"], self.camera, (-128, 440, 0, 484)))
         self.assertEqual(foot.kwargs["crop"], (0, 1 - 88 / 144, 1, 1))
 
+    def test_roof_leaves_the_actual_wall_top_as_a_terrace_in_front_of_the_dome(self):
+        self.art.exterior_roof_settings = {
+            "width": 800, "height": 416, "tint": [192, 207, 216],
+        }
+        self.art.exterior_roof = SimpleNamespace(w=1712, h=890)
+        bounds = (1120, -420, 1372, 2900)
+        with (patch.object(self.art, "draw_shaft_wall") as wall,
+              patch.object(self.art, "draw_ceiling") as terrace,
+              patch("map2_ascent_art.draw_layer") as draw):
+            layers = Mock()
+            layers.attach_mock(draw, "dome")
+            layers.attach_mock(wall, "wall")
+            layers.attach_mock(terrace, "terrace")
+            self.art.draw_exterior_roof_wall(self.camera, bounds)
+        self.assertEqual(layers.mock_calls, [
+            call.dome(self.art.exterior_roof, self.camera, (1372, 2900, 2172, 3316), tint=[192, 207, 216]),
+            call.wall(self.camera, bounds, mirrored=True),
+            call.terrace(self.camera, (1120, 2882, 1372, 2900), outside=False),
+        ])
+
     def test_ceiling_course_keeps_exact_band_height_and_crops_the_pattern_at_ends(self):
         with patch("map2_ascent_art.draw_layer") as draw:
             self.art.draw_ceiling(self.camera, (108, 2011, 140, 2083), outside=False)

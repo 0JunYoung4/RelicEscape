@@ -1,0 +1,99 @@
+{
+  "method": "Existing AscentDriver keyboard-input replay; no route pose injection",
+  "frames": 1501,
+  "visits": [
+    "entry-floor",
+    "first-landing",
+    "lower-step-a",
+    "lower-step-b",
+    "lower-cover-platform",
+    "lower-landing",
+    "rail-dock",
+    "rail-arrival",
+    "device-room-floor",
+    "rail-arrival",
+    "cover-approach",
+    "upper-cover",
+    "summit-platform"
+  ],
+  "captures": [
+    {
+      "name": "entry",
+      "pose": [
+        250,
+        0
+      ],
+      "camera": [
+        -400.0,
+        -220,
+        0.5
+      ]
+    },
+    {
+      "name": "rail-dock",
+      "pose": [
+        505.833,
+        1244
+      ],
+      "camera": [
+        -400.0,
+        847.6690456438595,
+        0.5
+      ]
+    },
+    {
+      "name": "rail-arrival",
+      "pose": [
+        900,
+        1778.0
+      ],
+      "camera": [
+        -400.0,
+        1540.4,
+        0.5
+      ]
+    },
+    {
+      "name": "upper-cover",
+      "pose": [
+        274.6,
+        2850
+      ],
+      "camera": [
+        -400.0,
+        2398.5547329633932,
+        0.5
+      ]
+    },
+    {
+      "name": "summit",
+      "pose": [
+        14.6,
+        3038
+      ],
+      "camera": [
+        -400.0,
+        2499.9999958002295,
+        0.5
+      ]
+    },
+    {
+      "name": "left-passage",
+      "pose": [
+        -295.4,
+        3038
+      ],
+      "camera": [
+        -400.0,
+        2499.999999999863,
+        0.5
+      ]
+    }
+  ],
+  "checkpoint_reached": true,
+  "door_reached": true,
+  "not_verified": [
+    "Physical keyboard/fullscreen play",
+    "Hardware performance"
+  ]
+}

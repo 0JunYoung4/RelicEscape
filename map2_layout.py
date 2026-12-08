@@ -15,6 +15,9 @@ SECTION_ID = "map2-ascent"
 MIDGROUND_ASSETS = ("broken-arch", "broken-pillar", "collapsed-arch")
 PLATFORM_FORMS = ("balcony", "step", "gallery", "gallery-band", "gallery-broken")
 PLATFORM_SUPPORT_ASSETS = ("wall-bracket", "broken-corbels", "gallery-arches", "broken-spring", "broken-piers")
+EXTERIOR_ROOF_DEFAULTS = {
+    "width": 800, "height": 416, "tint": [192, 207, 216],
+}
 DEFAULTS = {
     "crossbow": {"angle_degrees": 50.0, "facing": 1},
     "rail": {"carriage_size": [72, 63]},
@@ -119,6 +122,27 @@ def _validate_platform_art(placements, objects):
     return placements
 
 
+def _validate_exterior_roof(settings, objects, corridor):
+    """Attach a decorative roof to the actual top of the right-hand building."""
+    if settings is None:
+        return None
+    label = "exterior_roof"
+    _require(isinstance(settings, dict), label, "객체가 필요합니다.")
+    settings = {**deepcopy(EXTERIOR_ROOF_DEFAULTS), **settings}
+    wall_name = settings.get("wall")
+    _require(isinstance(wall_name, str), label + ".wall", "기존 외벽 ID가 필요합니다.")
+    wall = objects.get(wall_name, {})
+    _require(wall.get("role") == "wall", label + ".wall", "기존 외벽 ID가 필요합니다.")
+    left, _, _, _ = collision_bounds(wall)
+    _require(left >= corridor[1], label + ".wall", "통로 오른쪽 외벽이 필요합니다.")
+    for key in ("width", "height"):
+        _require(_number(settings[key]) and settings[key] > 0, label + "." + key, "양수가 필요합니다.")
+    tint = _vector(settings["tint"], label + ".tint", 3)
+    _require(all(type(value) is int and 0 <= value <= 255 for value in tint),
+             label + ".tint", "RGB 0~255 정수가 필요합니다.")
+    return settings
+
+
 def validate_ascent(section):
     """Validate gameplay metadata after the shared section format is checked."""
     _require(section.get("id") == SECTION_ID, "id", "상승로 구간 ID가 필요합니다.")
@@ -167,6 +191,7 @@ def validate_ascent(section):
     outer = section["bounds"]
     _require(outer[0] <= corridor[0] < corridor[1] <= outer[0] + outer[2],
              "corridor", "통로의 좌우 경계는 구간 범위 안에서 증가해야 합니다.")
+    section["exterior_roof"] = _validate_exterior_roof(section.get("exterior_roof"), objects, corridor)
     wall_details = section.setdefault("shaft_wall_details", {})
     _require(isinstance(wall_details, dict), "shaft_wall_details", "객체가 필요합니다.")
     for name, details in wall_details.items():
