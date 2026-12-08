@@ -23,6 +23,7 @@
 | 하단 A/B/C의 공통 배경·중경색·연결 바닥 | `data/lower-route-depth.json` → `pivot`, `recess_*`, `wall_*`, `midground_tint`, `*_seam_width`, `seam_depth` ([연결부 미술](lower-route-continuity.md)) |
 | 첫 동굴 추락 착지방의 레이어·시차·안개·카메라 | `data/landing-chamber.json` → `layers`, `back_fog`, `middle_fog`, `camera_zoom`, `descent_blend` |
 | 맵2 통로 앞벽 공개 시간 | `gameplay.json` → `map2_passage.fade_duration` (기본0.3초, 유한한 양수). [공개·반전·저장 검수](map2-passage-reveal.md) |
+| 맵2 문양 조사 후 귀환 연출 | `gameplay.json` → `opening_return`의 카메라 이동, 흔들림, 붕괴 후 대기와 등장 시간. [시작 동굴 귀환 연출](map2-passage-reveal.md#시작-동굴-귀환-연출) |
 | 맵2 연결 통로·공개 경계·좁은 외벽 음영 | `sections/map2-ascent.json` → `boss_passage`, `facade_architecture.buildings`. 내부 공간·입구·끝 도착과 미술 가장자리를 분리한다. |
 | 다리와 맵 2 입구 오브젝트 | 기존 `data/sections/bridge.json`과 [구간 맵 에디터](section-map-editor.md) |
 | 봉인 통로의 사선광·천장 | `data/sections/bridge.json` → `bridge-approach.exit_lights` (`angle`은 각도), `roof` ([장벽 해제 순서와 화면](bridge-approach.md)) |

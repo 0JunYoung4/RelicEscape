@@ -163,5 +163,13 @@
   },
   "map2_passage": {
     "fade_duration": 0.3
+  },
+  "opening_return": {
+    "pan_duration": 0.6,
+    "tremor_duration": 0.55,
+    "emerge_delay": 1.35,
+    "emerge_duration": 0.8,
+    "pan_distance": 580.0,
+    "shake_pixels": 8.0
   }
 }

@@ -284,8 +284,13 @@ class SaveStateTests(unittest.TestCase):
 
     def test_opening_return_resumes_in_the_original_cave_without_restarting_the_intro(self):
         self.enter("opening_return")
-        self.assertIs(self.rooms.opening_return.cave, self.cave)
-        self.assertEqual((self.player.x, self.player.y), self.rooms.opening_return.spawn_pose[:2])
+        stage = self.rooms.opening_return
+        self.assertIs(stage.cave, self.cave)
+        self.assertEqual((self.player.x, self.player.y), stage.spawn_pose[:2])
+        stage.start_collapse(self.player, self.camera)
+        self.assertTrue(stage.collapse_active)
+        self.restore(capture_state(self.player, self.health, self.rooms, self.approach))
+        self.assertFalse(self.rooms.opening_return.collapse_active)
         self.assertTrue(self.player.recover_at(3820, GROUND_Y, 0))
         self.health.current = 62
         self.rooms.b1_cleared = self.rooms.bridge_release_seen = True

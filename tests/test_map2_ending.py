@@ -14,6 +14,7 @@ from pico2d import pico2d as pico
 
 import main
 import opening_cave
+import opening_return
 from autosave import AutosaveSession
 from map2_ascent import Map2Ascent
 from map2_ending import Map2Ending, load_ending
@@ -34,6 +35,7 @@ class EndingRoomTests(unittest.TestCase):
         state["progress"].update(has_relic=True, b1_cleared=True, bridge_release_seen=True,
                                  map2_checkpoint=True, map2_gate_completed=True)
         visits = []
+        return_frames = []
         at_sigil = False
         frames = count(1)
         ticks = count(0, 1 / 60)
@@ -51,6 +53,7 @@ class EndingRoomTests(unittest.TestCase):
         def observe_return(stage, player, camera, *_args, **_kwargs):
             if visits[-1][0] != "opening_return":
                 visits.append(("opening_return", (player.x, player.y)))
+            return_frames.append((stage.collapse_elapsed, stage.collapse_active, camera.x, player.x))
 
         def move():
             returning = len(visits) == 2
@@ -75,6 +78,7 @@ class EndingRoomTests(unittest.TestCase):
                   patch.object(main, "present_cave_frame"),
                   patch.object(main, "sync_gameplay_audio"),
                   patch.object(main, "run_ending", return_value=False) as ending,
+                  patch.object(opening_return.SFX, "play") as sounds,
                   patch.object(pico, "SDL_GetKeyboardFocus", return_value=True),
                   patch.object(pico, "SDL_GetKeyboardState", return_value=[0] * 512),
                   patch.object(Map2Ascent, "draw", observe_ascent),
@@ -91,6 +95,16 @@ class EndingRoomTests(unittest.TestCase):
         self.assertEqual(visits[3][1], tuple(hall_spawn))
         self.assertGreater(visits[4][1][0], opening_cave.WORLD_WIDTH / 2)
         self.assertEqual(visits[4][1][1], opening_cave.GROUND_Y)
+        tuning = opening_return.TUNING
+        tremor_frames = [sample for sample in return_frames if -tuning.tremor_duration <= sample[0] < 0]
+        self.assertTrue(tremor_frames)
+        self.assertAlmostEqual(tremor_frames[0][2] - return_frames[0][2], tuning.pan_distance)
+        self.assertTrue(all(sample[3] == visits[4][1][0] for sample in return_frames if sample[0] < 0))
+        self.assertTrue(any(active and age >= tuning.emerge_delay for age, active, *_ in return_frames))
+        self.assertFalse(return_frames[-1][1])
+        self.assertEqual([call.args[0] for call in sounds.call_args_list
+                          if call.args[0] in ("opening_tremor", "opening_quake")],
+                         ["opening_tremor", "opening_quake"])
         self.assertEqual(saved["room"], "opening_return")
         self.assertTrue(saved["progress"]["map2_gate_completed"])
         self.assertEqual(saved["player"]["pose"][:2], [WORLD_MARGIN, opening_cave.GROUND_Y])
