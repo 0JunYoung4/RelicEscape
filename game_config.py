@@ -222,6 +222,13 @@ class OpeningReturnTuning:
 
 
 @dataclass(frozen=True)
+class EndingCinematicTuning:
+    shot_hold_seconds: float = .65
+    bloom_seconds: float = 3.15
+    white_hold_seconds: float = .85
+
+
+@dataclass(frozen=True)
 class GameplayConfig:
     player: PlayerTuning
     health: HealthTuning
@@ -243,6 +250,7 @@ class GameplayConfig:
     presentation: PresentationTuning
     map2_passage: Map2PassageTuning
     opening_return: OpeningReturnTuning
+    ending_cinematic: EndingCinematicTuning
 
 class ConfigError(ValueError):
     """A shipped configuration is missing or invalid."""
@@ -309,7 +317,8 @@ def load_gameplay(path=GAMEPLAY_PATH):
                                ("player_hit", PlayerHitTuning()),
                                ("presentation", PresentationTuning()),
                                ("map2_passage", Map2PassageTuning()),
-                               ("opening_return", OpeningReturnTuning())):
+                               ("opening_return", OpeningReturnTuning()),
+                               ("ending_cinematic", EndingCinematicTuning())):
             section = data.get(name, {})
             if isinstance(section, dict):
                 data = {**data, name: {**asdict(defaults), **section}}
