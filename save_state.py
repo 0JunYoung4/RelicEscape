@@ -284,7 +284,11 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
     if room == "map2_ascent":
         lower.ascent.apply_player_bounds(player, pose if use_pose else None)
     if use_pose and player.world_left + WORLD_MARGIN <= pose[0] <= player.world_width - WORLD_MARGIN:
-        if not player.recover_at(*pose) or not player.grounded:
+        if room == "opening_return":
+            recovered = lower.opening_return.restore_pose(player, pose)
+        else:
+            recovered = player.recover_at(*pose) and player.grounded
+        if not recovered:
             if room != "map2_ascent" or not _restore_ascent_legacy_pose(lower.ascent, player, pose):
                 player.recover_at(*fallback)
     if not moved_to_ending:

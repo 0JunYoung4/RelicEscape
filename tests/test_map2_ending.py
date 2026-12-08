@@ -65,10 +65,11 @@ class EndingRoomTests(unittest.TestCase):
             if stage.collapse_active:
                 self.assertIsNone(travel.anchor)
                 self.assertIsNone(player.attack_time)
-                self.assertEqual(player.y, opening_cave.GROUND_Y)
+                height = (opening_return.BRIDGE_TOP if stage.collapse_elapsed >= opening_return.BRIDGE_IMPACT
+                          else opening_cave.GROUND_Y)
+                self.assertEqual(player.y, height)
             if stage.collapse_elapsed >= opening_return.EMERGE_AGE:
-                self.assertTrue(player.grounded)
-                walk_positions.append((player.x, player.y))
+                walk_positions.append((player.x, player.y, player.grounded))
 
         def move():
             returning = len(visits) == 2
@@ -126,8 +127,12 @@ class EndingRoomTests(unittest.TestCase):
         self.assertTrue(all(bridged == (age >= opening_return.BRIDGE_IMPACT) for age, bridged in bridge_states))
         self.assertTrue(any(bridged and age < opening_return.EMERGE_AGE for age, bridged in bridge_states))
         self.assertTrue(opening_cave.PIT_LEFT < walk_positions[0][0] < opening_cave.END_WALL_X)
-        self.assertLess(walk_positions[-1][0], opening_cave.PIT_LEFT)
-        self.assertTrue(all(y == opening_cave.GROUND_Y for _, y in walk_positions))
+        self.assertEqual(walk_positions[0][1:], (opening_return.BRIDGE_TOP, True))
+        self.assertTrue(any(x < opening_return.BRIDGE_LEFT and not grounded
+                            and opening_cave.GROUND_Y < y < opening_return.BRIDGE_TOP
+                            for x, y, grounded in walk_positions))
+        self.assertLess(walk_positions[-1][0], opening_return.BRIDGE_LEFT)
+        self.assertEqual(walk_positions[-1][1:], (opening_cave.GROUND_Y, True))
         self.assertFalse(return_frames[-1][1])
         self.assertEqual([call.args[0] for call in sounds.call_args_list
                           if call.args[0] in ("opening_tremor", "opening_quake")],

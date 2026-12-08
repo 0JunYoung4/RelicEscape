@@ -17,6 +17,7 @@ from lower_route_a import BUTTON_LEFT, BUTTON_RIGHT
 from main import Camera, SCREEN_HEIGHT, SCREEN_WIDTH
 from opening_cave import END_WALL_X, GROUND_Y, PIT_LEFT, SPAWN, TERRAIN, WORLD_WIDTH, OpeningCave
 from opening_cutscene import SigilApproach
+from opening_return import BRIDGE_LEFT, BRIDGE_TOP
 from player import Player
 from save_state import capture_state, new_state, restore_state, validate_state
 
@@ -292,13 +293,17 @@ class SaveStateTests(unittest.TestCase):
         self.restore(capture_state(self.player, self.health, self.rooms, self.approach))
         self.assertFalse(self.rooms.opening_return.collapse_active)
         bridge_center = (PIT_LEFT + END_WALL_X) / 2
-        self.assertTrue(self.player.recover_at(bridge_center, GROUND_Y, 0))
+        self.assertTrue(self.player.recover_at(bridge_center, BRIDGE_TOP, 0))
         self.restore(capture_state(self.player, self.health, self.rooms, self.approach))
-        self.assertEqual((self.player.x, self.player.y), (bridge_center, GROUND_Y))
-        for _ in range(60):
+        self.assertEqual((self.player.x, self.player.y), (bridge_center, BRIDGE_TOP))
+        old_state = capture_state(self.player, self.health, self.rooms, self.approach)
+        old_state["player"]["pose"] = [bridge_center, GROUND_Y, 0]
+        self.restore(old_state)
+        self.assertEqual((self.player.x, self.player.y), (bridge_center, BRIDGE_TOP))
+        for _ in range(160):
             self.player.update(-1, False, 1 / 60)
-            self.assertTrue(self.player.grounded)
-        self.assertLess(self.player.x, PIT_LEFT)
+        self.assertTrue(self.player.grounded)
+        self.assertLess(self.player.x, BRIDGE_LEFT)
         self.assertEqual(self.player.y, GROUND_Y)
         self.assertTrue(self.player.recover_at(3820, GROUND_Y, 0))
         self.health.current = 62

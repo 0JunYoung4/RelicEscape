@@ -9,7 +9,7 @@ from game_config import GAMEPLAY
 from game_sfx import SFX
 from opening_cave import (BROKEN_TERRAIN, CAVE_FLOOR_SCREEN_Y, CAVE_ZOOM, END_WALL_X,
                           GROUND_Y, PIT_LEFT, SHAFT_FLOOR, WORLD_WIDTH)
-from opening_return_art import BRIDGE_EDGE, BRIDGE_IMPACT, OpeningReturnArt
+from opening_return_art import BRIDGE_IMPACT, BRIDGE_LEFT, BRIDGE_RIGHT, BRIDGE_TOP, OpeningReturnArt
 from player import STANDING_HITBOX_WIDTH, WORLD_MARGIN
 
 
@@ -18,7 +18,7 @@ EMERGE_AGE = max(BRIDGE_IMPACT, TUNING.emerge_delay)
 SETTLED_AGE = EMERGE_AGE + TUNING.emerge_duration
 EMERGENCE_X = END_WALL_X - STANDING_HITBOX_WIDTH / 2 - 8
 WAITING_POSE = (PIT_LEFT - STANDING_HITBOX_WIDTH / 2 - 8, GROUND_Y, 0)
-BRIDGE_SLAB = (PIT_LEFT, GROUND_Y - BRIDGE_EDGE, END_WALL_X, GROUND_Y)
+BRIDGE_SLAB = (BRIDGE_LEFT, GROUND_Y, BRIDGE_RIGHT, BRIDGE_TOP)
 BRIDGED_TERRAIN = (*BROKEN_TERRAIN, BRIDGE_SLAB)
 SIGIL_IDLE_LIGHT = .25
 SIGIL_QUAKE_LIGHT = .9
@@ -30,7 +30,7 @@ def _ease(progress):
 
 
 class OpeningReturn:
-    spawn_pose = (END_WALL_X - 125, GROUND_Y, 0)
+    spawn_pose = (END_WALL_X - 125, BRIDGE_TOP, 0)
 
     def __init__(self, cave):
         self.cave = cave
@@ -63,6 +63,13 @@ class OpeningReturn:
             raise ValueError("붕괴 대기 지점은 동굴 바닥 위에 있어야 합니다.")
         self.follow_camera(player, camera)
 
+    def restore_pose(self, player, pose):
+        x, y, crouch_time = pose
+        if player.recover_at(x, y, crouch_time) and player.grounded:
+            return True
+        # Existing saves used the old slab's floor-level walking surface.
+        return y == GROUND_Y and player.recover_at(x, BRIDGE_TOP, crouch_time) and player.grounded
+
     def follow_camera(self, player, camera, dt=None):
         camera.world_left, camera.world_width = 0, WORLD_WIDTH
         camera.zoom = CAVE_ZOOM
@@ -82,8 +89,10 @@ class OpeningReturn:
             SFX.play("opening_quake")
         if previous < BRIDGE_IMPACT <= elapsed:
             player.terrain = BRIDGED_TERRAIN
+            if not player.recover_at(player.x, BRIDGE_TOP, 0) or not player.grounded:
+                raise ValueError("문양벽이 동굴의 구멍을 덮어야 합니다.")
         if previous < EMERGE_AGE <= elapsed:
-            if not player.recover_at(EMERGENCE_X, GROUND_Y, 0) or not player.grounded:
+            if not player.recover_at(EMERGENCE_X, BRIDGE_TOP, 0) or not player.grounded:
                 raise ValueError("문양벽이 동굴의 구멍을 덮어야 합니다.")
         walking_time = elapsed - max(previous, EMERGE_AGE)
         if walking_time > 0:
