@@ -1,22 +1,26 @@
 """Open negative space and one monumental rear sigil wall."""
 
-from math import ceil, cos, floor, pi, sin
+from math import ceil, floor
 
 from pico2d import pico2d as pico
 
 from lower_route_atmosphere import draw_layer, draw_parallax, draw_soft_light, load_image
+from opening_cave import BACKDROP_IMAGE, GROUND_Y as OPENING_GROUND_Y, WORLD_WIDTH as OPENING_WORLD_WIDTH
 from player import ASSET_ROOT
-from render_mesh import VERTEX_SIZE, index_buffer, pack_vertex, vertex_buffer
+from render_mesh import VERTEX_SIZE, grid_indices, pack_vertex, vertex_buffer
 from section_layout import collision_bounds
 
 
 TERRAIN = ASSET_ROOT / "terrain"
 OPENING_SLAB_PATCH = (2044, 237, 2172, 639)
-ARCH_STEPS = 20
-ARCH_INDICES = index_buffer(tuple(
-    index for side in range(1, ARCH_STEPS + 4)
-    for index in (0, side, side + 1 if side < ARCH_STEPS + 3 else 1)
-))
+# The feathered contour follows irregular stone edges and fades into the rock at its crown.
+FACE_CONTOUR = (
+    (0, .03, .10, .62), (.09, .08, .06, 1), (.23, .04, .04, 1),
+    (.43, .01, .06, 1), (.63, .06, .01, 1), (.80, .03, .06, 1),
+    (.91, .10, .11, .66), (1, .19, .20, 0),
+)
+FACE_COLUMNS = ((0, 0), (.035, .24), (.10, 1), (-.10, 1), (-.035, .26), (0, 0))
+FACE_INDICES = grid_indices(len(FACE_COLUMNS) - 1, len(FACE_CONTOUR) - 1)
 
 
 def _tile(image, camera, bounds, size, tint, screen_height):
@@ -36,23 +40,25 @@ def _tile(image, camera, bounds, size, tint, screen_height):
                        crop=(0, 1 - (y2 - y) / height, (x2 - x) / width, 1))
 
 
-def _draw_arch_plane(camera, bounds, stone, shadow):
+def _draw_sigil_surface(image, camera, bounds, crop, tint, opacity):
     left, bottom, right, top = bounds
-    half = (right - left) / 2
-    center = left + half
-    cap = min(half, (top - bottom) * .38)
-    spring = top - cap
-    vertices = vertex_buffer(ARCH_STEPS + 4)
-    points = [(center, bottom + (top - bottom) * .45), (left, bottom)]
-    points.extend((center - half * cos(pi * step / ARCH_STEPS),
-                   spring + cap * sin(pi * step / ARCH_STEPS))
-                  for step in range(ARCH_STEPS + 1))
-    points.append((right, bottom))
-    for index, (x, y) in enumerate(points):
-        sx, sy = camera.world_to_screen(x, y)
-        color = stone if index == 0 or y > spring else shadow
-        pack_vertex(vertices, index * VERTEX_SIZE, sx, pico.canvas_height - sy, *color, 255, 0, 0)
-    pico.SDL_RenderGeometry(pico.renderer, None, vertices, len(points), ARCH_INDICES, len(ARCH_INDICES))
+    u0, v0, u1, v1 = crop
+    width, height = right - left, top - bottom
+    count = len(FACE_COLUMNS) * len(FACE_CONTOUR)
+    vertices = vertex_buffer(count)
+    offset = 0
+    for fraction, inset_left, inset_right, vertical in FACE_CONTOUR:
+        y = bottom + fraction * height
+        v = max(0, min(1, v1 + fraction * (v0 - v1)))
+        edge_left, edge_right = left + inset_left * width, right - inset_right * width
+        for column, (margin, feather) in enumerate(FACE_COLUMNS):
+            x = (edge_left if column < len(FACE_COLUMNS) // 2 else edge_right) + margin * width
+            u = max(0, min(1, u0 + (x - left) / width * (u1 - u0)))
+            sx, sy = camera.world_to_screen(x, y)
+            alpha = round(opacity * feather * vertical)
+            pack_vertex(vertices, offset, sx, pico.canvas_height - sy, *tint, alpha, u, v)
+            offset += VERTEX_SIZE
+    pico.SDL_RenderGeometry(pico.renderer, image.texture, vertices, count, FACE_INDICES, len(FACE_INDICES))
 
 
 class Map2EndingArt:
@@ -67,29 +73,36 @@ class Map2EndingArt:
         self.wall = load_image(TERRAIN / "map2-wall-masonry/shaft-wall.png")
         self.foundation = load_image(TERRAIN / "map2-wall-masonry/wall-course.png")
         self.floor = load_image(TERRAIN / "opening-cave-floor-v1.png")
-        self.slab = load_image(TERRAIN / "opening-cave-backdrop-rune-v7.png")
+        self.slab = load_image(BACKDROP_IMAGE)
         self.sigil_light = load_image(TERRAIN / "opening-sigil-emission.png")
+        pico.SDL_SetTextureBlendMode(self.slab.texture, pico.SDL_BLENDMODE_BLEND)
         pico.SDL_SetTextureBlendMode(self.sigil_light.texture, pico.SDL_BLENDMODE_ADD)
 
     def _draw_recess(self, camera):
         left, bottom, right, top = self.recess
         if right <= camera.x or left >= camera.x + camera.view_width:
             return
-        _draw_arch_plane(camera, self.recess, (60, 79, 91), (28, 43, 53))
-        _draw_arch_plane(camera, (left + 13, bottom, right - 13, top - 18),
-                         (29, 43, 55), (12, 22, 28))
-        _draw_arch_plane(camera, (left + 26, bottom, right - 26, top - 36),
-                         (11, 23, 31), (5, 13, 19))
-        height = (top - bottom) * .77
-        base = bottom + 14
         x0, y0, x1, y1 = OPENING_SLAB_PATCH
-        half_width = height * (x1 - x0) / (2 * (y1 - y0))
+        scale = OPENING_WORLD_WIDTH / self.slab.w
+        source_floor = self.slab.h - OPENING_GROUND_Y / scale
+        source_top = source_floor - (top - self.floor_y) / scale
+        source_bottom = source_floor - (bottom - self.floor_y) / scale
         center = (left + right) / 2
-        slab = (center - half_width, base, center + half_width, base + height)
-        # The opposite face keeps the opening cave's carving, viewed from behind.
-        draw_layer(self.slab, camera, slab, tint=(145, 174, 189),
-                   crop=(x1 / self.slab.w, y0 / self.slab.h, x0 / self.slab.w, y1 / self.slab.h))
-        draw_layer(self.sigil_light, camera, slab, crop=(1, 0, 0, 1), opacity=151)
+        source_center = (x0 + x1) / 2
+        source_left = source_center + (center - left) / scale
+        source_right = source_center - (right - center) / scale
+        # Use the same world units per texel as the first cave, with mirrored horizontal samples.
+        bounds = self.recess
+        draw_soft_light(camera, (center, bottom + (top - bottom) * .48),
+                        ((right - left) * .61, (top - bottom) * .66), (3, 11, 16), 49)
+        _draw_sigil_surface(self.slab, camera, bounds,
+                            (source_left / self.slab.w, source_top / self.slab.h,
+                             source_right / self.slab.w, source_bottom / self.slab.h),
+                            (156, 183, 194), 240)
+        _draw_sigil_surface(self.sigil_light, camera, bounds,
+                            ((source_left - x0) / (x1 - x0), (source_top - y0) / (y1 - y0),
+                             (source_right - x0) / (x1 - x0), (source_bottom - y0) / (y1 - y0)),
+                            (153, 203, 233), 100)
 
     def draw(self, camera, screen_height):
         left, bottom, right, _ = self.bounds

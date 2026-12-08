@@ -11,7 +11,7 @@
       "locked": false,
       "return_x": 3920,
       "marker_bounds": [510, 0, 770, 490],
-      "recess_bounds": [262, 0, 488, 420],
+      "recess_bounds": [126, 0, 474, 760],
       "objects": [
         {
           "id": "ending-floor",
