@@ -15,7 +15,7 @@ Last synced: 2026-11-05T03:23:05
 
 ## What Changed
 
-- 2026-12-08 Map2FacadeArt와 section.facade_architecture가외벽pilaster/몰딩/창UV/left기초를그림. 위치/크기JSON·상한검증,projection≤standingwidth/2,오른laser높이에는그림자까지돌출금지. Map2SummitArt는기존frame2겹+map1pillar재사용,archshoulder를ceiling3300위에두고그림자기존gap에한정. 기존objects/route/mechanics/bg/camera동일,비충돌미술변경. 68검사·1501입력·3jumpview검수. 수동전체화면/하드웨어성능미측정. [현재](../docs/map2-facade-architecture.md)
+- 2026-12-08 Map2FacadeArt는 facade_architecture.buildings의 좌우 통합 PNG를 전체 높이에서 한 번 사용한다. left350..3580/right−420..2900, 같은 UV로 왼쪽 분할벽·입구·앞면을 연결. 반복 장식 엔진 제거. Summit은 aperture 폭=도착150+return96, y3038..3300 고정, 같은 원화 앞면이 깊은 actor를 가린다. 원경/중경 형태·배치는 유지하고 city RGB mix.67/[32,54,62]만 보정(원알파 유지). JSON은 facade_architecture/city RGB 이외 모든 키가 HEAD2329281과 동일. 선택 설정 생략 시 기존 회랑/단면 기본값 복구. 71검사·SDL1501프레임과 전체/점프/실내 캡처 확인. 다음 보스방·물리 키보드 전체화면·하드웨어 성능은 기존처럼 미구현/미측정. [재현·검수](../docs/map2-underground-city/README.md)
 
 - 2026-12-08 맵2 원경경로는 map2-ascent-background-v3, city_midground는 facade/tower 두 투명 자산이다. 기존 Map2LowerMidground를 디렉터리별 재사용하며 city→기존ruins 순서로 렌더한다. air_mix0 기본은기존로딩, .40은최초SDL텍스처생성때RGB만혼합/원alpha유지. 구간JSON에서city_midground만추가했고기존모든키동일. preview_map2_exterior가원경단독/중경합성/숨김/복사카메라시차webp도출력. 63검사와1501프레임검수완료. [현재](../docs/map2-underground-city/README.md)
 

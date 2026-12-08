@@ -78,6 +78,18 @@
       ]
     },
     {
+      "name": "entrance-interior",
+      "pose": [
+        -75.4,
+        3038
+      ],
+      "camera": [
+        -400.0,
+        2499.999999790906,
+        0.5
+      ]
+    },
+    {
       "name": "left-passage",
       "pose": [
         -295.4,

@@ -87,6 +87,7 @@ class AscentTests(unittest.TestCase):
                  if obj.get("role") in ("floor", "platform")]
         colors = stage.section["render_palette"]
         with (patch.object(stage.art, "terrain") as art,
+              patch.object(stage.art.facade, "draw_wall") as elevations,
               patch.object(stage, "_rectangle") as rectangle, patch.object(pico, "draw_line")):
             stage._draw_terrain(camera, colors, True)
 
@@ -97,16 +98,14 @@ class AscentTests(unittest.TestCase):
             call.draw_platform_support(name, camera, slab, stage.platform_walls.get(name, (None, None))[1])
             for name, slab in slabs
         ])
-        self.assertEqual(art.draw_shaft_wall.call_args_list, [
-            call(camera, (-252, 440, 0, 3038), mirrored=False),
-            call(camera, (-252, 3300, 0, 3580), mirrored=False),
-        ])
-        art.draw_exterior_roof_wall.assert_called_once_with(camera, (1120, -420, 1372, 2900))
-        self.assertEqual(art.draw_shaft_details.call_args_list, [
-            call(camera, (-252, 440, 0, 3038), stage.section["shaft_wall_details"]["left-wall-lower"],
-                 mirrored=False),
-            call(camera, (1120, -420, 1372, 2900), stage.section["shaft_wall_details"]["right-wall"],
-                 mirrored=True),
+        art.draw_shaft_wall.assert_not_called()
+        art.draw_shaft_details.assert_not_called()
+        art.draw_exterior_roof.assert_called_once_with(camera, (1120, -420, 1372, 2900))
+        art.draw_roof_terrace.assert_called_once_with(camera, (1120, -420, 1372, 2900))
+        self.assertEqual(elevations.call_args_list, [
+            call("left-wall-lower", camera, (-252, 440, 0, 3038)),
+            call("left-wall-above-door", camera, (-252, 3300, 0, 3580)),
+            call("right-wall", camera, (1120, -420, 1372, 2900)),
         ])
         self.assertEqual(art.draw_wall_face.call_args_list, [
             call(camera, (660, 880, 710, 1048), mirrored=True),

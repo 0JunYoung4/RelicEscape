@@ -140,7 +140,19 @@ def replay(output):
         if jump_frame is not None:
             jump_frame.save(output / "summit-jump.png")
         still("summit")
-        driver.walk_to(driver.stage.section["bounds"][0] + WORLD_MARGIN)
+        door_left, _, door_right, _ = driver.stage.section["boss_door"]["bounds"]
+        entrance_recorded = False
+
+        def record_passage(*args, **kwargs):
+            nonlocal entrance_recorded
+            result = original_step(*args, **kwargs)
+            if not entrance_recorded and driver.player.x <= (door_left + door_right) / 2:
+                still("entrance-interior")
+                entrance_recorded = True
+            return result
+
+        with patch.object(driver, "step", side_effect=record_passage):
+            driver.walk_to(driver.stage.section["bounds"][0] + WORLD_MARGIN)
         still("left-passage")
         assert driver.stage.checkpoint_reached and driver.stage.door_reached
         assert driver.health.hit_at is None
@@ -154,7 +166,7 @@ def replay(output):
                       {"name": "entrance-interior-jump", "method": "Local entrance pose, then real ceiling jump"},
                   ],
                   "not_verified": ["Physical keyboard/fullscreen play", "Hardware performance"]}
-        del original_step, record_jump, driver, relic
+        del original_step, record_jump, record_passage, driver, relic
         entry_jump_sample(output)
         interior_jump_sample(output)
         return result

@@ -1,4 +1,4 @@
-"""The ascent's recessed stone entrance and automatic checkpoint beacon."""
+"""A passage cut through the left building and the summit checkpoint beacon."""
 
 from math import ceil, cos, exp, floor, tau
 
@@ -17,22 +17,19 @@ PASSAGE_DARK = (6, 12, 18)
 PASSAGE_WALL_TINT = (86, 107, 119)
 PASSAGE_LIGHT_FALLOFF = .85
 PASSAGE_AMBIENT = .3
-ENTRANCE_FRAME_TINT = (190, 210, 219)
-ENTRANCE_REAR_TINT = (84, 110, 123)
-ENTRANCE_COLUMN_TINT = (157, 188, 201)
-ENTRANCE_APERTURE = ((.12, 0), (.88, 0), (.88, .72), (.76, .81),
-                     (.50, .90), (.24, .81), (.12, .72))
-ENTRANCE_SHOULDER = .72
-ENTRANCE_CLEARANCE = .70
-ENTRANCE_RECESS = .18
+REVEAL_CEILING_NEAR = (220, 239, 247)
+REVEAL_CEILING_FAR = (115, 145, 163)
+REVEAL_FLOOR_NEAR = (235, 249, 255)
+REVEAL_FLOOR_FAR = (140, 165, 182)
+REVEAL_CEILING_DEPTH = .65
+REVEAL_FLOOR_DEPTH = .70
 
 
 class Map2SummitArt:
-    def __init__(self, section=None, *, terrain=None):
+    def __init__(self, section=None, *, terrain=None, facade=None):
         self.plinth = load_image(ASSET_DIRECTORY / "checkpoint-plinth.png")
-        self.frame = load_image(ASSET_DIRECTORY / "door-frame.png")
-        self.column = load_image(ASSET_ROOT / "terrain/ruins-carved-pillar-v1.png")
         self.terrain = terrain
+        self.facade = facade
         self.passage_floor_name = None
         if section is not None:
             self.passage_floor_name = section["checkpoint"]["platform"]
@@ -40,57 +37,58 @@ class Map2SummitArt:
             _, bottom, _, top = collision_bounds(platform)
             self.passage_floor_depth = top - bottom
             self.wall_course_width = section["wall_face_width"]
-        for image in (self.plinth, self.frame, self.column):
-            pico.SDL_SetTextureBlendMode(image.texture, pico.SDL_BLENDMODE_BLEND)
+        pico.SDL_SetTextureBlendMode(self.plinth.texture, pico.SDL_BLENDMODE_BLEND)
 
     def draw_doorway(self, camera, bounds, reached):
         left, bottom, right, top = bounds
-        # The arch frames an entrance into the same leftward passage.
         passage = (min(left, camera.x), bottom, right, top)
         if not _visible(camera, passage):
             return
+        if self.facade is not None and self.passage_floor_name is not None:
+            if self.facade.draw_region("left", camera, bottom - self.passage_floor_depth,
+                                       top + self.wall_course_width):
+                # A painted building keeps its broad front continuous beside this finite cut.
+                passage = _passage_aperture(bounds, self._return_depth(bounds))
         _draw_passage_backdrop(camera, passage)
         if self.terrain is None or self.passage_floor_name is None:
             return
         self._draw_passage_wall(camera, passage)
+        self._draw_entrance_reveal(camera, bounds)
         depth = self.passage_floor_depth
         # Both visible walking/ceiling lines remain on the existing collision edges.
         self.terrain.draw_platform(self.passage_floor_name, camera,
                                    (passage[0], bottom - depth, right, bottom))
         self.terrain.draw_ceiling(camera, (passage[0], top, right, top + depth), outside=False)
-        self._draw_entrance(camera, bounds)
 
-    def _draw_entrance(self, camera, bounds):
-        _, bottom, right, top = bounds
-        # Keep the sprite's curved crown above the original rectangular head clearance.
-        height = (top - bottom) / ENTRANCE_CLEARANCE
-        width = height * self.frame.w / self.frame.h
-        front = (right - width, bottom, right, bottom + height)
-        recess = width * ENTRANCE_RECESS
-        rear_height = height - self.passage_floor_depth * .25
-        rear_width = rear_height * self.frame.w / self.frame.h
-        rear = (right - recess - rear_width, bottom, right - recess, bottom + rear_height)
+    def draw_passage_foreground(self, camera, bounds):
+        """The building's broad front occludes actors after they enter its deeper interior."""
+        if self.facade is None or self.passage_floor_name is None:
+            return
+        left, bottom, _, top = _passage_aperture(bounds, self._return_depth(bounds))
+        if camera.x >= left:
+            return
+        self.facade.draw_region("left", camera, bottom - self.passage_floor_depth,
+                                top + self.wall_course_width, right=left)
 
-        # The opening is opaque darkness, with another frame receding to the left.
-        _draw_entrance_shadow(camera, bounds)
-        draw_layer(self.frame, camera, rear, tint=ENTRANCE_REAR_TINT)
-        draw_layer(self.frame, camera, front, tint=ENTRANCE_FRAME_TINT)
+    def _return_depth(self, bounds):
+        depth = self.facade.return_width("left") if self.facade is not None else None
+        return (depth if depth is not None
+                else min(getattr(self, "wall_course_width", bounds[2] - bounds[0]),
+                         bounds[2] - bounds[0]))
 
-        shaft_height = height * ENTRANCE_SHOULDER
-        shaft_width = shaft_height * self.column.w / self.column.h
-        columns = ((front[0] - shaft_width * .30, bottom,
-                    front[0] + shaft_width * .70, bottom + shaft_height),
-                   (right - shaft_width, bottom, right, bottom + shaft_height))
-        for column in columns:
-            draw_layer(self.column, camera, column, tint=ENTRANCE_COLUMN_TINT)
-            left, _, edge, shoulder = column
-            cap_width = shaft_width + self.passage_floor_depth * .25
-            cap_height = cap_width * self.terrain.stone_collar.h / self.terrain.stone_collar.w
-            inset = (cap_width - shaft_width) / 2
-            # These shallow caps sit on the masonry; they do not add a walking surface.
-            draw_layer(self.terrain.stone_collar, camera,
-                       (left - inset, shoulder - cap_height / 2, min(right, edge + inset), shoulder + cap_height / 2),
-                       tint=ENTRANCE_COLUMN_TINT)
+    def _draw_entrance_reveal(self, camera, bounds):
+        depth = self._return_depth(bounds)
+        faces = _entrance_faces(bounds, depth)
+        image = self.terrain.ceiling_face
+        pixels_per_unit = self.terrain.wall_face.w / self.wall_course_width
+        for name, near, far in (("ceiling", REVEAL_CEILING_NEAR, REVEAL_CEILING_FAR),
+                                ("floor", REVEAL_FLOOR_NEAR, REVEAL_FLOOR_FAR)):
+            points = faces[name]
+            height = max(point[1] for point in points) - min(point[1] for point in points)
+            extent = (min(1, depth * pixels_per_unit / image.w),
+                      min(1, height * pixels_per_unit / image.h))
+            # The rear edge is darker; the outer cut belongs to the same masonry as the facade.
+            _draw_material_quad(image, camera, points, extent, (far, near, near, far))
 
     def _draw_passage_wall(self, camera, bounds):
         left, bottom, right, top = bounds
@@ -99,9 +97,7 @@ class Map2SummitArt:
         course_height = image.h * course_width / image.w
 
         def shade(x, y, tint):
-            weight = PASSAGE_AMBIENT + (1 - PASSAGE_AMBIENT) * exp(
-                (x - right) / ((top - bottom) * PASSAGE_LIGHT_FALLOFF))
-            return tuple(round(channel * weight) for channel in tint)
+            return _passage_shade(x, right, top - bottom, tint)
 
         for column in range(floor(left / course_width), ceil(right / course_width)):
             x0, x1 = column * course_width, (column + 1) * course_width
@@ -143,16 +139,43 @@ def _draw_passage_backdrop(camera, bounds):
     pico.SDL_RenderGeometry(pico.renderer, None, vertices, len(points), triangles, len(triangles))
 
 
-def _draw_entrance_shadow(camera, bounds):
+def _entrance_faces(bounds, depth):
+    """Keep both reveal solids outside the complete, unchanged walking/headroom band."""
+    _, bottom, right, top = bounds
+    inner = right - depth
+    return {
+        "ceiling": ((inner, top + depth * REVEAL_CEILING_DEPTH),
+                    (right, top + depth * REVEAL_CEILING_DEPTH * .55),
+                    (right, top), (inner, top)),
+        "floor": ((inner, bottom), (right, bottom),
+                  (right, bottom - depth * REVEAL_FLOOR_DEPTH * .55),
+                  (inner, bottom - depth * REVEAL_FLOOR_DEPTH)),
+    }
+
+
+def _passage_aperture(bounds, depth):
+    """Use the existing arrival span plus the facade's return, rather than a screen-wide cut."""
     left, bottom, right, top = bounds
-    vertices = vertex_buffer(len(ENTRANCE_APERTURE))
-    for index, (u, v) in enumerate(ENTRANCE_APERTURE):
-        x, y = camera.world_to_screen(left + (right - left) * u, bottom + (top - bottom) * v)
+    return left - depth, bottom, right, top
+
+
+def _passage_shade(x, mouth, height, tint):
+    weight = PASSAGE_AMBIENT + (1 - PASSAGE_AMBIENT) * exp(
+        min(0, x - mouth) / (height * PASSAGE_LIGHT_FALLOFF))
+    return tuple(round(channel * weight) for channel in tint)
+
+
+def _draw_material_quad(image, camera, points, extent, colors):
+    """Map existing stone texels to the cut's shallow trapezoids, without a new frame sprite."""
+    u, v = extent
+    coordinates = ((0, 0), (u, 0), (u, v), (0, v))
+    vertices = vertex_buffer(4)
+    for index, ((x, y), uv, color) in enumerate(zip(points, coordinates, colors)):
+        x, y = camera.world_to_screen(x, y)
         pack_vertex(vertices, index * VERTEX_SIZE, x, pico.canvas_height - y,
-                    *PASSAGE_DARK, 255, 0, 0)
-    triangles = index_buffer(tuple(value for index in range(1, len(ENTRANCE_APERTURE) - 1)
-                                   for value in (0, index, index + 1)))
-    pico.SDL_RenderGeometry(pico.renderer, None, vertices, len(ENTRANCE_APERTURE), triangles, len(triangles))
+                    *color, 255, *uv)
+    triangles = index_buffer((0, 1, 2, 0, 2, 3))
+    pico.SDL_RenderGeometry(pico.renderer, image.texture, vertices, 4, triangles, len(triangles))
 
 
 def _visible(camera, bounds):

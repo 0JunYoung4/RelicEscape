@@ -13,6 +13,7 @@ tags:
 # Session Summary
 2026-12-08 (Asia/Seoul)
 
-- 맵2 외벽: 부조 기둥·비대칭 몰딩·창·하단 아치 지지. 최신 보스 입구는 두 겹 아치+맵1 석주+발코니, 뒤쪽 회랑 유지. docs/map2-facade-architecture.md
-- 배경/지형/충돌/동선/장치 동일. facade_architecture·정상 받침 미술만 변경. 68검사·SDL1501프레임·점프 검수.
-- 원경.25/중경.60·하늘 없는 지하 도시 유지. 개발 --map2-blockout, 발표 진입 잠금.
+- 맵2: 반복 장식 제거, 좌우 정면·측면 통합 외벽과 일체형 기단. 왼쪽 유적/오른쪽 방어 시설. 정상은 벽체 안의 통로·실내 가림.
+- 충돌21개·발판·동선·장치·카메라 동일. 도시 중경 RGB 공기색67%, 형태·알파 유지. 71검사·SDL1501프레임·전체/점프/실내 검수.
+- docs/map2-facade-architecture.md / docs/map2-underground-city/README.md
+- 원경.25/중경.60·하늘 없음. 개발 --map2-blockout, 다음 보스방 미구현.

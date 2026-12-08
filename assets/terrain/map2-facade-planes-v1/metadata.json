@@ -1,0 +1,32 @@
+{
+  "created": "2026-12-08",
+  "provider": "OpenAI built-in image_gen",
+  "purpose": "맵2 기존 충돌을 유지한 정면·측면 통합 외벽",
+  "reference_ids": [
+    "HK-CT-05"
+  ],
+  "project_inputs": [
+    "assets/terrain/map2-wall-masonry/shaft-wall.png",
+    "assets/terrain/map2-wall-masonry/wall-course.png",
+    "docs/references/map2-architecture-guide.png"
+  ],
+  "reference_decisions": "사용자 가이드의 넓은 정면·좁은 측면·기단, HK-CT-05의 건물 덩어리와 거리, 기존 원화의 청회색 석재와 짙은 윤곽. 가이드의 스케치를 충돌 변경으로 해석하지 않음.",
+  "assets": [
+    {
+      "file": "left-facade.png",
+      "sha256": "4e8844debcd4c488a41d971d83d55f5aa11068c41b2b1e7a2062fea8eb3745f7",
+      "width": 724,
+      "height": 2172,
+      "mode": "RGB",
+      "postprocess": "생성 원본을 그대로 복사; 재도색·반복·비율 변경 없음"
+    },
+    {
+      "file": "right-facade.png",
+      "sha256": "57125ea4740ae64fbbb3a6ebb0901273f26c409e29f89daa359a59f0a243ca03",
+      "width": 724,
+      "height": 2172,
+      "mode": "RGB",
+      "postprocess": "생성 원본을 그대로 복사; 재도색·반복·비율 변경 없음"
+    }
+  ]
+}

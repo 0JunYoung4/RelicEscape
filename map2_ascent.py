@@ -389,14 +389,21 @@ class Map2Ascent:
         if x2 <= left or x1 >= right:
             mirrored = x1 >= right
             roof = self.section.get("exterior_roof")
-            if roof is not None and name == roof["wall"]:
-                terrain_art.draw_exterior_roof_wall(camera, bounds)
+            roof_wall = roof is not None and name == roof["wall"]
+            if self.art.facade.handles(name):
+                if roof_wall:
+                    terrain_art.draw_exterior_roof(camera, bounds)
+                self.art.facade.draw_wall(name, camera, bounds)
+                if roof_wall:
+                    terrain_art.draw_roof_terrace(camera, bounds)
             else:
-                terrain_art.draw_shaft_wall(camera, bounds, mirrored=mirrored)
-            details = self.section["shaft_wall_details"].get(name)
-            if details:
-                terrain_art.draw_shaft_details(camera, bounds, details, mirrored=mirrored)
-            self.art.facade.draw_wall(name, camera, bounds)
+                if roof_wall:
+                    terrain_art.draw_exterior_roof_wall(camera, bounds)
+                else:
+                    terrain_art.draw_shaft_wall(camera, bounds, mirrored=mirrored)
+                details = self.section["shaft_wall_details"].get(name)
+                if details:
+                    terrain_art.draw_shaft_details(camera, bounds, details, mirrored=mirrored)
         else:
             chamber_left, chamber_bottom, chamber_right, chamber_top = self.gate["chamber_bounds"]
             if chamber_left <= x1 and x2 <= chamber_right and chamber_bottom <= bottom < chamber_top:
@@ -602,6 +609,7 @@ class Map2Ascent:
             player.draw(camera, **health.player_draw_options(now))
         health.draw_hit(camera, now)
         travel.draw_marks(player, camera, relic_center, now)
+        summit.draw_passage_foreground(camera, self.section["boss_door"]["bounds"])
         if show_hitboxes:
             player.draw_hitbox(camera)
         if not self.crossbow.aiming and position is None and travel.anchor is None:

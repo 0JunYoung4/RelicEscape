@@ -1,4 +1,4 @@
-"""Keep exterior ornament clear of movement and the working laser face."""
+"""Keep full building images continuous without changing the playable geometry."""
 
 from copy import deepcopy
 from types import SimpleNamespace
@@ -14,71 +14,92 @@ from section_layout import collision_bounds
 
 
 class FacadeValidationTests(unittest.TestCase):
-    def test_optional_relief_defaults_do_not_modify_collision_objects(self):
+    def test_optional_elevations_leave_the_original_collision_objects_unchanged(self):
         section = load_ascent()
         objects = deepcopy(section["objects"])
         section.pop("facade_architecture")
         validate_ascent(section)
-        self.assertEqual(section["facade_architecture"], {"walls": {}})
+        self.assertEqual(section["facade_architecture"], {"buildings": {}})
         self.assertEqual(section["objects"], objects)
+        with patch("map2_facade_art.load_image") as load:
+            art = Map2FacadeArt(section)
+        load.assert_not_called()
+        self.assertIsNone(art.return_width("left"))
+        self.assertFalse(art.draw_region("left", None, 3038, 3300))
 
-    def test_relief_rejects_false_contact_faces_and_laser_obstruction(self):
+    def test_elevations_reject_wrong_faces_and_invalid_source_dimensions(self):
         cases = [
-            {"walls": {"missing": {}}},
-            {"walls": {"upper-cover": {}}},
-            {"walls": {"right-wall": {"projection": 21}}},
-            {"walls": {"right-wall": {"moldings": [
-                {"y": 2400, "width": 180, "depth": 30, "support_depth": 50}]}}},
-            {"walls": {"left-wall-lower": {"windows": [
-                {"y": 1000, "width": 90, "height": 200, "inset": 20}]}}},
-            {"walls": {"left-wall-lower": {"foundation": {"width": 300, "depth": -1}}}},
+            {"other": {"walls": ["right-wall"]}},
+            {"left": {"walls": ["right-wall"]}},
+            {"left": {"walls": ["upper-cover"]}},
+            {"right": {"walls": ["right-wall", "right-wall"]}},
+            {"left": {"walls": ["left-wall-lower"], "asset": "../unknown"}},
+            {"left": {"walls": ["left-wall-lower"], "width": 100}},
+            {"right": {"walls": ["right-wall"], "return_width": 300}},
+            {"left": {"walls": ["left-wall-lower"], "base_depth": float("nan")}},
         ]
-        for settings in cases:
+        for buildings in cases:
             section = load_ascent()
-            section["facade_architecture"] = settings
-            with self.subTest(settings=settings), self.assertRaisesRegex(ValueError, "facade_architecture"):
+            section["facade_architecture"] = {"buildings": buildings}
+            with self.subTest(buildings=buildings), self.assertRaisesRegex(ValueError, "facade_architecture"):
                 validate_ascent(section)
 
 
 class FacadeProjectionTests(unittest.TestCase):
     def setUp(self):
         self.section = load_ascent()
-        self.objects = deepcopy(self.section["objects"])
-        dimensions = {"ruins-carved-pillar-v1": (160, 617), "facade": (724, 2172),
-                      "gallery-band": (384, 96), "wall-bracket": (384, 160),
-                      "gallery-arches": (384, 110), "broken-piers": (384, 106),
-                      "broken-corbels": (384, 100)}
-        images = {name: SimpleNamespace(w=w, h=h, texture=object())
-                  for name, (w, h) in dimensions.items()}
-        terrain = SimpleNamespace(wall_face=SimpleNamespace(w=240, h=320))
-        with (patch("map2_facade_art.load_image", side_effect=lambda p: images[p.stem]),
+        self.before = deepcopy(self.section)
+        self.images = {name: SimpleNamespace(w=1024, h=3072, texture=object())
+                       for name in ("left-facade", "right-facade")}
+        with (patch("map2_facade_art.load_image", side_effect=lambda path: self.images[path.stem]),
               patch.object(pico, "SDL_SetTextureBlendMode")):
-            self.art = Map2FacadeArt(self.section, terrain=terrain)
+            self.art = Map2FacadeArt(self.section)
         self.camera = SimpleNamespace(x=-400, y=-220, view_width=1920, zoom=.5)
-        self.bounds = {obj["id"]: collision_bounds(obj) for obj in self.objects}
+        self.bounds = {obj["id"]: collision_bounds(obj) for obj in self.section["objects"]}
 
-    def test_left_foundation_keeps_the_entry_clear_and_drawing_never_changes_the_world(self):
-        before_camera = vars(self.camera).copy()
-        with (patch("map2_facade_art.draw_layer") as draw,
-              patch.object(pico, "canvas_height", 540, create=True)):
+    def test_split_left_wall_and_entrance_share_one_unrepeated_vertical_source(self):
+        with patch("map2_facade_art.draw_layer") as draw:
             self.art.draw_wall("left-wall-lower", self.camera, self.bounds["left-wall-lower"])
-        rectangles = [item.args[2] for item in draw.call_args_list]
-        foundation = self.section["facade_architecture"]["walls"]["left-wall-lower"]["foundation"]
-        self.assertEqual(min(bounds[1] for bounds in rectangles),
-                         self.bounds["left-wall-lower"][1] - foundation["depth"])
+            self.art.draw_wall("left-wall-above-door", self.camera, self.bounds["left-wall-above-door"])
+            self.art.draw_region("left", self.camera, *self.section["boss_door"]["bounds"][1::2])
+        self.assertEqual(draw.call_count, 3)
+        lower, upper, entrance = draw.call_args_list
+        self.assertTrue(all(item.args[0] is self.images["left-facade"] for item in draw.call_args_list))
+        self.assertEqual(upper.kwargs["crop"][3], entrance.kwargs["crop"][1])
+        self.assertEqual(entrance.kwargs["crop"][3], lower.kwargs["crop"][1])
+        self.assertEqual((upper.kwargs["crop"][1], lower.kwargs["crop"][3]), (0, 1))
+        self.assertTrue(all(item.args[2][2] == self.section["corridor"][0] for item in draw.call_args_list))
+
+    def test_solid_mass_stays_outside_the_gap_and_preserves_the_original_frame_state(self):
+        before_camera = vars(self.camera).copy()
+        with patch("map2_facade_art.draw_layer") as draw:
+            self.art.draw_wall("left-wall-lower", self.camera, self.bounds["left-wall-lower"])
+            self.art.draw_wall("right-wall", self.camera, self.bounds["right-wall"])
+        left, right = (item.args[2] for item in draw.call_args_list)
+        self.assertEqual(left[2], self.section["corridor"][0])
+        self.assertEqual(right[0], self.section["corridor"][1])
         jump_head = self.section["spawn"][1] + STANDING_HITBOX_HEIGHT + JUMP_SPEED ** 2 / (2 * GRAVITY)
-        self.assertGreater(min(bounds[1] for bounds in rectangles), jump_head)
-        self.assertEqual(self.section["objects"], self.objects)
+        self.assertGreater(left[1], jump_head)
+        self.assertEqual(right[1::2], self.bounds["right-wall"][1::2])
+        source = self.art.surfaces["left"]["bounds"]
+        self.assertAlmostEqual((source[2] - source[0]) / (source[3] - source[1]), 1024 / 3072)
+        self.assertEqual(self.art.return_width("left"), 96)
+        self.assertEqual(self.section, self.before)
         self.assertEqual(vars(self.camera), before_camera)
 
-    def test_right_relief_stays_out_of_the_projecting_laser_face(self):
-        with (patch("map2_facade_art.draw_layer") as draw,
-              patch.object(pico, "canvas_height", 540, create=True)):
-            self.art.draw_wall("right-wall", self.camera, self.bounds["right-wall"])
-        beam = next(marker["bounds"] for marker in self.section["markers"] if marker["id"] == "upper-laser")
-        edge = self.bounds["right-wall"][0]
-        self.assertFalse(any(call.args[2][0] < edge and call.args[2][1] < beam[3]
-                             and beam[1] < call.args[2][3] for call in draw.call_args_list))
+    def test_entrance_foreground_crops_the_original_front_face_without_stretching(self):
+        source_left, source_bottom, source_right, source_top = self.art.surfaces["left"]["bounds"]
+        opening_left = self.section["boss_door"]["bounds"][0] - self.art.return_width("left")
+        bottom, top = self.section["boss_door"]["bounds"][1::2]
+        with patch("map2_facade_art.draw_layer") as draw:
+            self.art.draw_region("left", self.camera, bottom, top, right=opening_left)
+        draw.assert_called_once()
+        self.assertEqual(draw.call_args.args[2], (source_left, bottom, opening_left, top))
+        self.assertEqual(draw.call_args.kwargs["crop"], (
+            0, (source_top - top) / (source_top - source_bottom),
+            (opening_left - source_left) / (source_right - source_left),
+            (source_top - bottom) / (source_top - source_bottom),
+        ))
 
 
 if __name__ == "__main__":

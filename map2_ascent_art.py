@@ -308,17 +308,24 @@ class Map2TerrainArt:
             # Widen the darkest texel from the same artwork for views beyond the tile's width.
             self._draw_wall_courses(image, camera, (outside[0], bottom, outside[1], top), (0, 0), phase=phase)
 
-    def draw_exterior_roof_wall(self, camera, bounds):
-        """Keep the roof terrace playable and place the dome in the depth behind it."""
+    def draw_exterior_roof(self, camera, bounds):
         settings = self.exterior_roof_settings
         left, bottom, right, top = bounds
         draw_layer(self.exterior_roof, camera,
                    (right, top, right + settings["width"], top + settings["height"]),
                    tint=settings["tint"])
-        self.draw_shaft_wall(camera, bounds, mirrored=True)
+
+    def draw_roof_terrace(self, camera, bounds):
+        left, bottom, right, top = bounds
         # The bright terrace edge ends at the collider, before the wall's dark texture extension.
         depth = min(ROOF_TERRACE_DEPTH, top - bottom)
         self.draw_ceiling(camera, (left, top - depth, right, top), outside=False)
+
+    def draw_exterior_roof_wall(self, camera, bounds):
+        """Retain the old wall fallback for sections without integrated elevations."""
+        self.draw_exterior_roof(camera, bounds)
+        self.draw_shaft_wall(camera, bounds, mirrored=True)
+        self.draw_roof_terrace(camera, bounds)
 
     def draw_shaft_details(self, camera, bounds, details, *, mirrored):
         crop = (1, 0, 0, 1) if mirrored else None
@@ -369,4 +376,4 @@ class Map2AscentArt:
         self.facade = Map2FacadeArt(section, terrain=self.terrain)
         self.machinery = Map2MachineryArt()
         self.laser = Map2LaserArt()
-        self.summit = Map2SummitArt(section, terrain=self.terrain)
+        self.summit = Map2SummitArt(section, terrain=self.terrain, facade=self.facade)

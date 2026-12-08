@@ -1,0 +1,63 @@
+{
+  "baseline_commit": "2329281b0544205d945b9b3a86cb95f030c18eb0",
+  "section_changed_keys": [
+    "city_midground",
+    "facade_architecture"
+  ],
+  "all_other_section_fields_equal": true,
+  "city_changes_only": [
+    "air_color",
+    "air_mix"
+  ],
+  "city_placement_and_alpha_equal": true,
+  "protected_keys": [
+    "bounds",
+    "spawn",
+    "objects",
+    "crossbow",
+    "rail",
+    "pit",
+    "camera_settings",
+    "corridor",
+    "relic_gate",
+    "cover_gallery",
+    "markers",
+    "route",
+    "checkpoint",
+    "boss_door",
+    "entry_return"
+  ],
+  "collision_objects": 21,
+  "protected_sha256": "1fc6c80ed8f94a7b56003f5c286b628dc766f818d8120c3a0758388d16451396",
+  "unchanged_background_and_roof_assets": [
+    {
+      "file": "assets/terrain/map2-ascent-background-v3/background-source.png",
+      "sha256": "828fd545d18e595dcf5454ae7a21afdcce649d2a055efbe760c1a41c6ee83dff"
+    },
+    {
+      "file": "assets/terrain/map2-ascent-background-v3/lower.png",
+      "sha256": "9eda107f8248ae2e5e7cdf8d1b3572762471086018ed7b4106ad6fcb03237447"
+    },
+    {
+      "file": "assets/terrain/map2-ascent-background-v3/middle.png",
+      "sha256": "a6ea94a267fc37267633e53df49ac993f188b276025984ff5e3c1cf520aa501f"
+    },
+    {
+      "file": "assets/terrain/map2-ascent-background-v3/upper.png",
+      "sha256": "19002f35ff7634f3bebc1efbf95c2178484e9600b72474681d1d27c2ed9e5dec"
+    },
+    {
+      "file": "assets/terrain/map2-city-midground-v1/facade.png",
+      "sha256": "8cdfcf0670a7d87f42404b3fb2930e63ebe670a60ddb7d1cdccb92e68af66757"
+    },
+    {
+      "file": "assets/terrain/map2-city-midground-v1/tower.png",
+      "sha256": "e72cfb6e7c46d9f7bf70b16d439d693b55d6cf9b811f04554d8c09accaf02b60"
+    },
+    {
+      "file": "assets/terrain/map2-exterior-roof-v1/dome-spikes.png",
+      "sha256": "e8a239838296a68ccd06291b0889c21a3a884e087420021f0e63626820542898"
+    }
+  ],
+  "far_only_capture_byte_identical": true
+}
