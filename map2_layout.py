@@ -203,10 +203,10 @@ def _validate_exterior_roof(settings, objects, corridor):
     return settings
 
 
-def _validate_ending_passage(settings, objects):
+def _validate_summit_passage(settings, objects):
     if settings is None:
         return None
-    label = "ending_passage"
+    label = "summit_passage"
     _require(isinstance(settings, dict), label, "객체가 필요합니다.")
     settings = {"depth": 96, "reveal_margin": 16, "reset_margin": 40, **settings}
     left, bottom, right, top = _bounds(settings.get("bounds"), label + ".bounds")
@@ -214,10 +214,16 @@ def _validate_ending_passage(settings, objects):
         settings.get("entrance_bounds"), label + ".entrance_bounds")
     _require(left < entry_left < right == entry_right and (bottom, top) == (entry_bottom, entry_top),
              label, "내부 통로와 입구는 같은 바닥·천장·진입 면에서 이어져야 합니다.")
-    marker_left, marker_bottom, marker_right, marker_top = _bounds(
-        settings.get("marker_bounds"), label + ".marker_bounds")
-    _require(marker_left == left < marker_right <= entry_left and marker_bottom == bottom and marker_top <= top,
-             label + ".marker_bounds", "문양 조사 범위는 통로 끝의 보행면에서 시작해야 합니다.")
+    exit_left, exit_bottom, exit_right, exit_top = _bounds(settings.get("exit_bounds"), label + ".exit_bounds")
+    _require(exit_left == left < exit_right <= entry_left and exit_bottom == bottom
+             and bottom + STANDING_HITBOX_HEIGHT <= exit_top <= top
+             and exit_right - exit_left > STANDING_HITBOX_WIDTH / 2,
+             label + ".exit_bounds", "왼쪽 끝 보행면에서 다음 구간에 진입할 수 있어야 합니다.")
+    spawn_x, spawn_y, crouch = _vector(settings.get("return_spawn"), label + ".return_spawn", 3)
+    half_width = STANDING_HITBOX_WIDTH / 2
+    _require(exit_right + half_width < spawn_x < entry_left and spawn_y == bottom and crouch == 0
+             and spawn_y + STANDING_HITBOX_HEIGHT <= top,
+             label + ".return_spawn", "복귀 위치는 진입 판정 밖 내부 보행면에 있어야 합니다.")
     _require(_number(settings["depth"]) and 0 < settings["depth"] < right - left,
              label + ".depth", "통로 안의 양수 단면 깊이가 필요합니다.")
     _require(all(_number(settings[key]) for key in ("reveal_margin", "reset_margin"))
@@ -232,6 +238,8 @@ def _validate_ending_passage(settings, objects):
     end = collision_bounds(objects[settings["end_wall"]])
     _require(floor[0] <= left < floor[2] and floor[3] == bottom,
              label + ".floor", "내부 바닥과 보행선이 일치해야 합니다.")
+    _require(floor[0] <= spawn_x - half_width and spawn_x + half_width <= floor[2],
+             label + ".return_spawn", "복귀 위치를 통로 바닥이 받쳐야 합니다.")
     _require(ceiling[0] <= left < ceiling[2] and ceiling[1] == top,
              label + ".ceiling", "내부 천장과 머리 공간이 일치해야 합니다.")
     _require(end[2] == left and end[1] <= bottom < top <= end[3],
@@ -247,7 +255,7 @@ def validate_ascent(section):
                             for item in objects.values()), "objects",
              "상승로의 지형은 solid 충돌로 정의하며 미술은 별도로 렌더링합니다.")
     section["platform_art"] = _validate_platform_art(section.get("platform_art", {}), objects)
-    section["ending_passage"] = _validate_ending_passage(section.get("ending_passage"), objects)
+    section["summit_passage"] = _validate_summit_passage(section.get("summit_passage"), objects)
     for key, defaults in DEFAULTS.items():
         _require(isinstance(section.get(key, {}), dict), key, "객체가 필요합니다.")
         section[key] = {**deepcopy(defaults), **section.get(key, {})}

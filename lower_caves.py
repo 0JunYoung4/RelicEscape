@@ -119,6 +119,8 @@ class LowerCaves:
         self.b1_cleared = False
         self.bridge = None
         self.ascent = None
+        self.ending = None
+        self.opening_return = None
         self.approach_return_room = "route_a"
         self.bridge_release_seen = section_test is not None and not section_test[2]
         self.bridge_release_age = None
@@ -322,9 +324,29 @@ class LowerCaves:
             self.ascent = Map2Ascent(self.cave.width, self.cave.height, art=self.cave.ascent_art())
         return self.ascent
 
+    def prepare_ending(self):
+        if self.ending is None:
+            from map2_ending import Map2Ending
+
+            self.ending = Map2Ending(self.cave.width, self.cave.height)
+        return self.ending
+
+    def prepare_opening_return(self):
+        if self.opening_return is None:
+            from opening_return import OpeningReturn
+
+            self.opening_return = OpeningReturn(self.cave)
+        return self.opening_return
+
     def enter(self, player, camera, *, from_right=False, shaft_offset=None, seal_open=False):
         if self.room == "map2_ascent":
-            self.prepare_ascent().enter(player, camera)
+            self.prepare_ascent().enter(player, camera, from_ending=from_right)
+            return
+        if self.room == "map2_ending":
+            self.prepare_ending().enter(player, camera)
+            return
+        if self.room == "opening_return":
+            self.prepare_opening_return().enter(player, camera)
             return
         self.shaft_visibility = 0.0
         self.wall_effects.clear()
@@ -406,6 +428,12 @@ class LowerCaves:
     def follow_camera(self, player, camera, dt=None):
         if self.room == "map2_ascent":
             self.prepare_ascent().follow_camera(player, camera, dt)
+            return
+        if self.room == "map2_ending":
+            self.prepare_ending().follow_camera(player, camera, dt)
+            return
+        if self.room == "opening_return":
+            self.prepare_opening_return().follow_camera(player, camera, dt)
             return
         if self.in_bridge_span:
             if self.room == "bridge_approach":

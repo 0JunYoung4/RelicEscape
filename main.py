@@ -30,7 +30,7 @@ from route_camera import RouteCamera
 from save_game import SaveError, SaveStore
 from save_menu import run_save_menu, ui_font_path
 from menu_audio import MenuAudio
-from save_state import capture_state, restore_state
+from save_state import MAP2_ROOMS, capture_state, restore_state
 from title_card import forgotten_guardian_title, green_cavern_title
 
 
@@ -39,6 +39,7 @@ SCREEN_HEIGHT = 540
 WINDOW_WIDTH = 1280
 WINDOW_HEIGHT = 720
 REGION_LOAD_STEPS = 7
+ENDGAME_STAGES = {"map2_ascent": "ascent", "map2_ending": "ending", "opening_return": "opening_return"}
 TITLE_ANIMATION = ASSET_ROOT / "concepts/opening-cave-rune-loop-v4.png"
 TITLE_PROMPT = ASSET_ROOT / "ui/title-enter-prompt.png"
 TITLE_PROMPT_Y = 52
@@ -47,7 +48,7 @@ GROUND_Y = 200
 WORLD_WIDTH = 9000
 CAMERA_ZOOM = 1 / 3  # Wide view for the relic/device test room.
 EXPLORATION_CAMERA_ZOOM = 0.5
-CAVE_FLOOR_SCREEN_Y = 130
+CAVE_FLOOR_SCREEN_Y = opening_cave.CAVE_FLOOR_SCREEN_Y
 AIM_CAMERA_ZOOM = 0.26
 AIM_CAMERA_LOOKAHEAD = 650
 FLIGHT_CAMERA_ZOOM = 0.30
@@ -950,7 +951,7 @@ def prepare_main_rooms(cave, *, progress):
 
 def sync_gameplay_audio(lower, player):
     room = lower.room if lower is not None else None
-    in_map2 = room == "map2_ascent" or (
+    in_map2 = room in MAP2_ROOMS or (
         room == "right_bridge" and player.x >= right_bridge.WORLD_WIDTH
     )
     SFX.set_exploring(room != "b1" and not in_map2)
@@ -1100,8 +1101,9 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
         if save_session is not None and (pico.SDLK_r in pressed_keys or restart_ready):
             # Retrying a saved game keeps milestones; a fresh adventure is a menu action.
             state = capture_state(player, health, lower, approach)
-            if state["room"] == "map2_ascent":
-                state["player"]["pose"] = list(lower.ascent.spawn_pose)
+            if state["room"] in ENDGAME_STAGES:
+                stage = getattr(lower, ENDGAME_STAGES[state["room"]])
+                state["player"]["pose"] = list(stage.spawn_pose)
                 state["resume_safe"] = True
             elif pico.SDLK_r in pressed_keys:
                 try:
@@ -1114,7 +1116,7 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             save_current()
             pressed_keys.clear()
             direction, running, crouching, jump_held = 0, False, False, False
-        elif (lower is not None and lower.room == "map2_ascent"
+        elif (lower is not None and lower.room in ENDGAME_STAGES
               and (pico.SDLK_r in pressed_keys or restart_ready)):
             clock.reset()
             lower.enter(player, camera)
@@ -1165,18 +1167,25 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             approach.start(player)
         if simulation_paused:
             pass
-        elif lower is not None and lower.room == "map2_ascent":
-            transition = lower.ascent.update(
+        elif lower is not None and lower.room in ENDGAME_STAGES:
+            stage = getattr(lower, ENDGAME_STAGES[lower.room])
+            transition = stage.update(
                 player, camera, delta_time, now, health, travel, pressed_keys=pressed_keys,
                 direction=direction, running=running, crouching=crouching,
                 jump_held=jump_held, relic_view_held=relic_view_held,
             )
-            if transition == "hall":
-                lower.room = "right_bridge"
-                lower.enter(player, camera, from_right=True)
-                travel.reset()
-            elif transition == "ending":
+            if transition == "ending":
                 return run_ending(finish_game(fullscreen))
+            if transition is not None:
+                lower.room, from_right = {
+                    "hall": ("right_bridge", True),
+                    "ending_room": ("map2_ending", False),
+                    "ascent": ("map2_ascent", True),
+                    "opening_return": ("opening_return", False),
+                }[transition]
+                lower.enter(player, camera, from_right=from_right)
+                health.safe_pose = player.x, player.y, player.crouch_time
+                travel.reset()
         elif lower is not None and lower.room == "b1":
             previous_state = b1_stage.state
             update_b1(b1_stage, travel, delta_time, now, pressed_keys=pressed_keys,
@@ -1271,8 +1280,9 @@ def run_opening_cave(fullscreen, *, after_relic=False, start_in_combat=False, st
             present_cave_frame(health, None, frame_start, now=now,
                                save_session=save_session, save_font=save_font, overlay=tutorial)
             continue
-        if lower is not None and lower.room == "map2_ascent":
-            relic_center = lower.ascent.draw(
+        if lower is not None and lower.room in ENDGAME_STAGES:
+            stage = getattr(lower, ENDGAME_STAGES[lower.room])
+            relic_center = stage.draw(
                 player, camera, health, travel, relic_image, now, show_hitboxes=show_hitboxes,
             )
             present_cave_frame(health, relic_center, frame_start, now=now,

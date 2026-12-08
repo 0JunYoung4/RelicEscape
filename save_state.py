@@ -6,10 +6,14 @@ from types import SimpleNamespace
 
 
 STATE_VERSION = 1
+MAP2_ROOMS = ("map2_ascent", "map2_ending")
+# Grounded positions in the removed part of the former continuous summit passage.
+LEGACY_ENDING_PASSAGE = (-2160, 3038, -720)
 ROOM_LABELS = {"opening": "시작 동굴", "landing": "동굴 아래 착지점", "gallery": "유물 통로",
                "combat": "첫 전투방", "route_a": "하단 A · 낙하 통로", "route_b": "하단 B · 레일 협곡",
                "route_c": "하단 C · 수호자 전실", "bridge_approach": "다리 앞 봉인 통로",
-               "right_bridge": "지하 다리와 입구홀", "map2_ascent": "맵 2 · 성채 상승로"}
+               "right_bridge": "지하 다리와 입구홀", "map2_ascent": "맵 2 · 성채 상승로",
+               "map2_ending": "맵 2 · 문양 벽 뒤편", "opening_return": "시작 동굴 · 귀환"}
 PROGRESS_DEFAULTS = {"has_relic": False, "combat_cleared": False, "a_powered": False,
                      "a_seal_open": False, "c_checkpoint": False, "b1_cleared": False,
                      "bridge_release_seen": False, "secret_revealed": False,
@@ -123,7 +127,8 @@ def capture_state(player, health, lower, approach):
         state["progress"].update(
             has_relic=bool(lower.has_relic),
             combat_cleared=bool(lower.combat_phase == "cleared"
-                                or room in ("route_a", "route_b", "route_c", "b1", "bridge_approach", "right_bridge", "map2_ascent")),
+                                or room in ("route_a", "route_b", "route_c", "b1", "bridge_approach",
+                                            "right_bridge", *MAP2_ROOMS, "opening_return")),
             a_powered=bool(a is not None and a.powered),
             a_seal_open=bool(a is not None and a.seal_unlocked),
             c_checkpoint=bool(c is not None and c.checkpoint_reached or room == "b1"),
@@ -160,7 +165,7 @@ def _restore_progress(lower, player, state):
     lower.b1_cleared = progress["b1_cleared"]
     lower.bridge_release_seen = progress["bridge_release_seen"]
     lower.approach_return_room = progress["approach_return_room"]
-    if lower.room == "map2_ascent" or progress["map2_gate_completed"]:
+    if lower.room in MAP2_ROOMS or progress["map2_gate_completed"]:
         ascent = lower.prepare_ascent()
         ascent.checkpoint_reached = progress["map2_checkpoint"]
         ascent.gate_completed = progress["map2_gate_completed"]
@@ -244,9 +249,15 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
 
     state = validate_state(state)
     room, progress, actor = state["room"], state["progress"], state["player"]
+    pose = actor["pose"]
     if room == "right_bridge" and not (progress["b1_cleared"] and progress["bridge_release_seen"]):
         # Older snapshots could cross the field before its release was finished.
         room = "bridge_approach"
+    old_left, old_floor, connector_left = LEGACY_ENDING_PASSAGE
+    moved_to_ending = (room == "map2_ascent" and progress["map2_checkpoint"] and state["resume_safe"]
+                       and old_left <= pose[0] < connector_left and pose[1] == old_floor)
+    if moved_to_ending:
+        room = "map2_ending"
     approach.reset(player)
     camera.zoom = camera.normal_zoom
     lower = None
@@ -262,9 +273,8 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
         _restore_progress(lower, player, state)
         lower.enter(player, camera, seal_open=progress["a_seal_open"])
     fallback = (player.x, player.y, player.crouch_time)
-    pose = actor["pose"]
     # A moving rail is intentionally reset. B keeps its last safe ledge instead.
-    use_pose = state["resume_safe"] or room == "route_b"
+    use_pose = (state["resume_safe"] and not moved_to_ending) or room == "route_b"
     if room == "map2_ascent" and not progress["map2_gate_completed"]:
         # Old upper-step coordinates cannot resume beyond the new locked gate.
         use_pose = use_pose and pose[1] < lower.ascent.gate["bounds"][3]
@@ -277,7 +287,8 @@ def restore_state(state, player, camera, cave, approach, *, now=0, lower_factory
         if not player.recover_at(*pose) or not player.grounded:
             if room != "map2_ascent" or not _restore_ascent_legacy_pose(lower.ascent, player, pose):
                 player.recover_at(*fallback)
-    player.facing = actor["facing"]
+    if not moved_to_ending:
+        player.facing = actor["facing"]
     player.attack_power = actor["attack_power"]
     health = Health((player.x, player.y, player.crouch_time))
     health.current = min(MAX_HEALTH, actor["health"]) if actor["health"] > 0 else MAX_HEALTH

@@ -108,7 +108,7 @@ class Map2Ascent:
         self.checkpoint_reached = False
         self.gate_completed = False
         self.arrival_reached = False
-        self.passage = self.section["ending_passage"]
+        self.passage = self.section["summit_passage"]
         self.passage_reveal = PassageReveal(self.passage)
         self.safe_pose = self.spawn_pose
         self.fall_recoveries = 0
@@ -144,14 +144,14 @@ class Map2Ascent:
                                      *config["carriage_size"])
         self.rail_traveled = False
 
-    def enter(self, player, camera):
+    def enter(self, player, camera, *, from_ending=False):
         self.reset_devices()
-        self.safe_pose = self.spawn_pose
-        left, bottom, width, _ = self.section["bounds"]
-        player.world_left, player.world_width = left, left + width
+        pose = tuple(self.passage["return_spawn"]) if from_ending and self.passage is not None else self.spawn_pose
+        self.safe_pose = pose
+        self.apply_player_bounds(player, pose)
         player.ground_y = self.section["pit"]["bottom"]
         self._set_terrain(player)
-        if not player.recover_at(*self.spawn_pose):
+        if not player.recover_at(*pose):
             raise ValueError("맵 2 시작점이 지형에 겹칩니다.")
         player.facing = 1
         self._camera_target_y = None
@@ -197,9 +197,9 @@ class Map2Ascent:
         left, floor, right, ceiling = self.passage["bounds"]
         return left <= x <= right and floor <= y < ceiling
 
-    def at_ending_marker(self, player):
+    def at_exit(self, player):
         return (self.passage is not None and player.grounded
-                and overlaps(player.get_hitbox(), self.passage["marker_bounds"]))
+                and overlaps(player.get_hitbox(), self.passage["exit_bounds"]))
 
     def apply_player_bounds(self, player, pose=None):
         """Open the connection locally, leaving every lower floor's old boundary intact."""
@@ -275,8 +275,6 @@ class Map2Ascent:
             return None
 
         use = pico.SDLK_e in pressed_keys and player.hurt_remaining <= 0
-        if use and not self.crossbow.aiming and self.at_ending_marker(player):
-            return "ending"
         attack = pico.SDLK_x in pressed_keys
         jump = pico.SDLK_SPACE in pressed_keys
         was_aiming = self.crossbow.aiming
@@ -383,6 +381,8 @@ class Map2Ascent:
                     return None
         if player.grounded and overlaps(player.get_hitbox(), self.section["checkpoint"]["bounds"]):
             self.checkpoint_reached = True
+        if direction < 0 and self.at_exit(player):
+            return "ending_room"
         if direction < 0 and player.grounded and overlaps(player.get_hitbox(), self.section["entry_return"]["bounds"]):
             return "hall"
         self.passage_reveal.update(player.get_hitbox(), dt)
@@ -503,9 +503,9 @@ class Map2Ascent:
                     pico.draw_line(round(tip_x), y + 7, round(root_x), y + 14, *color)
             self._label(camera, (bounds[0] + 10, bounds[3] + 24), "함정 위치 · 판정 없음", color)
         if self.passage is not None:
-            bounds = self.passage["marker_bounds"]
+            bounds = self.passage["exit_bounds"]
             self._rectangle(camera, bounds, colors["door"], filled=False)
-            self._label(camera, (bounds[0], bounds[3] + 25), "엔딩 문양 조사 범위", colors["door"])
+            self._label(camera, (bounds[0], bounds[3] + 25), "왼쪽 맵 진입 범위", colors["door"])
 
     def _carriage_bounds(self):
         x, y = self.carriage.position
@@ -606,8 +606,8 @@ class Map2Ascent:
         summit = self.art.summit
         checkpoint = self.section["checkpoint"]["bounds"]
         if self.passage is not None:
-            summit.draw_ending_passage(camera, self.passage["entrance_bounds"],
-                                       self.passage["bounds"], self.passage["marker_bounds"])
+            summit.draw_summit_passage(camera, self.passage["entrance_bounds"],
+                                       self.passage["bounds"], self.passage["exit_bounds"])
         summit.draw_checkpoint(camera, checkpoint, self.checkpoint_reached, now)
         if show_hitboxes:
             self._draw_device_hitboxes(camera, colors, beam)
@@ -654,8 +654,6 @@ class Map2Ascent:
             hint = "R 하차대에서 재시도 · 내려오기 전에 받침에 E로 유물 설치"
         if self.passage is not None and player.y >= checkpoint[1]:
             hint = "" if self.in_passage(player.x, player.y) else "정상 왼쪽 통로로 이동"
-        if can_use and self.at_ending_marker(player):
-            hint = "E 문양 조사"
         if hint:
             self.font.draw(18, 23, hint, (218, 230, 237))
         return relic_center

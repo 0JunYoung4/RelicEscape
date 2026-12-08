@@ -305,9 +305,14 @@ class AscentDriver:
         self.jump_to("summit-platform", running=False)
         self.walk_to(self.stage.section["checkpoint"]["spawn"][0])
         assert self.stage.checkpoint_reached
-        left, _, right, _ = self.stage.passage["marker_bounds"]
-        self.walk_to((left + right) / 2)
-        assert self.stage.at_ending_marker(self.player)
+
+    def walk_to_exit(self):
+        left, _, right, _ = self.stage.passage["bounds"]
+        for _ in range(ceil((right - left) / (WALK_SPEED * DT)) + 120):
+            if self.step(-1) == "ending_room":
+                assert self.stage.at_exit(self.player)
+                return
+        raise AssertionError(("Summit passage exit missed", self.pose))
 
 
 def diagnose_wall_repeat_and_fall():
@@ -458,8 +463,8 @@ def replay_blockout(inputs):
         return events
 
     def observe(stage, player, camera, health, travel, relic_image, now, **kwargs):
-        if stage.at_ending_marker(player) and "marker_frame" not in result:
-            result.update(marker_frame=frame, marker_pose=[round(player.x, 3), round(player.y, 3)],
+        if stage.in_passage(player.x, player.y) and "passage_frame" not in result:
+            result.update(passage_frame=frame, passage_pose=[round(player.x, 3), round(player.y, 3)],
                           health=health.current)
         result.update(gate_after_restart=stage.gate_open, at_checkpoint_after_restart=(
             stage.checkpoint_reached and abs(player.x - stage.spawn_pose[0]) < .001
@@ -470,7 +475,7 @@ def replay_blockout(inputs):
           patch.object(main, "sleep"), patch.object(pico, "SDL_GetKeyboardFocus", return_value=True),
           patch.object(pico, "SDL_GetKeyboardState", lambda _: keyboard), patch.object(Map2Ascent, "draw", observe)):
         main.main(map2_blockout=True)
-    assert result.get("marker_frame") and result["gate_after_restart"] and result["at_checkpoint_after_restart"], result
+    assert result.get("passage_frame") and result["gate_after_restart"] and result["at_checkpoint_after_restart"], result
     return result
 
 
@@ -513,7 +518,8 @@ def capture(output):
         # Capture the full discharge from the same camera without advancing the run.
         still("cover-beam", at=timing["off"] + timing["warning"] + timing["active"] / 2)
         driver.finish_upper()
-        still("ending-sigil")
+        driver.walk_to(driver.stage.passage["return_spawn"][0])
+        still("summit-connector")
         assert list(dict.fromkeys(driver.visits)) == driver.stage.section["route"], driver.visits
         assert not any(row["input"]["running"] or pico.SDLK_q in row["input"]["keys"]
                        for row in driver.inputs[post_rail_input:])
@@ -525,7 +531,7 @@ def capture(output):
                   "visits": driver.visits, "captures": captures,
                   "inputs": driver.inputs, "wall_kicks": kicks, "crest": driver.platforms[driver.stage.laser["cover"]][3],
                   "checkpoint_reached": driver.stage.checkpoint_reached,
-                  "ending_marker_reached": driver.stage.at_ending_marker(driver.player),
+                  "summit_passage_reached": driver.stage.in_passage(driver.player.x, driver.player.y),
                   "diagnostics": diagnostics, "method": "Scripted keyboard inputs, no route pose injection",
                   "not_verified": ["Physical keyboard/fullscreen play", "Hardware performance"]}
         del driver, relic

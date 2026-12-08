@@ -1,4 +1,4 @@
-"""Exercise the walk to the ending sigil, local reveal, and save/retry paths."""
+"""Exercise the walk to the separate map, local reveal, and save/retry paths."""
 
 from copy import deepcopy
 from itertools import count
@@ -28,12 +28,12 @@ from section_layout import collision_bounds
 
 
 DT = 1 / 60
-PASSAGE_SAVE_X = -1500
+PASSAGE_SAVE_X = -480
 
 
 class PassageRevealTests(unittest.TestCase):
     def setUp(self):
-        self.settings = deepcopy(load_ascent()["ending_passage"])
+        self.settings = deepcopy(load_ascent()["summit_passage"])
         self.mouth = self.settings["bounds"][2]
         self.floor = self.settings["bounds"][1]
 
@@ -161,26 +161,31 @@ class PassageRuntimeTests(unittest.TestCase):
         state = capture_state(self.player, self.health, lower, SimpleNamespace())
         return lower, state
 
-    def test_walk_to_end_and_back_keeps_solid_floor_and_restores_front_cover(self):
+    def test_walk_to_exit_and_return_keeps_solid_floor_and_restores_front_cover(self):
         self.enter_checkpoint()
         floor = self.stage.passage["bounds"][1]
         end = next(obj for obj in self.stage.section["objects"]
                    if obj["id"] == self.stage.passage["end_wall"])
         end_face = collision_bounds(end)[2]
-        for _ in range(600):
-            self.assertIsNone(self.step(-1))
+        for _ in range(240):
+            transition = self.step(-1)
             self.assertTrue(self.player.grounded)
             self.assertFalse(self.player._overlaps_terrain())
             self.assertEqual(self.player.y, floor)
-            if -800 < self.player.x < -700:
-                self.assertFalse(self.stage.at_ending_marker(self.player))
-        self.assertLess(self.player.x, -2000)
-        self.assertAlmostEqual(self.player.get_hitbox()[0], end_face)
-        self.assertTrue(self.stage.at_ending_marker(self.player))
+            if transition is not None:
+                break
+        self.assertEqual(transition, "ending_room")
+        self.assertGreaterEqual(self.player.get_hitbox()[0], end_face)
+        self.assertTrue(self.stage.at_exit(self.player))
         self.assertEqual(self.stage.passage_reveal.opacity, 0)
         self.assertLess(self.camera.x, -400)
         self.assertEqual(self.camera.zoom, .5)
-        for _ in range(600):
+        self.stage.enter(self.player, self.camera, from_ending=True)
+        self.assertEqual((self.player.x, self.player.y, self.player.crouch_time), tuple(self.stage.passage["return_spawn"]))
+        self.assertEqual(self.player.facing, 1)
+        self.assertFalse(self.stage.at_exit(self.player))
+        self.assertEqual(self.stage.passage_reveal.opacity, 0)
+        for _ in range(240):
             self.step(1 if self.player.x < 180 else 0)
         self.assertTrue(self.player.grounded)
         self.assertGreater(self.player.x, 160)
@@ -190,25 +195,18 @@ class PassageRuntimeTests(unittest.TestCase):
         self.assertAlmostEqual(self.camera.x, -400)
         self.assertEqual(self.camera.zoom, .5)
 
-    def test_ending_sigil_takes_priority_over_the_relic_for_grounded_players(self):
+    def test_exit_requires_grounded_leftward_movement(self):
         self.enter_checkpoint()
-        self.assertIsNone(self.step(keys=(pico.SDLK_e,)))
-        self.assertIsNotNone(self.travel.anchor)
-
-        left, floor, right, _ = self.stage.passage["marker_bounds"]
+        left, floor, right, _ = self.stage.passage["exit_bounds"]
         x = (left + right) / 2
         self.assertTrue(self.player.recover_at(x, floor + 60, 0))
-        self.assertFalse(self.stage.at_ending_marker(self.player))
-        self.assertIsNone(self.step(keys=(pico.SDLK_e,)))
-        self.assertIsNone(self.travel.anchor)
-
+        self.assertFalse(self.stage.at_exit(self.player))
+        self.assertIsNone(self.step(-1))
         self.assertTrue(self.player.recover_at(x, floor, 0))
+        self.assertTrue(self.stage.at_exit(self.player))
         self.assertIsNone(self.step())
-        self.assertTrue(self.stage.at_ending_marker(self.player))
-        self.travel.place_or_recall(self.player, self.now)
-        anchor = self.travel.anchor
-        self.assertEqual(self.step(keys=(pico.SDLK_e,)), "ending")
-        self.assertIs(self.travel.anchor, anchor)
+        self.assertIsNone(self.step(1))
+        self.assertEqual(self.step(-1), "ending_room")
 
     def test_lower_floor_retains_original_world_limit_and_camera(self):
         for _ in range(180):
@@ -279,34 +277,6 @@ class PassageRuntimeTests(unittest.TestCase):
             self.assertEqual(saved["player"]["pose"], [220, 3038, 0])
             self.assertTrue(saved["progress"]["map2_checkpoint"])
             self.assertTrue(saved["progress"]["map2_gate_completed"])
-
-    def test_main_loop_enters_the_ending_and_keeps_the_saved_sigil_position(self):
-        lower, state = self.interior_state()
-        left, floor, right, _ = self.stage.passage["marker_bounds"]
-        pose = [(left + right) / 2, floor, 0]
-        state["player"]["pose"] = pose.copy()
-        interact = pico.Event(pico.SDL_KEYDOWN)
-        interact.key = pico.SDLK_e
-        ticks = count(0, DT)
-
-        with TemporaryDirectory() as directory:
-            session = AutosaveSession(SaveStore(directory), 1)
-            with (patch.object(main.opening_cave, "OpeningCave", return_value=SimpleNamespace(width=960, height=540)),
-                  patch.object(main, "LowerCaves", return_value=lower),
-                  patch.object(main, "RelicTutorial", return_value=SimpleNamespace(active=False, close=Mock())),
-                  patch.object(main, "poll_events", return_value=[interact]),
-                  patch.object(main, "perf_counter", side_effect=lambda: next(ticks)),
-                  patch.object(main, "read_movement", return_value=(0, False, False)),
-                  patch.object(main, "sync_gameplay_audio"),
-                  patch.object(pico, "SDL_GetKeyboardFocus", return_value=True),
-                  patch.object(pico, "SDL_GetKeyboardState", return_value=[0] * 512),
-                  patch.object(main, "run_ending", return_value=False) as ending):
-                self.assertIs(main.run_opening_cave(False, initial_state=state, save_session=session), False)
-            ending.assert_called_once_with(False)
-            saved = session.store.read(1)
-            self.assertEqual(saved["room"], "map2_ascent")
-            self.assertEqual(saved["player"]["pose"], pose)
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -219,19 +219,21 @@ class Map2LayoutTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_ascent(section)
 
-    def test_ending_passage_requires_connected_solids_hysteresis_and_a_reachable_marker(self):
+    def test_summit_passage_requires_connected_solids_hysteresis_and_a_safe_return(self):
         for changes in ({"reset_margin": 10}, {"floor": "missing"},
                         {"ceiling": "summit-platform"}, {"depth": 0},
-                        {"bounds": [-2160, 3039, 0, 3300]},
+                        {"bounds": [-720, 3039, 0, 3300]},
                         {"entrance_bounds": [-150, 3038, 10, 3300]},
-                        {"marker_bounds": [10, 3038, 100, 3300]}):
+                        {"exit_bounds": [10, 3038, 100, 3300]},
+                        {"return_spawn": [-660, 3038, 0]},
+                        {"return_spawn": [-540, 3120, 0]}):
             section = deepcopy(SECTION)
-            section["ending_passage"].update(changes)
-            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "ending_passage"):
+            section["summit_passage"].update(changes)
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "summit_passage"):
                 validate_ascent(section)
         section = deepcopy(SECTION)
-        section.pop("ending_passage")
-        self.assertIsNone(validate_ascent(section)["ending_passage"])
+        section.pop("summit_passage")
+        self.assertIsNone(validate_ascent(section)["summit_passage"])
 
     def test_marker_links_and_laser_timing_are_checked(self):
         for change in (

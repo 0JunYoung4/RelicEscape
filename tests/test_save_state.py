@@ -244,6 +244,63 @@ class SaveStateTests(unittest.TestCase):
         self.assertTrue(self.rooms.has_relic)
         self.assertTrue(all(carriage.distance == carriage.length for carriage in self.rooms.route_b.carriages))
 
+    def test_ending_room_preserves_a_safe_pose_and_ascent_progress(self):
+        self.enter("map2_ending")
+        ascent = self.rooms.prepare_ascent()
+        ascent.checkpoint_reached = ascent.gate_completed = True
+        self.rooms.b1_cleared = self.rooms.bridge_release_seen = True
+        spawn = self.rooms.ending.spawn_pose
+        for _ in range(12):
+            self.player.update(-1, False, 1 / 60)
+        pose = (self.player.x, self.player.y, self.player.crouch_time)
+        self.assertLess(pose[0], spawn[0])
+        self.health.current = 70
+        state = capture_state(self.player, self.health, self.rooms, self.approach)
+        self.assertEqual(state["room"], "map2_ending")
+        self.assertTrue(state["resume_safe"])
+        self.assertTrue(state["progress"]["combat_cleared"])
+        self.restore(state)
+        self.assertEqual((self.player.x, self.player.y, self.player.crouch_time), pose)
+        self.assertEqual(self.health.current, 70)
+        self.assertTrue(self.rooms.ascent.checkpoint_reached)
+        self.assertTrue(self.rooms.ascent.gate_completed)
+        self.assertTrue(self.rooms.b1_cleared and self.rooms.bridge_release_seen)
+
+    def test_old_summit_ending_save_opens_at_separate_room_entrance(self):
+        state = new_state()
+        state["room"] = "map2_ascent"
+        state["player"].update(pose=(-1860, 3038, 0), health=50)
+        state["progress"].update(has_relic=True, combat_cleared=True, b1_cleared=True,
+                                 bridge_release_seen=True, map2_checkpoint=True)
+        self.restore(state)
+        self.assertEqual(self.rooms.room, "map2_ending")
+        self.assertEqual((self.player.x, self.player.y, self.player.crouch_time), self.rooms.ending.spawn_pose)
+        self.assertEqual((self.player.facing, self.health.current), (-1, 50))
+        self.assertTrue(self.rooms.ascent.checkpoint_reached)
+        self.assertTrue(self.rooms.ascent.gate_open)
+        saved = capture_state(self.player, self.health, self.rooms, self.approach)
+        self.assertEqual(saved["room"], "map2_ending")
+        self.assertEqual(saved["player"]["pose"], list(self.rooms.ending.spawn_pose))
+
+    def test_opening_return_resumes_in_the_original_cave_without_restarting_the_intro(self):
+        self.enter("opening_return")
+        self.assertIs(self.rooms.opening_return.cave, self.cave)
+        self.assertEqual((self.player.x, self.player.y), self.rooms.opening_return.spawn_pose[:2])
+        self.assertTrue(self.player.recover_at(3820, GROUND_Y, 0))
+        self.health.current = 62
+        self.rooms.b1_cleared = self.rooms.bridge_release_seen = True
+        ascent = self.rooms.prepare_ascent()
+        ascent.checkpoint_reached = ascent.gate_completed = True
+        state = capture_state(self.player, self.health, self.rooms, self.approach)
+        self.assertEqual(state["room"], "opening_return")
+        self.assertTrue(state["progress"]["combat_cleared"])
+        self.restore(state)
+        self.assertIs(self.rooms.opening_return.cave, self.cave)
+        self.assertEqual((self.player.x, self.player.y, self.player.facing), (3820, GROUND_Y, -1))
+        self.assertEqual(self.health.current, 62)
+        self.assertFalse(self.approach.active)
+        self.assertTrue(self.rooms.ascent.checkpoint_reached)
+
     def test_early_a_enemy_stays_defeated_after_loading_in_the_approach(self):
         self.enter("route_a")
         self.rooms.route_a.pillbug.hp = 0

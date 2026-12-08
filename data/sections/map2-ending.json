@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "workspace",
+  "sections": [
+    {
+      "id": "map2-ending",
+      "name": "문양 벽 뒤편",
+      "bounds": [0, -300, 4040, 3200],
+      "spawn": [3760, 0],
+      "camera": [0, -220, 0.55],
+      "locked": false,
+      "return_x": 3920,
+      "marker_bounds": [510, 0, 770, 490],
+      "recess_bounds": [262, 0, 488, 420],
+      "objects": [
+        {
+          "id": "ending-floor",
+          "type": "solid",
+          "resource": null,
+          "position": [0, -300],
+          "size": [4040, 300],
+          "anchor": [0, 0],
+          "parallax": [1, 1],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "floor",
+          "collision": {
+            "offset": [0, 0],
+            "size": [4040, 300]
+          }
+        },
+        {
+          "id": "ending-left-wall",
+          "type": "solid",
+          "resource": null,
+          "position": [0, 0],
+          "size": [510, 2900],
+          "anchor": [0, 0],
+          "parallax": [1, 1],
+          "layer": "play",
+          "order": 0,
+          "locked": false,
+          "links": {},
+          "role": "wall",
+          "collision": {
+            "offset": [0, 0],
+            "size": [510, 2900]
+          }
+        }
+      ],
+      "exit_lights": [
+        {
+          "layer": "background",
+          "center": [1010, 300],
+          "radius": [1000, 445],
+          "color": [31, 74, 96],
+          "opacity": 70
+        },
+        {
+          "layer": "background",
+          "center": [2590, 230],
+          "radius": [880, 405],
+          "color": [26, 58, 78],
+          "opacity": 54
+        },
+        {
+          "layer": "background",
+          "center": [4130, 150],
+          "radius": [365, 290],
+          "color": [46, 75, 86],
+          "opacity": 45
+        },
+        {
+          "layer": "play",
+          "center": [489, 14],
+          "radius": [206, 42],
+          "color": [79, 132, 156],
+          "opacity": 52
+        }
+      ]
+    }
+  ]
+}

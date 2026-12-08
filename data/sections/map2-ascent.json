@@ -388,11 +388,11 @@
           "type": "solid",
           "resource": null,
           "position": [
-            -2200,
+            -760,
             3010
           ],
           "size": [
-            1948,
+            508,
             28
           ],
           "anchor": [
@@ -414,7 +414,7 @@
               0
             ],
             "size": [
-              1948,
+              508,
               28
             ]
           }
@@ -820,11 +820,11 @@
           "type": "solid",
           "resource": null,
           "position": [
-            -2200,
+            -760,
             3300
           ],
           "size": [
-            1948,
+            508,
             28
           ],
           "anchor": [
@@ -846,7 +846,7 @@
               0
             ],
             "size": [
-              1948,
+              508,
               28
             ]
           }
@@ -856,7 +856,7 @@
           "type": "solid",
           "resource": null,
           "position": [
-            -2200,
+            -760,
             3010
           ],
           "size": [
@@ -1554,9 +1554,9 @@
           ]
         ]
       },
-      "ending_passage": {
+      "summit_passage": {
         "bounds": [
-          -2160,
+          -720,
           3038,
           0,
           3300
@@ -1567,11 +1567,16 @@
           0,
           3300
         ],
-        "marker_bounds": [
-          -2160,
+        "exit_bounds": [
+          -720,
           3038,
-          -1910,
+          -620,
           3300
+        ],
+        "return_spawn": [
+          -540,
+          3038,
+          0
         ],
         "depth": 96,
         "reveal_margin": 16,

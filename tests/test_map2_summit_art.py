@@ -14,7 +14,7 @@ from map2_summit_art import Map2SummitArt, _entrance_faces, _passage_shade
 
 
 def entrance_bounds(section):
-    return section["ending_passage"]["entrance_bounds"]
+    return section["summit_passage"]["entrance_bounds"]
 
 
 class SummitEntranceArtTests(unittest.TestCase):
@@ -31,13 +31,11 @@ class SummitEntranceArtTests(unittest.TestCase):
         with (patch("map2_summit_art.load_image", return_value=image) as load,
               patch.object(pico, "SDL_SetTextureBlendMode")):
             art = Map2SummitArt(section, terrain=terrain, facade=facade)
-        self.assertEqual([call.args[0].name for call in load.call_args_list], [
-            "checkpoint-plinth.png", "opening-cave-backdrop-rune-v7.png", "opening-sigil-emission.png",
-        ])
+        self.assertEqual([call.args[0].name for call in load.call_args_list], ["checkpoint-plinth.png"])
 
         camera = Camera(960, 1120, zoom=.5, y=2500)
         camera.x = -400
-        passage = section["ending_passage"]
+        passage = section["summit_passage"]
         bounds = passage["entrance_bounds"]
         with (patch("map2_summit_art.draw_soft_light") as light,
               patch("map2_summit_art._draw_passage_backdrop") as backdrop,
@@ -45,7 +43,7 @@ class SummitEntranceArtTests(unittest.TestCase):
               patch("map2_summit_art._draw_material_quad") as face,
               patch.object(art, "_draw_passage_wall"),
               patch.object(pico, "canvas_height", 540, create=True)):
-            art.draw_ending_passage(camera, bounds, passage["bounds"], passage["marker_bounds"])
+            art.draw_summit_passage(camera, bounds, passage["bounds"], passage["exit_bounds"])
 
         self.assertEqual(face.call_count, 2)
         self.assertTrue(all(call.args[0] is terrain.ceiling_face for call in face.call_args_list))
@@ -115,7 +113,7 @@ class SummitEntranceArtTests(unittest.TestCase):
             art = Map2SummitArt(section, terrain=terrain, facade=facade)
         camera = Camera(960, 1120, zoom=.5, y=2500)
         camera.x = -400
-        passage = section["ending_passage"]
+        passage = section["summit_passage"]
         bounds = passage["entrance_bounds"]
         expected_depth = passage.get(
             "depth", min(section["wall_face_width"], bounds[2] - bounds[0]))
@@ -123,7 +121,7 @@ class SummitEntranceArtTests(unittest.TestCase):
               patch("map2_summit_art._draw_material_quad") as face,
               patch.object(art, "_draw_passage_wall"),
               patch.object(pico, "canvas_height", 540, create=True)):
-            art.draw_ending_passage(camera, bounds, passage["bounds"], passage["marker_bounds"])
+            art.draw_summit_passage(camera, bounds, passage["bounds"], passage["exit_bounds"])
             art.draw_passage_foreground(camera, bounds)
         self.assertEqual(art._return_depth(bounds), expected_depth)
         self.assertEqual(backdrop.call_args.args[1], passage["bounds"])
@@ -138,13 +136,13 @@ class SummitEntranceArtTests(unittest.TestCase):
         with (patch("map2_summit_art._draw_passage_backdrop") as backdrop,
               patch("map2_summit_art._draw_material_quad"),
               patch.object(art, "_draw_passage_wall"),
-              patch.object(art, "_draw_ending_sigil") as sigil,
+              patch.object(art, "_draw_exit") as exit_art,
               patch.object(pico, "canvas_height", 540, create=True)):
-            art.draw_ending_passage(camera, bounds, passage["bounds"], passage["marker_bounds"])
+            art.draw_summit_passage(camera, bounds, passage["bounds"], passage["exit_bounds"])
         self.assertEqual(backdrop.call_args.args[1], passage["bounds"])
         self.assertEqual(terrain.draw_platform.call_args.args[2][0], passage["bounds"][0])
         self.assertEqual(terrain.draw_ceiling.call_args.args[1][0], passage["bounds"][0])
-        sigil.assert_called_once_with(camera, passage["marker_bounds"])
+        exit_art.assert_called_once_with(camera, passage["exit_bounds"])
 
     def test_passage_depth_is_independent_of_the_exterior_shade_width(self):
         art = Map2SummitArt.__new__(Map2SummitArt)

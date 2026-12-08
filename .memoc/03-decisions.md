@@ -15,6 +15,8 @@ Durable project decisions live here. Keep entries short, dated, and useful to fu
 
 ## Decision Log
 
+- 2026-12-08 사용자 스케치 기준으로 정상 연결 통로와 문양 벽 뒤편을 별도 구간으로 둔다. 문양 방은 천장이 드러나지 않는 빈 공간이며, 왼쪽 문양 조사 후 시작 동굴로 귀환해 왼쪽으로 나가면 엔딩으로 이어진다. [구간 구조](../docs/map2-passage-reveal.md)
+
 - 2026-12-08 맵 2 레이저 전 장치실에는 차폐문 레버 하나만 둔다. 하차대 받침에 유물을 두어야 레버가 작동하며, 설치한 유물로 복귀하면 개방을 저장한다. 설치를 빼먹으면 기존 `R`로 하차대에서 재시도한다. [레일 이후 동선](../docs/map2-upper-revision.md)
 
 - 2026-12-08 엔딩 구조는 맵 2 정상 회랑을 길게 이어 첫 동굴과 같은 문양을 조사하는 흐름이다. 첫 보스 이후 맵 2 진입을 본편 기본 경로로 연다. [엔딩 회랑](../docs/map2-passage-reveal.md)

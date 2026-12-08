@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from launcher import Crossbow
+from map2_ending import load_ending
 from map2_layout import H, load_ascent
 from save_menu import ui_font_path
 from section_layout import SEED, collision_bounds, load
@@ -29,7 +30,7 @@ def render(output):
     section = load_ascent()
     hall = next(item for item in load(SEED)["sections"] if item["id"] == "map2-a")
     bounds = {obj["id"]: collision_bounds(obj) for obj in section["objects"]}
-    passage = section["ending_passage"]
+    ending = load_ending()
     report = json.loads(ASCENT_RECORD.read_text(encoding="utf-8"))
     image = Image.new("RGB", (WIDTH, HEIGHT), "#0b151e")
     draw = ImageDraw.Draw(image)
@@ -157,7 +158,7 @@ def render(output):
             text(810, y + 35 + 28 * line, value, 19, MUTED)
 
     summit = bounds[section["checkpoint"]["platform"]]
-    callout((section["checkpoint"]["spawn"][0], summit[3]), "⑤ 정상", ("체크포인트", "← 엔딩 회랑"), 357, GREEN)
+    callout((section["checkpoint"]["spawn"][0], summit[3]), "⑤ 정상", ("체크포인트", "← 연결 통로"), 357, GREEN)
     upper_laser = next(item["bounds"] for item in section["markers"] if item["id"] == "upper-laser")
     callout(((upper_laser[0] + upper_laser[2]) / 2, upper_laser[1]), "④ 상단", ("왼쪽 엄폐", "계단·벽점프", "함정은 표식"), 604)
     mid = ((rail["start"][0] + rail["end"][0]) / 2, (rail["start"][1] + rail["end"][1]) / 2)
@@ -195,23 +196,35 @@ def render(output):
     draw.line((1093, 908, 1605, 908), fill=EDGE, width=2)
     text(1093, 933, "분홍색은 함정 위치", 24, PINK)
     text(1093, 978, "상단 레이저와 엄폐 구간", 24, MUTED)
-    text(1093, 1023, "정상 회랑은 아래 별도 축척으로 표시", 24, MUTED)
+    text(1093, 1023, "정상 연결 통로 끝에서 아래 구간으로 전환", 22, MUTED)
 
-    text(1093, 1143, "정상 왼쪽 엔딩 회랑", 30)
-    if passage is not None:
-        end, _, entrance, _ = passage["bounds"]
-        marker_left, _, marker_right, _ = passage["marker_bounds"]
-        strip_left, strip_right = 1105, 1589
-        marker_scale = (strip_right - strip_left) / (entrance - end)
-        marker_range = tuple(strip_left + (x - end) * marker_scale for x in (marker_left, marker_right))
-        draw.rectangle((strip_left, 1230, strip_right, 1314), fill=colors["background"], outline=colors["edge"], width=2)
-        draw.rectangle((marker_range[0], 1230, marker_range[1], 1314), outline=GOLD, width=3)
-        arrow((strip_right - 16, 1272), (marker_range[1] + 12, 1272))
-        text(strip_left, 1324, "문양 벽 · E 조사", 22, GOLD)
-        text(strip_right, 1324, "정상 입구", 22, GREEN, "ra")
-        text(1093, 1376, f"회랑 길이 {entrance - end:,.0f} 월드 단위", 23)
+    text(1093, 1143, "별도 구간 · 문양 방", 30)
+    end_left, end_bottom, end_width, end_height = ending["bounds"]
+    strip_left, strip_right = 1105, 1589
+    strip_top, strip_bottom = 1204, 1337
+
+    def ending_point(x, y):
+        return (strip_left + (x - end_left) * (strip_right - strip_left) / end_width,
+                strip_bottom - (y - end_bottom) * (strip_bottom - strip_top) / end_height)
+
+    draw.rectangle((strip_left, strip_top, strip_right, strip_bottom), fill=colors["background"])
+    for wall in ending["objects"]:
+        x1, y1, x2, y2 = collision_bounds(wall)
+        left_px, top_px = ending_point(x1, y2)
+        right_px, bottom_px = ending_point(x2, y1)
+        draw.rectangle((max(strip_left, left_px), max(strip_top, top_px),
+                        min(strip_right, right_px), min(strip_bottom, bottom_px)), fill=colors["platform"])
+    marker_left, marker_bottom, marker_right, marker_top = ending["marker_bounds"]
+    marker_middle = (marker_left + marker_right) / 2
+    marker_x, marker_high = ending_point(marker_middle, marker_top)
+    _, marker_low = ending_point(marker_middle, marker_bottom)
+    draw.line((marker_x, marker_high, marker_x, marker_low), fill=GOLD, width=4)
+    arrow((strip_right - 22, 1294), (marker_x + 14, 1294))
+    text(strip_left, 1347, "문양 벽 · E 조사", 22, GOLD)
+    text(strip_right, 1347, "오른쪽 입구", 22, GREEN, "ra")
+    text(1093, 1390, "조사 후 시작 동굴로 귀환", 22, MUTED)
     text(1093, 1432, f"초기 상승로 입력 기록 {report['frames']:,}프레임", 20, MUTED)
-    text(49, 1540, "자료: map2-ascent.json · bridge.json · verification.json / 지형 형상과 높이는 실제 구현값", 22, MUTED)
+    text(49, 1540, "자료: map2-ascent.json · map2-ending.json · bridge.json / 지형 형상과 높이는 실제 구현값", 22, MUTED)
     output.parent.mkdir(parents=True, exist_ok=True)
     image.save(output)
     print(json.dumps({"output": str(output), "solid_count": len(bounds),
