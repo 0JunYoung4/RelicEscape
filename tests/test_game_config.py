@@ -27,7 +27,7 @@ class GameplayConfigTests(unittest.TestCase):
         self.assertEqual(config.player.run_speed, 630)
         self.assertEqual(config.boss.boss_max_hp, 220)
         self.assertEqual(GAMEPLAY.player.run_speed, 575)
-        self.assertEqual(GAMEPLAY.boss.boss_max_hp, 192)
+        self.assertEqual(GAMEPLAY.boss.boss_max_hp, 384)
 
     def test_version_and_schema_errors(self):
         self.raw["version"] = True

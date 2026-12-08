@@ -122,7 +122,7 @@
     "block_spark_scale": 2.0
   },
   "boss": {
-    "boss_max_hp": 192,
+    "boss_max_hp": 384,
     "claw_damage": 20,
     "jump_damage": 20,
     "approach_speed": 840,
